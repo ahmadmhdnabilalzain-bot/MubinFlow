@@ -78,6 +78,8 @@ export default function CardBody() {
           <p className={s.note} data-testid="bpc-added">
             {W.addedBy} {data.employee(added.by).name[lang]} on{" "}
             {added.on}.</p>)}
+        {added !== null && <p className={s.note} data-testid="bpc-file-note">
+          {W.fileNote}</p>}
         {reason !== null && added === null && (
           <p className={s.note}>{reason}</p>)}
         <p className={s.note}>{DEMO_LINE}</p>

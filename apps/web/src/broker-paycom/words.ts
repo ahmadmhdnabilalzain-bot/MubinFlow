@@ -22,6 +22,8 @@ export const W = {
   closed: "The October file is issued, so commission cannot be added " +
     "to this run.",
   notYours: "HR or the principal broker adds commission to the pay run.",
+  fileNote: "The Demo salary file now carries each person's commission " +
+    "on their own line, and its total moves by the same amount.",
   slipTitle: "Commission on this payslip",
   slipLede: "From the insurers' October statements, added to this " +
     "month's pay by HR. It is part of the gross pay and net pay shown " +
