@@ -102,7 +102,11 @@ export function Detail(p: { id: string }) {
         {cur.status === "accepted" && meta.oppId !== null &&
           bqx.bq.binding[meta.oppId] !== undefined && (
           <p className={s.banner} role="status">Opportunity {meta.oppId}{" "}
-            is now at binding.</p>)}
+            is now at binding. Next: the producer places the cover with{" "}
+            {taken?.insurerName ?? "the insurer"}. The client sees: "You
+            chose {taken?.insurerName ?? "an option"} on{" "}
+            {q.acceptance?.at.slice(0, 10)}. We are arranging your cover
+            with the insurer."</p>)}
       </Card>
       <Card as="section" container pad="md" ariaLabel="The options">
         <div className={s.stack}>

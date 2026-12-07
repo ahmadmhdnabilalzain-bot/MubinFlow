@@ -71,3 +71,39 @@ export const templatesOf = (s: BqState, built: readonly BqTemplate[]):
 /** Opportunities a client acceptance moved to binding (W3 reads). */
 export const bindingOf = (s: BqState, oppId: string) =>
   s.binding[oppId] ?? null;
+
+/** One piece of pending work, for a Home or To-do (BROKER-STATES.md). */
+export interface Waiting {
+  id: string;
+  /** The seat that acts next: producers are the employee seat. */
+  seat: "employee" | "manager" | "gm";
+  text: string;
+  href: string;
+}
+
+/**
+ * Quotations waiting for someone, by seat: an open one waits for the
+ * client (the producer follows up; past its day it needs a new version),
+ * an accepted one waits for the producer to place the cover (W3). The
+ * Homes (J1) list these.
+ */
+export function waitingFor(s: BqState, today: string): Waiting[] {
+  const out: Waiting[] = [];
+  for (const { q, clientName: who } of allQuotes(s)) {
+    const href = `#/broker/quotes/${q.id}`;
+    if (pastDay(q, today)) {
+      out.push({ id: q.id, seat: "employee", href,
+        text: `${q.id} for ${who} is past its day: new version or expire` });
+    } else if (q.status === "issued" || q.status === "shared") {
+      out.push({ id: q.id, seat: "employee", href,
+        text: `${q.id} for ${who} is waiting for the client` });
+    } else if (q.status === "accepted") {
+      const o = metaOf(s, q.id).oppId;
+      if (o === null || s.binding[o] !== undefined) {
+        out.push({ id: q.id, seat: "employee", href,
+          text: `${q.id} for ${who} was accepted: place the cover` });
+      }
+    }
+  }
+  return out;
+}

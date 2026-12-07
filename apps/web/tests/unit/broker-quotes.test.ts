@@ -298,3 +298,13 @@ describe("templates, explanation and the document", () => {
     expect(price.table!.total![1]).toEqual({ fils: totals(q)[0]!.total });
   });
 });
+
+import { waitingFor } from "../../src/broker-quotes/model";
+describe("waiting for", () => {
+  it("lists open quotations for the producer, past ones flagged", () => {
+    const w = waitingFor(BQ_INITIAL, BROKER_TODAY);
+    expect(w.every((x) => x.seat === "employee")).toBe(true);
+    const late = waitingFor(BQ_INITIAL, "2027-12-31");
+    expect(late.some((x) => x.text.includes("past its day"))).toBe(true);
+  });
+});
