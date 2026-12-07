@@ -1,4 +1,5 @@
 import { hrefOf } from "../demo/route";
+import { salaryFile } from "../tenant/say";
 
 /** The words of the module (English; Arabic is parked by the owner). */
 export const DEMO_LINE = "Demo: the commission comes from sample " +
@@ -45,6 +46,12 @@ export const W = {
     "counted on the policies they placed and an account handler on the " +
     "policies they service; premium is net of VAT.",
 } as const;
+
+/** Said once commission is in: the file follows the run (Demo). */
+export function fileNote(): string {
+  return `The Demo ${salaryFile()} now carries each person's commission ` +
+    "on their own line, and its total moves by the same amount.";
+}
 
 export const peopleWord = (n: number): string =>
   `${n} ${n === 1 ? "person" : W.people}`;
