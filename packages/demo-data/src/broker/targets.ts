@@ -24,11 +24,11 @@ const aed = (n: number): Fils => fils(BigInt(n) * 100n);
 export const SLOT_TARGETS: readonly SlotTarget[] = [
   { slot: "PR-01", monthPremium: aed(70_000), ytdPremium: aed(300_000),
     monthPolicies: 8 },
-  { slot: "PR-02", monthPremium: aed(55_000), ytdPremium: aed(350_000),
+  { slot: "PR-02", monthPremium: aed(48_000), ytdPremium: aed(350_000),
     monthPolicies: 6 },
   { slot: "PR-03", monthPremium: aed(50_000), ytdPremium: aed(450_000),
     monthPolicies: 5 },
-  { slot: "AH-01", monthPremium: aed(80_000), ytdPremium: aed(600_000),
+  { slot: "AH-01", monthPremium: aed(75_000), ytdPremium: aed(600_000),
     monthPolicies: 10 },
   { slot: "AH-02", monthPremium: aed(70_000), ytdPremium: aed(480_000),
     monthPolicies: 9 },

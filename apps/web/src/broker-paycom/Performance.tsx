@@ -10,6 +10,10 @@ import { BarChart, ReportPage, type BarDatum, type Cell }
 import { attainment, performance, slotWord } from "./model";
 import { DEMO_LINE, splitHref, W } from "./words";
 
+/** "6 this month, 12 this year": words keep the two counts apart. */
+const both = (month: number, year: number): string =>
+  `${month} this month, ${year} this year`;
+
 /**
  * `#/broker-performance`: per producer and account handler, the premium
  * written this month and this year, the policies sold, the renewals
@@ -31,7 +35,7 @@ export function Performance() {
     `${attainment(r.premiumMonth, r.target.monthPremium)}% of ` +
       `AED ${Number(r.target.monthPremium / 100n).toLocaleString("en-GB")}`,
     { fils: r.premiumYtd },
-    `${r.soldMonth} / ${r.soldYtd}`, `${r.keptMonth} / ${r.keptYtd}`,
+    both(r.soldMonth, r.soldYtd), both(r.keptMonth, r.keptYtd),
     { fils: r.earned }, { fils: r.paid }]);
   const sum = (f: (r: (typeof rows)[number]) => bigint): bigint =>
     rows.reduce((n, r) => n + f(r), 0n);
@@ -46,19 +50,19 @@ export function Performance() {
       meta={<span>Ink bars reached their month target.</span>}
       columns={[{ label: "Person" },
         { label: "Premium this month", end: true, money: true },
-        { label: "Against target", end: true },
+        { label: "Against target", end: true, money: true },
         { label: "Premium this year", end: true, money: true },
-        { label: "Sold, month / year", end: true },
-        { label: "Renewals kept, month / year", end: true },
+        { label: "Sold", end: true },
+        { label: "Renewals kept", end: true },
         { label: "Commission earned", end: true, money: true },
         { label: "Commission paid", end: true, money: true }]}
       rows={cells}
       total={["All five", { fils: fils(month) }, "",
         { fils: fils(sum((r) => r.premiumYtd)) },
-        `${rows.reduce((n, r) => n + r.soldMonth, 0)} / ` +
-          `${rows.reduce((n, r) => n + r.soldYtd, 0)}`,
-        `${rows.reduce((n, r) => n + r.keptMonth, 0)} / ` +
-          `${rows.reduce((n, r) => n + r.keptYtd, 0)}`,
+        both(rows.reduce((n, r) => n + r.soldMonth, 0),
+          rows.reduce((n, r) => n + r.soldYtd, 0)),
+        both(rows.reduce((n, r) => n + r.keptMonth, 0),
+          rows.reduce((n, r) => n + r.keptYtd, 0)),
         { fils: fils(sum((r) => r.earned)) },
         { fils: fils(sum((r) => r.paid)) }]}
       rowHref={state.role === "gm" ? (i) => splitHref(rows[i]!.slot)
