@@ -30,7 +30,7 @@ import {
 import { tenantConfig } from "../../tenant/tenant";
 import {
   defaultFlags,
-  INITIAL_SETTINGS,
+  initialSettings,
   refusalFor,
   type IntelSettings,
   type ModuleId,
@@ -120,7 +120,7 @@ export interface IntelState {
  */
 const seedSettings = (): IntelSettings => {
   tenantConfig();
-  return { ...INITIAL_SETTINGS, accessSystems: intelAccessSystems() };
+  return { ...initialSettings(), accessSystems: intelAccessSystems() };
 };
 
 export const initialState = (): IntelState => ({

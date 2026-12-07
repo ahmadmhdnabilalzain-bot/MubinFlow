@@ -1,4 +1,5 @@
 import { mirrorFlags } from "../intel/workforce/flags";
+import { isBrokerCompany } from "../intel/workforce/start";
 import {
   FLAG_DEFAULTS,
   PROFILE_DEFAULTS,
@@ -62,8 +63,12 @@ export interface IntelState {
 
 export interface IntelSlice { intel: IntelState }
 
+/** The company's own starting profile: the bank's, or the broker's. */
+const START = (): IntelSettings => ({
+  ...PROFILE_DEFAULTS[isBrokerCompany() ? "broker" : "bank"] });
+
 export const INTEL_INITIAL: IntelSlice = { intel: {
-  flags: { ...FLAG_DEFAULTS.demo }, settings: { ...PROFILE_DEFAULTS.bank },
+  flags: { ...FLAG_DEFAULTS.demo }, settings: START(),
   drafts: [], nextDraft: 1, proposals: [], nextProposal: 1 } };
 
 export type IntelOp =

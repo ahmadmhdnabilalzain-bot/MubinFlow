@@ -1,6 +1,7 @@
 {
   "broker": [
     "broker-company",
-    "broker-renewals"
+    "broker-renewals",
+    "broker-sector-gate"
   ]
 }
