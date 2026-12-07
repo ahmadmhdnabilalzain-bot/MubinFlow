@@ -25,7 +25,7 @@ import { brokerBook, type BrokerClient } from "./source";
 import type { BqMeta, BqTemplate } from "./state";
 import { useBq } from "./useBq";
 import { DEFAULT_TERMS } from "./docs";
-import { DEMO_PANEL, W } from "./words";
+import { DEMO_PANEL, EMIRATE_WORD, W } from "./words";
 import s from "./bq.module.css";
 import tp from "../ui/templates/templates.module.css";
 
@@ -73,10 +73,20 @@ export function Builder(p: { id: string | null; client: string | null;
   };
   const startLine = stored?.risk.line ?? (policy === undefined ? "motor"
     : policy.kind.startsWith("motor") ? "motor" : "medical");
-  const [q, setQ] = useState<Quotation>(() => stored ?? create({
-    id: nextId(bqx.bq), clientRef: startClient === "" ? "prospect:" :
-      startClient, risk: riskFor(clientOf(startClient), startLine),
-    createdOn: bqx.today }));
+  const [q, setQ] = useState<Quotation>(() => {
+    if (stored !== null) return stored;
+    const x = create({
+      id: nextId(bqx.bq), clientRef: startClient === "" ? "prospect:" :
+        startClient, risk: riskFor(clientOf(startClient), startLine),
+      createdOn: bqx.today });
+    // A renewal starts from the cover it renews: the same plan (or
+    // insurer, for motor) is already on the quotation as an option.
+    const pickId = policy === undefined ? undefined
+      : x.risk.line === "medical" ? policy.medicalPlanId : policy.insurerId;
+    const carried = pickId === undefined ? null
+      : optionFor(x.id, x.risk, pickId, year);
+    return carried === null ? x : addOption(x, carried);
+  });
   const [chosen, setChosen] = useState<Chosen>({});
   const [days, setDays] = useState("30");
   const [error, setError] = useState<string | null>(null);
@@ -168,7 +178,9 @@ export function Builder(p: { id: string | null; client: string | null;
       {policy !== undefined && <p className={s.banner}>{W.renewalOf}{" "}
         <RecordLink to={{ kind: "policy", id: policy.id,
           clientId: policy.clientId }}>{policy.policyNo}</RecordLink>
-        {W.renewalRest(policy.end)}</p>}
+        {W.renewalRest(policy.end)}{" "}
+        {W.carried(policy.planName, EMIRATE_WORD[q.risk.emirate]
+          ?? q.risk.emirate)}</p>}
       <Card as="section" container pad="md" ariaLabel="Client and risk">
         <div className={s.stack}>
           <h2 className={s.h2}>{W.clientRisk}</h2>

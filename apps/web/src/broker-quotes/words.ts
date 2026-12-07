@@ -60,6 +60,8 @@ export const W = {
     `Renewal of policy ${no}, ending ${end}. The risk below starts ` +
     "from the current cover.",
   renewalOf: "Renewal of policy",
+  carried: (plan: string, emirate: string): string =>
+    `Carried over: ${plan}, ${emirate}.`,
   renewalRest: (end: string): string =>
     `, ending ${end}. The risk below starts from the current cover.`,
   onOppLead: "On opportunity",

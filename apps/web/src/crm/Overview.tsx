@@ -7,6 +7,10 @@ import { forecastExplain } from "./pipe-util";
 import type { Crm } from "./useCrm";
 import type { WordKey } from "./words";
 import { forecastOf, nudgeQueue, quotesWaiting, renewalsDue } from "./world";
+import { brokerBookIfBroker } from "../demo/data/adapter";
+import { renewalCounts } from "../broker-renewals/count";
+import { BROKER_ROLE_KEY } from "../nav/broker-places";
+import { useLocale } from "../i18n/LocaleProvider";
 import s from "./crm.module.css";
 
 const STEPS = ["core.ov.s1", "core.ov.s2", "core.ov.s3", "core.ov.s4",
@@ -23,7 +27,15 @@ export function Overview(p: { crm: Crm }) {
   const fresh = w.leads.filter((l) => l.state === "new" ||
     l.state === "working").length;
   const waiting = quotesWaiting(w, crm.me, crm.seat).length;
-  const due = renewalsDue(w, today).length;
+  const { t } = useLocale();
+  // The broker's renewals are the policy renewals every page reads
+  // (Home, the Renewals page, the CRM list): one count, one store.
+  const book = crm.state.crm.sector === "broker"
+    ? brokerBookIfBroker() : null;
+  const rc = book === null ? null
+    : renewalCounts(book, crm.state.brokerRenewal);
+  const due = rc === null ? renewalsDue(w, today).length : rc.open;
+  const roleKey = book === null ? undefined : BROKER_ROLE_KEY[crm.seat.role];
   const nudges = nudgeQueue(w, tpl, today).length;
   const tiles: Tile[] = [
     { key: "pipeline", label: say("core.ov.pipeline"),
@@ -41,7 +53,8 @@ export function Overview(p: { crm: Crm }) {
     rest: ["quotes"], note: say("core.ov.quotesNote") },
     { key: "renewals", label: say("core.ov.renewals",
       { renewals: crm.word("renewals", true) }), value: due,
-    rest: ["renewals"], note: say("core.ov.renewalsNote") },
+    rest: ["renewals"], note: rc === null ? say("core.ov.renewalsNote")
+      : `${rc.within45} end within 45 days; ${rc.lapsed} have lapsed.` },
     { key: "nudges", label: say("core.ov.nudges"), value: nudges,
       rest: ["nudges"], note: say("core.ov.nudgesNote") },
   ];
@@ -56,7 +69,8 @@ export function Overview(p: { crm: Crm }) {
             label={<a href={hrefOf("crm", ...t.rest)}>{t.label}</a>} />))}
       </div>
       <p className={s.muted}>{say("core.ov.access",
-        { access: say(`core.access.${crm.access}` as WordKey) })}</p>
+        { access: roleKey === undefined
+          ? say(`core.access.${crm.access}` as WordKey) : t(roleKey) })}</p>
       <Panel title={say("core.ov.steps")}>
         <ol className={s.steps}>
           {STEPS.map((k) => <li key={k}>{say(k)}</li>)}

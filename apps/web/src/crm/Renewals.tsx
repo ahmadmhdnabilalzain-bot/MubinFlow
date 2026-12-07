@@ -13,6 +13,7 @@ import {
 import {
   dueCounts, filterRenewals, renewalRows, type RenewalRow, type Window,
 } from "./renewal-view";
+import { BrokerRenewalList } from "../broker-renewals/CrmRenewals";
 import type { Crm } from "./useCrm";
 import s from "./crm-renewals.module.css";
 
@@ -20,8 +21,17 @@ const WINDOWS: Window[] = ["all", "overdue", "30", "60", "90"];
 const WORD = { all: "ren.f.all", overdue: "ren.f.overdue",
   "30": "ren.f.d30", "60": "ren.f.d60", "90": "ren.f.d90" } as const;
 
-/** Due for renewal: every renewal, the rule in force, row actions. */
+/**
+ * Due for renewal. The broker company lists the policy renewals (the
+ * one store Home and the Renewals page read); every other company lists
+ * its own renewal records, the rule in force and row actions.
+ */
 export function RenewalList(p: { crm: Crm }) {
+  return p.crm.state.crm.sector === "broker"
+    ? <BrokerRenewalList crm={p.crm} /> : <CrmRenewalList crm={p.crm} />;
+}
+
+function CrmRenewalList(p: { crm: Crm }) {
   const { crm } = p;
   const { say } = crm;
   const rows = renewalRows(crm);

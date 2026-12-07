@@ -30,7 +30,8 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
-  "brokerComSign" | "brokerQuotes" | "gmEndorsements"> & DeskSlice;
+  "brokerComSign" | "brokerQuotes" | "gmEndorsements" |
+  "brokerRenewal"> & DeskSlice;
 
 /**
  * Everything the four Homes (and the broker inbox) read, worked out
@@ -52,8 +53,8 @@ function work(state: FactState) {
   return {
     today: book.today,
     glance: bookGlance(book),
-    windows: renewalWindows(book),
-    windowsMine: renewalWindows(book, MY_SLOT),
+    windows: renewalWindows(book, undefined, state.brokerRenewal),
+    windowsMine: renewalWindows(book, MY_SLOT, state.brokerRenewal),
     owed: overdueOwed(books),
     owedMine: overdueOwed(books, mine),
     due: premiumsDue(books),
@@ -66,7 +67,7 @@ function work(state: FactState) {
     stages: pipelineByStage(book),
     quotes: quoteWait(state.brokerQuotes, book.today),
     quotesMine: quoteWait(state.brokerQuotes, book.today, MY_SLOT, book),
-    atRisk: renewalsAtRisk(book).length,
+    atRisk: renewalsAtRisk(book, undefined, state.brokerRenewal).length,
     messagesMine: messagesWaiting(book, mine),
     // The sample book's own group medical changes, by who acts next:
     // the live queue below starts empty until someone adds one.

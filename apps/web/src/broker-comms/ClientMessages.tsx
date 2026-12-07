@@ -9,7 +9,9 @@ import { useBrokerBook } from "./book";
 import s from "./comms.module.css";
 import { recordingConsentOf, allRows, threadOf, CHANNEL_WORD,
   type TimelineRow } from "./timeline";
-import { templateVars, contactName } from "./vars";
+import { templateVars, contactName, reminderVars } from "./vars";
+import { openRenewals } from "../broker-renewals/count";
+import { dueRowOf } from "../broker-renewals/remind";
 import { renderTemplate, templateById, TEMPLATES, type TemplateId }
   from "./templates";
 import { EN } from "./words";
@@ -29,17 +31,28 @@ export function ClientMessages(p: { clientId: string }) {
   const toast = useToast();
   const book = useBrokerBook();
   const client = book.clients.find((c) => c.id === p.clientId);
+  const [pick, setPick] = useState<Choice>("renewal-reminder");
+  const [channel, setChannel] = useState<Channel>("whatsapp");
+  const [body, setBody] = useState("");
   const rows = useMemo(() => allRows(book.messages, state.brokerSent),
     [book, state.brokerSent]);
   const thread: TimelineRow[] = useMemo(() => threadOf(rows, p.clientId)
     .reverse(), [rows, p.clientId]);
-  const vars = useMemo(() => client === undefined ? {}
-    : templateVars(book, client), [book, client]);
+  // The renewal reminder is built from the policy that is due, not the
+  // client's first live one; its end date is written in words.
+  const due = useMemo(() => dueRowOf(openRenewals(book,
+    state.brokerRenewal), p.clientId), [book, state.brokerRenewal,
+    p.clientId]);
+  const vars = useMemo(() => {
+    if (client === undefined) return {};
+    const dueFor = due === undefined ? undefined
+      : book.policies.find((x) => x.id === due.policyId);
+    return pick === "renewal-reminder" && dueFor !== undefined
+      ? reminderVars(book, client, dueFor, (iso) => formatDate(iso, lang))
+      : templateVars(book, client);
+  }, [book, client, due, pick, lang]);
   const consent = recordingConsentOf(book.consents, p.clientId);
 
-  const [pick, setPick] = useState<Choice>("renewal-reminder");
-  const [channel, setChannel] = useState<Channel>("whatsapp");
-  const [body, setBody] = useState("");
 
   // A template fills the text box; the broker's own words stay as typed.
   useEffect(() => {
@@ -68,6 +81,13 @@ export function ClientMessages(p: { clientId: string }) {
       by: state.role, template: pick, body: body.trim(),
       consent: isCall ? consented : false,
       recorded: isCall && consented } });
+    // A renewal reminder is also logged on the renewal, so the
+    // renewals page and the client's renewal show it was sent.
+    if (pick === "renewal-reminder" && due !== undefined) {
+      dispatch({ type: "broker-renewal-remind", reminder: {
+        policyId: due.policyId, clientId: client.id, channel,
+        on: BROKER_TODAY, by: state.role } });
+    }
     toast.show(isCall ? EN.logDone : EN.sendDone);
     if (pick === "free") setBody("");
   };

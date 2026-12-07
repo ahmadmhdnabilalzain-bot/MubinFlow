@@ -18,6 +18,7 @@ import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
+import { ClientRenewals } from "../broker-renewals/ClientRenewals";
 import s from "./clients.module.css";
 import {
   Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
@@ -87,6 +88,7 @@ export function Profile(p: { id: string }) {
           {say("no.policies")}</p> : <Items label={say("sec.policies")}
           items={pr.policies.map((x) => policyItem(c.id, x, say))} />}
       </Panel>
+      <ClientRenewals scope={scope} />
       {invoices.length === 0 ? null : (
         <Panel title={say("sec.invoices")} count={invoices.length}>
           <Items label={say("sec.invoices")} items={invoices.map((i) => ({
