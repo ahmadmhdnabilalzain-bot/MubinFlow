@@ -1,3 +1,5 @@
+import { isBrokerCompany } from "../../broker-client/viewer";
+import { inboxLede } from "./broker-ledes";
 import { hrefOf } from "../../demo/route";
 import { useDemo } from "../../demo/state";
 import { useLocale } from "../../i18n/LocaleProvider";
@@ -43,7 +45,8 @@ export function TasksPage(p: { tone?: string | undefined }) {
     { label: t("inbox.tasksDone"), value: done }]
     .filter((x) => x.value > 0);
   return (
-    <FilterList title={t("inbox.tasksTitle")} lede={t("inbox.tasksLede")}
+    <FilterList title={t("inbox.tasksTitle")} lede={inboxLede("tasks", isBrokerCompany(), lang,
+        t("inbox.tasksLede"))}
       crumbs={[{ label: t("inbox.backHome"), href: hrefOf("home") }]}
       rows={rows} rowKey={(x) => x.id}
       searchText={(x) => `${x.title} ${x.detail}`}
@@ -76,11 +79,12 @@ export function TasksPage(p: { tone?: string | undefined }) {
 /** `#/home/notices`: every notice the viewer's place sees (LF). */
 export function NoticesPage() {
   const mask = useMaskText();
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const { data, state } = useDemo();
   const rows = inboxNotices(data, state);
   return (
-    <FilterList title={t("inbox.notices")} lede={t("inbox.noticesLede")}
+    <FilterList title={t("inbox.notices")} lede={inboxLede("notices", isBrokerCompany(), lang,
+        t("inbox.noticesLede"))}
       crumbs={[{ label: t("inbox.backHome"), href: hrefOf("home") }]}
       rows={rows} rowKey={(x) => x.id} rowHref={(x) => x.href}
       searchText={(x) => `${x.title} ${x.body}`}
