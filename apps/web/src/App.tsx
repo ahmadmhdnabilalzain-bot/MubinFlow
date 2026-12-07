@@ -65,6 +65,9 @@ const Welcome = lazy<ComponentType<OpeningProps>>(() =>
 export const OPENING_CAP_MS = 14000;
 /** The chairman's read-only board loads only for him. */
 const CompanyStatus = lazy(() => import("./shell/CompanyStatus"));
+/** The broker's client app loads only for a client seat (W15a). */
+const ClientShell = lazy(() => import("./broker-client/ClientShell")
+  .then((m) => ({ default: m.ClientShell })));
 
 /** The demo shell: ribbon, slim top bar, one section, the palette. */
 export function App() {
@@ -161,6 +164,11 @@ export function App() {
   }
   if (!state.signedIn && !atWelcome) {
     return <SignIn onSignedIn={signedIn} />;
+  }
+  // A broker's client gets the client app and nothing else (W15a).
+  if (state.clientId !== null && !atWelcome) {
+    return <Suspense fallback={null}><ClientShell route={route} />
+    </Suspense>;
   }
   if (state.readOnly && !atWelcome) {
     return <Suspense fallback={null}><CompanyStatus /></Suspense>;

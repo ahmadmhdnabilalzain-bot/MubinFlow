@@ -2,6 +2,8 @@ import type { GrantId } from "../nav/seats";
 import { stampNow } from "../signoff/helpers";
 import type { DemoData } from "./data/types";
 import { seatRole } from "./seats";
+import { CLIENT_WORD, clientIdOf } from "../broker-client/access";
+import { clientSeatOffered } from "../broker-client/viewer";
 import type { Role } from "./state";
 
 /**
@@ -44,6 +46,10 @@ export interface SignedIn {
    * least-privileged base role (SUPPORT_BASE_ROLE), and the route guard
    * judges every path by that seat alone. */
   supportId?: string;
+  /** A broker's client (W15a): the household head the seat reads as.
+   * The role is the least-privileged base role; the route guard judges
+   * every path by the client route map alone (broker-client/access). */
+  clientId?: string;
 }
 
 /** A fictional chairman, not on the payroll (matches no seeded name). */
@@ -94,6 +100,12 @@ export function parseSignedIn(v: string | null,
     return supportId === "" ? null
       : { role: SUPPORT_BASE_ROLE, meId: null, supportId };
   }
+  const clientId = clientIdOf(v);
+  if (clientId !== null) {
+    // Only the broker's company has clients, and only a known client.
+    return clientSeatOffered(clientId)
+      ? { role: SUPPORT_BASE_ROLE, meId: null, clientId } : null;
+  }
   if (v === CHAIRMAN.word) {
     return { role: "gm", meId: null, readOnly: true,
       grants: ["chairman_readonly"] };
@@ -108,6 +120,7 @@ export function parseSignedIn(v: string | null,
 
 export function storedWord(s: SignedIn): string {
   if (s.supportId !== undefined) return SUPPORT_WORD + s.supportId;
+  if (s.clientId !== undefined) return CLIENT_WORD + s.clientId;
   return s.readOnly === true ? CHAIRMAN.word : s.meId ?? s.role;
 }
 

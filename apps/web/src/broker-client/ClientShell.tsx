@@ -1,0 +1,78 @@
+import { useEffect } from "react";
+import { navigate, type Route } from "../demo/route";
+import { useSignOut } from "../demo/actions";
+import { useDemo } from "../demo/state";
+import { mayOpen } from "../nav/registry";
+import { seatOf } from "../nav/seats";
+import b from "../ui/button.module.css";
+import { CLIENT_BUTTONS, CLIENT_SECTION, type ClientButtonId }
+  from "./access";
+import { ClientPage } from "./ClientPages";
+import { useSay, type WordKey } from "./words";
+import s from "./client.module.css";
+
+const LABEL: Record<ClientButtonId, WordKey> = {
+  home: "nav.home", cover: "nav.cover", claims: "nav.claims",
+  payments: "nav.payments", documents: "nav.documents",
+  messages: "nav.messages", profile: "nav.profile",
+};
+
+/** The button a client path belongs to (Home for the bare route). */
+const buttonOf = (route: Route): ClientButtonId => {
+  const first = route.rest[0];
+  return CLIENT_BUTTONS.find((x) => x.rest[0] === first)?.id ?? "home";
+};
+
+/**
+ * The client app: the only screen a client seat ever gets (App.tsx).
+ * Seven client buttons and nothing else: no staff bar, no search, no
+ * palette, no tabs. The same route guard that refuses staff their
+ * pages (nav/registry.ts `mayOpen`) judges each path; a refused one
+ * shows the refusal below, never a staff page.
+ */
+export function ClientShell(p: { route: Route }) {
+  const say = useSay();
+  const { data, state, dispatch } = useDemo();
+  const signOut = useSignOut();
+  const { route } = p;
+  const allowed = route.unknown !== true && mayOpen(seatOf(state), route);
+  const bare = route.section === "home" && route.unknown !== true;
+  useEffect(() => {
+    if (bare) navigate(CLIENT_SECTION);
+  }, [bare]);
+  const here = allowed ? buttonOf(route) : null;
+  return (
+    <div className={s["shell"]}>
+      <header className={s["bar"]}>
+        <span className={s["brand"]}>{data.companyName.en}</span>
+        <div className={s["tools"]}>
+          <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
+            aria-pressed={state.hideAmounts}
+            onClick={() => dispatch({ type: "toggle-amounts" })}>
+            Hide amounts</button>
+          <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
+            onClick={signOut}>{say("nav.signOut")}</button>
+        </div>
+      </header>
+      <nav aria-label={say("nav.label")}>
+        <ul className={s["nav"]}>
+          {CLIENT_BUTTONS.map((x) => (
+            <li key={x.id}>
+              <a className={s["link"]}
+                href={`#/${[CLIENT_SECTION, ...x.rest].join("/")}`}
+                aria-current={here === x.id ? "page" : undefined}>
+                {say(LABEL[x.id])}</a>
+            </li>))}
+        </ul>
+      </nav>
+      <main className={s["main"]} tabIndex={-1}>
+        {allowed ? <ClientPage id={buttonOf(route)} /> : (<>
+          <h1 className={s["title"]}>{say("refused.title")}</h1>
+          <p className={s["lede"]}>{say("refused.text")}</p>
+          <a className={`${b["btn"]} ${b["primary"]}`}
+            href={`#/${CLIENT_SECTION}`}>{say("refused.home")}</a>
+        </>)}
+      </main>
+    </div>
+  );
+}

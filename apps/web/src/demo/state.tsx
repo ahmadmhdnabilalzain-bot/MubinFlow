@@ -93,7 +93,8 @@ export type BaseAction =
   | { type: "role"; role: Role }
   | { type: "sign-in"; role: Role; meId: string | null;
     readOnly?: boolean; grants?: readonly GrantId[];
-    supportId?: string | null; supportNow?: number }
+    supportId?: string | null; supportNow?: number;
+    clientId?: string | null }
   | { type: "sign-out" }
   | { type: "toggle-amounts" }
   | { type: "iban"; employeeId: string; value: string }
@@ -169,14 +170,17 @@ export function reduce(s: DemoState, a: Action): DemoState {
   if (EDITS_THE_RUN.has(a.type) && s.runFlow.file !== null) return s;
   switch (a.type) {
     case "role":
-      return { ...withSupport(s, null), role: a.role, meId: null,
+      return { ...withSupport(s, null), clientId: null, role: a.role,
+        meId: null,
         seatGrants: [], readOnly: false, eidShown: null };
     case "sign-in": return { ...withSupport(s, a.supportId ?? null,
-      a.supportNow), role: a.role, meId: a.meId,
+      a.supportNow), clientId: a.clientId ?? null, role: a.role,
+      meId: a.meId,
       seatGrants: a.grants ?? [], readOnly: a.readOnly === true,
       signedIn: true, eidShown: null };
     case "sign-out":
-      return { ...withSupport(s, null), signedIn: false, readOnly: false,
+      return { ...withSupport(s, null), clientId: null, signedIn: false,
+        readOnly: false,
         eidShown: null };
     case "toggle-amounts": return { ...s, hideAmounts: !s.hideAmounts };
     case "iban":
@@ -235,7 +239,8 @@ function signedInAtLoad(s: DemoState, src: DemoSource): DemoState {
   if (who === null) return s;
   const support = who.supportId ?? null;
   return { ...withSupport(s, support, support === null ? undefined
-    : supportNowMs(d)), role: who.role, meId: who.meId,
+    : supportNowMs(d)), clientId: who.clientId ?? null, role: who.role,
+    meId: who.meId,
     seatGrants: who.grants ?? [], readOnly: who.readOnly === true,
     signedIn: true };
 }
