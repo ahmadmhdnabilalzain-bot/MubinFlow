@@ -54,7 +54,7 @@ async function sample(page: Page, title: RegExp, kind: string)
 test("the sample pack lists every paper and downloads files",
   async ({ page }) => {
     await asProducer(page, "#/broker-docread/samples");
-    await expect(page.getByRole("heading", { level: 2,
+    await expect(page.getByRole("heading", { level: 1,
       name: "Sample documents" })).toBeVisible();
     await expect(page.getByText(/Demo reader: the live product uses a/)
       .first()).toBeVisible();
@@ -158,6 +158,6 @@ test("a bank seat never sees the sample documents", async ({ page }) => {
   await page.getByRole("heading", { level: 1 }).first().waitFor();
   await page.goto("/?tenant=zarqan#/broker-docread/samples");
   await page.getByRole("heading", { level: 1 }).first().waitFor();
-  await expect(page.getByRole("heading", { level: 2,
+  await expect(page.getByRole("heading", { level: 1,
     name: "Sample documents" })).toHaveCount(0);
 });

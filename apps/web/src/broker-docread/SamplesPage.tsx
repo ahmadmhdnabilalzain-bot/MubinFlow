@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Card, SectionHeader } from "../ui/kit";
+import { Card } from "../ui/kit";
+import { PageHead } from "../ui/templates";
 import b from "../ui/button.module.css";
 import { samplePng } from "./card-image";
 import { download } from "./download";
@@ -34,7 +35,7 @@ export function SamplesPage() {
   };
   return (
     <div className={s.page}>
-      <SectionHeader level={2} title={W.packTitle} sub={W.packLede} />
+      <PageHead title={W.packTitle} lede={W.packLede} />
       <p className={s.honest}>{W.demo} {W.packWhy}</p>
       <div className={s.row}>
         <button type="button" className={`${b["btn"]} ${b["primary"]}`}
