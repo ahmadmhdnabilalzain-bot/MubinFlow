@@ -1,12 +1,15 @@
 import { useMemo } from "react";
-import { hrefOf } from "../demo/route";
 import { useDemo } from "../demo/state";
 import { Outside } from "../pay/parts";
 import { Button } from "../ui/Button";
 import { Money } from "../ui/Money";
 import { FilterList } from "../ui/templates";
 import type { ViewProps } from "../views";
-import { buildBrokerBook, type BrokerBook } from "../demo/data/adapter";
+import {
+  brokerBookIfBroker,
+  IN_FORCE,
+  type BrokerBook,
+} from "../demo/data/adapter";
 import { FLEET_ROLES } from "./areas";
 import {
   buildFleetGroups,
@@ -26,13 +29,21 @@ import { fleetOfText, W } from "./words";
 export function FleetsView(p: ViewProps) {
   const { state } = useDemo();
   const [key] = p.rest;
-  const book = useMemo(() => buildBrokerBook(), []);
-  if (!FLEET_ROLES.includes(state.role)) return <Outside />;
+  const book = useMemo(() => brokerBookIfBroker(), []);
+  if (book === null || !FLEET_ROLES.includes(state.role)) {
+    return <Outside />;
+  }
   if (key === undefined) return <FleetList book={book} />;
   return <FleetPage book={book} fleetKey={key} />;
 }
 
 const KIND_WORD = { company: W.company, family: W.family } as const;
+
+/** This module's own pages. The section's direct hash is used because
+ * the shared `broker/<name>` alias is shadowed by a section named
+ * `broker` (see docs/broker/reports/W8.md). */
+const fleetHref = (...rest: string[]): string =>
+  "#/" + ["broker-fleets", ...rest].map(encodeURIComponent).join("/");
 
 function FleetList({ book }: { book: BrokerBook }) {
   const groups = buildFleetGroups(book);
@@ -40,7 +51,7 @@ function FleetList({ book }: { book: BrokerBook }) {
     <FilterList title={W.title} lede={W.lede} rows={groups}
       rowKey={(g) => g.key}
       searchText={(g) => `${g.name} ${KIND_WORD[g.kind]}`}
-      rowHref={(g) => hrefOf("broker-fleets", g.key)}
+      rowHref={(g) => fleetHref(g.key)}
       summary={[]} empty={W.empty}
       columns={[
         { key: "name", label: W.fleet, render: (g: FleetGroup) =>
@@ -66,13 +77,13 @@ function FleetPage({ book, fleetKey }: { book: BrokerBook;
   const count = g.vehicleIds.length;
   const rows = book.vehicles.filter((v) => g.vehicleIds.includes(v.id));
   const policyOf = (vehicleId: string): string =>
-    book.policies.find((p) => p.status === "live" &&
+    book.policies.find((p) => IN_FORCE.includes(p.status) &&
       p.vehicleIds.includes(vehicleId))?.policyNo ?? W.noLivePolicy;
   return (
     <FilterList title={g.name}
       lede={`${fleetOfText(KIND_WORD[g.kind], count)} ` +
         `${multiCarWords(count)}.`}
-      back={{ label: W.allFleets, href: hrefOf("broker-fleets") }}
+      back={{ label: W.allFleets, href: fleetHref() }}
       meta={<span>{W.motorPremium} <Money value={g.motorPremiumFils} />
         {" "}· {W.discountAtRenewal} <Money value={g.discountFils} /></span>}
       actions={started === null
