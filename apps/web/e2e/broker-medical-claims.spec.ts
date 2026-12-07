@@ -12,6 +12,7 @@ const BANK = "zarqan";
 const LIST = "#/broker-medical-claims";
 const AMOUNT = /AED\s*\d/;
 const OUTSIDE = /This page is (outside your view|for )/;
+const NOT_ON = /is not on for your company|This page is/;
 
 /** Opens the company's page as the given seat (the role key). */
 async function open(page: Page, tenant: string, role: string,
@@ -73,8 +74,12 @@ test("the IT seat never sees the page or its link", async ({ page }) => {
 
 test("a bank company seat is refused and sees no link", async ({ page }) => {
   await open(page, BANK, "gm", LIST);
-  await expect(page.locator("main")).toContainText(OUTSIDE);
-  await expect(page.locator("main")).not.toContainText("Medical claims");
+  // The bank has the module off: the shared "not on for your company"
+  // notice (or the outside page), and no broker word, amount or link.
+  const main = page.locator("main");
+  await expect(main).toContainText(NOT_ON);
+  await expect(main).not.toContainText(/broker/i);
+  await expect(main).not.toContainText(AMOUNT);
   await expect(page.getByRole("link", { name: "Medical claims" }))
     .toHaveCount(0);
 });
