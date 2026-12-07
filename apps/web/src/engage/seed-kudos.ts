@@ -1,4 +1,4 @@
-import { content } from "@payroll/demo-data/workforce";
+import { content } from "../demo/data/by-workforce";
 import type { Kudo } from "./types";
 
 /**

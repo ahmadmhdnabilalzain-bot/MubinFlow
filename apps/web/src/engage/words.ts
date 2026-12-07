@@ -7,7 +7,7 @@
  */
 // NEEDS NATIVE REVIEW: the Arabic below is authored by Claude and
 // checked by the advisor method, not native reviewed.
-import { content } from "@payroll/demo-data/workforce";
+import { content } from "../demo/data/by-workforce";
 
 export const EN = {
   home: "Home",

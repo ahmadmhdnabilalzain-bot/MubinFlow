@@ -1,6 +1,6 @@
 // NEEDS NATIVE REVIEW: the Arabic group names are authored by Claude.
 import type { Group, SectionId } from "./types";
-import { Term } from "@payroll/demo-data/workforce";
+import { Term } from "../demo/data/by-workforce";
 
 const g = (section: SectionId, id: string, en: string, ar: string)
   : Group => ({ id, section, label: { en, ar } });
