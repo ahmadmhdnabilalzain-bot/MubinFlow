@@ -24,15 +24,15 @@ const c = (id: string, en: string, cat: string, minutes: number,
 export const BROKER_COURSES: readonly Course[] = [
   c("c-induction", "Company induction", "Orientation", 90, true, null,
     null),
-  c("c-aml", "Anti-money-laundering refresher", "Compliance", 75, true,
+  c("c-aml", "Anti-money-laundering refresher", "Risk and conduct", 75, true,
     12, 80),
-  c("c-data", "Client data protection", "Compliance", 45, true, 12, 80),
+  c("c-data", "Client data protection", "Risk and conduct", 45, true, 12, 80),
   c("c-fire", "Fire safety briefing", "Health and safety", 40, true, 12,
     null),
-  c("c-conduct", "Code of conduct", "Compliance", 30, true, 24, 80),
+  c("c-conduct", "Code of conduct", "Risk and conduct", 30, true, 24, 80),
   c("c-cyber", "Cyber awareness", "Technology and security", 35, true, 12,
     75),
-  c("c-sanctions", "Sanctions screening essentials", "Compliance", 60,
+  c("c-sanctions", "Sanctions screening essentials", "Risk and conduct", 60,
     true, 12, 80),
   c("c-lead", "Leading a team", "Leadership", 240, false, null, null),
   c("c-firstaid", "First aid basics", "Health and safety", 480, false, 36,
@@ -44,7 +44,7 @@ export const BROKER_COURSES: readonly Course[] = [
   c("c-claims", "Claims handling basics", "Claims", 180, false, 24, 75),
   c("c-motor", "Motor cover basics", "Products", 120, false, 24, 75),
   c("c-medical", "Medical plan benefits", "Products", 120, false, 24, 75),
-  c("c-complaints", "Complaint handling", "Compliance", 60, true, 12, 80),
+  c("c-complaints", "Complaint handling", "Risk and conduct", 60, true, 12, 80),
 ];
 
 /** The broker's paths: ordered sets of the courses above. */
@@ -53,8 +53,8 @@ export const BROKER_PATHS: readonly Path[] = [
     about: both("What every new colleague takes in the first weeks."),
     courseIds: ["c-induction", "c-conduct", "c-data", "c-cyber",
       "c-fire"] },
-  { id: "p-compliance", title: both("Compliance essentials"),
-    about: both("The yearly compliance courses, in the order to take " +
+  { id: "p-compliance", title: both("Risk and conduct essentials"),
+    about: both("The yearly risk and conduct courses, in the order to take " +
       "them."),
     courseIds: ["c-data", "c-aml", "c-complaints", "c-conduct"] },
   { id: "p-products", title: both("Products and claims"),

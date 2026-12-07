@@ -3,6 +3,7 @@ import { AR_CORE, EN_CORE } from "./words-core";
 import { AR_KB, EN_KB } from "./words-kb";
 import { AR_REP, EN_REP } from "./words-reports";
 import { AR_TICKETS, EN_TICKETS } from "./words-tickets";
+import { clientWords } from "../tenant/clientword";
 
 /**
  * Every word on the service desk screens, English and Arabic, in one
@@ -27,7 +28,7 @@ function fill(text: string, v: Vars): string {
 }
 
 export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
-  fill((lang === "ar" ? AR : EN)[k] ?? k, v);
+  lang === "ar" ? fill(AR[k] ?? k, v) : fill(clientWords(EN[k] ?? k), v);
 
 /** The module's words in the page's language. */
 export function useWords(): Say {

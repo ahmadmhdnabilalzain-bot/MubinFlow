@@ -23,7 +23,7 @@ const NAMES = {
     regulated: ["Compliance", "Credit and risk", "Operations", "Finance",
       "Corporate banking"] },
   broker: { service: "Motor sales", credit: "Claims",
-    regulated: ["Compliance", "Claims", "Operations", "Finance",
+    regulated: ["Risk and client checks", "Claims", "Operations", "Finance",
       "Medical accounts"] },
 };
 

@@ -40,7 +40,7 @@ export function ClaimFollow(p: { row: DeskRow; d: Desk }) {
     toast.show(say("toast.called"));
   };
   return (
-    <section className={s.block}>
+    <section className={s.block} id="desk-form-follow">
       <p className={s.demo}>{say("demo")}</p>
       <h2>{say("follow.title")}</h2>
       <p>{say("claim.next.wait", { due: whenMs(timer.dueAt, lang) })}</p>

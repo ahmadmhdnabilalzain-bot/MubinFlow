@@ -80,7 +80,8 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
         <dl className={s.facts}>
           <div><dt>{k.client.name}</dt><dd>{k.policyNo}</dd></div>
           <div><dt>{k.insurerName}</dt><dd>{vehicleLabel(k)}</dd></div>
-          <div><dt>{say("tl.age")}</dt><dd>{say("tl.ageYears", {
+          <div><dt>{say("tl.age")}</dt><dd>{say(k.ageYears === 1
+            ? "tl.ageYears.one" : "tl.ageYears", {
             n: k.ageYears, year: k.vehicle?.year ?? "-" })}</dd></div>
         </dl>
       </Card>

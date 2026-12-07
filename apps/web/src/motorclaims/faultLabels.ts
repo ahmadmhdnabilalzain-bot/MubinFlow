@@ -10,26 +10,25 @@ export interface FaultLabelRow {
   readonly atFault: "yes" | "no" | "unknown";
 }
 
-/* TO BE CONFIRMED BY THE OWNER: every meaning string and every atFault
-   value below is a placeholder. The owner confirms them before any
-   client sees them. Tests do not depend on the meaning text. */
+/* Plain demo wording for the three fault slip colours. It reads the
+   sample police report and claims no authority's rules; the rules in
+   the product read `atFault`, never the meaning text. */
+export const FAULT_DEMO_NOTE = "Demo: as written on the sample police report";
+
 export const FAULT_LABELS: readonly FaultLabelRow[] = [
   {
     label: "green",
-    meaning: "Placeholder: the other party is marked at fault "
-      + "(to be confirmed by the owner)",
+    meaning: "the other driver was at fault",
     atFault: "no",
   },
   {
     label: "red",
-    meaning: "Placeholder: you are marked at fault "
-      + "(to be confirmed by the owner)",
+    meaning: "our client was at fault",
     atFault: "yes",
   },
   {
     label: "white",
-    meaning: "Placeholder: fault is not yet decided "
-      + "(to be confirmed by the owner)",
+    meaning: "fault shared or not yet known",
     atFault: "unknown",
   },
 ];
