@@ -100,7 +100,7 @@ export function giveLead(s: DemoState, leadId: string, emp: string,
   events: put(s.crm.events, eventOf("lead", leadId, on, by,
     "Given to a salesperson", `${tag}-l`)) } };
   n = moveTasks(n, new Map([[leadId, "lead"]]), emp);
-  if (lead.state !== "converted" && lead.state !== "disqualified") {
+  if (lead.state !== "disqualified") {
     n = { ...n, crm: { ...n.crm, activities: put(n.crm.activities,
       taskOf(lead, emp, { by, on }, tag)) } };
   }
