@@ -145,6 +145,7 @@ describe("boundaries", () => {
       "src/ux/people/explain.ts",
       "src/ux/people/model.ts",
       "src/ux/people/state.ts",
+      "src/broker-clients/source.ts",
       "src/commissions/source.ts",
       "src/regulated-roles/source.ts",
       "src/reports/builder/clock.ts",
