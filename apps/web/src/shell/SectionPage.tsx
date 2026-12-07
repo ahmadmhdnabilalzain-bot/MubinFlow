@@ -11,8 +11,8 @@ import { AreaRows, SectionList } from "./SectionList";
 import s from "./SectionPage.module.css";
 import l from "./SectionList.module.css";
 
-const IDS: readonly SectionId[] = ["people", "time", "pay", "reports",
-  "setup", "requests", "me"];
+const IDS: readonly SectionId[] = ["broker", "people", "time", "pay",
+  "reports", "setup", "requests", "me"];
 
 /**
  * `#/s/<section>`: a section's areas as a page, the first screen of a

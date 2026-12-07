@@ -3,6 +3,7 @@ import { Explainable } from "../components/explain";
 import { useDemo } from "../demo/state";
 import { useLocale } from "../i18n/LocaleProvider";
 import { roleAllows } from "../nav/registry";
+import { Outside } from "../shell/Outside";
 import { seatOf } from "../nav/seats";
 import { Segmented } from "../ui/Button";
 import { StatTile, StatusChip } from "../ui/kit";
@@ -50,7 +51,7 @@ export function BrokerInsightsView(_p: ViewProps) {
   const ins = useMemo(() => buildInsights(book), [book]);
   const area = AREAS[0];
   if (area === undefined || !roleAllows(area, seatOf(state))) {
-    return <p className={s.quiet}>{say("bi.outside")}</p>;
+    return <Outside />;
   }
   const c = makeCtx(say, lang, book, ins);
   const { book: bk, retention, cash } = ins;

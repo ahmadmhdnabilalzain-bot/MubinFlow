@@ -11,6 +11,7 @@ import { Explainable } from "../components/explain";
 import { Money } from "../ui/Money";
 import { useToast } from "../ui/Toast";
 import { Avatar, Card, SectionHeader, StatusChip } from "../ui/kit";
+import { enabled } from "../tenant/modules";
 import { changeExplain } from "./explain";
 import { beforeOf, revisionFacts, sampleHistory } from "./facts";
 import { peopleWithHistory, type StoredRevision } from "./model";
@@ -238,7 +239,8 @@ export function ImportPage(p: { o: Hist }) {
       <Files o={o} />
       <p className={`${s.actions} ${s.gap}`}>
         <a href="#/pay-run/more/prior">{o.say("imp.prior")}</a>
-        <a href="#/payhist/banks">{o.say("bank.title")}</a>
+        {enabled("payhist-banks") &&
+          <a href="#/payhist/banks">{o.say("bank.title")}</a>}
       </p>
     </div>
   );

@@ -20,6 +20,7 @@ import type { DemoCompany, DemoEmployee, DemoPayslip } from "./types";
 import { placeText } from "./wp3";
 import { auditEvents, payrollHistory, reportDate, reportMonth } from "./wp7";
 import { hqWord, salaryFile } from "./workforce";
+import { officeWords } from "./office-words";
 
 /**
  * WPE payroll extras (wave 3, WP16). FICTIONAL. Every amount comes
@@ -266,7 +267,7 @@ export function analysisDatasets(c: DemoCompany): AnalysisDataset[] {
   const headcount: AnalysisDataset = { id: "headcount",
     label: "Headcount, October", source: "People on the October pay run",
     dims: [{ id: "department", label: "Department" },
-      { id: "branch", label: "Branch" },
+      { id: "branch", label: officeWords().Office },
       { id: "nationality", label: "UAE national or not" },
       { id: "grade", label: "Grade" }],
     measures: [{ id: "people", label: "People", kind: "count" }],
@@ -807,8 +808,8 @@ export function customFields(): CustomField[] {
       { en: "Shown masked on screen.",
         ar: "يظهر مخفيًا جزئيًا على الشاشة." }),
     f("cf-language", "Languages spoken", "Several choices",
-      ["Profile", "Branch staffing"], false,
-      { en: "Helps plan branch cover.",
+      ["Profile", `${officeWords().Office} staffing`], false,
+      { en: `Helps plan ${officeWords().office} cover.`,
         ar: "يساعد في تخطيط تغطية الفروع." }),
     f("cf-parking", "Parking bay", "Text", ["Profile"], false,
       { en: `${hqWord()} only.`, ar: "المقر الرئيسي فقط." }),

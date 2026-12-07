@@ -16,6 +16,7 @@ import { DEMO_CLIENT_ID, brokerBook, isBrokerCompany }
   from "../broker-client/viewer";
 import { sayIn } from "../broker-client/words";
 import { ROLE_KEY, ROLES } from "./RoleMenu";
+import { roleKeyFor } from "../nav/broker-places";
 import { SmsCodeStep } from "./SmsCodeStep";
 import { useSignInGate } from "./sign-in-gate";
 import type { GateOutcome, SignInMethod } from "./sign-in-policy";
@@ -69,7 +70,7 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
     if (e === null || locked(id)) return null;
     return face({ id: e.id, name: e.name[lang], nameEn: e.name.en,
       job: e.role[lang], grade: t("shell.grade", { grade: String(e.grade) }),
-      role: word ?? t(ROLE_KEY[role]) }, who, i);
+      role: word ?? t(roleKeyFor(role, ROLE_KEY[role])) }, who, i);
   };
   const face = (f: { id: string; name: string; nameEn: string;
     job: string; grade: string | null; role: string }, who: SignedIn,

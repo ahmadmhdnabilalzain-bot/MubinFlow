@@ -53,12 +53,30 @@ and `broker/premiums` is not an alias of it).
 `#/broker/insights` (gm, manager), `#/broker/compliance/<tab>` (gm,
 manager), `#/broker/fleets` and `#/broker/fleets/<key>`,
 `#/broker/group-medical` and `#/broker/group-medical/<company>[/tab]`,
-`#/broker/docs/scan`, `#/broker/docs/onboarding[/<client>]`,
+`#/broker/docs/scan`, claims desk `#/broker-claimdesk/{board,inbox,claim/<id>,settings}`, `#/broker/docs/onboarding[/<client>]`,
 `#/broker/motorclaims/intake[/<policy>]`, `#/broker/quotes/new`
 (`?client=<id>` or `?renew=<policy>`), `#/broker/commissions/{overview,
 splits,vat}`, `#/broker/comms/templates`, `#/crm/issue` (bind and issue),
 the staff page `#/broker-access/clients`, and the client portal
 `#/client`, `#/client/cover`, `/claims`, `/payments`, `/documents`.
+
+## Real section of each module (both spellings open the page)
+
+| Module | Real route | Alias |
+|---|---|---|
+| broker-clients, broker-compliance (shell pages) | `#/broker/clients`, `#/broker/compliance/<tab>` | none (these are the `broker` section) |
+| broker-quotes | `#/broker-quotes` | `#/broker/quotes` |
+| broker-motorclaims | `#/broker-motorclaims/claims` | `#/broker/motorclaims/claims` |
+| broker-medical-claims | `#/broker-medical-claims` | `#/broker/medical-claims` |
+| broker-claimdesk (claims desk) | `#/broker-claimdesk/board`, `/inbox`, `/claim/<id>`, `/settings` | `#/broker/claimdesk/...` |
+| broker-commission | `#/broker-commissions/...` | `#/broker/commissions/...` |
+| broker-premiums | `#/bkprem/...` | none (section `bkprem`) |
+| broker-insights | `#/broker-insights` | `#/broker/insights` |
+| broker-group-medical | `#/broker-group-medical` | `#/broker/group-medical` |
+| broker-fleets | `#/broker-fleets` (not `#/broker-fleet`) | `#/broker/fleets` |
+| broker-docs | `#/broker-docs/...` | `#/broker/docs/...` |
+| broker-comms | `#/broker-comms/...` | `#/broker/comms/...` |
+| CRM pipeline | `#/crm/pipeline`, `#/crm/renewals`, `#/crm/opportunities/<id>` | none |
 
 ## How a link is made (one rule)
 

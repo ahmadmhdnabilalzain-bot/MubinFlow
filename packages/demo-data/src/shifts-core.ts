@@ -16,6 +16,7 @@ import {
   type TimeParams,
 } from "@payroll/engine";
 import { weekday } from "./calendar";
+import { content } from "./workforce";
 
 export type RoleKey = "manager" | "service" | "teller" | "payments" |
   "ops" | "ops-lead" | "office";
@@ -35,7 +36,8 @@ export interface ShiftDef {
 
 const mk = (id: string, label: string, kind: ShiftKind,
   parts: [number, number][], breakMinutes: number): ShiftDef => ({
-  id, label, kind, parts: parts.map(([start, end]) => ({ start, end })),
+  id, get label() { return content(`db7.shift.${id}`, label); },
+  kind, parts: parts.map(([start, end]) => ({ start, end })),
   slot: { start: parts[0]![0], end: parts[parts.length - 1]![1],
     breakMinutes } });
 
@@ -122,14 +124,20 @@ export const PATTERNS: readonly PatternDef[] = [
   { id: "P-FIXED", name: "Fixed day", kind: "fixed",
     weeks: [five(D)],
     note: "Monday to Friday, 08:00 to 17:00. Saturday and Sunday off." },
-  { id: "P-ROT3", name: "Branch rotation, 3 weeks", kind: "rotating",
+  { id: "P-ROT3", kind: "rotating",
+    get name() { return content("db7.pattern.P-ROT3",
+      "Branch rotation, 3 weeks"); },
     weeks: [five("S-EARLY"), five(D), five("S-LATE")],
     note: "Early, then day, then late, a week each. Two people on " +
       "different weeks cover each other." },
-  { id: "P-PAYLATE", name: "Payments cut-off, 2 weeks", kind: "rotating",
+  { id: "P-PAYLATE", kind: "rotating",
+    get name() { return content("db7.pattern.P-PAYLATE",
+      "Payments cut-off, 2 weeks"); },
     weeks: [wk(D, D, D, "S-LATE", D), five(D)],
-    note: "Thursday late every other week for the payments cut-off." },
-  { id: "P-SPLIT", name: "Split counter", kind: "split",
+    get note() { return content("db7.pattern.P-PAYLATE.note",
+      "Thursday late every other week for the payments cut-off."); } },
+  { id: "P-SPLIT", kind: "split",
+    get name() { return content("db7.pattern.P-SPLIT", "Split counter"); },
     weeks: [five("S-SPLIT")],
     note: "08:00 to 12:00 and 16:00 to 20:00, unpaid gap between." },
   { id: "P-NIGHT", name: "Night window, 2 weeks", kind: "night",

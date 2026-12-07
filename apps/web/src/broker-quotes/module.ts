@@ -8,7 +8,6 @@ import {
 declare module "../demo/state" {
   interface DemoState extends BrokerQuotesSlice {}
   interface ActionMap { "broker-quotes": BqAction }
-  interface SectionMap { "broker-quotes": true }
 }
 
 const TYPES = { "bq-put": true, "bq-undo": true, "bq-template-add": true,
@@ -19,13 +18,13 @@ const TYPES = { "bq-put": true, "bq-undo": true, "bq-template-add": true,
  * (`sectors`); hidden for the bank, insurer and small company. It
  * quotes a client's risk to a sample insurer panel and records the
  * client's choice. It binds, issues and pays nothing: a quotation is an
- * offer. Reached at `#/broker/quotes`.
+ * offer. Reached at `#/broker/quotes`, a page of the
+ * broker shell (`pages.tsx`).
  */
 export default defineModule({
   id: "broker-quotes",
   title: "Quotations",
   sectors: ["broker"],
-  sections: ["broker-quotes"],
   slices: () => [
     slice<BqAction>({ id: "broker-quotes",
       initial: { brokerQuotes: BQ_INITIAL }, types: TYPES,

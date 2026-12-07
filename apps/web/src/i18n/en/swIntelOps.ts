@@ -405,6 +405,7 @@ export const swIntelOps = {
     "your company follows. Nothing here is built in as official.",
   setSectorBank: "Bank",
   setSectorInsurer: "Insurer",
+  setSectorBroker: "Insurance broker",
   setSectorSme: "Field business (hospitality, logistics, " +
     "construction, retail)",
   setProfile: "Company profile",

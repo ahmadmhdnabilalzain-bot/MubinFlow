@@ -24,6 +24,7 @@ import {
   type ShiftWarning,
 } from "./shifts-rules";
 import type { DemoEmployee } from "./types";
+import { officeWords } from "./office-words";
 
 export interface CoverageRule {
   id: string;
@@ -246,9 +247,10 @@ function suggestOne(c: Ctx, g: Gap, p: Person, shiftId: string,
     return "that shift does not cover the missing hours";
   }
   const why: string[] = [];
+  const { office } = officeWords();
   why.push(mode === "loan" ? `Works at ${p.branchId === "hq" ?
-    "head office" : "another branch"} today: a loan for the day`
-    : mode === "same-branch" ? "Same branch, free to change shift"
+    "head office" : `another ${office}`} today: a loan for the day`
+    : mode === "same-branch" ? `Same ${office}, free to change shift`
       : mode === "rest-day" ? "Not rostered that day: rest-day work"
         : "Stays two hours longer: overtime");
   if (cur.kind === "shift" && cur.shiftId !== null &&

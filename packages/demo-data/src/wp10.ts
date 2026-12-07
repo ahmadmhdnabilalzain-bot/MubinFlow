@@ -15,6 +15,7 @@ import {
   shortDateOf,
   shortDateText,
 } from "./wp3";
+import { officeWords } from "./office-words";
 
 /**
  * WP10: home and the employee bar. FICTIONAL tasks, notifications and
@@ -555,7 +556,8 @@ function noticesOf(c: DemoCompany): HomeNotice[] {
       "UAE National Day holiday", "The dates follow the official " +
       "announcement. Expected dates: 2 and 3 Dec 2026."),
     n("notice-007", hr, "2026-10-20", move.effectiveOn.iso, false,
-      "people", `${move.personName} moves branch`, `${move.summary}, ` +
+      "people", `${move.personName} moves ${officeWords().office}`,
+      `${move.summary}, ` +
       `from ${move.effectiveOn.display}.`,
     [move.from.location, move.to.location]),
     n("notice-008", hr, "2026-09-28", "2026-10-12", false, "pay",

@@ -10,7 +10,7 @@ import { DocumentsTab } from "./DocumentsTab";
 import { MODULE_ID, PAGE_ROLES } from "./model";
 import { SignInTab } from "./SignInTab";
 import s from "./compliance.module.css";
-import { TABS, useWords, type WordKey } from "./words";
+import { TABS, useWords } from "./words";
 
 /**
  * `#/broker/compliance/<tab>`: the broker's audit and consent page.
@@ -35,7 +35,7 @@ export function ComplianceView(p: ViewProps) {
           <a key={x.id} href={hrefOf("broker", "compliance", x.id)}
             className={s.tab}
             aria-current={x.id === tab ? "page" : undefined}>
-            {say(`${x.id}.title` as WordKey)}</a>
+            {say(x.title)}</a>
         ))}
       </nav>
       {tab === "activity" && <ActivityTab />}

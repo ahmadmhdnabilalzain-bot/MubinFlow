@@ -7,8 +7,8 @@ import type { DemoState, Role, Section } from "../demo/state";
  * opens a panel of groups; each group lists areas. Every area names
  * its route, its screen template and, when it has one, a live count.
  */
-export type SectionId = "home" | "people" | "time" | "pay" | "reports" |
-  "setup" | "requests" | "me";
+export type SectionId = "home" | "broker" | "people" | "time" | "pay" |
+  "reports" | "setup" | "requests" | "me";
 
 /** The screen templates (map section 4); "custom" is a bespoke view. */
 export type Archetype = "LF" | "RT" | "FA" | "CA" | "RP" | "ST" | "SF" |

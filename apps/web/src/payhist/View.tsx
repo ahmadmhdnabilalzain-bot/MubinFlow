@@ -1,3 +1,5 @@
+import { enabled, moduleTitle } from "../tenant/modules";
+import { NotOn } from "../tenant/NotOn";
 import { Card } from "../ui/kit";
 import { PageHead } from "../ui/templates";
 import type { ViewProps } from "../kernel/ui";
@@ -26,6 +28,9 @@ export function PayHistView(p: ViewProps) {
     return <PersonPage o={o} id={c} />;
   }
   if (a === "banks") {
+    if (!enabled("payhist-banks")) {
+      return <NotOn title={moduleTitle("payhist-banks")} />;
+    }
     return c === undefined || c === "" ? <BanksPage o={o} />
       : <BankRecordPage o={o} id={c} />;
   }
