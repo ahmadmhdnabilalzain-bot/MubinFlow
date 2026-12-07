@@ -36,7 +36,7 @@ export const AREAS: readonly Area[] = [
       "its statement paid.",
     keywords: "expected commission policy premium rate insurer" },
   { id: "broker-commission.vat", section: "reports", group: "pay",
-    label: label("Brokerage income and VAT"), status: "live",
+    label: label("Brokerage and VAT"), status: "live",
     archetype: "RP", roles: GM, route: at("vat"),
     blurb: "Commission and fees earned this month, the 5% VAT on them " +
       "and the broker's invoices to insurers.",

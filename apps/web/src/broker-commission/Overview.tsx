@@ -3,7 +3,7 @@ import { ReportPage, type Cell } from "../ui/templates";
 import { differenceWhy } from "./explain";
 import { totalsOf } from "./model";
 import { useChecks } from "./use";
-import { DEMO_LINE, href, MONTH_TEXT } from "./words";
+import { DEMO_LINE, href, MONTH_TEXT, W } from "./words";
 
 /**
  * Expected against received, per insurer, for the month: what each
@@ -21,16 +21,16 @@ export function Overview() {
   const total: Cell[] = ["All insurers", { fils: t.expected },
     { fils: t.received }, { fils: t.difference, signed: true }, t.open];
   return (
-    <ReportPage title="Commission from insurers" period={MONTH_TEXT}
-      figure={{ label: "Commission received this month",
+    <ReportPage title={W.overviewTitle} period={MONTH_TEXT}
+      figure={{ label: W.receivedThisMonth,
         value: <Money value={t.received} size="lg" tween={false} /> }}
       meta={<span>{`Statements signed off: ${signed} of ` +
         `${checks.length}. Lines still to resolve: ${t.open}.`}</span>}
-      columns={[{ label: "Insurer" },
-        { label: "Expected", end: true, money: true },
-        { label: "Received", end: true, money: true },
-        { label: "Difference", end: true, money: true },
-        { label: "Open lines", end: true }]}
+      columns={[{ label: W.insurer },
+        { label: W.expected, end: true, money: true },
+        { label: W.received, end: true, money: true },
+        { label: W.difference, end: true, money: true },
+        { label: W.openLines, end: true }]}
       rows={rows} total={total}
       explain={(r, c) => c !== 3 ? undefined
         : r < checks.length ? differenceWhy(checks[r]!) : undefined}

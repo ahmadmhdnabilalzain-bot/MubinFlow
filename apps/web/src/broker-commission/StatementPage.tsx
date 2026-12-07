@@ -14,7 +14,7 @@ import {
 } from "./model";
 import { statusOf } from "./Statements";
 import { useChecks, useSteps } from "./use";
-import { DEMO_LINE, HOME_CRUMB, href, MONTH_TEXT } from "./words";
+import { DEMO_LINE, HOME_CRUMB, href, MONTH_TEXT, W } from "./words";
 
 const STEPS: readonly ResolutionKind[] = ["chase", "dispute", "accept",
   "hold"];
@@ -29,9 +29,9 @@ function Exception(p: { c: StatementCheck; e: BrokerException }) {
       <h3>{e.title}</h3>
       <p>{EXCEPTION_WORD[e.kind]}. {e.why}</p>
       <div className={s.figures}>
-        <span>Expected <Money value={e.expected} size="sm" /></span>
-        <span>On the statement <Money value={e.received} size="sm" /></span>
-        <span>Difference <Money value={e.difference} size="sm" signed />
+        <span>{W.expected} <Money value={e.expected} size="sm" /></span>
+        <span>{W.onStatement} <Money value={e.received} size="sm" /></span>
+        <span>{W.difference} <Money value={e.difference} size="sm" signed />
         </span>
       </div>
       <p className={s.draft}>{`Draft to the insurer (Demo, not sent): ` +
@@ -41,7 +41,7 @@ function Exception(p: { c: StatementCheck; e: BrokerException }) {
           <StatusPill tone="done">{RESOLUTION_WORD[done.kind]}</StatusPill>
           {st.can && !locked && (
             <button type="button" className={`${b.btn} ${b.quiet}`}
-              onClick={() => st.unresolve(c, e)}>Undo</button>)}
+              onClick={() => st.unresolve(c, e)}>{W.undo}</button>)}
         </div>
       ) : st.can && !locked ? (
         <div className={s.actions}>
@@ -61,12 +61,12 @@ function LineRow(p: { l: CheckLine }) {
   return (
     <li className={s.item}>
       <h3>{l.policyNo}</h3>
-      <p>{LINE_WORD[l.kind]}. {l.status === "matched" ? "Matched"
+      <p>{LINE_WORD[l.kind]}. {l.status === "matched" ? W.matched
         : EXCEPTION_WORD[l.status]}.</p>
       <div className={s.figures}>
-        <span>Expected {l.expected === null ? "none"
+        <span>{W.expected} {l.expected === null ? "none"
           : <Money value={l.expected} size="sm" />}</span>
-        <span>Received {l.received === null ? "not on the statement"
+        <span>{W.received} {l.received === null ? W.notOnStatement
           : <Money value={l.received} size="sm" />}</span>
         {l.rateExpected !== null && l.rateReceived !== null &&
           l.rateExpected !== l.rateReceived && (
@@ -93,39 +93,39 @@ export function StatementPage(p: { id: string }) {
   return (
     <RecordTabs title={c.insurer.name}
       lede={`${MONTH_TEXT} commission statement. ${DEMO_LINE}`}
-      crumbs={[HOME_CRUMB, { label: "Insurer statements",
+      crumbs={[HOME_CRUMB, { label: W.statementsTitle,
         href: href("statements") }]}
       status={status} next={next}
       stats={[
-        { label: "Expected", value: <Money value={c.expected} size="md" /> },
-        { label: "Received", value: <Money value={c.received}
+        { label: W.expected, value: <Money value={c.expected} size="md" /> },
+        { label: W.received, value: <Money value={c.received}
           size="md" /> },
-        { label: "Difference", value: <Explainable
+        { label: W.difference, value: <Explainable
           explanation={differenceWhy(c)}><Money value={c.difference}
             size="md" signed /></Explainable> }]}
       actions={st.canSign ? signedBy !== undefined ? (
         <button type="button" className={`${b.btn} ${b.secondary}`}
-          onClick={() => st.unsign(c)}>Take back the sign-off</button>
+          onClick={() => st.unsign(c)}>{W.takeBack}</button>
       ) : (
         <button type="button" className={`${b.btn} ${b.primary}`}
           disabled={!c.signable} onClick={() => st.sign(c)}>
-          Sign off</button>) : undefined}
+          {W.signOff}</button>) : undefined}
       tabs={[
-        { id: "resolve", label: "To resolve", count: c.exceptions.length,
+        { id: "resolve", label: W.toResolve, count: c.exceptions.length,
           render: () => c.exceptions.length === 0
-            ? <p>Every line matches what we expected.</p>
+            ? <p>{W.allMatch}</p>
             : <ul className={s.list}>{c.exceptions.map((e) =>
               <Exception key={e.id} c={c} e={e} />)}</ul> },
-        { id: "lines", label: "All lines", count: c.lines.length,
+        { id: "lines", label: W.allLines, count: c.lines.length,
           render: () => <ul className={s.list}>{c.lines.map((l) =>
             <LineRow key={l.key} l={l} />)}</ul> },
-        { id: "about", label: "About", render: () => (
+        { id: "about", label: W.about, render: () => (
           <KeyValues items={[
-            { label: "Insurer", value: c.insurer.name },
-            { label: "Statement", value: c.statement.id },
-            { label: "Received on", value: formatDate(
+            { label: W.insurer, value: c.insurer.name },
+            { label: W.statement, value: c.statement.id },
+            { label: W.receivedOn, value: formatDate(
               c.statement.receivedOn, lang) },
-            { label: "Matched lines", value: String(c.result.counts
+            { label: W.matchedLines, value: String(c.result.counts
               .matched) }]} />) }]} />
   );
 }

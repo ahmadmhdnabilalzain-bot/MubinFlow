@@ -6,7 +6,7 @@ import { vatWhy } from "./explain";
 import { brokerageInvoices, incomeSummary, monthJournal, payeeStatements }
   from "./model";
 import { useChecks } from "./use";
-import { DEMO_LINE, MONTH_TEXT } from "./words";
+import { DEMO_LINE, MONTH_TEXT, W } from "./words";
 
 /**
  * `#/broker-commissions/vat`: brokerage income of the month, the 5% VAT
@@ -21,13 +21,13 @@ export function Vat() {
   const rows: Cell[][] = invoices.map((i) => [i.no, i.insurer.name,
     { fils: i.net }, { fils: i.vat }, { fils: i.total }]);
   return (
-    <ReportPage title="Brokerage income and VAT" period={MONTH_TEXT}
-      figure={{ label: "VAT on brokerage income",
+    <ReportPage title={W.vatTitle} period={MONTH_TEXT}
+      figure={{ label: W.vatOn,
         value: <Money value={inc.vat} size="lg" tween={false} /> }}
-      columns={[{ label: "Invoice" }, { label: "Insurer" },
-        { label: "Commission", end: true, money: true },
+      columns={[{ label: W.invoice }, { label: W.insurer },
+        { label: W.commission, end: true, money: true },
         { label: "VAT at 5%", end: true, money: true },
-        { label: "Invoice total", end: true, money: true }]}
+        { label: W.invoiceTotal, end: true, money: true }]}
       rows={rows}
       total={["All invoices", "", { fils: inc.commissionNet },
         { fils: inc.commissionVat }, { fils: inc.commissionNet +
@@ -37,17 +37,17 @@ export function Vat() {
       chart={(
         <div>
           <KeyValues items={[
-            { label: "Commission earned, net of VAT", value: <Money
+            { label: W.commissionNet, value: <Money
               value={inc.commissionNet} size="sm" /> },
-            { label: "Broker fees charged to clients, net of VAT",
+            { label: W.feeNet,
               value: <Money value={inc.feeNet} size="sm" /> },
-            { label: "Brokerage income, net", value: <Money value={inc.net}
+            { label: W.incomeNet, value: <Money value={inc.net}
               size="sm" /> },
-            { label: "VAT at 5% on that income", value: <Money
+            { label: W.vatAt5, value: <Money
               value={inc.vat} size="sm" /> },
-            { label: "Income with VAT", value: <Money value={inc.total}
+            { label: W.incomeWithVat, value: <Money value={inc.total}
               size="sm" /> }]} />
-          <h3>Journal for the month</h3>
+          <h3>{W.journalHead}</h3>
           <ul className={s.list}>
             {journal.map((l, i) => (
               <li key={`${l.entry}:${l.account}:${String(i)}`}
@@ -55,14 +55,14 @@ export function Vat() {
                 <span>{`${l.entry}: ${l.account} ${accountName(
                   l.account)}`}</span>
                 <span className={s.figures}>
-                  {l.debit > 0n ? <span>Debit <Money value={l.debit}
+                  {l.debit > 0n ? <span>{W.debit} <Money value={l.debit}
                     size="sm" /></span> : null}
-                  {l.credit > 0n ? <span>Credit <Money value={l.credit}
+                  {l.credit > 0n ? <span>{W.credit} <Money value={l.credit}
                     size="sm" /></span> : null}
                 </span>
               </li>))}
           </ul>
-          <h3>The broker's chart of accounts</h3>
+          <h3>{W.chartHead}</h3>
           <ul className={s.list}>
             {BROKER_ACCOUNTS.map((a) => (
               <li key={a.code} className={s.item}>

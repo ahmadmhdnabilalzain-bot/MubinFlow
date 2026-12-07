@@ -8,7 +8,7 @@ import {
   type Payee, type ShareLine,
 } from "./model";
 import { useChecks } from "./use";
-import { DEMO_LINE, HOME_CRUMB, href, MONTH_TEXT } from "./words";
+import { DEMO_LINE, HOME_CRUMB, href, MONTH_TEXT, W } from "./words";
 
 /**
  * `#/broker-commissions/splits`: producer commission for the month.
@@ -23,11 +23,11 @@ export function Splits() {
     p.lines.length, { fils: p.total }]);
   const total = inBookReceived(checks);
   return (
-    <ReportPage title="Producer commission" period={MONTH_TEXT}
-      figure={{ label: "Commission paid on the broker's policies",
+    <ReportPage title={W.splitsTitle} period={MONTH_TEXT}
+      figure={{ label: W.paidOnBook,
         value: <Money value={total} size="lg" tween={false} /> }}
-      columns={[{ label: "Payee" }, { label: "Lines", end: true },
-        { label: "Share", end: true, money: true }]}
+      columns={[{ label: W.payee }, { label: W.lines, end: true },
+        { label: W.share, end: true, money: true }]}
       rows={rows} total={["All payees", payees.reduce((n, p) =>
         n + p.lines.length, 0), { fils: total }]}
       explain={(r, c) => c === 2 && r < payees.length
@@ -49,7 +49,7 @@ export function PayeePage(p: { payee: string }) {
   return (
     <FilterList title={`${word}: commission statement`}
       lede={`${MONTH_TEXT}. The shares of each line an insurer paid.`}
-      crumbs={[HOME_CRUMB, { label: "Producer commission",
+      crumbs={[HOME_CRUMB, { label: W.splitsTitle,
         href: href("splits") }]}
       meta={<Explainable explanation={payeeWhy(mine, word)}>
         <Money value={mine.total} size="md" /></Explainable>}
@@ -58,14 +58,14 @@ export function PayeePage(p: { payee: string }) {
       rowHref={(l) => href("statements", `stm-${l.insurerId.slice(4)}` +
         "-2026-10")}
       columns={[
-        { key: "p", label: "Policy", render: (l: ShareLine) =>
+        { key: "p", label: W.policy, render: (l: ShareLine) =>
           l.policyNo },
-        { key: "k", label: "Line", render: (l) => LINE_WORD[l.kind] },
-        { key: "c", label: "Commission paid", end: true, render: (l) =>
+        { key: "k", label: W.line, render: (l) => LINE_WORD[l.kind] },
+        { key: "c", label: W.commissionPaid, end: true, render: (l) =>
           <Money value={l.commission} size="sm" signed /> },
-        { key: "b", label: "Share", end: true, render: (l) =>
+        { key: "b", label: W.share, end: true, render: (l) =>
           `${rateText(BigInt(l.bps))}` },
-        { key: "s", label: "Amount", end: true, render: (l) =>
+        { key: "s", label: W.amount, end: true, render: (l) =>
           <Money value={l.share} size="sm" signed /> }]}
       empty="No commission this month." />
   );

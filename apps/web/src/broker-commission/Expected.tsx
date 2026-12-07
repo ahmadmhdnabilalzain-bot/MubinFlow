@@ -7,10 +7,10 @@ import { expectedWhy } from "./explain";
 import { EXCEPTION_WORD, expectedRows, LINE_WORD, rateText,
   type ExpectedRow } from "./model";
 import { useChecks } from "./use";
-import { HOME_CRUMB, href } from "./words";
+import { HOME_CRUMB, href, W } from "./words";
 
 const WORD = (s: ExpectedRow["status"]): string => s === "matched"
-  ? "Matched" : s === "other_month" ? "Another month"
+  ? W.matched : s === "other_month" ? "Another month"
     : EXCEPTION_WORD[s];
 const TONE = (s: ExpectedRow["status"]): StatusTone => s === "matched"
   ? "ok" : s === "other_month" ? "neutral" : "warn";
@@ -20,7 +20,7 @@ export function Expected() {
   const { book, checks } = useChecks();
   const rows = expectedRows(book, checks);
   return (
-    <FilterList title="Expected commission"
+    <FilterList title={W.expectedTitle}
       lede={"What each insurer owes the broker on every policy: the net " +
         "premium times the insurer's rate for that line, and what the " +
         "October statement paid."}
@@ -28,24 +28,24 @@ export function Expected() {
       searchText={(r) => `${r.x.policyNo} ${r.insurerName}`}
       rowHref={(r) => href("expected", r.x.id)}
       segments={[
-        { id: "all", label: "All", match: () => true },
-        { id: "oct", label: "October", match: (r) =>
+        { id: "all", label: W.all, match: () => true },
+        { id: "oct", label: W.october, match: (r) =>
           r.status !== "other_month" },
-        { id: "gap", label: "To look at", match: (r) =>
+        { id: "gap", label: W.toLook, match: (r) =>
           r.status !== "matched" && r.status !== "other_month" }]}
       columns={[
-        { key: "p", label: "Policy", render: (r: ExpectedRow) =>
+        { key: "p", label: W.policy, render: (r: ExpectedRow) =>
           <span>{r.x.policyNo}</span> },
-        { key: "i", label: "Insurer", render: (r) => r.insurerName },
-        { key: "k", label: "Line", render: (r) => LINE_WORD[r.x.kind] },
-        { key: "m", label: "Rate", end: true, render: (r) =>
+        { key: "i", label: W.insurer, render: (r) => r.insurerName },
+        { key: "k", label: W.line, render: (r) => LINE_WORD[r.x.kind] },
+        { key: "m", label: W.rate, end: true, render: (r) =>
           rateText(r.x.rateBps) },
-        { key: "e", label: "Expected", end: true, render: (r) =>
+        { key: "e", label: W.expected, end: true, render: (r) =>
           <Money value={r.x.expectedFils} size="sm" /> },
-        { key: "r", label: "Received", end: true, render: (r) =>
+        { key: "r", label: W.received, end: true, render: (r) =>
           r.received === null ? "–"
             : <Money value={r.received} size="sm" /> },
-        { key: "s", label: "Status", render: (r) => <StatusPill
+        { key: "s", label: W.status, render: (r) => <StatusPill
           tone={TONE(r.status)}>{WORD(r.status)}</StatusPill> }]}
       empty="No commission is expected." />
   );
@@ -60,21 +60,21 @@ export function ExpectedPage(p: { id: string }) {
   return (
     <RecordTabs title={r.x.policyNo}
       lede={`${LINE_WORD[r.x.kind]} with ${insurer.name}.`}
-      crumbs={[HOME_CRUMB, { label: "Expected commission",
+      crumbs={[HOME_CRUMB, { label: W.expectedTitle,
         href: href("expected") }]}
       status={{ word: WORD(r.status), tone: TONE(r.status) }}
       stats={[
-        { label: "Expected", value: <Explainable explanation={expectedWhy(
+        { label: W.expected, value: <Explainable explanation={expectedWhy(
           r.x, insurer)}><Money value={r.x.expectedFils} size="md" signed />
         </Explainable> },
-        { label: "Received", value: r.received === null ? "–"
+        { label: W.received, value: r.received === null ? "–"
           : <Money value={r.received} size="md" signed /> }]}
-      tabs={[{ id: "about", label: "About", render: () => (
+      tabs={[{ id: "about", label: W.about, render: () => (
         <KeyValues items={[
-          { label: "Insurer", value: insurer.name },
-          { label: "Month", value: r.x.month },
-          { label: "Net premium", value: <Money value={r.x.basisFils}
+          { label: W.insurer, value: insurer.name },
+          { label: W.month, value: r.x.month },
+          { label: W.netPremium, value: <Money value={r.x.basisFils}
             size="sm" signed /> },
-          { label: "Rate on file", value: rateText(r.x.rateBps) }]} />) }]} />
+          { label: W.rateOnFile, value: rateText(r.x.rateBps) }]} />) }]} />
   );
 }
