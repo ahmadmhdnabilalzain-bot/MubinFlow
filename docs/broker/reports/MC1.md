@@ -3,7 +3,8 @@ STATUS: DONE
 # MC1: motor claims fixes (broker edition)
 
 Branch `claude/broker-mc1`, cut from `origin/claude/broker-int` and
-merged with it again (conflicts in `state.ts`, `flow.ts`, `ClaimList.tsx`
+merged with it twice (the second time after the first full run; every check
+below was re-run on the final merge; conflicts in `state.ts`, `flow.ts`, `ClaimList.tsx`
 and `Profile.tsx` fixed by keeping both sides) before the final checks.
 Demo clock: Tuesday 27 October 2026, 10:00. Items 1, 8 and 9 of AW2.
 
@@ -55,10 +56,10 @@ Demo clock: Tuesday 27 October 2026, 10:00. Items 1, 8 and 9 of AW2.
 |---|---|
 | `pnpm -r typecheck` | 0 |
 | `rm -rf apps/web/e2e-progress; pnpm lines` | 0 (max 80) |
-| Unit: mc1, flow, module, source, render, reimburse, clients, links, client, portal-scope, portal-render, p1-consistency, module-state, arabic-audit, boundaries, module-boundary (16 files, 244 tests) | 0 |
-| Specs broker-motorclaims, -bc, -mc1, broker-clients vs my server (4514), after the merge | 0 (45 passed, 1 skipped: the phone run of an existing Hide amounts test) |
-| `E2E_COMPANY=broker node scripts/e2e-shard.mjs broker` (my server stopped first) | 0 (143 passed, 1 skipped) |
-| `node scripts/e2e-shard.mjs golden`, no GOLDEN_WRITE | 0 (2 passed) |
+| Unit: mc1, flow, module, source, render, reimburse, clients, links, client, portal-scope, portal-render, p1-consistency, module-state, arabic-audit, boundaries, module-boundary (16 files, 244 tests; 15 files, 228 tests re-run after the last merge) | 0 |
+| Specs broker-motorclaims, -bc, -mc1, broker-clients vs my server (4514), after the merge | 0 on the final merge (45 passed, 1 skipped: the phone run of an existing Hide amounts test) |
+| `E2E_COMPANY=broker node scripts/e2e-shard.mjs broker` (my server stopped first) | 0 on the final merge (153 passed, 1 skipped) |
+| `node scripts/e2e-shard.mjs golden`, no GOLDEN_WRITE | 0 on the final merge (2 passed) |
 | `node scripts/e2e-shard.mjs verify` | 0 |
 
 `e2e/golden` untouched; no test weakened or deleted; bank untouched.
