@@ -60,7 +60,11 @@ Screenshots: `docs/broker/look/fx7/` (`d-` 1440x900, `m-` 390x844).
 - The six `broker-fx1` failures ("Follow up the unfinished online quote"
   not on the handler's list, Client 360 receipt, Bind and issue 44 px)
   come from the motor funnel's owner-less rows against FX1's spec.
-- The merge with `origin/claude/broker-int` was a no-op.
+- `origin/claude/broker-int` moved during the work (BK3, D3): merged
+  before the push; after it `pnpm lines`, `pnpm -r typecheck` (exit 0),
+  the unit list (111 files, 1,564 tests) and the broker-fx7, health,
+  campaigns and start specs (50) pass. The full broker, comms and golden
+  shards above ran just before that merge.
 - Not done (outside the brief): AW14 #18 to #21 and "Get a new quote"
   going to motor only; the premium book's payment id for a health sale
   is still the book's own (the receipt number is shown on the done page
