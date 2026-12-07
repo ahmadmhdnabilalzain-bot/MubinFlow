@@ -370,7 +370,8 @@ function facts(c: Ctx, items: [string, string][]): void {
 
 function titleBlock(c: Ctx): void {
   const d = c.doc;
-  c.page.text({ x: c.left, y: c.y, text: c.words.kind[d.kind].toUpperCase(),
+  const top = (d.label ?? c.words.kind[d.kind]).toUpperCase();
+  c.page.text({ x: c.left, y: c.y, text: top,
     size: 7.5, face: "bold", gray: GREY });
   c.y -= 6;
   para(c, d.title, { size: 18, face: "bold", lead: 23 });

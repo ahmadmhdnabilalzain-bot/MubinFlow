@@ -1,6 +1,7 @@
 import { MessageList } from "./MessageList";
 import { messagesOf } from "./model";
 import { Missing, Refused } from "./Missing";
+import { useDemo } from "../demo/state";
 import { useClientRefusal, useClientsBook } from "./live";
 import { useWords } from "./words";
 import s from "./clients.module.css";
@@ -11,10 +12,11 @@ export function Messages(p: { clientId: string }) {
   const say = useWords();
   const book = useClientsBook();
   const refused = useClientRefusal(p.clientId);
+  const { state } = useDemo();
   const client = book.clients.find((c) => c.id === p.clientId);
   if (refused !== null) return <Refused text={refused} />;
   if (client === undefined) return <Missing />;
-  const all = messagesOf(book, p.clientId);
+  const all = messagesOf(book, p.clientId, state.brokerSent);
   return (
     <Page title={`${say("sec.messages")}: ${client.name}`}
       actions={<a className={s.link} href={`#/broker/clients/${client.id}`}>

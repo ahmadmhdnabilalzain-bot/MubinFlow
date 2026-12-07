@@ -47,3 +47,35 @@ export function staffName(slot: string): string {
  * "Emirates ID (SAMPLE)" reads "Emirates ID (sample)". */
 export const plainTitle = (title: string): string =>
   title.replace(/\(SAMPLE\)/g, "(sample)");
+
+/** A client document's kind in plain words (never "emirates_id"). */
+export const DOC_KIND_WORD: Readonly<Record<string, string>> = {
+  registration_card: "Vehicle registration card",
+  emirates_id: "Emirates ID", licence: "Driving licence",
+  policy_schedule: "Policy schedule", certificate: "Certificate" };
+
+export const docKindWord = (kind: string): string =>
+  DOC_KIND_WORD[kind] ?? kind.replace(/_/g, " ");
+
+/** Free text with every civil date written the way people read it:
+ * "valid to 2026-11-10" reads "valid to 10 November 2026". */
+export const plainText = (text: string, lang: Lang = "en"): string =>
+  text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => formatDate(d, lang));
+
+const SLOT_ROLE: Readonly<Record<string, string>> = {
+  PB: "Principal broker", SM: "Sales team manager", PR: "Producer",
+  AH: "Account handler", BO: "Back office" };
+
+/** A staff slot in words: "Producer 1, Hamdan Al Ketbi". The number is
+ * the slot's place in its role (two slots can share one person). */
+export function slotWord(slot: string): string {
+  const role = SLOT_ROLE[slot.slice(0, 2)];
+  if (role === undefined) return slot;
+  const n = Number(slot.slice(3));
+  return `${role} ${n}, ${staffName(slot)}`;
+}
+
+/** The small label above a PDF's title, for each kind of file. */
+export const PDF_LABEL = { quotation: "Quotation", certificate:
+  "Certificate", invoice: "Invoice", receipt: "Receipt",
+  document: "Document" } as const;

@@ -49,7 +49,8 @@ export function quotationDoc(q: Quotation, today: string): PdfDoc {
       paragraphs: [q.notes] }]),
     { heading: "Terms", paragraphs: [q.terms === "" ? DEFAULT_TERMS
       : q.terms, "Demo: quotes come from the sample insurer panel."] }];
-  return { kind: "report", landscape: q.options.length > 2,
+  return { kind: "report", label: "Quotation",
+    landscape: q.options.length > 2,
     title: `Quotation ${q.id}, version ${q.version}`,
     subtitle: `${tenantConfig().identity.name}. Prepared for ` +
       `${clientName(q.clientRef)}.`,

@@ -58,3 +58,10 @@
   gap: 4px;
   font-size: 13px;
 }
+
+/* The policy link in each line is pressed with a thumb: 44 px tall. */
+.log a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

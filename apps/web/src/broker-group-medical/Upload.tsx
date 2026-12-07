@@ -10,7 +10,8 @@ import { type CensusRow } from "./census";
 import { additionFigures, memberOf } from "./endorse";
 import s from "./group-medical.module.css";
 import { type GroupCompany } from "./source";
-import { COLUMNS, readCensusCsv, SAMPLE_CSV } from "./upload";
+import { COLUMNS, COLUMN_WORDS, readCensusCsv, SAMPLE_CSV }
+  from "./upload";
 import { useGm } from "./useGm";
 import { FormPage } from "./Tabs";
 import { say } from "./words";
@@ -47,8 +48,10 @@ export function Upload(p: { c: GroupCompany; census: CensusRow[];
       companyId={p.c.client.id} tab="upload">
       <section className={s.form} aria-labelledby="gm-up">
         <h2 id="gm-up" className={s.label}>{say("up.title")}</h2>
-        <p className={s.note}>{say("up.lede", { cols: COLUMNS.join(", ") })}
+        <p className={s.note}>{say("up.lede", { cols: COLUMN_WORDS })}
         </p>
+        <p className={s.note}>{say("up.sampleLine",
+          { cols: COLUMNS.join(", ") })}</p>
         <p className={s.note}>{say("demo")}</p>
         <div className={s.field}>
           <label className={s.label} htmlFor="gm-file">{say("up.file")}

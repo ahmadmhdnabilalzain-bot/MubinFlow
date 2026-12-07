@@ -146,10 +146,10 @@ test("gm: a CRM renewal opens its client and starts a renewal quotation",
     await seat(page, "gm");
     await page.goto(`${BROKER}#/crm/renewals`);
     await heading(page, "Due for renewal");
-    await link(page, "Open the client").click();
+    await link(page, "Open client").click();
     await expect(page).toHaveURL(/broker\/clients\/cli-/);
     await page.goBack();
-    await link(page, "Start a renewal quotation").click();
+    await link(page, "Start renewal quotation").click();
     await expect(page).toHaveURL(/quotes\/new\?renew=/);
     await heading(page, "New quotation");
     await expect(page.getByText(/Renewal of policy/)).toBeVisible();

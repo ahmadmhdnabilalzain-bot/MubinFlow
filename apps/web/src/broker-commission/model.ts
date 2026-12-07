@@ -1,5 +1,6 @@
 import { fils, type Fils } from "@payroll/engine";
 import { invoiceLines, sharesLines, type JournalLine } from "./chart";
+import { slotWord } from "../broker-links/text";
 import {
   BROKER_STATEMENT_MONTH,
   canSignOff,
@@ -342,7 +343,7 @@ export type Payee = StaffSlot | "HOUSE";
 export const PAYEE_WORD = (p: Payee): string => p === "HOUSE"
   ? "Agency (the remainder)" : p === "PB-01" ? "Principal broker"
     : p === "SM-01" ? "Sales team manager"
-      : p.startsWith("PR") ? `Producer ${p}` : `Account handler ${p}`;
+      : slotWord(p);
 
 export interface ShareLine {
   key: string;

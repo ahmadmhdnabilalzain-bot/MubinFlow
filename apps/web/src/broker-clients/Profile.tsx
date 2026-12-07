@@ -7,7 +7,7 @@ import { claimRef } from "../broker-links/model";
 import { ActionLink } from "../broker-links/RecordLink";
 import { useLinks } from "../broker-links/useLinks";
 import { OPEN_CONVERSATION, pick } from "../broker-links/words";
-import { dayWords, plainTitle, staffName, whenWords }
+import { countOf, dayWords, plainTitle, staffName, whenWords }
   from "../broker-links/text";
 import { Money } from "../ui/Money";
 import { Card, StatusChip } from "../ui/kit";
@@ -25,6 +25,7 @@ import { useClientRefusal, useClientsBook } from "./live";
 import type { BrokerBook, BrokerClient, Claim, Policy } from "./source";
 import { useWords, type Say } from "./words";
 import { Missing, Refused } from "./Missing";
+import { SCAN_TITLE } from "../broker-docs/sample";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
 import { FileDocuments } from "../broker-docread/FileDocuments";
@@ -61,7 +62,7 @@ export function Profile(p: { id: string }) {
   const { state } = useDemo();
   const books = useBooks();
   const pr = profileOf(book, p.id, state.bkPrem,
-    state.brokerConsentAdded);
+    state.brokerConsentAdded, state.brokerSent);
   if (refused !== null) return <Refused text={refused} />;
   if (pr === null) return <Missing />;
   const c = pr.client;
@@ -80,6 +81,8 @@ export function Profile(p: { id: string }) {
       href: link(claimRef(x)) ?? here(c.id, "claim", x.id) }))];
   const openClaims = rows.filter((x) => !OPEN.has(x.status));
   const leads = leadsOf(state, scope);
+  const scans = state.brokerFiled.filter((r) => !r.undone &&
+    scope.has(r.clientId));
   return (
     <Page title={c.name}
       actions={<a className={s.link} href="#/broker/clients">
@@ -195,16 +198,22 @@ export function Profile(p: { id: string }) {
           </ul>
         </Panel>
       </div>
-      <Panel title={say("sec.docs")} count={pr.documents.length}>
-        {pr.documents.length === 0 ? <p className={s.muted}>
-          {say("no.docs")}</p> : <Items label={say("sec.docs")}
-          items={pr.documents.map((d) => ({ key: d.id,
+      <Panel title={say("sec.docs")}
+        count={pr.documents.length + scans.length}>
+        {pr.documents.length + scans.length === 0 ? <p
+          className={s.muted}>{say("no.docs")}</p> : <Items
+          label={say("sec.docs")}
+          items={[...pr.documents.map((d) => ({ key: d.id,
             href: here(c.id, "document", d.id),
             title: plainTitle(d.title),
             sub: say("doc.uploaded", { date: dayWords(d.uploadedOn, lang) }),
             end: d.expiresOn === undefined ? ""
-              : say("doc.expires", { date: dayWords(d.expiresOn, lang) }) }))}
-          />}
+              : say("doc.expires", { date: dayWords(d.expiresOn, lang) }) })),
+          ...scans.map((r) => ({ key: `scan-${String(r.id)}`,
+            href: "#/broker-docs/scan", title: SCAN_TITLE[r.kind],
+            sub: say("doc.filed", { date: dayWords(r.on, lang),
+              fields: countOf(r.fields.length,
+              "field", "fields") }), end: "" }))]} />}
         <FileDocuments clientId={c.id} purpose={c.kind === "company"
           ? "company" : "other"} kinds={c.kind === "company"
           ? COMPANY_KINDS : CLIENT_KINDS} />
