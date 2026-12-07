@@ -1,4 +1,5 @@
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { pastStart } from "./broker-start-helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -143,6 +144,9 @@ test.describe("the sign-in screen names the team", () => {
     async ({ page }) => {
       await page.addInitScript(() => localStorage.removeItem("signedIn"));
       await page.goto(BROKER);
+      // The full sign-in page: through the brokerage door and "More
+      // sign-in options" (a producer is not on the door's cards).
+      await pastStart(page, /Sign in as\s*Rakib/);
       const team = page.getByTestId("sales-team");
       await expect(team).toContainText("Aisha Al Muhairi");
       await expect(team).toContainText("Account handler");

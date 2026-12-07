@@ -1,5 +1,6 @@
 {
   "broker": [
-    "broker-funnel"
+    "broker-funnel",
+    "broker-health-journey"
   ]
 }
