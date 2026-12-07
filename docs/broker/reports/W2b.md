@@ -51,27 +51,40 @@ the row opens the client page, "Start renewal quotation" carries
 refusal check now signs in as a bank seat so it checks something. No test
 was weakened, skipped or deleted.
 
-## Checks (real results, final tree)
+## After the controller's message: merged claude/broker-x1
+
+X1 holds the canonical fix for the duplicate `broker` section. I merged
+origin/claude/broker-x1 and, where it conflicted with my section fix,
+took X1's version (broker-shell owns the section and its refusal page;
+broker-compliance pages via `pages.tsx`; my compliance and shell edits
+are gone). Kept from my work: renewals as a shell page, the bell and
+To-do, the links, the spec changes, and the same pages.tsx move for
+W12b quotations (X1 did not do quotations; without it
+`#/broker/quotes/new?renew=` is "This page is for HR").
+
+## Checks (real results, final tree = X1 merged)
 
 | Check | Result |
 |---|---|
 | `pnpm lines` | ok (max 80) |
-| `pnpm -r typecheck` | exit 1, one error not mine: tests/unit/broker-premiums.test.ts(126) compares `InvoiceStatus` with "cancelled" (W9b). Everything else compiles |
-| vitest: kernel-registry, module-state, broker-renewals, broker-renewals-work, broker-client, broker-quotes*, broker-compliance | passed (125 of 126 before the last section change; the one failure, compliance `sections`, is fixed by the final tree and re-run: 5 files, passed) |
-| vitest broker-clients.test.ts | 2 failing, NOT mine: it expects `part_paid` where the data now says `part-paid`, and a policy order; W1 / data states |
-| browser shard `broker` (company, compliance, quotes, renewals; desktop and phone) | passed: 43 passed, 1 skipped |
-| golden shard, no GOLDEN_WRITE | see the line at the end |
+| `tsc --noEmit` (apps/web) | exit 0, no errors (X1 fixed the premiums test) |
+| vitest: kernel-registry, module-state, broker-renewals, broker-renewals-work, broker-clients, broker-compliance | 6 files, 85 tests passed |
+| browser shard `broker`, desktop and phone | 37 passed, 1 skipped, 6 FAILED: all six are broker-compliance.spec (the three tab tests, desktop and phone). Renewals (incl. my new test), quotations and company specs all pass |
+| golden shard, no GOLDEN_WRITE | passed, 2 passed; golden files untouched |
+
+The six compliance failures are not from this branch: the page throws
+`Cannot read properties of undefined (reading 'replace')` while drawing.
+`ActivityTab.tsx:25` does `r.at.replace(...)`, and `rows.ts:37` builds
+document rows with `at: d.uploadedOn`, which is undefined in the
+current data (a field renamed in the data set). These are W11 / X1 files,
+identical to X1's branch, so X1 should fix them. I did not touch them.
+(Before the X1 merge, with my own section fix, the compliance spec passed.)
 
 The one skip is the phone Hide-amounts case (top bar control is
 desktop-only), as before.
 
 ## Left open for the controller
 
-- `pnpm -r typecheck` fails on W9b's `broker-premiums.test.ts` and
-  `broker-clients.test.ts` has 2 failures from the shared premium state
-  names (`part_paid` vs `part-paid`). Not touched (not mine; tests).
-- Design question: the `broker` section is owned by broker-compliance
-  while broker-shell draws it. Cleaner is the shell owning it and the
-  compliance test (`sections` toEqual ["broker"]) changing; I left that
-  test alone.
+- broker-compliance activity tab crash (`uploadedOn` undefined, above):
+  X1 / W11 to fix; six compliance browser tests fail until then.
 - Phone Hide-amounts skip; nav placement under Pay (J1).
