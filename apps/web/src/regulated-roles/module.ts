@@ -28,8 +28,9 @@ const TYPES = { "regrole-signoff": true, "regrole-unsign": true,
   "regrole-list": true, "regrole-list-undo": true } as const;
 
 /**
- * The regulated-role register (insurer module). On by default for an
- * insurer (`sectors`), hidden for every other sector. The company
+ * The regulated-role register (insurer and broker module). On by default
+ * for an insurer and for a broker (`sectors`), hidden for every other
+ * sector. The company
  * lists the roles it keeps a record for (`regulated.roles`) and enters
  * each record's reference and dates; the register holds the fact of a
  * record and a sign-off that it is complete as entered. It ships no
@@ -39,7 +40,7 @@ const TYPES = { "regrole-signoff": true, "regrole-unsign": true,
 export default defineModule({
   id: "regulated-roles",
   title: "Regulated roles",
-  sectors: ["insurer"],
+  sectors: ["insurer", "broker"],
   sections: ["regulated-roles"],
   itemKinds: ["regulated-role"],
   slices: () => [

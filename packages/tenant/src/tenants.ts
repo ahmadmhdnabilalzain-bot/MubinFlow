@@ -4,8 +4,9 @@ import { SUB_PROFILES_LAYERS } from "../layers/subprofiles";
 import { ELNILEIN } from "../packs/elnilein";
 import { MIRSAL } from "../packs/mirsal";
 import { NAJMA } from "../packs/najma";
+import { SAHRA } from "../packs/sahra";
 import { ZARQAN } from "../packs/zarqan";
-import type { Layer, TenantConfig } from "./config";
+import type { Layer, SectorProfile, TenantConfig } from "./config";
 import type { LayerInput } from "./merge";
 import { packLayer, type TenantPack } from "./pack";
 import { resolveLayers, type Resolution } from "./resolve";
@@ -21,6 +22,7 @@ export const LAYERS: Readonly<Record<string, LayerInput>> = {
 export const PACKS: Readonly<Record<string, TenantPack>> = {
   zarqan: ZARQAN,
   najma: NAJMA,
+  sahra: SAHRA,
   mirsal: MIRSAL,
   elnilein: ELNILEIN,
 };
@@ -51,7 +53,7 @@ export function resolvePack(pack: TenantPack): Resolution {
  * A config from a sector layer and a client patch, for tests and for
  * tenants that have no pack yet. Throws when the result is not valid.
  */
-export function resolveSector(sector: "bank" | "insurer" | "sme",
+export function resolveSector(sector: SectorProfile,
   client: Layer = {}): TenantConfig {
   const below = LAYERS[`sector-${sector}@1`];
   const base = LAYERS["base@1"];

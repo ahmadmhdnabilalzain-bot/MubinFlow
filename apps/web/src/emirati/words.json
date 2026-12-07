@@ -3,11 +3,13 @@
   "sector": {
     "bank": "banks",
     "insurer": "insurers",
+    "broker": "insurance brokers",
     "sme": "companies"
   },
   "sectorAr": {
     "bank": "المصارف",
     "insurer": "شركات التأمين",
+    "broker": "شركات وساطة التأمين",
     "sme": "الشركات"
   },
   "emirates": {

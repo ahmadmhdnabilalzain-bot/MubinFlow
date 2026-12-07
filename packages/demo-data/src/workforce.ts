@@ -8,6 +8,7 @@ import {
   type StaffSeed,
 } from "./roster-data";
 import { CONSTRUCTION } from "./workforce-construction";
+import { BROKER } from "./workforce-broker";
 import { INSURER } from "./workforce-insurer";
 
 /**
@@ -32,7 +33,7 @@ import { INSURER } from "./workforce-insurer";
  */
 /** "default" is the shipped demo company (the one every test before
  * tenants expects). */
-export const WORKFORCE_IDS = ["default", "bank", "insurer",
+export const WORKFORCE_IDS = ["default", "bank", "insurer", "broker",
   "construction"] as const;
 export type WorkforceId = (typeof WORKFORCE_IDS)[number];
 
@@ -156,7 +157,7 @@ const OTHER_BANK: WorkforceSeed = { ...SHIPPED, id: "bank",
 
 const SEEDS: ReadonlyMap<WorkforceId, WorkforceSeed> = new Map([
   ["default", SHIPPED], ["bank", OTHER_BANK], ["insurer", INSURER],
-  ["construction", CONSTRUCTION],
+  ["broker", BROKER], ["construction", CONSTRUCTION],
 ]);
 const SHIPPED_IDENTITY: WorkforceIdentity = { name: DEMO_BANK.name,
   nameAr: DEMO_BANK.nameAr, emirate: DEMO_BANK.emirate };
