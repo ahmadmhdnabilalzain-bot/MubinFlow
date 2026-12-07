@@ -48,8 +48,10 @@ const roleProfiles = (): RoleTable => ({
     "insurers' quotes and places the policy.", ["Prepares motor quotes " +
     "from the insurer panel", "Follows up each quote until it is placed " +
     "or declined", "Reminds clients before their renewal date"]],
-  "head-of-corporate": [`Leads ${deptLabel("corp").toLowerCase()}: the company ` +
-    "clients, their staff cover and the team.", ["Sets the plan for group medical " +
+  "head-of-corporate": [
+    `Leads ${deptLabel("corp").toLowerCase()}: the company ` +
+    "clients, their staff cover and the team.",
+    ["Sets the plan for group medical " +
     "clients", "Leads the account handlers",
     "Takes large renewals to the insurers' underwriters"]],
   "relationship-manager": ["Looks after a book of company clients' " +

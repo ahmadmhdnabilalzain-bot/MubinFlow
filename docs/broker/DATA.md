@@ -39,12 +39,59 @@ take the book as the first argument.
 | `members.ts` | `GROUP_PLANS`, `buildMembers(plans)`: group medical members |
 | `policies.ts` | `buildPolicies(...)`: policies and endorsements |
 | `pipeline.ts` | `buildPipeline(...)`: opportunities and quotes |
-| `claims.ts` | `buildClaims(...)` |
+| `claims.ts` | `buildClaims(...)`: medical reimbursement and pre-authorisation claims |
+| `motor-claims.ts` | `buildMotorTerms`, `buildGarages`, `CLAIM_SETTINGS`, `buildMotorClaims` (25 motor claims and the claims inbox), `motorClaimsPastTarget`, `depreciationFor`, `PHOTO_ANGLES` |
+| `extras.ts` | `buildRenewals`, `buildAppInvites` |
 | `premiums.ts` | `buildPremiums(...)`: invoices, payments, instalment plans, payment links |
 | `commissions.ts` | `buildCommissions(...)`: expected commission, October statements |
 | `messages.ts`, `documents.ts` | Messages; document metadata |
 | `book.ts` | `buildBrokerBook()` joins all blocks into `BrokerBook` |
 | `selectors.ts` | The pure selectors below |
+
+## State vocabulary
+
+Every state value is exactly the one in `docs/briefs/BROKER-STATES.md`
+(hyphenated). Old underscore names are gone.
+
+| Object | Field | Values used in the data |
+|---|---|---|
+| Policy | `status` | `live`, `renewal-due` (in force, ends within 45 days), `renewed` (a prior term), `lapsed`, `cancelled`. `placing`, `cover-confirmed`, `issued` exist in the type for the placement flow to set; `IN_FORCE` = live or renewal-due |
+| Quote | `status` | `draft`, `issued`, `shared`, `accepted`, `declined`, `expired` (data uses shared, accepted, expired) |
+| Invoice | `status` | `invoiced`, `link-sent`, `paid`, `part-paid`, `overdue`, `credited`, `refunded` |
+| Motor claim | `status`, `history[].status` | the motor states in the brief |
+| Medical claim | same | `submitted`, `received`, `sent-to-tpa`, `tpa-reviewing`, `accepted`, `declined`, `more-information-needed`, `paid`, `authorised`, `closed` |
+| Renewal | `RenewalRecord.state` | `reminder-45/30/15`, `renewal-quoted`, `accepted`, `paid`, `lapsed` (`renewed` is the prior-term policy status) |
+| Endorsement | `status` | `requested`, `sent-to-insurer`, `confirmed`, `invoiced`, `credited`, `applied`; an invoice exists only once invoiced or credited |
+| Commission | `ExpectedCommission.status` | `received` (earlier months), `matched`, `mismatch` (October); `expected`, `on-statement`, `resolved` exist in the type |
+| App invite | `AppInvite.state` | `not-sent`, `sent`, `opened`, `account-ready`, `signed-in`, `expired` |
+
+## Motor claims (W13, W14)
+
+- `MotorPolicyTerms` per comprehensive policy (not prior terms, 50):
+  repair type (`agency` or `network-garage`, the insurer's network
+  garage), excess, whether excess applies at fault only or always,
+  replacement car, roadside help, cash settlement allowed, insurer's
+  agreement needed first, depreciation by vehicle age (basis points of
+  insured value), finance company when financed.
+- `Garage` (30, six per motor insurer: one agency and one network
+  garage per emirate) with `distanceKm`. `InsurerClaimSettings`
+  (`hoursToRegister`, `hoursToIssueRepairOrder`) per motor insurer.
+- A motor claim is a `Claim` with `kind: "motor"` and a `motor` block:
+  route, police facts (report date and number, plate, fault slip colour
+  label), photos taken (the angles present; missing = `PHOTO_ANGLES`
+  minus those), documents with a present flag, `atFault` (true for a
+  red slip; the colour meanings are for the owner to confirm), excess
+  applied, garage and recovery truck, packet reference, total loss
+  payout (value, age, depreciation, excess, payout in fils). Milestones
+  with times are `history`.
+- `InsurerMessage`: the shared claims inbox. A reply quotes the
+  insurer's own reference; matched ones carry `claimId`, unmatched
+  ones are `to-file`. Selectors `messagesToFile`, `claimMessages`.
+- Follow-up targets: `motorClaimsPastTarget(claims, settings, now?)`
+  reads the demo clock `BROKER_NOW` (2026-10-27T10:00). A claim in
+  `sent-to-insurer` is late once past `hoursToRegister`; a garage claim
+  in `registered` or `surveyor-inspection` is late once past
+  `hoursToIssueRepairOrder`, counted from `registered`.
 
 ## Types (all in `types.ts`)
 
@@ -93,7 +140,8 @@ Rules worth knowing:
 | Selector | Returns |
 |---|---|
 | `clientProfile(book, id)` | Client, household tree (people, dependants, beneficiaries) or company (members, fleet vehicles), policies held or covered, vehicles, claims, messages newest first, consents in force plus history, documents, balance, cross-sell gaps |
-| `renewalsDue(book, days, today?)` | Live policies ending in 0..days, soonest first, with `daysLeft` and `reminderStage` (45, 30, 15 or 0) |
+| `renewalsDue(book, days, today?)` | In-force policies ending in 0..days, soonest first, with `daysLeft` and the renewal `state` (none beyond 45 days) |
+| `messagesToFile`, `claimMessages` | Inbox replies to file, and a claim's replies |
 | `lapsedPolicies(book)` | Policies whose end passed with no renewal |
 | `crossSellGaps(book)` | `needs_medical` (motor, no medical) and `needs_motor` (medical, no motor; adults) per client |
 | `clientBalance`, `pastDueByClient(book, today?)` | Outstanding and past-due money per client (instalments counted one by one), biggest first |
@@ -113,24 +161,35 @@ Rules worth knowing:
   of 20 (`flt-harbour`) and 12 (`flt-dunes`).
 - Group members 294: cli-001 75, cli-002 66, cli-003 47, cli-004 42,
   cli-005 31, cli-006 33; 16 joiners, 11 leavers this month; 2 newborns.
-- Policies 117: live 82, lapsed 8, cancelled 5, renewed (prior terms) 22;
-  group 6, motor comprehensive 58, third party 12, individual 21,
-  family 20. Live net premium 216,635,500 fils (AED 2,166,355.00): motor
-  51 policies 18,562,400; medical 31 policies 198,073,100.
+- Policies 117: live 59, renewal-due 23, lapsed 8, cancelled 5, renewed
+  (prior terms) 22; group 6, motor comprehensive 58, third party 12,
+  individual 21, family 20. In-force net premium 216,635,500 fils (AED
+  2,166,355.00; 82 policies): motor 51 policies 18,562,400; medical 31
+  policies 198,073,100.
 - Renewals due: 34 in 90 days; 23 in 45; 15 in 30; 7 in 15. At least four
   end on exactly day 45, 30 and 15 (group policies pol-gm-01/02/03 end at
   45/30/15 days).
 - Endorsements 32: addition 16, deletion 11, newborn 2, vehicle change 3;
-  pro-rata total 940,471 fils.
+  pro-rata total 940,471 fils. States: applied 22, sent-to-insurer 3,
+  invoiced 3, credited 2, confirmed 2.
+- Renewal records 31: reminder-45 6, reminder-30 5, reminder-15 4,
+  renewal-quoted 4, accepted 2, paid 2, lapsed 8. App invites 30:
+  signed-in 9, opened 6, sent 6, account-ready 3, expired 3, not-sent 3.
 - Opportunities 42: lead intake 9, risk assessment 8, insurer submission
   6, quote comparison 8, binding 5, issued 6. Quotes 22 (accepted 11,
   shared 2, expired 9); quote totals 30,401,910 fils.
-- Claims 32: motor 14, medical reimbursement 10, pre-authorisation 8;
-  claimed total 54,304,000 fils; 7 open follow-ups are overdue.
-- Invoices 132 (premium 95, endorsement 32, broker fee 5); payments 123;
-  instalment plans 6; payment links 15. Past due: 6 clients,
+- Claims 43: motor 25 (garage 11, reimbursement 8, total loss 6),
+  medical reimbursement 10, pre-authorisation 8; claimed total
+  120,446,000 fils. Motor: 50 policy terms, 30 garages, 42 inbox replies
+  (3 to file), 2 claims past target (clm-009, repair order, 88 hours
+  over; clm-010, register, 22 hours over), 2 claims with missing photos,
+  6 with missing documents, 3 total loss payouts.
+- Invoices 127 (premium 95, endorsement 27, broker fee 5): paid 101,
+  invoiced 9, overdue 6, part-paid 3, credited 7, link-sent 1; payments
+  120; instalment plans 6; payment links 15. Past due: 6 clients,
   4,560,675 fils, biggest cli-053.
-- Expected commission records 132 (total 18,321,699 fils; 54 in October).
+- Expected commission records 132 (total 18,321,699 fils; 54 in October;
+  received 78, matched 51, mismatch 3).
   October statements: hayat 11 lines 180,282; mizan 2 lines 24,006;
   najma 13 lines 81,155; ofuq 7 lines 104,589; sadaf 14 lines 706,223;
   wahat 7 lines 137,013 (fils). Planted mismatches, one of each: najma

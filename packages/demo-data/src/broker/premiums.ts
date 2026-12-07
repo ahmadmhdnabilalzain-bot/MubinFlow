@@ -5,14 +5,15 @@ import type {
   Channel, Endorsement, Instalment, InstalmentPlan, Payment,
   PaymentLink, PaymentMethod, Policy, PremiumInvoice,
 } from "./types";
-import { BROKER_TODAY } from "./types";
+import { BROKER_TODAY, IN_FORCE } from "./types";
 import { aed, pad, pickWeighted, SEED, vatOf } from "./util";
 
 /**
  * Premium billing: one invoice per policy term, endorsement invoices,
  * payments, instalment plans and simulated payment links. Past due is
- * left to `pastDueByClient`; the stored status is only paid, part paid,
- * open or cancelled.
+ * left to `pastDueByClient`; the stored status follows
+ * BROKER-STATES.md (invoiced, link-sent, paid, part-paid, overdue,
+ * credited).
  */
 
 export interface PremiumBlock {
@@ -44,7 +45,7 @@ export function buildPremiums(policies: readonly Policy[],
       invoiceNo: `INV-2026-${pad(invoices.length + 1, 5)}`,
       clientId: p.clientId, policyId: p.id, kind, issuedOn: issued,
       dueOn: addDays(issued, 30), netFils: net, vatFils: vat,
-      totalFils: fils(net + vat), status: "open", ...extra };
+      totalFils: fils(net + vat), status: "invoiced", ...extra };
     invoices.push(i);
     return i;
   };
@@ -93,6 +94,7 @@ export function buildPremiums(policies: readonly Policy[],
     } else if (mode === "open") {
       if (rng.int(1, 100) <= 55) {
         link(i, i.dueOn < BROKER_TODAY ? "expired" : "sent", i.issuedOn);
+        i.status = "link-sent";
       }
     } else {
       const n = rng.int(0, 1) === 0 ? 4 : 6;
@@ -119,29 +121,41 @@ export function buildPremiums(policies: readonly Policy[],
       }
       plans.push({ id: planId, invoiceId: i.id, clientId: i.clientId,
         instalments: insts });
-      i.status = paidTotal === 0n ? "open"
-        : paidTotal >= i.totalFils ? "paid" : "part_paid";
+      i.status = paidTotal === 0n ? "invoiced"
+        : paidTotal >= i.totalFils ? "paid" : "part-paid";
     }
   }
 
-  // Endorsement invoices (credits for deletions) and a few fees.
+  // Endorsement invoices (credit notes for deletions); none until the
+  // endorsement is invoiced or credited.
   for (const e of endorsements) {
+    if (e.status !== "invoiced" && e.status !== "credited"
+      && e.status !== "applied") continue;
     const p = policies.find((x) => x.id === e.policyId)!;
     const i = inv(p, "endorsement", e.requestedOn, e.proRataFils,
       { endorsementId: e.id });
-    if (e.proRataFils < 0n || e.status === "issued") {
-      if (e.proRataFils >= 0n) {
-        pay(i, i.totalFils, addDays(i.issuedOn, 4), "transfer");
-      }
+    if (e.proRataFils < 0n) i.status = "credited";
+    else if (e.status === "applied") {
+      pay(i, i.totalFils, addDays(i.issuedOn, 4), "transfer");
       i.status = "paid";
     }
   }
   const feeFor = terms.filter((p) => p.kind === "medical_individual"
-    && p.status === "live").slice(0, 5);
+    && IN_FORCE.includes(p.status)).slice(0, 5);
   for (const p of feeFor) {
     const i = inv(p, "broker_fee", p.issuedOn, aed(100));
     pay(i, i.totalFils, addDays(p.issuedOn, 1), "card");
     i.status = "paid";
+  }
+  // A late invoice is overdue; what is paid so far stays on record.
+  for (const i of invoices) {
+    if (i.status !== "invoiced" && i.status !== "link-sent"
+      && i.status !== "part-paid") continue;
+    const plan = plans.find((x) => x.invoiceId === i.id);
+    const late = plan
+      ? plan.instalments.some((x) => !x.paymentId && x.dueOn < BROKER_TODAY)
+      : i.dueOn < BROKER_TODAY;
+    if (late) i.status = "overdue";
   }
   return { invoices, payments, instalmentPlans: plans, paymentLinks: links };
 }
