@@ -1,0 +1,77 @@
+import { formatAed, type Fils } from "@payroll/engine";
+import { brokerBook } from "../broker-quotes/source";
+import { useDemo } from "../demo/state";
+import type { ViewProps } from "../kernel/ui";
+import { Outside } from "../pay/parts";
+import { FilterList, StatusPill } from "../ui/templates";
+import { expectedCommission } from "./commission";
+import { knownPeople, personalLink } from "./known";
+import { quoteHref } from "./link";
+import { journeysOf } from "./state";
+import type { Journey } from "./types";
+import { useSay } from "./words";
+import s from "./funnel.module.css";
+
+const aed = (n: number | bigint): string => formatAed(BigInt(n) as Fils);
+const SEATS = ["gm", "manager", "employee"];
+
+/**
+ * `#/broker/online-quotes`: the visitors who began an online quote.
+ * "Quotes not finished" (saved, not paid: the handler has a follow-up)
+ * and "Bought online" (the policy was issued; the desk, the premium
+ * book and the client's app show it). The quote links of the line are
+ * here so a presenter can open one.
+ */
+export function Unfinished(_p: ViewProps) {
+  const say = useSay();
+  const { state } = useDemo();
+  if (!SEATS.includes(state.role) || state.clientId !== null ||
+    state.readOnly) return <Outside />;
+  const rows = journeysOf(state.brokerFunnel).filter((j) =>
+    j.status !== "open" || j.step !== "about").reverse();
+  const people = knownPeople(state).filter((p) =>
+    !p.leadId.startsWith("b-lead-fn-")).slice(0, 4);
+  const book = brokerBook();
+  const seg = (id: string, label: string,
+    match: (j: Journey) => boolean) => ({ id, label, match });
+  return (
+    <FilterList title={say("staff.title")} lede={say("staff.lede")}
+      rows={rows} rowKey={(j) => j.id}
+      segments={[seg("unfinished", say("staff.unfinished"), (j) =>
+        j.status !== "paid"),
+      seg("bought", say("staff.finished"), (j) => j.status === "paid")]}
+      searchText={(j) => `${j.about.name} ${j.id} ${j.policyNo ?? ""}`}
+      searchPlaceholder="Search by name or policy"
+      meta={(
+        <div className={s["links"]}>
+          <strong>{say("staff.links")}</strong>
+          <span className={s["linkRow"]}>
+            <a href={quoteHref("motor")}>{say("staff.open")}</a>
+            <span className={s["help"]}>{say("staff.openText")}</span>
+          </span>
+          {people.map((p) => (
+            <span key={p.leadId} className={s["linkRow"]}>
+              <a href={quoteHref(personalLink(p))}>
+                {say("staff.personal", { name: p.name })}</a>
+            </span>))}
+          <span className={s["help"]}>{say("staff.followHint")}</span>
+        </div>)}
+      columns={[
+        { key: "w", label: say("staff.col.who"), render: (j) =>
+          j.about.name === "" ? j.id : j.about.name },
+        { key: "s", label: say("staff.col.started"), render: (j) =>
+          <>{j.startedOn} <StatusPill tone={j.status === "paid" ? "done"
+            : "warn"}>{j.status === "paid" ? say("staff.finished")
+              : say("staff.unfinished")}</StatusPill></> },
+        { key: "i", label: say("staff.col.insurer"), render: (j) =>
+          j.insurerName === "" ? "-" : j.insurerName },
+        { key: "t", label: say("staff.col.total"), end: true,
+          render: (j) => j.totalFils === 0 ? "-" : aed(j.totalFils) },
+        { key: "p", label: say("staff.col.policy"), render: (j) =>
+          j.policyNo ?? "-" },
+        { key: "c", label: say("staff.commission"), end: true,
+          render: (j) => j.status === "paid"
+            ? aed(expectedCommission(book, j)) : "-" },
+      ]}
+      empty={say("staff.none")} />);
+}

@@ -1,6 +1,8 @@
 import type { AuditAddition } from "../demo/audit-state";
 import type { AuditCtx } from "../kernel/define";
-import type { CrmAction, IssueAction } from "./actions";
+import type {
+  CrmAction, FunnelLeadAction, FunnelPaidAction, IssueAction,
+} from "./actions";
 import { acceptedOppId } from "./issue-accept";
 import { isIssue } from "./issue-state";
 import { resolveTemplate } from "./templates";
@@ -152,7 +154,27 @@ export function crmAudit(a: CrmAction, c: AuditCtx): AuditAddition | null {
 
 /** Binding and issue: who placed, issued or recorded the premium for
  * which opportunity. Never an amount. */
+/** The two steps of the public quote journey: the visitor became a
+ * lead; the visitor paid. Names the record, never a contact detail. */
+function funnelAudit(a: FunnelLeadAction | FunnelPaidAction, c: AuditCtx):
+  AuditAddition {
+  const lead = a.type === "broker-funnel-lead";
+  const id = lead ? `b-lead-fn-${a.key}` : `b-opp-fn-${a.key}`;
+  const subject = { kind: lead ? "crm-lead" : "crm-opportunity", id,
+    label: `${a.name}: online motor quote` };
+  return lead
+    ? c.make("crm.broker-online-lead", "pay", subject,
+      `${a.name} became a lead from an online quote (source: Online ` +
+      "quote).")
+    : c.make("crm.broker-online-issued", "pay", subject,
+      `${a.name} paid online: the policy was issued and the documents ` +
+      "check was put on the handler (demo).");
+}
+
 function issueAudit(a: IssueAction, c: AuditCtx): AuditAddition | null {
+  if (a.type === "broker-funnel-lead" || a.type === "broker-funnel-paid") {
+    return funnelAudit(a, c);
+  }
   const w = world(c.s.crm);
   const direct = a.type === "crm-broker-place" ||
     a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept";

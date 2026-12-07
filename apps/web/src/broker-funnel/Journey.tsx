@@ -1,0 +1,55 @@
+import { useMemo, type ReactNode } from "react";
+import type { ViewProps } from "../kernel/ui";
+import { useDemo } from "../demo/state";
+import { MotorJourney } from "./MotorJourney";
+import { knownPeople, prefillOf } from "./known";
+import { QUOTE_LINES, type QuoteLine } from "./link";
+import { useSay } from "./words";
+import s from "./funnel.module.css";
+
+/**
+ * `#/get-quote/<line | token>`: the public quote journey, opened from
+ * a campaign message with no account. An open link names a line of
+ * cover; a personal link is a token that belongs to one lead (their
+ * name and mobile are filled in). Anything else is "This link is not
+ * available". A line whose journey is not built yet says so plainly.
+ */
+function Page(p: { children: ReactNode }) {
+  const say = useSay();
+  return (
+    <div className={s["page"]}>
+      <header className={s["head"]}>
+        <p className={s["brand"]}>{say("brand")}</p>
+      </header>
+      {p.children}
+    </div>);
+}
+
+function Panel(p: { title: string; text: string }) {
+  return (
+    <main className={s["main"]}>
+      <h1 className={s["title"]}>{p.title}</h1>
+      <p className={s["lede"]}>{p.text}</p>
+    </main>);
+}
+
+export function Journey(p: ViewProps) {
+  const say = useSay();
+  const { state } = useDemo();
+  const key = p.rest[0] ?? "";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const people = useMemo(() => knownPeople(state), [state.crm]);
+  const open = (QUOTE_LINES as readonly string[]).includes(key)
+    ? key as QuoteLine : null;
+  const pre = open === null ? prefillOf(key, people) : null;
+  const line: QuoteLine | null = open ?? (pre === null ? null : "motor");
+  if (line === null) {
+    return <Page><Panel title={say("nolink.title")}
+      text={say("nolink.text")} /></Page>;
+  }
+  if (line === "motor") {
+    return <Page><MotorJourney link={key} pre={pre} /></Page>;
+  }
+  return <Page><Panel title={say("soon.title")}
+    text={say("soon.text")} /></Page>;
+}

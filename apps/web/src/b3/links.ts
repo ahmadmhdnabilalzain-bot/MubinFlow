@@ -8,11 +8,21 @@
  */
 export const LINK_TOKEN = /^[a-z]{2,8}_[0-9a-f]{32}$/;
 
+/** The open quote links, one per line of cover (broker-funnel). */
+const QUOTE_LINES: readonly string[] = ["motor", "health", "fleet",
+  "group-medical"];
+
 export function isPrivateLink(section: string,
   rest: readonly string[]): boolean {
   // The broker's client app invite (W15a): #/client-invite/<token>.
   if (section === "client-invite") {
     return rest.length === 1 && LINK_TOKEN.test(rest[0] ?? "");
+  }
+  // The public quote journey (PF1): #/get-quote/<token> or
+  // #/get-quote/<line>. No sign-in; the broker's visitor has no account.
+  if (section === "get-quote") {
+    return rest.length === 1 && (LINK_TOKEN.test(rest[0] ?? "") ||
+      QUOTE_LINES.includes(rest[0] ?? ""));
   }
   if (section === "candidate") {
     return rest.length === 1 && LINK_TOKEN.test(rest[0] ?? "");

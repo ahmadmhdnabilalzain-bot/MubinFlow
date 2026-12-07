@@ -13,6 +13,7 @@ import { TabStrip } from "./shell/tabs/TabStrip";
 import { IndexSheet } from "./nav/IndexSheet";
 import { useRecent } from "./shell/useRecent";
 import { Outside } from "./shell/Outside";
+import { LinkNotAvailable } from "./shell/LinkNotAvailable";
 import { RouteBoundary } from "./shell/RouteBoundary";
 import { IndicatorBar, PhoneClock } from "./clock/Bars";
 import { phoneClockShows } from "./clock/phoneBar";
@@ -158,6 +159,11 @@ export function App() {
     route.rest)) {
     const Link = VIEWS[route.section];
     return Link === undefined ? null : <Link rest={route.rest} />;
+  }
+  // A quote link in a company that has no such journey (the bank): one
+  // plain page, never the sign-in screen.
+  if (route.unknown === true && /^#\/get-quote(\/|$)/.test(location.hash)) {
+    return <LinkNotAvailable />;
   }
   // The career page opens to anyone, signed in or not (src/postings).
   if (route.section === "careers" && route.unknown !== true) {

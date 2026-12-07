@@ -5,6 +5,7 @@ import {
   quoteSplitFils, type Placement,
 } from "./issue-logic";
 import { acceptOnDesk, unacceptOnDesk } from "./issue-accept";
+import { funnelLead, funnelPaid } from "./funnel-steps";
 import { resolveTemplate } from "./templates";
 import { world } from "./world";
 
@@ -111,15 +112,22 @@ function paid<S extends CrmHost>(s: S, a: Of<"crm-broker-paid">): S {
 export const isIssue = (a: CrmAction): a is IssueAction =>
   a.type === "crm-broker-place" || a.type === "crm-broker-confirm" ||
   a.type === "crm-broker-issue" || a.type === "crm-broker-paid" ||
-  a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept";
+  a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept" ||
+  a.type === "broker-funnel-lead" || a.type === "broker-funnel-paid";
 
 /** The seat is the CRM's: only a manager or a rep may work (checked by
  * the CRM steps themselves; `paid` is checked here too). */
 export function reduceIssue<S extends CrmHost>(s: S, a: IssueAction,
   reduce: Reduce, mayWork: boolean): S {
-  if (!mayWork || a.by === "" || !isDay(a.on) ||
+  // A visitor of the public journey has no seat: the two funnel steps
+  // are the desk's own and are let through by name (crm/state.ts).
+  const open = a.type === "broker-funnel-lead" ||
+    a.type === "broker-funnel-paid";
+  if (!(mayWork || open) || a.by === "" || !isDay(a.on) ||
     s.crm.sector !== "broker") return s;
   switch (a.type) {
+    case "broker-funnel-lead": return funnelLead(s, a);
+    case "broker-funnel-paid": return funnelPaid(s, a);
     case "crm-broker-place": return place(s, a, reduce);
     case "crm-broker-confirm": return confirm(s, a);
     case "crm-broker-issue": return issue(s, a, reduce);
