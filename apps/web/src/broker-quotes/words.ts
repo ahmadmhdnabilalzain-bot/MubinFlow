@@ -31,6 +31,10 @@ export const CLASS_WORD: Record<string, string> = {
 export const EMIRATE_WORD: Record<string, string> = {
   dubai: "Dubai", abu_dhabi: "Abu Dhabi", sharjah: "Sharjah" };
 
+export const RELATION_WORD: Record<string, string> = {
+  self: "Main person", spouse: "Spouse", dependant: "Dependant",
+  child: "Child", parent: "Parent", employee: "Employee" };
+
 export const CHANNEL_WORD: Record<string, string> = {
   email: "Email", whatsapp: "WhatsApp", phone: "Phone",
   in_person: "In person", portal: "Client app" };
@@ -104,7 +108,11 @@ export const W = {
   totalVat: "Total with 5% VAT. Premium", excess: "excess",
   deductible: "deductible", notOffered: "Not offered",
   included: "Included", updateOn: "Update on the quotation",
-  addTo: "Add to the quotation",
+  addTo: "Add to the quotation", upToThree: "Up to three options",
+  peopleCovered: "People covered", shareWaiting: (on: string): string =>
+    `Shared with the client on ${on}; waiting for their answer.`,
+  replacedBy: (n: number): string => `Replaced by version ${n}`,
+  recommendedTag: "Recommended",
   maxOptions: "The quotation shows up to three options. Remove one " +
     "to add another.",
   clientsVehicles: "Client's vehicles",

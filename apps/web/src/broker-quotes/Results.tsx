@@ -118,7 +118,7 @@ export function Results(p: { q: Quotation; asOfYear: number;
                       ? motorOption(idFor(r), r)
                       : medicalOption(idFor(r), r))}>
                     {has || sameInsurer !== undefined
-                      ? W.updateOn : W.addTo}
+                      ? W.updateOn : full ? W.upToThree : W.addTo}
                   </button>
                 </>)}
             </section>);

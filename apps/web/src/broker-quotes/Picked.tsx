@@ -7,6 +7,10 @@ import { explainOption } from "./explain";
 import { addOnWord, W } from "./words";
 import s from "./bq.module.css";
 
+/** The plan terms a medical quotation shows: limit, network, co-pay and
+ * deductible (the rest stay in the comparison). */
+const KEY_TERMS = /^(Annual limit|Network|Outpatient co-pay|Deductible)/;
+
 /** One option's price lines: premium, add-ons, fee, subtotal, VAT, total. */
 export function OptionTotalsView(p: { q: Quotation; optionId: string;
   t: OptionTotals }) {
@@ -47,6 +51,12 @@ export function Picked(p: { q: Quotation; locked: boolean;
             ? s.recommended : ""}`}>
           <div className={s.cardTop}><strong>{o.insurerName}</strong>
             <span>{o.product}</span></div>
+          {p.locked && o.id === q.recommendedId && (
+            <p className={s.tag}>{W.recommendedTag}</p>)}
+          {p.locked && o.line === "medical" && (
+            <ul className={s.terms} role="list">
+              {o.terms.filter((x) => KEY_TERMS.test(x)).map((x) =>
+                <li key={x}>{x}</li>)}</ul>)}
           {o.addOns.length > 0 && <p className={s.muted}>
             {o.addOns.map((a) => addOnWord(a.code)).join(", ")}</p>}
           <OptionTotalsView q={q} optionId={o.id} t={t[i]!} />
