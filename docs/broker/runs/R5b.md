@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: people-core shard running
+STATUS: DONE
 
 # R5b test run
 
@@ -31,3 +31,20 @@ Phone run of "Hide amounts masks the overdue figure" was skipped, not failed.
 - Failures: none
 - Log: apps/web/e2e-progress/people-core.log
 
+## hire-extras
+
+- Exit: passed (shard reported `passed`; process exit code not captured)
+- Counts: 26 passed, 0 failed, 0 skipped
+- Duration: 98s (1.6m tests)
+- Failures: none
+- Log: apps/web/e2e-progress/hire-extras.log
+
+## Summary
+
+| Shard | Result | Passed | Failed | Skipped | Duration |
+|---|---|---|---|---|---|
+| people | failed | 485 | 9 | 58 | 1391s (23.2m) |
+| people-core | passed | 6 | 0 | 6 | 34s |
+| hire-extras | passed | 26 | 0 | 0 | 98s |
+
+Failing tests (people): broker-clients.spec.ts:35:53 (gm, manager, employee, hr: 'Premium overdue' not found, desktop and phone); broker-clients.spec.ts:81:53 (Hide amounts masks the overdue figure, desktop: '2,058.00' not found; phone skipped).
