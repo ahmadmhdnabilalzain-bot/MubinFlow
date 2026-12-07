@@ -5,6 +5,8 @@ import { GROUP_AREA_IDS } from "../entities/areaIds";
 import { hiddenAreaIds } from "../intel/ops/ops-modules";
 import { builderHiddenIds } from "../reports/builder/gate-on";
 import type { BuilderSlice } from "../reports/builder/types";
+import { isBrokerNow } from "../demo/data/by-workforce";
+import { BROKER_SEAT_LABELS } from "./seats-broker";
 import { clientViewerOf, type ClientState } from "../broker-client/viewer";
 import type { ClientViewer } from "../broker-client/access";
 import { supportViewerOf, type SupportState, type SupportViewer }
@@ -376,7 +378,9 @@ export const grantsFor = (grants: readonly GrantId[], areaId: string)
 /** Seat words for a person, e.g. "Finance officer, Accountant". */
 export const seatWords = (grants: readonly GrantId[],
   lang: "en" | "ar" = "en"): string =>
-  grants.map((g) => grantOf(g).label[lang]).join(", ");
+  grants.map((g) => lang === "en" && isBrokerNow()
+    ? BROKER_SEAT_LABELS[g] ?? grantOf(g).label.en
+    : grantOf(g).label[lang]).join(", ");
 
 /** True when no two of the grants exclude each other. */
 export function grantsCompatible(grants: readonly GrantId[]): boolean {
