@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { withSent } from "../broker-claimdesk/sent";
 import { storyMedicalClaims } from "../broker-claimdesk/story";
 import { useDemo } from "../demo/state";
 import { buildBrokerBook } from "./source";
@@ -16,11 +15,9 @@ export function useMedicalRows(): MedicalClaimRow[] {
   const { state } = useDemo();
   const mine = state.brokerPortalClaims;
   const steps = state.brokerMedical;
-  const sent = state.bcdSent;
   return useMemo(() => {
     const book = buildBrokerBook();
-    const claims = withSent([...book.claims,
-      ...storyMedicalClaims(book, mine)], sent);
+    const claims = [...book.claims, ...storyMedicalClaims(book, mine)];
     return medicalClaimRows({ ...book, claims }, [], steps);
-  }, [mine, sent, steps]);
+  }, [mine, steps]);
 }

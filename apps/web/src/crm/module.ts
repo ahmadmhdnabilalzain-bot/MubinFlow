@@ -1,5 +1,7 @@
 import { audit, defineModule, slice } from "../kernel/define";
 import { setOppPort } from "../kernel/opp-port";
+import { setPeoplePort } from "../kernel/people-port";
+import { peopleOfCrm } from "./people-port";
 import { AREAS } from "./areas";
 import { crmAudit } from "./audit";
 import { oppPortOfPipeline } from "./opp-port";
@@ -36,7 +38,10 @@ export default defineModule({
   ],
   // The pipeline's port for the other modules: it reads and writes the
   // state the caller has in scope, so it needs no store here.
-  install: () => setOppPort(oppPortOfPipeline),
+  install: () => {
+    setOppPort(oppPortOfPipeline);
+    setPeoplePort(peopleOfCrm);
+  },
   areas: () => [{ group: "crm", areas: AREAS }],
   seats: () => CRM_SEAT_HOLDERS,
   audit: () => [audit<CrmAction>(TYPES, (a, c) => crmAudit(a, c))],

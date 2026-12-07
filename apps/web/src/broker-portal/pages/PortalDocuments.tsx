@@ -1,5 +1,7 @@
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
+import { FileDocuments } from "../../broker-docread/FileDocuments";
+import { PORTAL_KINDS } from "../../broker-docread/kinds";
 import { DownloadPdf } from "../../pdf";
 import type { OnPortalAction } from "../actions";
 import { sampleDoc } from "../docs";
@@ -26,6 +28,11 @@ export function PortalDocuments(p: { scope: ClientScope;
   return (
     <PortalPage title={say("docs.title")}
       lede={say("docs.lede")}>
+      <section className={s.stack} aria-label={say("docs.add")}>
+        <SectionHeader title={say("docs.add")} />
+        <FileDocuments clientId={sc.headId} kinds={PORTAL_KINDS}
+          purpose="other" />
+      </section>
       {GROUPS.map((g) => {
         const docs = sc.documents.filter((d) => g.kinds.includes(d.kind));
         return (

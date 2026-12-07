@@ -38,6 +38,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "crm.contacts": crm("clients", "Contacts and companies"),
   "broker-docs.onboarding": { group: "clients" },
   "broker-docs.scan": { group: "clients" },
+  "broker-docread.samples": { group: "clients" },
   "broker-comms.inbox": { group: "clients" },
   "broker-comms.templates": { group: "clients" },
   "broker-client.access": { group: "clients" },
@@ -55,6 +56,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "crm.activities": crm("sales", "Follow-ups and calls"),
   "crm.nudges": crm("sales"),
   "crm.reports": crm("sales"),
+  "broker-campaigns.list": { group: "sales", roles: ["gm", "manager"] },
   // Claims.
   "broker-motorclaims.list": { group: "claims", label: "Motor claims" },
   "broker-motorclaims.intake": { group: "claims" },
