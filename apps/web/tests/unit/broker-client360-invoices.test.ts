@@ -3,15 +3,17 @@ import { buildBrokerBook } from "@payroll/demo-data/broker/book";
 import { fils } from "@payroll/engine";
 import { invoicesOfScope, scopeOf } from "../../src/broker-clients/model";
 
-import { NO_PREM, booksOf, premiumStateOf } from "../../src/broker-premiums/world";
+import { NO_PREM, booksOf, premiumStateOf } from
+  "../../src/broker-premiums/world";
 
 const book = buildBrokerBook();
 const own = { ...NO_PREM, endorsed: [
   { id: "inv-own-001", endorsementId: "e1", clientId: "cli-001",
-    policyId: "pol-cli-001-gm", issuedOn: "2026-10-27", netFils: fils(62132n),
-    vatFils: fils(3107n), totalFils: fils(65239n), by: "gm" },
+    policyId: "pol-gm-01", issuedOn: "2026-10-27",
+    netFils: fils(62132n), vatFils: fils(3107n),
+    totalFils: fils(65239n), by: "gm" },
   { id: "inv-own-002", endorsementId: "e2", clientId: "cli-001",
-    policyId: "pol-cli-001-gm", issuedOn: "2026-10-27",
+    policyId: "pol-gm-01", issuedOn: "2026-10-27",
     netFils: fils(-119978n), vatFils: fils(-5999n),
     totalFils: fils(-125977n), by: "gm" }] };
 

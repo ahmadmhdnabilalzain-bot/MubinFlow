@@ -5,6 +5,7 @@ import { StatusPill, FilterList } from "../ui/templates";
 import { useToast } from "../ui/Toast";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
+import { censusOf } from "./census";
 import { historyOf, type HistoryRow } from "./history";
 import { invoiceAction, invoiceOf } from "./invoice";
 import { nextStatus, type GmStatus } from "./state";
@@ -40,6 +41,12 @@ export function History(p: { c: GroupCompany }) {
     dispatch({ type: "broker-gm-advance", id: r.id, to, step: stamp });
     toast.show(say(to === "invoiced" ? "invoice.raised"
       : to === "credited" ? "credit.raised" : `state.${to}`));
+  };
+  /** The band the member's premium was priced at, and the day. */
+  const pricing = (r: HistoryRow): { band?: string; pricedOn?: string } => {
+    const m = censusOf(p.c.client.id, state)
+      .find((x) => x.id === r.subjectId);
+    return m === undefined ? {} : { band: m.ageBand, pricedOn: m.pricedOn };
   };
   const undo = (r: HistoryRow): void => {
     dispatch({ type: "broker-gm-undo", id: r.id });
@@ -87,7 +94,8 @@ export function History(p: { c: GroupCompany }) {
                 onClick={() => undo(r)}>{say("undo")}</button>)}
           </>)}
         empty={say("hist.none")} />
-      <Why e={why} onClose={() => setWhy(null)} />
+      <Why e={why === null ? null : { ...why, ...pricing(why) }}
+        onClose={() => setWhy(null)} />
     </>
   );
 }
