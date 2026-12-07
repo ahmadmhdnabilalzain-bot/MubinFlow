@@ -110,6 +110,9 @@ export interface AcceptAction {
   validUntil: string;
   by: string;
   on: string;
+  /** The client id, when the client accepted in their own app: the
+   * one desk step a client seat may take (and only for themselves). */
+  viaClient?: string | undefined;
 }
 export interface UnacceptAction {
   type: "broker-desk-unaccept";
@@ -117,6 +120,7 @@ export interface UnacceptAction {
   quoteId: string;
   by: string;
   on: string;
+  viaClient?: string | undefined;
 }
 
 /** Binding and issue (broker edition): steps that compose the CRM's. */

@@ -33,6 +33,14 @@ export const CLIENT_BUTTONS = [
 ] as const;
 export type ClientButtonId = (typeof CLIENT_BUTTONS)[number]["id"];
 
+/** Pages with no button of their own: Home opens them (the quotation
+ * the handler shared). They are on the route map like the buttons. */
+export const CLIENT_OFF_NAV = [
+  { id: "quotes", rest: ["quotes"] },
+] as const;
+export type ClientPageId = ClientButtonId |
+  (typeof CLIENT_OFF_NAV)[number]["id"];
+
 /** Where each page may go deeper; the kind of record its id names. */
 const RECORD_KIND: Readonly<Record<string, ClientRecordKind>> = {
   pol: "policy", clm: "claim", inv: "invoice", doc: "document",
@@ -51,10 +59,13 @@ const WORDS: Readonly<Record<string, readonly string[]>> = {
   documents: ["download"],
   messages: [],
   profile: [],
+  quotes: [],
 };
 
 /** A segment that looks like a record id ("pol-003", "inv-0012"). */
 const RECORD_ID = /^[a-z]{2,4}-[a-z0-9-]+$/;
+/** A quotation id: the data set's ("qt-012") or the desk's ("bq-0003"). */
+const QUOTE_ID = /^(qt|bq)-\d{3,4}$/;
 const MAX_DEPTH = 4;
 
 /** The viewer a client seat signs in as (nav/seats.ts `Seat.client`). */
@@ -88,6 +99,12 @@ export function clientPathDecision(v: ClientViewer, path: AreaRoute)
     return { allowed: false, reason: "TOO_DEEP" };
   }
   for (const seg of deeper) {
+    if (root === "quotes" && QUOTE_ID.test(seg)) {
+      // The store, not the book, says whose a quotation is: the page
+      // shows only the client's own (broker-portal/quotes.ts) and
+      // answers "not found" for any other id.
+      continue;
+    }
     if (RECORD_ID.test(seg)) {
       const kind = Object.hasOwn(RECORD_KIND, seg.split("-")[0] ?? "") ?
         RECORD_KIND[seg.split("-")[0] ?? ""] : undefined;

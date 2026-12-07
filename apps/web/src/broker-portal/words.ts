@@ -250,6 +250,43 @@ export const EN = {
   "pay.paid": "Paid",
   "pay.history": "Paid",
   "pay.noneYet": "No payments yet.",
+  "quotes.title": "Your quotation",
+  "quotes.lede": "Compare the options side by side. Totals include 5% VAT.",
+  "quotes.none": "You have no quotation waiting for you.",
+  "quotes.demo": "Demo: quotes come from the sample insurer panel. "
+    + "Nothing is sent to an insurer.",
+  "quotes.option": "Option {letter}",
+  "quotes.recommended": "Recommended by your handler",
+  "quotes.insurer": "Insurer",
+  "quotes.cover": "Cover",
+  "quotes.excess": "Excess",
+  "quotes.addons": "Add-ons",
+  "quotes.addonsNone": "None chosen",
+  "quotes.benefits": "What is covered",
+  "quotes.premium": "Premium",
+  "quotes.fee": "Our fee",
+  "quotes.vat": "VAT (5%)",
+  "quotes.total": "Total",
+  "quotes.validUntil": "Valid until {date}",
+  "quotes.accept": "Accept this option",
+  "quotes.acceptAria": "Accept option {letter}, {insurer}",
+  "quotes.expired": "This quotation has expired. Ask your handler for a "
+    + "new one.",
+  "quotes.chosen": "You chose option {letter} on {date}. We are "
+    + "arranging your cover with the insurer.",
+  "quotes.chosenAt": "Recorded at {time} through {channel}.",
+  "quotes.channel.portal": "the client app",
+  "quotes.channel.other": "your handler",
+  "quotes.homeOpen": "Your quotation: {n} options, valid until {date}",
+  "quotes.homeChosen": "Your quotation: option {letter} chosen",
+  "quotes.homeExpired": "Your quotation has expired",
+  "quotes.open": "See your quotation",
+  "quotes.back": "All quotations",
+  "quotes.notFound": "We cannot find that quotation in your account.",
+  "quotes.error": "We could not record your choice. Message your "
+    + "handler.",
+  "quotes.line.motor": "Motor",
+  "quotes.line.medical": "Medical",
 } as const;
 
 export type WordKey = keyof typeof EN;
