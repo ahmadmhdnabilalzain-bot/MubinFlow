@@ -1,0 +1,189 @@
+/*
+ * The broker start screen. Markup and rules live in StartScreen.tsx
+ * and start.ts; this file only sets the look: the kit's tinted canvas,
+ * one kit card per door or person, tokens only, one column on a phone.
+ */
+.page {
+  min-block-size: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  padding: var(--space-7) var(--space-5) var(--space-8);
+}
+
+.inner {
+  max-inline-size: 760px;
+  margin-inline: auto;
+}
+
+.brand {
+  color: var(--color-text);
+  margin-block-end: var(--space-6);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-3xl);
+  line-height: var(--text-title-lh);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  max-inline-size: 60ch;
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.doors,
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.list {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.door,
+.card {
+  inline-size: 100%;
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.door {
+  min-block-size: 88px;
+}
+
+.door:focus-visible,
+.card:focus-visible,
+.back:focus-visible,
+.more:focus-visible,
+.link:focus-visible {
+  outline: var(--focus-w, 2px) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.door:active,
+.card:active {
+  background: var(--color-surface-2);
+}
+
+@media (hover: hover) {
+  .door:hover,
+  .card:hover {
+    background: var(--color-surface-2);
+  }
+}
+
+.text {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.doorName {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.name {
+  font-size: var(--text-md);
+  font-weight: 600;
+  margin: 0;
+}
+
+.role {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.line {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.back,
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.back svg {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) {
+  .back:hover,
+  .more:hover {
+    background: var(--color-surface-2);
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-info-tint);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.soon {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.soonBox {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-info-line);
+  border-radius: var(--radius-card);
+  background: var(--color-info-tint);
+  font-size: var(--text-sm);
+}
+
+.demo {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

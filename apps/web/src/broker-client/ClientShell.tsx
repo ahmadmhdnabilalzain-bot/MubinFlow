@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { navigate, type Route } from "../demo/route";
 import { useSignOut } from "../demo/actions";
+import { useSwitchView } from "../start/switchView";
 import { useDemo } from "../demo/state";
 import { mayOpen } from "../nav/registry";
 import { seatOf } from "../nav/seats";
@@ -37,6 +38,7 @@ export function ClientShell(p: { route: Route }) {
   const say = useSay();
   const { data, state, dispatch } = useDemo();
   const signOut = useSignOut();
+  const switchView = useSwitchView();
   const { route } = p;
   const allowed = route.unknown !== true && mayOpen(seatOf(state), route);
   const bare = route.section === "home" && route.unknown !== true &&
@@ -62,6 +64,8 @@ export function ClientShell(p: { route: Route }) {
             aria-pressed={state.hideAmounts}
             onClick={() => dispatch({ type: "toggle-amounts" })}>
             {say("nav.hide")}</button>
+          <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
+            onClick={switchView}>{say("switch.view")}</button>
           <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
             onClick={signOut}>{say("nav.signOut")}</button>
         </div>

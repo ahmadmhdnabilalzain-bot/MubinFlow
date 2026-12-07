@@ -21,6 +21,9 @@ import { ProgressLine } from "./ui/ProgressLine";
 import clockCss from "./clock/clock.module.css";
 import { LongSessionNotice } from "./session/LongSessionNotice";
 import { SignIn } from "./shell/SignIn";
+import { StartScreen } from "./start/StartScreen";
+import { startScreenShows } from "./start/start";
+import { isBrokerCompany } from "./broker-client/viewer";
 import { PhoneTabs, TopBar } from "./shell/TopBar";
 import { mayOpen } from "./nav/registry";
 import { startPrefetch } from "./demo/prefetch";
@@ -171,6 +174,12 @@ export function App() {
     return Page === undefined ? null : <Page rest={route.rest} />;
   }
   if (!state.signedIn && !atWelcome) {
+    // The broker company opens on its start screen (three doors) when
+    // the address names no page; a deep link keeps the sign-in page.
+    if (startScreenShows({ signedIn: state.signedIn, hash: location.hash,
+      broker: isBrokerCompany() })) {
+      return <StartScreen onSignedIn={signedIn} />;
+    }
     return <SignIn onSignedIn={signedIn} />;
   }
   if (state.readOnly && !atWelcome) {
