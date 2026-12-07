@@ -1,3 +1,5 @@
+import { hiringWord } from "@payroll/demo-data/hiring-words";
+
 /**
  * Every word of the applicant tracking screens (CV reader, ranking,
  * interview slots), in English. The Arabic is in words-ar.ts with the
@@ -62,12 +64,15 @@ export const EN = {
   "save.open": "Open the candidate",
   "save.bad": "Enter a name, years from 0 to 50 and the monthly basic " +
     "they asked, more than zero.",
-  "save.office": "Only HR and the General Manager save a candidate.",
+  get "save.office"() { return hiringWord("save.office", "Only HR and " +
+    "the General Manager save a candidate."); },
   "src.portal": "Job portal", "src.agency": "Agency",
   "src.walkin": "Walk-in", "src.internal": "Internal",
   "src.former": "Former staff",
-  "sample.sample-rm": "relationship manager",
-  "sample.sample-arabic": "Arabic name",
+  get "sample.sample-rm"() { return hiringWord("sample.sample-rm",
+    "relationship manager"); },
+  get "sample.sample-arabic"() { return hiringWord("sample.sample-arabic",
+    "Arabic name"); },
   "sample.sample-it": "systems engineer",
   "rank.title": "Rank candidates",
   "rank.titleOf": "Ranking: {title}",
@@ -104,7 +109,8 @@ export const EN = {
   "w.whole": "Each weight is a whole number from 0 to 100.",
   "w.badSum": "The weights must add up to 100.",
   "w.badTarget": "Full marks need between 1 and 30 years.",
-  "w.read": "Only HR and the General Manager change the weights.",
+  get "w.read"() { return hiringWord("w.read", "Only HR and the General " +
+    "Manager change the weights."); },
   "crit.skills": "Skills: the share of the requisition skill list the " +
     "CV names, 0 to 100.",
   "crit.years": "Years: years of experience against the years that earn " +
@@ -142,7 +148,8 @@ export const EN = {
   "slot.go": "Book the interview",
   "slot.done": "Interview booked. The panel is told in the app.",
   "slot.noCand": "No candidate is waiting for an interview.",
-  "slot.office": "Only HR and the General Manager book interviews here.",
+  get "slot.office"() { return hiringWord("slot.office", "Only HR and " +
+    "the General Manager book interviews here."); },
   "slot.list": "Booked interviews",
   "slot.noneBooked": "No interview is booked that you may open.",
   "slot.when": "{date}, {time}",
