@@ -1,5 +1,6 @@
 import { fils } from "@payroll/engine";
 import { hrefOf } from "../demo/route";
+import { clientWords } from "../tenant/clientword";
 import { formatDate, formatNumber } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import b from "../ui/button.module.css";
@@ -24,7 +25,7 @@ export function ChartPage() {
   const rows = list.map((a) => [acct(a.code),
     say(`type.${a.type}` as WordKey), say(`side.${a.normal}` as WordKey),
     say(`class.${a.cls}` as WordKey),
-    a.payroll === true ? say("c.payroll") : "", a.note]);
+    a.payroll === true ? say("c.payroll") : "", clientWords(a.note)]);
   return (
     <ReportPage title={say("c.title")} period={say("c.period")}
       figure={{ label: say("c.period"), value: say("c.count",
@@ -81,7 +82,8 @@ export function AccountPage(p: { code: string }) {
         { label: say("col.credit"), end: true, money: true },
         { label: say("col.balance"), end: true, money: true },
         { label: say("col.side") }]}
-      rows={rows} note={lines.length === 0 ? say("a.none") : a.note}
+      rows={rows}
+      note={lines.length === 0 ? say("a.none") : clientWords(a.note)}
       csvName={`account-${a.code}.csv`}
       framed
       rowHref={(r) => {
