@@ -12,8 +12,9 @@ import { MessageList } from "./MessageList";
 import {
   inForce, insurerName, profileOf, scopeOf, type Profile as P,
 } from "./model";
-import { brokerBook, STAFF_SLOTS } from "./source";
-import type { BrokerClient, Claim, Policy } from "./source";
+import { useClientsBook } from "./live";
+import { STAFF_SLOTS } from "./source";
+import type { BrokerBook, BrokerClient, Claim, Policy } from "./source";
 import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import { leadsOf, storedClaims } from "./motor";
@@ -43,7 +44,7 @@ export function Profile(p: { id: string }) {
   const say = useWords();
   const { lang } = useLocale();
   const link = useLinks();
-  const book = brokerBook();
+  const book = useClientsBook();
   const { state } = useDemo();
   const pr = profileOf(book, p.id, state.bkPrem);
   if (pr === null) return <Missing />;
@@ -85,7 +86,7 @@ export function Profile(p: { id: string }) {
       <Panel title={say("sec.policies")} count={pr.policies.length}>
         {pr.policies.length === 0 ? <p className={s.muted}>
           {say("no.policies")}</p> : <Items label={say("sec.policies")}
-          items={pr.policies.map((x) => policyItem(c.id, x, say))} />}
+          items={pr.policies.map((x) => policyItem(book, c.id, x, say))} />}
       </Panel>
       {invoices.length === 0 ? null : (
         <Panel title={say("sec.invoices")} count={invoices.length}>
@@ -183,8 +184,8 @@ export function Profile(p: { id: string }) {
   );
 }
 
-function policyItem(clientId: string, x: Policy, say: Say): ListItem {
-  const book = brokerBook();
+function policyItem(book: BrokerBook, clientId: string, x: Policy,
+  say: Say): ListItem {
   return { key: x.id, href: here(clientId, "policy", x.id),
     title: `${x.policyNo}, ${KIND_WORD[x.kind]}`,
     sub: `${insurerName(book, x.insurerId)}, ${say("ends", { date: x.end })}`,

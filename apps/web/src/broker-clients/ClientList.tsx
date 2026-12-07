@@ -4,7 +4,7 @@ import { Money } from "../ui/Money";
 import { StatusChip } from "../ui/kit";
 import { FilterList } from "../ui/templates";
 import { clientRows, producersOf, type ClientRow } from "./model";
-import { brokerBook } from "./source";
+import { useClientsBook } from "./live";
 import { useWords } from "./words";
 import s from "./clients.module.css";
 
@@ -12,7 +12,7 @@ import s from "./clients.module.css";
 export function ClientList() {
   const say = useWords();
   const [producer, setProducer] = useState("all");
-  const book = brokerBook();
+  const book = useClientsBook();
   const { state } = useDemo();
   const all = useMemo(() => clientRows(book, state.bkPrem),
     [book, state.bkPrem]);

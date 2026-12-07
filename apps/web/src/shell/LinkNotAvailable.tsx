@@ -1,3 +1,5 @@
+import { LINK_WORDS } from "./linkWords";
+
 /**
  * A link to a journey this company does not have (for example a quote
  * link opened in the bank): one plain page, no sign-in, no shell, and
@@ -8,9 +10,7 @@ export function LinkNotAvailable() {
     <main style={{ maxInlineSize: "560px", marginInline: "auto",
       padding: "var(--space-5)" }}>
       <h1 style={{ margin: 0, fontSize: "var(--text-title)",
-        fontWeight: 600 }}>This link is not available</h1>
-      <p style={{ color: "var(--color-text-muted)" }}>
-        The link may be old or mistyped. Ask the person who sent it for a
-        new one.</p>
+        fontWeight: 600 }}>{LINK_WORDS.title}</h1>
+      <p style={{ color: "var(--color-text-muted)" }}>{LINK_WORDS.text}</p>
     </main>);
 }

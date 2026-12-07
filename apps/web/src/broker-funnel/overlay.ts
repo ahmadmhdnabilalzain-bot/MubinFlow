@@ -1,5 +1,5 @@
 import { fils } from "@payroll/engine";
-import { addDays } from "@payroll/engine/crm";
+import { addDays } from "./days";
 import type { BrokerBook } from "../broker-quotes/source";
 import { NEW_CLIENT_PREFIX } from "./client";
 import type { FunnelState } from "./state";
@@ -116,8 +116,9 @@ const excessOf = (book: BrokerBook, j: Journey): string => {
     : "Third party liability";
 };
 
-export function withFunnelBase(book: BrokerBook, f: FunnelState):
-  BrokerBook {
+export function withFunnelBase(book: BrokerBook,
+  f: FunnelState | undefined): BrokerBook {
+  if (f === undefined) return book;
   const paid = paidOf(f);
   if (paid.length === 0) return book;
   const have = new Set(book.clients.map((c) => c.id));
@@ -135,8 +136,9 @@ export function withFunnelBase(book: BrokerBook, f: FunnelState):
     documents: [...book.documents, ...paid.flatMap(docsOf)] };
 }
 
-export function withFunnelMoney(book: BrokerBook, f: FunnelState):
-  BrokerBook {
+export function withFunnelMoney(book: BrokerBook,
+  f: FunnelState | undefined): BrokerBook {
+  if (f === undefined) return book;
   const paid = paidOf(f);
   if (paid.length === 0) return book;
   const inv: Invoice[] = paid.map((j) => ({ id: `inv-fn-${num(j.id)}`,
@@ -154,5 +156,6 @@ export function withFunnelMoney(book: BrokerBook, f: FunnelState):
 }
 
 /** Both doors together, for the client's own app. */
-export const withFunnel = (book: BrokerBook, f: FunnelState): BrokerBook =>
+export const withFunnel = (book: BrokerBook,
+  f: FunnelState | undefined): BrokerBook =>
   withFunnelMoney(withFunnelBase(book, f), f);

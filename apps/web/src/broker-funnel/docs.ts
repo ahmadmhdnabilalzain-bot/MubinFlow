@@ -1,4 +1,4 @@
-import { addDays } from "@payroll/engine/crm";
+import { addDays } from "./days";
 import { fils } from "@payroll/engine";
 import type { PdfDoc } from "../pdf";
 import type { Journey } from "./types";

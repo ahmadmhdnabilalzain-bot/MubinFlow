@@ -18,8 +18,37 @@ const noSideways = async (page: Page): Promise<void> => {
   expect(over).toBeLessThanOrEqual(0);
 };
 
+/** No account, until `asStaff` marks the page as a staff sign-in. */
 async function visitor(page: Page): Promise<void> {
-  await page.addInitScript(() => localStorage.removeItem("signedIn"));
+  await page.addInitScript(() => {
+    if (localStorage.getItem("staffNow") === null) {
+      localStorage.removeItem("signedIn");
+    }
+  });
+}
+
+/** Sign in as a staff seat from the next load (the visitor is done). */
+async function asStaff(page: Page, seat: string, path: string)
+  : Promise<void> {
+  await page.evaluate((r) => {
+    localStorage.setItem("staffNow", "1");
+    localStorage.setItem("signedIn", r);
+  }, seat);
+  await page.goto(`${BROKER}#/${path}`);
+  await page.reload();
+}
+
+/** The whole journey to the paid policy, paying by the card. */
+async function buyOnline(page: Page): Promise<void> {
+  await page.goto(OPEN);
+  await aboutYou(page);
+  await yourCar(page);
+  await page.locator("li[data-insurer]").first()
+    .getByRole("button", { name: /Choose this quote/ }).click();
+  await page.getByLabel("I have read the terms").check();
+  await page.getByRole("button", { name: /Pay by card/ }).first().click();
+  await page.getByRole("button", { name: /^Pay AED/ }).click();
+  await h1(page, "Your policy is issued");
 }
 
 const h1 = (page: Page, name: string | RegExp) =>
@@ -47,6 +76,51 @@ async function yourCar(page: Page): Promise<void> {
   await page.getByLabel("Years without a claim").fill("3");
   await page.getByRole("button", { name: "Continue" }).click();
 }
+
+const mainText = async (page: Page): Promise<string> =>
+  (await page.locator("main").first().innerText()).replace(/\s+/g, " ");
+
+test.describe("the staff side, in the same books", () => {
+  test("lead, issued policy, task, client and premium book", async ({
+    page }) => {
+    await visitor(page);
+    await buyOnline(page);
+    await asStaff(page, "employee", "crm/issue");
+    expect(await mainText(page)).toContain("PN-MOT-2026-F0001");
+    await page.goto(`${BROKER}#/crm/activities`);
+    expect(await mainText(page)).toContain(
+      "Check the documents for PN-MOT-2026-F0001");
+    await page.goto(`${BROKER}#/crm/leads`);
+    expect(await mainText(page)).toContain("Online quote");
+    await page.goto(`${BROKER}#/broker/clients`);
+    expect(await mainText(page)).toContain("Mariam Al Demo");
+    await page.goto(`${BROKER}#/broker/online-quotes`);
+    await page.getByText(/^Bought online/).first().click();
+    expect(await mainText(page)).toContain("PN-MOT-2026-F0001");
+    await asStaff(page, "hr", "bkprem/premiums");
+    expect(await mainText(page)).toContain("INV-MOT-2026-F0001");
+  });
+
+  test("a saved quote is listed as not finished, with a follow-up", async ({
+    page }) => {
+    await visitor(page);
+    await page.goto(OPEN);
+    await aboutYou(page);
+    await yourCar(page);
+    await page.locator("li[data-insurer]").first()
+      .getByRole("button", { name: /Choose this quote/ }).click();
+    await page.getByLabel("I have read the terms").check();
+    await page.getByRole("button", { name: "Send me a payment link" })
+      .click();
+    await expect(page.getByTestId("pay-link")).toContainText("https://");
+    await asStaff(page, "employee", "broker/online-quotes");
+    expect(await mainText(page)).toContain("Quotes not finished");
+    expect(await mainText(page)).toContain("Mariam Al Demo");
+    await page.goto(`${BROKER}#/crm/activities`);
+    expect(await mainText(page)).toContain(
+      "Follow up the unfinished online quote");
+  });
+});
 
 test.describe("the journey", () => {
   test("link, papers, quotes, pay, policy, app", async ({ page }) => {
@@ -112,7 +186,8 @@ test.describe("the journey", () => {
   test("an unknown link says so; the bank has no such link", async ({
     page }) => {
     await visitor(page);
-    await page.goto(`${BROKER}#/get-quote/qte_00000000000000000000000000000000`);
+    await page.goto(
+      `${BROKER}#/get-quote/qte_00000000000000000000000000000000`);
     await h1(page, "This link is not available");
     await page.goto("/?tenant=zarqan#/get-quote/motor");
     await h1(page, "This link is not available");
