@@ -1,10 +1,10 @@
-import { Page, Panel } from "../crm/bits";
 import { MessageList } from "./MessageList";
 import { messagesOf } from "./model";
 import { Missing } from "./Missing";
 import { brokerBook } from "./source";
 import { useWords } from "./words";
 import s from "./clients.module.css";
+import { Page, Panel } from "./parts";
 
 /** `#/broker/clients/<id>/messages`: every message for one client. */
 export function Messages(p: { clientId: string }) {

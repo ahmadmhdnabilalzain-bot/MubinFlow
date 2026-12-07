@@ -1,6 +1,6 @@
-import { Page } from "../crm/bits";
 import { useWords } from "./words";
 import s from "./clients.module.css";
+import { Page } from "./parts";
 
 /** A reference that names no client: a plain page with the way back. */
 export function Missing() {

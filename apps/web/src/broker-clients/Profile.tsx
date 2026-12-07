@@ -1,9 +1,7 @@
 import { fils } from "@payroll/engine";
 import type { ReactNode } from "react";
-import { Face, Figures, Page, Panel } from "../crm/bits";
 import { Money } from "../ui/Money";
 import { Card, StatusChip } from "../ui/kit";
-import { Items, Facts, Why, type ListItem } from "./parts";
 import { KIND_WORD } from "./detail";
 import { MessageList } from "./MessageList";
 import {
@@ -14,6 +12,7 @@ import type { BrokerClient, Policy } from "./source";
 import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import s from "./clients.module.css";
+import { Face, Figures, Page, Panel, Items, Facts, Why, type ListItem } from "./parts";
 
 const OPEN = new Set(["settled", "declined", "closed"]);
 const here = (id: string, ...rest: string[]): string =>

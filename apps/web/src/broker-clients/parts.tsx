@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
-import { RowLink } from "../ui/RowLink";
+import { useId, type ReactNode } from "react";
+import { Avatar, Card, SectionHeader, StatTile } from "../ui/kit";
 import { Money } from "../ui/Money";
+import { RowLink } from "../ui/RowLink";
+import { PageHead } from "../ui/templates";
 import type { FactValue } from "./detail";
 import s from "./clients.module.css";
 
@@ -55,4 +57,47 @@ export function Why(p: { label: string; text: string }) {
       <p>{p.text}</p>
     </details>
   );
+}
+
+/** A page: the shared head, then the content in one column. */
+export function Page(p: { title: string; children: ReactNode;
+  actions?: ReactNode }) {
+  return (
+    <div className={s.wrap}>
+      <PageHead title={p.title} actions={p.actions} />
+      {p.children}
+    </div>
+  );
+}
+
+/** A titled block on a kit card. `informational` when it holds no
+ * control (the dead-click check then expects none). */
+export function Panel(p: { title: string; children: ReactNode;
+  count?: ReactNode; sub?: ReactNode; informational?: boolean }) {
+  const id = useId();
+  return (
+    <Card as="section" labelledBy={id} pad="md"
+      informational={p.informational === true}>
+      <SectionHeader level={3} id={id} title={p.title}
+        {...(p.count === undefined ? {} : { count: p.count })}
+        {...(p.sub === undefined ? {} : { sub: p.sub })} />
+      {p.children}
+    </Card>
+  );
+}
+
+/** Headline figures, read only. Pass <Money/> for money. */
+export function Figures(p: { items: { key: string; label: ReactNode;
+  value: ReactNode }[] }) {
+  return (
+    <div className={s.figures}>
+      {p.items.map((t) => (
+        <StatTile key={t.key} flat label={t.label} value={t.value} />))}
+    </div>
+  );
+}
+
+/** A person or company as a kit avatar (decorative). */
+export function Face(p: { id: string; name: string }) {
+  return <Avatar id={p.id} name={p.name} size={32} />;
 }

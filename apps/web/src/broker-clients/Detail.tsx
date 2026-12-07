@@ -1,11 +1,10 @@
-import { Page, Panel } from "../crm/bits";
 import { StatusChip } from "../ui/kit";
 import { detailOf, type DetailKind } from "./detail";
-import { Facts } from "./parts";
 import { Missing } from "./Missing";
 import { brokerBook } from "./source";
 import { useWords } from "./words";
 import s from "./clients.module.css";
+import { Page, Panel, Facts } from "./parts";
 
 /**
  * `#/broker/clients/<id>/<policy|claim|vehicle|quote>/<record>`: one

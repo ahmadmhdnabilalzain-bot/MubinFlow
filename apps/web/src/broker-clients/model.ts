@@ -163,10 +163,10 @@ export const NO_FILTER: ListFilter = { text: "", line: "all",
 export function filterRows(rows: readonly ClientRow[], f: ListFilter)
   : ClientRow[] {
   const q = f.text.trim().toLowerCase();
+  const hay = (c: BrokerClient): string =>
+    `${c.name} ${c.id} ${c.phone} ${c.email}`.toLowerCase();
   return rows.filter((r) =>
-    (q === "" || `${r.client.name} ${r.client.id} ${r.client.phone} ` +
-      `${r.client.email}`.toLowerCase().includes(q) ||
-      r.client.name.toLowerCase().includes(q)) &&
+    (q === "" || hay(r.client).includes(q)) &&
     (f.line === "all" || r.lines.includes(f.line)) &&
     (f.producer === "all" || r.client.producer === f.producer) &&
     (!f.renewalDue || r.renewalDue) && (!f.pastDue || r.pastDue !== null));
