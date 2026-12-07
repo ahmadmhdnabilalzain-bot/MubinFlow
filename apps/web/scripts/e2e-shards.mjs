@@ -79,6 +79,8 @@ const quick = [
   // The phone clock bar: where it shows, its label, the end of the page.
   shard("phone-clock-bar", "quick", 15, spec("phone-clock-bar"),
     { project: "phone" }),
+  // W6: broker medical claims (broker sector only).
+  q("broker-medical", 10),
 ];
 
 const walks = [
