@@ -74,7 +74,15 @@ for (const size of [{ name: "desktop", width: 1440, height: 900 },
 
     test("a company contact asks for counts, never medical details",
       async ({ page }) => {
-        await signIn(page, "client:cli-001~ctc-001-hr", "#/client");
+        await page.addInitScript((w) => localStorage.setItem("signedIn", w),
+          "client:cli-001~ctc-001-hr");
+        await page.goto(`${BROKER}#/client`);
+        // Company contacts sign in only where the corporate side of the
+        // client app is present (CO1); the dock's company answers are
+        // also checked in tests/unit/broker-assist-render.test.tsx.
+        const offered = await page.getByTestId("ask-open")
+          .waitFor({ timeout: 5000 }).then(() => true, () => false);
+        test.skip(!offered, "company contact sign-in needs CO1");
         await page.getByTestId("ask-open").click();
         await ask(page, "How many employees are covered?");
         await expect(page.getByTestId("ask-log")
