@@ -296,6 +296,107 @@ const insurance: CrmTemplate = {
 export const CRM_TEMPLATES: readonly CrmTemplate[] = [generic, trading,
   bank, insurance];
 
+
+/* ---- the insurance broker's template (broker edition, W3) ----------
+ * NOT in CRM_TEMPLATES (the four the bank's Setup page lists, pinned by
+ * the bank's tests): the web app lists it for a broker company only.
+ * Arabic is parked by the owner, so every Arabic label repeats its
+ * English (the schema asks for both); a native review fills it in. A
+ * broker places a client's risk with insurers and earns commission; it
+ * does not carry the risk. Fictional wording, no authority named. */
+const wb = (en: string): W => w(en, en);
+const sb = (id: string, en: string, probability: number,
+  kind: S["kind"], requiredAttachments: string[] = [],
+  requiredFields: string[] = []): S => st(id, en, en, probability, kind,
+  requiredAttachments, requiredFields);
+const listb = (rows: [string, string][]) =>
+  list(rows.map(([id, en]) => [id, en, en] as [string, string, string]));
+const offerb = (id: string, en: string, unit: string) =>
+  offer(id, en, en, unit, unit, 12);
+const actb = (id: string, en: string,
+  kind: "call" | "meeting" | "task" | "note") => act(id, en, en, kind);
+
+const broker: CrmTemplate = {
+  id: "broker-insurance", version: 1,
+  name: wb("Insurance broker pipeline"),
+  description: wb("A broker's leads, risk assessment, insurer submission, " +
+    "quote comparison, binding and issue, with yearly renewals."),
+  vocabulary: {
+    lead: wb("Lead"), leads: wb("Leads"), opportunity: wb("Opportunity"),
+    opportunities: wb("Opportunities"), offer: wb("Cover"),
+    quote: wb("Quotation"), quotes: wb("Quotations"),
+    renewal: wb("Renewal"), renewals: wb("Renewals"),
+    customer: wb("Client"),
+  },
+  stages: [
+    sb("lead-intake", "Lead intake", 10, "open"),
+    sb("risk-assessment", "Risk assessment", 25, "open"),
+    sb("insurer-submission", "Insurer submission", 45, "open",
+      ["proposal-form"]),
+    sb("quote-comparison", "Quote comparison", 65, "open"),
+    sb("binding", "Binding", 85, "open", ["client-acceptance"]),
+    sb("issued", "Issued", 100, "won", [], ["policy-number"]),
+    sb("lost", "Lost", 0, "lost"),
+  ],
+  fields: [
+    { key: "policy-number", label: wb("Policy number"), type: "text",
+      required: false, appliesTo: "opportunity", options: [] },
+    { key: "insurer", label: wb("Placed with"), type: "text",
+      required: false, appliesTo: "opportunity", options: [] },
+    { key: "emirate", label: wb("Emirate"), type: "choice",
+      required: false, appliesTo: "both",
+      options: [{ value: "dubai", label: wb("Dubai") },
+        { value: "abu-dhabi", label: wb("Abu Dhabi") },
+        { value: "sharjah", label: wb("Sharjah") }] },
+  ],
+  offerTypes: [
+    offerb("motor-comprehensive", "Motor comprehensive", "policy"),
+    offerb("motor-third-party", "Motor third party", "policy"),
+    offerb("medical-individual", "Individual medical", "policy"),
+    offerb("medical-family", "Family medical", "policy"),
+    offerb("medical-group", "Group medical", "policy"),
+  ],
+  attachmentKinds: listb([
+    ["proposal-form", "Proposal form"],
+    ["client-acceptance", "Client acceptance"],
+    ["policy-schedule", "Policy schedule"],
+    ["certificate", "Insurance certificate"],
+    ["registration-card", "Vehicle registration card"],
+    ["emirates-id", "Emirates ID copy"],
+  ]),
+  leadSources: listb([
+    ["referral", "Referral"], ["website", "Website"],
+    ["walk-in", "Walk-in"], ["campaign", "Campaign"],
+    ["partner", "Partner"], ["renewal-inbound", "Renewal enquiry"],
+    ["cold-call", "Cold call"],
+  ]),
+  lostReasons: listb([
+    ["price", "Premium too high"],
+    ["other-broker", "Went to another broker"],
+    ["no-response", "No response"],
+    ["cover-ended", "Cover no longer needed"],
+  ]),
+  activityTypes: [
+    actb("call", "Call", "call"), actb("meeting", "Meeting", "meeting"),
+    actb("follow-up", "Follow-up", "task"), actb("note", "Note", "note"),
+    actb("insurer-chase", "Chase the insurer", "task"),
+  ],
+  renewal: { enabled: true, termMonths: 12, remindDaysBefore: 45,
+    ownerRole: "account_owner", attachKinds: ["policy-schedule"],
+    renewalStage: "" },
+  nudge: { enabled: true, afterDays: 3, everyDays: 4, max: 3 },
+  quote: { validityDays: 30, vatPercent: 5, sendRequires: [],
+    tiers: [
+      { minTotal: 50_000 * AED, role: "sales_manager" },
+      { minTotal: 250_000 * AED, role: "gm" },
+    ] },
+};
+
+/** Shipped for the broker sector only; see `crm/templates.ts`. */
+export const CRM_BROKER_TEMPLATES: readonly CrmTemplate[] = [broker];
+export const BROKER_TEMPLATE_ID = "broker-insurance";
+
+
 export const CRM_TEMPLATE_IDS: readonly string[] =
   CRM_TEMPLATES.map((t) => t.id);
 
