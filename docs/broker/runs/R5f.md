@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: ui-conformance shard running
+STATUS: INCOMPLETE: sweeps shard running
 
 R5f test run against 7c0ddf5f9. Shards pending.
 
@@ -72,5 +72,11 @@ first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-
 - exit code: 0
 - counts: passed 6, failed 0, skipped 0
 - duration: 15s
+- failures: none
+
+### ui-conformance
+- exit code: 0
+- counts: passed 9, failed 0, skipped 9
+- duration: 524s
 - failures: none
 
