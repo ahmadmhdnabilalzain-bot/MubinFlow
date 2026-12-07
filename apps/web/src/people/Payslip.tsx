@@ -26,6 +26,7 @@ import type { LineRef } from "../me/ask/line";
 import { dayText, lineLabel } from "./words";
 import p from "./page.module.css";
 import { NextSlipNote } from "../payfx/NextRun";
+import { CommissionSlipNote } from "../broker-paycom/SlipNote";
 import { SplitSlipNote } from "../selpay/SlipNote";
 import s from "./Payslip.module.css";
 import dp from "../ui/depth.module.css";
@@ -114,6 +115,8 @@ export function Payslip(q: { id: string; month?: string | undefined }) {
             <Slip slip={slip} past={past} />
             <Aside slip={slip} past={past} />
           </div>
+          {!past && <CommissionSlipNote employeeId={slip.employeeId}
+            netFils={slip.netFils} />}
           {!past && <NextSlipNote employeeId={slip.employeeId} />}
           {!past && <SplitSlipNote employeeId={slip.employeeId} />}
         </AskProvider>

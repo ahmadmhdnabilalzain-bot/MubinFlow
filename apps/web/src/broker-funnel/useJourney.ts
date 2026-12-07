@@ -3,6 +3,7 @@ import { BROKER_TODAY } from "../broker-quotes/source";
 import { useDemo } from "../demo/state";
 import { useToast } from "../ui/Toast";
 import { matchClient } from "./client";
+import { expectedCommission } from "./commission";
 import { linkFor, paid } from "./complete";
 import { BLANK_CAR } from "./samples";
 import { cards, tickKey, type Card } from "./price";
@@ -69,11 +70,24 @@ export function useJourney(link: string, pre: Prefill | null) {
       on: FUNNEL_TODAY });
   }, [dispatch]);
 
+  /** A step of a visitor who came from a campaign's personal link,
+   * counted on that campaign's results (module broker-campaigns). */
+  const track = useCallback((x: Journey,
+    step: "opened" | "started" | "quotes" | "bought", premium = 0,
+    commission = 0): void => {
+    if (x.campaignId === null || x.leadId === null) return;
+    dispatch({ type: "broker-campaign-event", event: {
+      campaignId: x.campaignId, leadId: x.leadId, line: "motor", step,
+      at: `${FUNNEL_TODAY}T10:00`, premiumFils: premium,
+      commissionFils: commission } });
+  }, [dispatch]);
+
   const begin = useCallback((): Journey => {
     const x = newJourney(f, link, pre);
     put(x);
+    track(x, "opened");
     return x;
-  }, [f, link, pre, put]);
+  }, [f, link, pre, put, track]);
 
   const goTo = (x: Journey, step: JourneyStep, patch?: Partial<Journey>)
     : void => put({ ...x, ...patch, step });
@@ -82,12 +96,15 @@ export function useJourney(link: string, pre: Prefill | null) {
     const next = { ...x, about, step: "car" as const };
     put(next);
     lead(next, false, 0);
+    track(next, "started");
   };
 
   const patchCar = (x: Journey, car: CarForm): void => put({ ...x, car });
 
-  const saveCar = (x: Journey, car: CarForm): void =>
+  const saveCar = (x: Journey, car: CarForm): void => {
     put({ ...x, car, step: "quotes" });
+    track(x, "quotes");
+  };
 
   const setTicks = (x: Journey, cover: CoverKind, insurerId: string,
     ticks: readonly string[]): void => put({ ...x, addOns: { ...x.addOns,
@@ -103,6 +120,8 @@ export function useJourney(link: string, pre: Prefill | null) {
     const clientId = matchClient(brokerBook(), all, x.about, x.id);
     const done = paid(x, all, c, method, FUNNEL_TODAY, clientId);
     put(done);
+    track(done, "bought", done.netFils,
+      Number(expectedCommission(brokerBook(), done)));
     dispatch({ type: "broker-funnel-paid", key: x.id, clientId,
       name: x.about.name, phone: x.about.mobile, email: x.about.email,
       emirate: x.about.emirate, campaignId: x.campaignId,
