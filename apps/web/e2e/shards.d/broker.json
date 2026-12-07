@@ -1,6 +1,7 @@
 {
   "broker": [
     "broker-company",
+    "broker-health-journey",
     "broker-homes",
     "broker-renewals",
     "broker-sector-gate"

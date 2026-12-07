@@ -76,7 +76,7 @@ const SHAPES: readonly Shape[] = [
     network: "essential", area: "uae", consult: 2000, medicine: 3000,
     cap: 1500, deductible: 250, maternity: null, dental: 0, optical: 0,
     wellness: 0, waits: [6, 0, 6], loading: 0,
-    bands: [640, 780, 940, 1240, 1740, 2590],
+    bands: [640, 780, 940, 1240, 1900, 5200],
     factors: [10000, 10600, 9200] },
   { tier: "essential", name: "Essential Care", limit: 150000,
     network: "standard", area: "uae", consult: 2000, medicine: 2000,
