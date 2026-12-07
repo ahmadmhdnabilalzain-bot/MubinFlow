@@ -3,7 +3,7 @@ STATUS: DONE
 # EN1: the broker start screen (customer, company, brokerage)
 
 Branch `claude/broker-en1`, from `claude/broker-int`, merged with it
-again after CO1 and PF1 landed (last merge: 144a31328). No sub-agents,
+again after CO1 and PF1 landed (last merge: broker-int 88c4a4710). No sub-agents,
 no pull request, no deploy.
 
 ## What I built
@@ -110,15 +110,22 @@ sign-in page; staff sign-in after sign out). Nothing under
 | `pnpm lines` | exit 0 ("line length ok (max 80)") |
 | Unit: all `tests/unit/` broker-\*, crm-\*, module-state, module-boundary, arabic-audit, arabic-surfaces, style-rules, rtl-css, crm-removal, crm-boundary, boundaries, kernel-registry, tenant-\*, start-\*, plus sign-in\*, home-broker\*, route-guard\*, shell-nav, seat-switch | 112 files, 1506 passed, 1 skipped, exit 0 |
 | My browser spec + broker-client\*, broker-sector-gate\*, broker-homes, broker-company, broker-portal against my server (desktop and phone) | 183 passed; 8 failed, see below |
-| `E2E_COMPANY=broker node scripts/e2e-shard.mjs broker` | 215 passed, 4 failed (all `broker-campaigns.spec.ts:46`, see below), exit 1 |
+| `E2E_COMPANY=broker node scripts/e2e-shard.mjs broker` | 215 passed, 4 failed (all `broker-campaigns.spec.ts:46`, fixed on `broker-int` since, see below), exit 1. I ran it before the final merge and re-ran the specs it touches after it |
 | `node scripts/e2e-shard.mjs core` (bank) | first run timed out at 20 min under load with 22 tests stuck at the 4 min test timeout (persona menu clicks); rerun alone: 215 passed, 13 skipped, exit 0 |
-| `node scripts/e2e-shard.mjs golden` (no GOLDEN_WRITE) | GOLDEN_RESULT |
+| `node scripts/e2e-shard.mjs golden` (no GOLDEN_WRITE) | First run: `hr` passed, `gm` failed by one line in the count (every line present both ways, 75417 vs 75416; the walk reads the page on a timer under load). Rerun of `gm` alone on my build: passed. Whole shard rerun: passed, exit 0. Not run with GOLDEN_WRITE; `e2e/golden/` untouched |
 
 Failures that are not from this change:
 - `broker-campaigns.spec.ts:46` ("create and send a campaign ...", 4
-  runs): fails at `getByText('Sent here, simulated')` on the campaign
-  results page. It signs in by a stored `signedIn`, so the start screen
-  is not in its path; it came in with CMP1's merge. CAMPAIGN_NOTE
+  runs in the broker shard): failed at `getByText('Sent here,
+  simulated')`. It signs in by a stored `signedIn`, so the start screen is
+  not in its path. It passed on a clean `broker-int` fetched later and
+  passes on my branch after the final merge (88c4a4710, "two specs read
+  today's words"), so it was a spec/wording gap on `broker-int`, not this
+  change. After that merge: campaigns, start, co1, broker-client and
+  sector-gate specs, desktop and phone: 114 passed, 2 failed (below).
+- `broker-client.spec.ts:215` "the bank has no client seat" opens "/"
+  expecting the bank, so it fails on a broker-pinned server by design; it
+  runs in the core shard on the bank build, which passed.
 - With my own server run (not the shard) the `broker-company.spec.ts:82`
   test fails only because I ran Playwright without `E2E_COMPANY=broker`
   (it checks which company the build opens); it passes inside the shard.
