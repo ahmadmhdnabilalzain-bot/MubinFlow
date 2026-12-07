@@ -16,8 +16,8 @@ import {
 import type { Crm } from "./useCrm";
 import s from "./crm-issue.module.css";
 
-const TONE: Record<Step, KitTone> = { placed: "info", issued: "attention",
-  paid: "positive" };
+const TONE: Record<Step, KitTone> = { placing: "info",
+  "cover-confirmed": "attention", issued: "positive" };
 const insurerName = (id: string): string =>
   INSURERS.find((i) => i.id === id)?.name ?? id;
 
@@ -40,10 +40,14 @@ export function IssuePage(p: { crm: Crm }) {
       <Figures items={[
         { key: "ready", label: say("brk.f.ready"), value: ready.length },
         { key: "placed", label: say("brk.f.placed"),
-          value: n("placed") },
+          value: n("placing") },
+        { key: "confirmed", label: say("brk.f.confirmed"),
+          value: n("cover-confirmed") },
         { key: "issued", label: say("brk.f.issued"),
-          value: n("issued") },
-        { key: "paid", label: say("brk.f.paid"), value: n("paid") }]} />
+          value: placed.filter((x) => stepOf(x) === "issued" &&
+            x.paidOn === null).length },
+        { key: "paid", label: say("brk.f.paid"),
+          value: placed.filter((x) => x.paidOn !== null).length }]} />
       <Panel title={say("brk.ready")}>
         {ready.length === 0
           ? <p className={s.muted}>{say("brk.ready.none")}</p>
@@ -114,6 +118,9 @@ function PlacementRow(p: { crm: Crm; x: Placement }) {
           {opp?.name ?? x.oppId}</a>
         <StatusChip tone={TONE[step]}>{say(`brk.step.${step}`)}
         </StatusChip>
+        {step === "issued" && <StatusChip tone={x.paidOn === null
+          ? "attention" : "positive"}>{say(x.paidOn === null
+          ? "brk.unpaid" : "brk.paid")}</StatusChip>}
       </div>
       <p className={s.facts}><span>{insurer}</span>
         <span>{say("brk.placed.on", { day: crm.day(x.placedOn) })}</span>
@@ -121,16 +128,21 @@ function PlacementRow(p: { crm: Crm; x: Placement }) {
           { no: x.policyNo })}</span>}
         <span><Money value={fils(BigInt(x.totalFils))} /></span></p>
       <div className={s.acts}>
-        {crm.canWork && step === "placed" && <button type="button"
+        {crm.canWork && step === "placing" && <button type="button"
           className={`${b.btn} ${b.primary}`}
+          onClick={() => crm.act({ type: "crm-broker-confirm", id: x.id,
+            by: crm.me, on: crm.today })}>{say("brk.confirm")}</button>}
+        {crm.canWork && step === "cover-confirmed" && <button
+          type="button" className={`${b.btn} ${b.primary}`}
           onClick={() => crm.act({ type: "crm-broker-issue", id: x.id,
             insurer, by: crm.me, on: crm.today })}>
           {say("brk.issue")}</button>}
-        {crm.canWork && step === "issued" && <button type="button"
+        {crm.canWork && step === "issued" && x.paidOn === null && <button
+          type="button"
           className={`${b.btn} ${b.primary}`}
           onClick={() => crm.act({ type: "crm-broker-paid", id: x.id,
             by: crm.me, on: crm.today })}>{say("brk.pay")}</button>}
-        {step === "paid" && q !== undefined && <>
+        {x.paidOn !== null && q !== undefined && <>
           <DownloadPdf label={say("brk.cert")} menu={false}
             doc={() => certificateDoc(x, crm.w, insurer, cover)} />
           <DownloadPdf label={say("brk.inv")} menu={false}

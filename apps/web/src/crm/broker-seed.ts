@@ -37,7 +37,8 @@ export const STAGE_ID: Readonly<Record<BrokerStage, string>> = {
 export const crmOppId = (f0bId: string): string => `b-${f0bId}`;
 
 const QUOTE_STATE: Readonly<Record<Quote["status"], CrmQuoteState>> = {
-  draft: "draft", shared: "sent", accepted: "accepted",
+  draft: "draft", issued: "signed-off", shared: "sent",
+  accepted: "accepted",
   declined: "rejected", expired: "expired",
 };
 

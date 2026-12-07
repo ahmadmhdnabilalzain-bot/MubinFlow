@@ -19,6 +19,8 @@ export interface Placement {
   insurerId: string;
   placedOn: string;
   placedBy: string;
+  /** The insurer's reply (a cover note), a separate simulated step. */
+  confirmedOn: string | null;
   policyNo: string | null;
   issuedOn: string | null;
   issuedBy: string | null;
@@ -29,10 +31,25 @@ export interface Placement {
   totalFils: number;
 }
 
-export type Step = "placed" | "issued" | "paid";
+/** BROKER-STATES: placing (sent to the insurer, not accepted by it),
+ * cover-confirmed (the insurer replied), issued (policy number). The
+ * premium is its own state (paidOn), never a placement state. */
+export type Step = "placing" | "cover-confirmed" | "issued";
 
 export const stepOf = (p: Placement): Step =>
-  p.paidOn !== null ? "paid" : p.policyNo !== null ? "issued" : "placed";
+  p.policyNo !== null ? "issued"
+    : p.confirmedOn !== null ? "cover-confirmed" : "placing";
+
+/** Pending work by seat (the Homes list it): the producer places,
+ * asks for and records the insurer's cover note and issues; back
+ * office waits for an issued policy's premium. */
+export function waitingFor(ready: number, placed: readonly Placement[]):
+  { employee: number; finance_officer: number } {
+  return { employee: ready + placed.filter((x) =>
+    stepOf(x) !== "issued").length,
+  finance_officer: placed.filter((x) => stepOf(x) === "issued" &&
+    x.paidOn === null).length };
+}
 
 /** Stages an opportunity may be placed from. */
 export const PLACE_FROM = ["quote-comparison", "binding"] as const;

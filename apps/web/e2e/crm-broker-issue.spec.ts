@@ -43,15 +43,16 @@ test("bind and issue: place, issue, record premium, documents",
     const place = page.getByRole("button", { name: "Place with insurer" });
     await expect(place.first()).toBeVisible();
     await place.first().click();
-    await expect(page.getByText("Placed with insurer", { exact: true })
-      .first()).toBeVisible();
+    await expect(page.getByText(/Sent to the insurer, waiting/).first())
+      .toBeVisible();
+    await page.getByRole("button", { name: /cover note/ }).first().click();
     await page.getByRole("button", { name: "Issue policy number" })
       .first().click();
     await expect(page.getByText(/Policy PN-[A-Z]{3}-\d{4}-0001/).first())
       .toBeVisible();
     await page.getByRole("button", { name: /Record premium paid/ })
       .first().click();
-    await expect(page.getByText("Premium paid", { exact: true }).first())
+    await expect(page.getByText("Premium paid", { exact: true }).last())
       .toBeVisible();
     await expect(page.getByRole("button", { name: /Certificate \(sample\)/ })
       .first()).toBeVisible();

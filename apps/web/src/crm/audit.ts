@@ -163,6 +163,9 @@ function issueAudit(a: IssueAction, c: AuditCtx): AuditAddition | null {
     case "crm-broker-place":
       return c.make("crm.broker-placed", "pay", subject,
         `${c.who} placed ${name} with an insurer (demo).`);
+    case "crm-broker-confirm":
+      return c.make("crm.broker-confirmed", "pay", subject,
+        `${c.who} recorded the insurer's cover note for ${name} (demo).`);
     case "crm-broker-issue":
       return c.make("crm.broker-issued", "pay", subject,
         `${c.who} issued the policy number for ${name}.`);

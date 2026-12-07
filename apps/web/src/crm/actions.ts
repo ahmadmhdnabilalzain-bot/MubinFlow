@@ -97,6 +97,8 @@ export type CrmCoreAction =
 export type IssueAction =
   | { type: "crm-broker-place"; oppId: string; insurerId: string;
     by: string; on: string }
+  /** The insurer's reply (simulated): a step of its own. */
+  | { type: "crm-broker-confirm"; id: string; by: string; on: string }
   | { type: "crm-broker-issue"; id: string; insurer: string; by: string;
     on: string }
   /** The premium is paid: W9b's paid-link event dispatches this too. */
@@ -113,4 +115,4 @@ export const CRM_TYPES = ["crm-template-set", "crm-template-edit",
   "crm-quote-takeback", "crm-quote-send", "crm-quote-answer",
   "crm-quote-revise", "crm-quote-convert", "crm-nudge-send",
   "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
-  "crm-broker-issue", "crm-broker-paid"] as const;
+  "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid"] as const;

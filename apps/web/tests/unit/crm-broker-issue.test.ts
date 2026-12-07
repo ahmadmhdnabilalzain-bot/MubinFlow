@@ -1,6 +1,8 @@
 import { PACKS, resolvePack, type TenantConfig } from "@payroll/tenant";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { acceptedQuote, policyNumber, readyToPlace, stepOf }
+import {
+  acceptedQuote, policyNumber, readyToPlace, stepOf, waitingFor,
+}
   from "../../src/crm/issue-logic";
 import type { IssueAction } from "../../src/crm/actions";
 import { reduceCrm, type CrmHost } from "../../src/crm/state";
@@ -48,7 +50,7 @@ describe("place, issue, pay", () => {
       insurerId: "ins-1", by: BY, on: ON });
     const p = placements(s1);
     expect(p).toHaveLength(1);
-    expect(stepOf(p[0]!)).toBe("placed");
+    expect(stepOf(p[0]!)).toBe("placing");
     expect(p[0]!.totalFils).toBeGreaterThan(0);
     expect(world(s1.crm).opps.find((o) => o.id === opp.id)!.stage)
       .toBe("binding");
@@ -88,7 +90,9 @@ describe("place, issue, pay", () => {
       let s = run(s0, { type: "crm-broker-place", oppId: opp.id,
         insurerId: "ins-1", by: BY, on: ON });
       const id = placements(s)[0]!.id;
-      s = run(s, { type: "crm-broker-issue", id, insurer: INS, by: BY,
+      s = run(s, { type: "crm-broker-confirm", id, by: BY, on: ON });
+      s = run(s, { type: "crm-broker-confirm", id, by: BY, on: ON });
+    s = run(s, { type: "crm-broker-issue", id, insurer: INS, by: BY,
         on: ON });
       const p = placements(s)[0]!;
       expect(stepOf(p)).toBe("issued");
@@ -112,11 +116,13 @@ describe("place, issue, pay", () => {
     const id = placements(s)[0]!.id;
     expect(run(s, { type: "crm-broker-paid", id, by: BY,
       on: ON })).toBe(s); // not issued yet
+    s = run(s, { type: "crm-broker-confirm", id, by: BY, on: ON });
     s = run(s, { type: "crm-broker-issue", id, insurer: INS, by: BY,
         on: ON });
     s = run(s, { type: "crm-broker-paid", id, by: BY, on: ON });
     const p = placements(s)[0]!;
-    expect(stepOf(p)).toBe("paid");
+    expect(stepOf(p)).toBe("issued");
+    expect(p.paidOn).toBe(ON);
     expect(p.invoiceNo).toMatch(/^INV-\d{4}$/);
     expect(p.certificateNo).toMatch(/^CERT-\d{4}$/);
     expect(run(s, { type: "crm-broker-paid", id, by: BY,
@@ -129,4 +135,22 @@ describe("place, issue, pay", () => {
       const w = world(crmStart());
       expect(w.opps.every((o) => o.id.startsWith("opp-s"))).toBe(true);
     });
+});
+
+describe("waiting for a seat", () => {
+  it("counts the producer's and back office's pending work", () => {
+    const s0 = start();
+    const ready = readyToPlace(world(s0.crm), []).length;
+    expect(waitingFor(ready, [])).toEqual({ employee: ready,
+      finance_officer: 0 });
+    const { opp } = readyToPlace(world(s0.crm), [])[0]!;
+    let s = run(s0, { type: "crm-broker-place", oppId: opp.id,
+      insurerId: "ins-1", by: BY, on: ON });
+    expect(waitingFor(ready - 1, placements(s)).employee).toBe(ready);
+    const id = placements(s)[0]!.id;
+    s = run(s, { type: "crm-broker-confirm", id, by: BY, on: ON });
+    s = run(s, { type: "crm-broker-issue", id, insurer: INS, by: BY,
+      on: ON });
+    expect(waitingFor(0, placements(s)).finance_officer).toBe(1);
+  });
 });

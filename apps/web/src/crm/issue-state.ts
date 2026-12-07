@@ -49,7 +49,8 @@ function place<S extends CrmHost>(s: S, a: Of<"crm-broker-place">,
   }
   const row: Placement = { id: `b-plc-${all.length + 1}`, oppId: opp.id,
     quoteId: q.id, insurerId: a.insurerId, placedOn: a.on,
-    placedBy: a.by, policyNo: null, issuedOn: null, issuedBy: null,
+    placedBy: a.by, confirmedOn: null, policyNo: null, issuedOn: null,
+    issuedBy: null,
     paidOn: null, invoiceNo: null, certificateNo: null,
     totalFils: quoteTotalFils(q, resolveTemplate(s.crm).quote.vatPercent) };
   return withPlacements(next, [...all, row]);
@@ -63,7 +64,7 @@ function issue<S extends CrmHost>(s: S, a: Of<"crm-broker-issue">,
   const x = all.find((y) => y.id === a.id);
   const opp = x === undefined ? undefined
     : world(s.crm).opps.find((o) => o.id === x.oppId);
-  if (x === undefined || opp === undefined || stepOf(x) !== "placed" ||
+  if (x === undefined || opp === undefined || stepOf(x) !== "cover-confirmed" ||
     a.insurer === "") return s;
   const no = policyNumber(opp.offerType, a.on,
     1 + all.filter((y) => y.policyNo !== null).length);
@@ -84,10 +85,19 @@ function issue<S extends CrmHost>(s: S, a: Of<"crm-broker-issue">,
     policyNo: no, issuedOn: a.on, issuedBy: a.by }));
 }
 
+function confirm<S extends CrmHost>(s: S, a: Of<"crm-broker-confirm">): S {
+  const all = placementsOf(s);
+  const x = all.find((y) => y.id === a.id);
+  if (x === undefined || stepOf(x) !== "placing") return s;
+  return withPlacements(s, all.map((y) => y.id !== x.id ? y
+    : { ...y, confirmedOn: a.on }));
+}
+
 function paid<S extends CrmHost>(s: S, a: Of<"crm-broker-paid">): S {
   const all = placementsOf(s);
   const x = all.find((y) => y.id === a.id);
-  if (x === undefined || stepOf(x) !== "issued") return s;
+  if (x === undefined || stepOf(x) !== "issued" ||
+    x.paidOn !== null) return s;
   const n = (f: (y: Placement) => string | null): number =>
     1 + all.filter((y) => f(y) !== null).length;
   return withPlacements(s, all.map((y) => y.id !== x.id ? y : { ...y,
@@ -96,7 +106,8 @@ function paid<S extends CrmHost>(s: S, a: Of<"crm-broker-paid">): S {
 }
 
 export const isIssue = (a: CrmAction): a is IssueAction =>
-  a.type === "crm-broker-place" || a.type === "crm-broker-issue" ||
+  a.type === "crm-broker-place" || a.type === "crm-broker-confirm" ||
+  a.type === "crm-broker-issue" ||
   a.type === "crm-broker-paid";
 
 /** The seat is the CRM's: only a manager or a rep may work (checked by
@@ -107,6 +118,7 @@ export function reduceIssue<S extends CrmHost>(s: S, a: IssueAction,
     s.crm.sector !== "broker") return s;
   switch (a.type) {
     case "crm-broker-place": return place(s, a, reduce);
+    case "crm-broker-confirm": return confirm(s, a);
     case "crm-broker-issue": return issue(s, a, reduce);
     case "crm-broker-paid": return paid(s, a);
   }
