@@ -1,4 +1,6 @@
 import { daysInMonth, isoOf, isWorkday } from "./dates";
+import { byWorkforce } from "../demo/data/by-workforce";
+import { BROKER_CLIENT_NAMES, BROKER_PROJECT_NAMES } from "./seed-broker";
 import type { BillClient, BillEntry, BillProject } from "./types";
 
 /**
@@ -8,7 +10,7 @@ import type { BillClient, BillEntry, BillProject } from "./types";
  * no payroll figure: nothing here is read by the pay run, the ledger or
  * any report outside this module. Rates are demonstration figures.
  */
-export const CLIENTS: readonly BillClient[] = [
+const BANK_CLIENTS: readonly BillClient[] = [
   { id: "cl-gulf-harbour", name: { en: "Gulf Harbour Trading",
     ar: "الخليج هاربر للتجارة" } },
   { id: "cl-falcon-ridge", name: { en: "Falcon Ridge Holdings",
@@ -19,7 +21,7 @@ export const CLIENTS: readonly BillClient[] = [
 
 const h = (hours: number): number => hours * 60;
 
-export const PROJECTS: readonly BillProject[] = [
+const BANK_PROJECTS: readonly BillProject[] = [
   { id: "prj-credit-review", clientId: "cl-gulf-harbour",
     name: { en: "Credit review pack", ar: "حزمة مراجعة الائتمان" },
     status: "active", budgetMinutes: h(160), rounding: "half-up",
@@ -50,6 +52,16 @@ export const PROJECTS: readonly BillProject[] = [
     status: "closed", budgetMinutes: h(40), rounding: "half-up",
     rates: { roles: { "branch-manager": 30000 }, people: {} } },
 ];
+
+/** The broker's client work: the same clients and projects, ids and
+ * rates, under the broker's own names (seed-broker.ts). */
+export const CLIENTS: readonly BillClient[] = byWorkforce(BANK_CLIENTS,
+  () => BANK_CLIENTS.map((c) => ({ ...c,
+    name: BROKER_CLIENT_NAMES[c.id] ?? c.name })));
+
+export const PROJECTS: readonly BillProject[] = byWorkforce(BANK_PROJECTS,
+  () => BANK_PROJECTS.map((p) => ({ ...p,
+    name: BROKER_PROJECT_NAMES[p.id] ?? p.name })));
 
 /** Who works on what: the days they log (every `mod`th working day,
  * from `skip`) and the minutes of each, cycling. */
