@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { GroupMedicalView } from "../../src/broker-group-medical/GroupMedicalView";
+import {
+  GroupMedicalView,
+} from "../../src/broker-group-medical/GroupMedicalView";
 import { EN } from "../../src/broker-group-medical/words";
 import { DemoProvider, useDemo, type Role } from "../../src/demo/state";
 import { LocaleProvider } from "../../src/i18n/LocaleProvider";

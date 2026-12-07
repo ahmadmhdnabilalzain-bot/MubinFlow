@@ -61,8 +61,8 @@ test.describe("the principal broker", () => {
     await page.getByLabel("Cover starts (year-month-day)")
       .fill("2026-11-01");
     await expect(page.getByTestId("gm-preview")).toContainText("AED");
-    await page.getByRole("button", { name: /Work out and record the endorsement/ })
-      .click();
+    await page.getByRole("button",
+      { name: /Work out and record the endorsement/ }).click();
     await go(page, "#/broker-group-medical/cli-001/endorsements");
     await expect(page.getByText("New joiner: Dana Demo-Karam"))
       .toBeVisible();

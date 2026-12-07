@@ -13,7 +13,8 @@ import { say } from "./words";
 export function Census(p: { c: GroupCompany; rows: CensusRow[];
   today: string;
   /** The state of each member's endorsement made in this session. */
-  states: ReadonlyMap<string, GmStatus>; summary: { label: string; value: React.ReactNode }[] }) {
+  states: ReadonlyMap<string, GmStatus>;
+  summary: { label: string; value: React.ReactNode }[] }) {
   const { lang } = useLocale();
   const day = (d: string | null): string =>
     d === null ? "-" : formatDate(d, lang);
