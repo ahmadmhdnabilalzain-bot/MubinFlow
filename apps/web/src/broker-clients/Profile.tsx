@@ -13,14 +13,21 @@ import { Card, StatusChip } from "../ui/kit";
 import { KIND_WORD } from "./detail";
 import { MessageList } from "./MessageList";
 import {
-  inForce, insurerName, profileOf, scopeOf, type Profile as P,
+  inForce, insurerName, invoicesOfScope, profileOf, scopeOf,
+  type Profile as P,
 } from "./model";
-import { brokerBook } from "./source";
-import type { BrokerClient, Claim, Policy } from "./source";
+import { useBooks } from "../broker-premiums/hooks";
+import { premiumStateOf, type PremiumState } from
+  "../broker-premiums/world";
+import { brokerBook, STAFF_SLOTS } from "./source";
+import { useClientsBook } from "./live";
+import type { BrokerBook, BrokerClient, Claim, Policy } from "./source";
 import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
+import { ClientRenewals } from "../broker-renewals/ClientRenewals";
+import { CrossActions } from "../broker-links/CrossActions";
 import s from "./clients.module.css";
 import {
   Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
@@ -32,6 +39,11 @@ interface ClaimRow {
   href: string;
 }
 
+const TONE: Record<PremiumState, "attention" | "positive" | "neutral"> =
+  { overdue: "attention", paid: "positive", invoiced: "neutral",
+    "link-sent": "neutral", "part-paid": "neutral", credited: "neutral",
+    refunded: "neutral" };
+
 const OPEN = new Set(["settled", "declined", "closed"]);
 const here = (id: string, ...rest: string[]): string =>
   `#/broker/clients/${[id, ...rest].join("/")}`;
@@ -41,13 +53,15 @@ export function Profile(p: { id: string }) {
   const say = useWords();
   const { lang } = useLocale();
   const link = useLinks();
-  const book = brokerBook();
+  const book = useClientsBook();
   const { state } = useDemo();
-  const pr = profileOf(book, p.id, state.bkPrem);
+  const books = useBooks();
+  const pr = profileOf(book, p.id, state.bkPrem,
+    state.brokerConsentAdded);
   if (pr === null) return <Missing />;
   const c = pr.client;
   const scope = new Set(scopeOf(book, c).map((x) => x.id));
-  const invoices = book.invoices.filter((i) => scope.has(i.clientId));
+  const invoices = invoicesOfScope(books, scope);
   const live = pr.policies.filter(inForce);
   const premium = live.reduce((t, x) => t + x.totalFils, 0n);
   const stored = storedClaims(book, scope, state);
@@ -85,20 +99,22 @@ export function Profile(p: { id: string }) {
       <Panel title={say("sec.policies")} count={pr.policies.length}>
         {pr.policies.length === 0 ? <p className={s.muted}>
           {say("no.policies")}</p> : <Items label={say("sec.policies")}
-          items={pr.policies.map((x) => policyItem(c.id, x, say,
+          items={pr.policies.map((x) => policyItem(book, c.id, x, say,
             lang))} />}
       </Panel>
+      <ClientRenewals scope={scope} />
       {invoices.length === 0 ? null : (
         <Panel title={say("sec.invoices")} count={invoices.length}>
-          <Items label={say("sec.invoices")} items={invoices.map((i) => ({
-            key: i.id, title: i.invoiceNo,
-            href: link({ kind: "invoice", id: i.id })
-              ?? here(c.id),
-            sub: say("invoice.due", { date: dayWords(i.dueOn, lang) }),
-            end: <span><Money value={i.totalFils} size="sm" />{" "}
-              <StatusChip tone={i.status === "overdue" ? "attention"
-                : i.status === "paid" ? "positive" : "neutral"}>
-                {say(`st.${i.status}`)}</StatusChip></span> }))} />
+          <Items label={say("sec.invoices")} items={invoices.map((v) => {
+            const i = v.inv;
+            const st = premiumStateOf(books, v, state.bkPrem);
+            return { key: i.id, title: i.invoiceNo,
+              href: link({ kind: "invoice", id: i.id }) ?? here(c.id),
+              sub: say("invoice.due", { date: dayWords(i.dueOn, lang) }),
+              end: <span><Money value={i.totalFils} size="sm" />{" "}
+                <StatusChip tone={TONE[st]}>{say(`st.${st}`)}</StatusChip>
+              </span> };
+          })} />
         </Panel>)}
       <div className={s.cols}>
         <Panel title={say("sec.claims")} count={rows.length}>
@@ -188,9 +204,8 @@ export function Profile(p: { id: string }) {
   );
 }
 
-function policyItem(clientId: string, x: Policy, say: Say, lang: Lang)
-  : ListItem {
-  const book = brokerBook();
+function policyItem(book: BrokerBook, clientId: string, x: Policy,
+  say: Say, lang: Lang): ListItem {
   return { key: x.id, href: here(clientId, "policy", x.id),
     title: `${x.policyNo}, ${KIND_WORD[x.kind]}`,
     sub: `${insurerName(book, x.insurerId)}, ${say("ends",
@@ -221,6 +236,7 @@ function Banners(p: { pr: P; say: Say }) {
         <strong>{say("cross.title")}</strong>
         <p className={s.muted}>{say(x.missing === "medical"
           ? "cross.medical" : "cross.motor")}</p>
+        <CrossActions client={pr.client} line={x.missing} />
       </Card>);
   }
   return out.length === 0 ? null : <>{out}</>;

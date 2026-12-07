@@ -13,6 +13,7 @@ import { TabStrip } from "./shell/tabs/TabStrip";
 import { IndexSheet } from "./nav/IndexSheet";
 import { useRecent } from "./shell/useRecent";
 import { Outside } from "./shell/Outside";
+import { LinkNotAvailable } from "./shell/LinkNotAvailable";
 import { RouteBoundary } from "./shell/RouteBoundary";
 import { IndicatorBar, PhoneClock } from "./clock/Bars";
 import { phoneClockShows } from "./clock/phoneBar";
@@ -30,6 +31,7 @@ import { startPrefetch } from "./demo/prefetch";
 import { isOutside } from "./intel/people/parts";
 import { isPrivateLink } from "./b3/links";
 import { refusalOf, VIEWS } from "./views";
+import { sectionOn } from "./tenant/modules";
 import { markOpeningSeen, opensAtFirstLoad, useWelcome }
   from "./welcome/route";
 import s from "./App.module.css";
@@ -159,8 +161,18 @@ export function App() {
   // Each view refuses a missing, expired or stopped link itself.
   if (route.unknown !== true && isPrivateLink(route.section,
     route.rest)) {
+    // The quote journey is the broker's: elsewhere (the bank) its link
+    // is one plain page, not the "not on for your company" one.
+    if (route.section === "get-quote" && !sectionOn("get-quote")) {
+      return <LinkNotAvailable />;
+    }
     const Link = VIEWS[route.section];
     return Link === undefined ? null : <Link rest={route.rest} />;
+  }
+  // A quote link in a company that has no such journey (the bank): one
+  // plain page, never the sign-in screen.
+  if (route.unknown === true && /^#\/get-quote(\/|$)/.test(location.hash)) {
+    return <LinkNotAvailable />;
   }
   // The career page opens to anyone, signed in or not (src/postings).
   if (route.section === "careers" && route.unknown !== true) {

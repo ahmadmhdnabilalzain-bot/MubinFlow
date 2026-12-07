@@ -49,6 +49,19 @@ export interface OppIn {
   owner: string;
   by: string;
   on: string;
+  /** What the pipeline records as the note (the external id when left
+   * out). */
+  note?: string;
+  /** The offer type wanted (the template's first when left out). */
+  offerType?: string;
+  /** The emirate custom value, when the template has the field. */
+  emirate?: string;
+  /** The company and contact the opportunity is for, made with it. */
+  company?: { name: string; city: string };
+  contact?: { name: string; title: string; email: string;
+    phone: string };
+  /** A task on the new opportunity, owned by `owner`. */
+  task?: { subject: string; note: string; due: string };
 }
 
 /** The fields an update may change; the rest stay as they are. */

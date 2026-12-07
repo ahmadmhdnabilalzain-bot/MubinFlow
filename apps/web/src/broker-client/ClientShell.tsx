@@ -7,18 +7,23 @@ import { mayOpen } from "../nav/registry";
 import { seatOf } from "../nav/seats";
 import b from "../ui/button.module.css";
 import {
-  CLIENT_BUTTONS, CLIENT_OFF_NAV, CLIENT_SECTION, type ClientButtonId,
-  type ClientPageId,
+  CLIENT_BUTTONS, CLIENT_OFF_NAV, CLIENT_SECTION, COMPANY_BUTTONS,
+  type ClientButtonId, type ClientPageId, type CompanyButtonId,
 } from "./access";
 import { ClientPage } from "./ClientPages";
 import { useSay, type WordKey } from "./words";
 import s from "./client.module.css";
 
-const LABEL: Record<ClientButtonId, WordKey> = {
+const LABEL: Record<ClientButtonId | CompanyButtonId, WordKey> = {
   home: "nav.home", cover: "nav.cover", claims: "nav.claims",
   payments: "nav.payments", documents: "nav.documents",
   messages: "nav.messages", profile: "nav.profile",
+  members: "nav.members", fleet: "nav.fleet",
 };
+
+/** A company contact reads the same buttons under company names. */
+const COMPANY_LABEL: Partial<Record<CompanyButtonId, WordKey>> = {
+  home: "nav.overview", payments: "nav.invoices" };
 
 /** The page a client path names (Home for the bare route). */
 const pageOf = (route: Route): ClientPageId => {
@@ -55,6 +60,10 @@ export function ClientShell(p: { route: Route }) {
     }
   }, [clientId, dispatch]);
   const here = allowed ? pageOf(route) : null;
+  const company = state.contactId !== null;
+  const buttons: readonly { id: ClientButtonId | CompanyButtonId;
+    rest: readonly string[] }[] = company ? COMPANY_BUTTONS
+    : CLIENT_BUTTONS;
   return (
     <div className={s["shell"]}>
       <header className={s["bar"]}>
@@ -72,12 +81,13 @@ export function ClientShell(p: { route: Route }) {
       </header>
       <nav aria-label={say("nav.label")}>
         <ul className={s["nav"]}>
-          {CLIENT_BUTTONS.map((x) => (
+          {buttons.map((x) => (
             <li key={x.id}>
               <a className={s["link"]}
                 href={`#/${[CLIENT_SECTION, ...x.rest].join("/")}`}
                 aria-current={here === x.id ? "page" : undefined}>
-                {say(LABEL[x.id])}</a>
+                {say(company ? COMPANY_LABEL[x.id as CompanyButtonId] ??
+                  LABEL[x.id] : LABEL[x.id])}</a>
             </li>))}
         </ul>
       </nav>

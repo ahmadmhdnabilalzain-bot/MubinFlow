@@ -161,6 +161,26 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "the crm placements issued in Bind and issue",
   "apps/web/src/broker-premiums/issued.ts": "issued crm placements " +
     "become premium invoices",
+  // Broker quotations made for a sales opportunity (CR1): the quotation
+  // keeps the desk's opportunity id and asks the desk to link it. A
+  // client copy without the crm module removes the link steps; an id
+  // with no opportunity reads "None linked".
+  "apps/web/src/broker-quotes/Builder.tsx": "starts a quotation from a " +
+    "crm opportunity (?opp=) and keeps its id on the quotation",
+  "apps/web/src/broker-quotes/Detail.tsx": "shows the crm opportunity " +
+    "the quotation is on",
+  "apps/web/src/broker-quotes/desk.ts": "passes the crm opportunity id " +
+    "to the acceptance step",
+  "apps/web/src/broker-quotes/opp-link.ts": "reads a crm opportunity's " +
+    "name and stage through the pipeline port",
+  "apps/web/src/broker-quotes/state.ts": "the quotation's meta keeps " +
+    "the crm opportunity id",
+  "apps/web/src/broker-quotes/useBq.tsx": "asks the crm desk to link a " +
+    "saved quotation to its opportunity",
+  "apps/web/tests/unit/broker-company.test.ts": "wires the crm pipeline " +
+    "port to check the opportunity a quote request makes",
+  "apps/web/e2e/broker-co1.spec.ts": "opens the crm pipeline to see " +
+    "the opportunity a company's quote request made",
   "apps/web/src/home/broker/facts.ts": "broker Home facts read the " +
     "crm slice for issued placements",
   "apps/web/src/broker-links/targets.ts": "link targets in the crm " +
@@ -178,6 +198,18 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "known-exception list name crm; harmless to leave",
   "apps/web/tests/unit/helpdesk-boundary.test.ts": "the helpdesk's own " +
     "boundary test names the crm folder it must never import",
+  "apps/web/src/broker-funnel/Journey.tsx": "reads the demo store's crm " +
+    "leads to know a personal quote link's lead; with no crm there are no " +
+    "leads, so only the open links work (the file goes with the " +
+    "broker-funnel folder)",
+  "apps/web/src/broker-funnel/known.ts": "reads the crm leads (a " +
+    "structural type, no crm import) for personal quote links; goes " +
+    "with the broker-funnel folder",
+  "apps/web/e2e/broker-funnel.spec.ts": "opens crm pages (Bind and " +
+    "issue, leads, follow-ups) to check the desk side of an online " +
+    "purchase; goes with the broker-funnel folder",
+  "apps/web/tests/unit/broker-funnel-staff.test.ts": "walks the crm " +
+    "steps of an online purchase; goes with the broker-funnel folder",
   "apps/web/src/nav/broker-places.ts": "places crm areas under the broker " +
     "word by id; an id with no area is never listed, so harmless to leave",
   "apps/web/src/home/broker/groups.tsx": "broker Home tiles open crm pages " +

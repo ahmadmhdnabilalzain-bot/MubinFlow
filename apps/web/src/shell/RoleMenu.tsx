@@ -16,8 +16,9 @@ import { useTheme } from "../theme/ThemeProvider";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { usePresence } from "../ui/presence";
-import { DEMO_CLIENT_ID, brokerBook, isBrokerCompany }
-  from "../broker-client/viewer";
+import {
+  DEMO_CLIENT_ID, brokerBook, companyContactsOffered, isBrokerCompany,
+} from "../broker-client/viewer";
 import { sayIn } from "../broker-client/words";
 import { roleKeyFor } from "../nav/broker-places";
 import { DensityMenuItem } from "../prefs/useDensity";
@@ -277,6 +278,26 @@ export function RoleMenu() {
                       c.id === DEMO_CLIENT_ID)?.name}</span>
                 </span>
               </button>
+            </div>
+          )}
+          {gate.switchAllowed && companyContactsOffered().length > 0 && (
+            <div role="group" aria-labelledby="switch-company-head">
+              <p className={s.menuHead} id="switch-company-head">
+                {sayIn(lang)("signin.co.role")}</p>
+              {companyContactsOffered().map((c) => (
+                <button type="button" role="menuitemradio" key={c.id}
+                  aria-checked={false} className={s.menuItem}
+                  onClick={() => {
+                    setOpen(false);
+                    location.hash = hrefOf("client");
+                    gate.enter("switch", { role: "employee", meId: null,
+                      clientId: c.companyId, contactId: c.id });
+                  }}>
+                  <span className={s.menuText}>
+                    <span>{c.name}</span>
+                    <span className={s.menuSub}>{c.job}</span>
+                  </span>
+                </button>))}
             </div>
           )}
           <button type="button" role="menuitem" className={s.menuItem}

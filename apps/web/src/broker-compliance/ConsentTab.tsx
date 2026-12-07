@@ -3,10 +3,12 @@ import { useDemo } from "../demo/state";
 import { FilterList, StatusPill } from "../ui/templates";
 import b from "../ui/button.module.css";
 import { useBrokerBook, answerTime } from "./data";
-import { allNotes, clientLabel } from "./rows";
+import { clientLabel } from "./rows";
 import {
-  consentFor, PURPOSES, type Channel, type PurposeState,
+  PURPOSES, STORED_PURPOSES, type Channel, type PurposeState,
 } from "./model";
+import { BROKER_NOW } from "./source";
+import { snapshotOf } from "./store";
 import type { BrokerClient } from "./source";
 
 interface Row {
@@ -27,9 +29,10 @@ export function ConsentTab() {
   const { state } = useDemo();
   const say = useWords();
   const book = useBrokerBook();
-  const notes = allNotes(book, state.brokerConsentAdded);
-  const rows: Row[] = book.clients.map((c) => ({ c,
-    states: consentFor(notes, c.id) }));
+  const rows: Row[] = book.clients.map((c) => {
+    const snap = snapshotOf(book, state.brokerConsentAdded, c.id);
+    return { c, states: PURPOSES.map((p) => snap[p]) };
+  });
   return (
     <FilterList<Row> title={say("consent.title")}
       lede={say("consent.lede")} meta={<span>{say("demo")}</span>}
@@ -60,13 +63,13 @@ function RecordForm() {
   const say = useWords();
   const book = useBrokerBook();
   const [clientId, setClient] = useState(book.clients[0]?.id ?? "");
-  const [purpose, setPurpose] = useState(PURPOSES[0]!);
+  const [purpose, setPurpose] = useState(STORED_PURPOSES[0]!);
   const [granted, setGranted] = useState("given");
   const [channel, setChannel] = useState<Channel>("whatsapp");
   const [note, setNote] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const at = answerTime(book.today, state.brokerConsentAdded.length);
+    const at = answerTime(BROKER_NOW, state.brokerConsentAdded.length);
     dispatch({ type: "broker-consent-record", clientId, purpose,
       granted: granted === "given", channel, at, who: state.role });
     setNote(say(granted === "given" ? "form.done.given"
@@ -85,7 +88,7 @@ function RecordForm() {
       <label>{say("form.purpose")}
         <select value={purpose} onChange={(e) =>
           setPurpose(e.target.value as typeof purpose)}>
-          {PURPOSES.map((p) => <option key={p} value={p}>
+          {STORED_PURPOSES.map((p) => <option key={p} value={p}>
             {PURPOSE_WORD[p]}</option>)}
         </select>
       </label>

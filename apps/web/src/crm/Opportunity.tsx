@@ -283,7 +283,9 @@ export function OppPage(p: { crm: Crm; id: string }) {
             href={crmHref("opportunities", opp.id, "edit")}>
             {say("opp.edit")}</a>
           <a className={`${b.btn} ${b.primary}`}
-            href={crmHref("quotes", "new", opp.id)}>{say("opp.newQuote")}
+            href={crm.state.crm.sector === "broker"
+              ? `#/broker/quotes/new?opp=${encodeURIComponent(opp.id)}`
+              : crmHref("quotes", "new", opp.id)}>{say("opp.newQuote")}
           </a>
         </>) } : {})}>
       <div className={s.stack}>
