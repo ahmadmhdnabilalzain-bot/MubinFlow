@@ -63,3 +63,10 @@ in group medical the right-aligned labels wrap tidily over two lines.
 
 - Other broker lists with end-aligned numbers at phone width may still
   want labels; only the three named were changed.
+
+## Follow-up: fleets spec flake
+
+`broker-fleets.spec.ts` "starts a renewal in one step" matched 18
+list rows when it ran before navigation finished. It now waits for the
+fleet page URL first; the checks are unchanged. Ran 3 times in a row:
+10 passed each time.
