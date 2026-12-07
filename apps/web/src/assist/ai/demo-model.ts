@@ -1,6 +1,7 @@
 import type { AiLine, AiProvider, AiRequest, ProviderAnswer,
   ProviderInfo } from "@payroll/ai";
 import type { Ctx, Line } from "../answer-types";
+import { brokerAnswer } from "../../broker-assist/assist-bridge";
 import { respond, type Outcome } from "../respond";
 
 /**
@@ -49,6 +50,9 @@ export function createDemoModel(ctx: Ctx,
         return Promise.resolve({ path: { kind: "denied", ruleId: "none",
           why: "seat" }, lines: [], records: [], steps: [], nearest: [] });
       }
+      // A broker seat's own questions first (broker sector only).
+      const broker = brokerAnswer(req.prompt, ctx.s);
+      if (broker !== null) return Promise.resolve(broker);
       const o = respond(req.prompt, { ...ctx, lang: req.lang });
       if (onOutcome !== undefined) onOutcome(o);
       return Promise.resolve(toProviderAnswer(o));
