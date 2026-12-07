@@ -69,6 +69,7 @@ export const EN = {
   "no.quotes": "No quotation.",
   "no.messages": "No message yet.",
   "no.docs": "No document.",
+  "sample": "SAMPLE - fictional",
   "all.messages": "All {n} messages",
   "msg.demo": "Demo: messages are simulated.",
   "consent.marketing": "Marketing messages",

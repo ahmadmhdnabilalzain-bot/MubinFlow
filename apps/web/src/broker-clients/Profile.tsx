@@ -123,7 +123,7 @@ export function Profile(p: { id: string }) {
           {pr.documents.map((d) => (
             <li key={d.id} className={s.item}>
               <span className={s.itemMain}>{d.title}
-                <small>{d.fileName}, SAMPLE - fictional</small></span>
+                <small>{d.fileName}, {say("sample")}</small></span>
               <span>{d.expiresOn ?? ""}</span></li>))}
         </ul>}
       </Panel>
