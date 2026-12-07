@@ -8,6 +8,7 @@ import { crmStart } from "./start";
 import { CRM_TYPES, reduceCrm, type CrmAction } from "./state";
 import { crmNotes, crmTasks } from "./work";
 import { CRM_SEAT_HOLDERS } from "./seats";
+import { BOOK_EFFECT } from "./book-effect";
 
 declare module "../demo/state" {
   interface DemoState extends CrmSlice {}
@@ -39,6 +40,8 @@ export default defineModule({
   install: () => setOppPort(oppPortOfPipeline),
   areas: () => [{ group: "crm", areas: AREAS }],
   seats: () => CRM_SEAT_HOLDERS,
+  // Assignments made in broker-book move the desk's own rows (OB1).
+  effects: () => [BOOK_EFFECT],
   audit: () => [audit<CrmAction>(TYPES, (a, c) => crmAudit(a, c))],
   notes: () => [
     { id: "crm", place: "main", provide: (d, s) => crmNotes(d, s) },

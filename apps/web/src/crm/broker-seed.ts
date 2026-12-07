@@ -8,6 +8,9 @@ import type {
   BrokerBook, BrokerClient, BrokerStage, Opportunity, Quote, StaffSlot,
 } from "../demo/data/adapter";
 import type { CrmSeed } from "./seed-set";
+import { SLOT_EMP } from "../broker-book/staff";
+
+export { SLOT_EMP };
 
 /**
  * The broker's sales desk before anyone acts in the demo (W3): the
@@ -17,16 +20,6 @@ import type { CrmSeed } from "./seed-set";
  * carry a "b-" so they never meet the bank's or a demo-made row's.
  * Pure and deterministic (the demo clock is the data set's own date).
  */
-
-/** The staff slot to the roster id of a person who holds a seat: the
- * principal broker (emp-001), the sales team manager (emp-016) and the
- * employee seat (emp-017), so every opportunity owner is someone a
- * seat signs in as. Back office keeps its own roster ids. */
-export const SLOT_EMP: Readonly<Record<StaffSlot, string>> = {
-  "PB-01": "emp-001", "SM-01": "emp-016", "PR-01": "emp-017",
-  "PR-02": "emp-017", "PR-03": "emp-016", "AH-01": "emp-017",
-  "AH-02": "emp-016", "BO-01": "emp-026", "BO-02": "emp-027",
-};
 
 export const STAGE_ID: Readonly<Record<BrokerStage, string>> = {
   lead_intake: "lead-intake", risk_assessment: "risk-assessment",
