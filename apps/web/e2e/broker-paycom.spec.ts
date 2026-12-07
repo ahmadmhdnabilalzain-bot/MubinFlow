@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { findMoney } from "../src/ui/moneyScan";
+import { pastStart } from "./broker-start-helpers";
 
 /**
  * Commission in pay and producer performance (BK2). HR adds the
@@ -57,7 +58,9 @@ test("HR adds the commission to the pay run, the payslip shows it, undo " +
   await expect(main).toContainText(/AED\s*936,803\.51/);
 });
 
-for (const who of ["Yousef", "Noura"]) {
+// FX6: Noura is the Office manager, not the sales team manager, so the
+// page is Vikram's (the sales team manager) and Yousef's.
+for (const who of ["Yousef", "Vikram"]) {
   test(`${who} reads the producer performance page`, async ({ page }) => {
     await signInAs(page, who);
     await go(page, "#/broker-performance");
