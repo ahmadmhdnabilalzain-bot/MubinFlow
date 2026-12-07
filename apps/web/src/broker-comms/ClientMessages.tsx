@@ -6,6 +6,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { Empty, PageHead } from "../ui/templates";
 import { useToast } from "../ui/Toast";
 import { useBrokerBook } from "./book";
+import { takeDraft } from "./draft";
 import s from "./comms.module.css";
 import { allRows, threadOf, CHANNEL_WORD, type TimelineRow }
   from "./timeline";
@@ -38,7 +39,10 @@ export function ClientMessages(p: { clientId: string }) {
     [book, state.brokerSent]);
   const thread: TimelineRow[] = useMemo(() => threadOf(rows, p.clientId)
     .reverse(), [rows, p.clientId]);
-  const [pick, setPick] = useState<Choice>("renewal-reminder");
+  // Words handed over by the staff assistant open as the broker's own.
+  const [seed] = useState(() => takeDraft(p.clientId));
+  const [pick, setPick] = useState<Choice>(seed === null
+    ? "renewal-reminder" : "free");
   // The renewal reminder is built from the policy that is due, not the
   // client's first live one; its end date is written in words.
   const due = useMemo(() => dueRowOf(openRenewals(book,
@@ -61,7 +65,7 @@ export function ClientMessages(p: { clientId: string }) {
   const [chosen, setChannel] = useState<Channel>("whatsapp");
   const [freeKind, setFreeKind] = useState<MessageKind>("marketing");
   const [record, setRecord] = useState(true);
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(seed ?? "");
   // A channel the client closed is never the one in use.
   const channel: Channel = channelBlock(snap, chosen).ok ? chosen
     : CHANNELS.find((c) => channelBlock(snap, c).ok) ?? chosen;

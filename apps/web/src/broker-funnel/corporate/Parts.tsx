@@ -1,4 +1,9 @@
 import { useState, type ChangeEvent, type ReactNode } from "react";
+import { DocumentUpload } from "../../broker-docread/DocumentUpload";
+import { Notes } from "../../broker-docread/Notes";
+import { readBrokerDocument } from "../../broker-docread/read";
+import type { DocKind } from "../../broker-docread/kinds";
+import type { Note } from "../../broker-docread/types";
 import b from "../../ui/button.module.css";
 import { Money } from "../../ui/Money";
 import { brokerBook } from "../../broker-client/viewer";
@@ -30,9 +35,10 @@ export function Template(p: { text: string; fileName: string }) {
       download={p.fileName}>{say("template")}</a>);
 }
 
-/** The trade licence: a sample file name, drawn as a SAMPLE. */
+/** The trade licence: a sample file name, drawn as a SAMPLE, or the
+ * visitor's own file read by the demo reader (its notes sit beside it). */
 export function Licence(p: { value: string; onChange: (v: string) => void }) {
-  return (
+  return (<>
     <div className={s["row"]}>
       <Field label={say("co.licenceFile")}>
         <input type="file" onChange={(e) =>
@@ -43,18 +49,27 @@ export function Licence(p: { value: string; onChange: (v: string) => void }) {
         {say("co.licenceSample")}</button>
       {p.value !== "" && (
         <span className={s["sample"]}>{p.value}{say("sample")}</span>)}
-    </div>);
+    </div>
+    <DocumentUpload kind="trade_licence" label={say("co.licenceRead")}
+      onRead={(r) => p.onChange(r.fileName)} />
+  </>);
 }
 
 /** A file chosen or the sample used: gives its name and text. */
 export function FilePick(p: { sample: string; sampleName: string;
+  kind: Extract<DocKind, "census" | "vehicle_list">;
   onText: (text: string, name: string) => void }) {
   const [name, setName] = useState("");
+  const [notes, setNotes] = useState<Note[]>([]);
   const take = (text: string, n: string): void => {
     setName(n);
     p.onText(text, n);
+    // The same file, read for the notes of the broker's document reader.
+    void readBrokerDocument(p.kind, { name: n, mime: "text/csv",
+      bytes: new TextEncoder().encode(text) }).then((r) =>
+      setNotes(r.notes));
   };
-  return (
+  return (<>
     <div className={s["row"]}>
       <Field label={say("upload")}>
         <input type="file" accept=".csv,text/csv,text/plain"
@@ -67,7 +82,9 @@ export function FilePick(p: { sample: string; sampleName: string;
         onClick={() => take(p.sample, p.sampleName)}>
         {say("useSample")}</button>
       {name !== "" && <span className={s["sample"]}>{name}</span>}
-    </div>);
+    </div>
+    <Notes notes={notes} quiet />
+  </>);
 }
 
 export function Problems(p: { rows: readonly string[] }) {

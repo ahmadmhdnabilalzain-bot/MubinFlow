@@ -1,0 +1,154 @@
+/* The chat assistant: a floating button, a side panel on a laptop and a
+   full-screen sheet on a phone. Tokens only; 44 px targets. */
+.fab {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 50;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-md);
+  font-weight: 600;
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .fab:hover { background: var(--color-accent-hover); }
+}
+.fab:focus-visible, .send:focus-visible, .step:focus-visible,
+.close:focus-visible, .input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.panel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(420px, 100vw);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-inline-start: 1px solid var(--color-border);
+  box-shadow: var(--shadow-pop);
+}
+@media (max-width: 600px) {
+  .panel { inset: 0; inline-size: 100vw; border-inline-start: 0; }
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+.title { margin: 0; font-size: var(--text-lg); font-weight: 600; }
+.demo {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.close {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+.log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  list-style: none;
+}
+.me {
+  align-self: flex-end;
+  max-inline-size: 85%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--color-accent-tint);
+  font-size: var(--text-md);
+}
+.app {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-1);
+  font-size: var(--text-md);
+}
+.app p { margin: 0; overflow-wrap: anywhere; }
+.used {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-accent-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .step:hover { background: var(--color-accent-tint); }
+}
+.form {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+.input {
+  flex: 1;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md);
+}
+.send {
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.send:disabled { background: var(--color-disabled-bg);
+  color: var(--color-disabled-text); cursor: default; }
+.turn { display: grid; gap: var(--space-2); }

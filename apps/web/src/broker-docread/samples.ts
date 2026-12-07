@@ -96,21 +96,30 @@ export interface SampleSheet { id: string; kind: DocKind; title: string;
   shows: string; header: readonly string[];
   rows: readonly (readonly string[])[] }
 
+/**
+ * The two sheets use the column names the company quote request reads
+ * too (name, relation, gender, date_of_birth, category, employee_name;
+ * make, model, year, value_aed, plate), so a sample works on both.
+ */
 export const SAMPLE_SHEETS: readonly SampleSheet[] = [
   { id: "census", kind: "census", title: "Census sheet, one date of " +
     "birth missing", shows: "One member has no date of birth",
-  header: ["Name", "Category", "Date of birth", "Gender"],
-  rows: [["Sana Demo Qureshi", "Employee", "9 September 1992", "F"],
-    ["Hamza Demo Qureshi", "Spouse", "21 March 1990", "M"],
-    ["Mira Demo Qureshi", "Child", "5 July 2018", "F"],
-    ["Nadim Demo Farouk", "Employee", "", "M"],
-    ["Rania Demo Aziz", "Employee", "30 November 1988", "F"]] },
+  header: ["name", "relation", "gender", "date_of_birth", "category",
+    "employee_name"],
+  rows: [["Sana Demo Qureshi", "employee", "female", "1992-09-09", "A", ""],
+    ["Hamza Demo Qureshi", "spouse", "male", "1990-03-21", "A",
+      "Sana Demo Qureshi"],
+    ["Mira Demo Qureshi", "child", "female", "2018-07-05", "A",
+      "Sana Demo Qureshi"],
+    ["Nadim Demo Farouk", "employee", "male", "", "B", ""],
+    ["Rania Demo Aziz", "employee", "female", "1988-11-30", "B", ""]] },
   { id: "vehicles", kind: "vehicle_list", title: "Vehicle list, one " +
     "chassis number missing", shows: "One vehicle has no chassis number",
-  header: ["Plate", "Make", "Model", "Year", "Chassis"],
-  rows: [["48213", "Toyota", "Hiace", "2022", "MDEM4821900000501"],
-    ["48214", "Toyota", "Hiace", "2022", "MDEM4821900000502"],
-    ["51007", "Nissan", "Urvan", "2020", ""]] },
+  header: ["make", "model", "year", "value_aed", "plate", "chassis"],
+  rows: [["Toyota", "Hiace", "2022", "84500", "DX A 4821",
+    "MDEM4821900000501"],
+  ["Toyota", "Hiace", "2022", "84500", "DX A 4822", "MDEM4821900000502"],
+  ["Nissan", "Urvan", "2020", "72000", "DX B 5100", ""]] },
 ];
 
 const PAGE_TOP = 62;
