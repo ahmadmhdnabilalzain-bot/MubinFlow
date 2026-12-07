@@ -1,10 +1,13 @@
-import type { ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 import type { ClientButtonId } from "../broker-client/access";
 import type { ClientView } from "../broker-client/scope";
+import { useLiveBook } from "../broker-client/useClientView";
 import { brokerBook } from "../broker-client/viewer";
 import { useRoute } from "../demo/route";
 import { useDemo } from "../demo/state";
+import { payActions } from "./pay";
 import type { OnPortalAction } from "./actions";
+import { MotorStart } from "./pages/MotorStart";
 import { MyCover } from "./pages/MyCover";
 import { MyNetwork } from "./pages/MyNetwork";
 import { PortalClaims } from "./pages/PortalClaims";
@@ -12,7 +15,7 @@ import { PortalDocuments } from "./pages/PortalDocuments";
 import { PortalHome } from "./pages/PortalHome";
 import { PortalMessages } from "./pages/PortalMessages";
 import { PortalPayments } from "./pages/PortalPayments";
-import { portalScope } from "./scope";
+import { portalScope, withStoryClaims, type ClientScope } from "./scope";
 
 /**
  * The portal pages as the client shell mounts them (broker-client
@@ -23,12 +26,29 @@ import { portalScope } from "./scope";
 type Page = (p: { v: ClientView }) => ReactElement;
 
 function useScope(v: ClientView) {
-  return portalScope(v, brokerBook());
+  const book = useLiveBook();
+  return useMemo(() => portalScope(v, book), [v, book]);
 }
 
 function useAct(): OnPortalAction {
   const { dispatch } = useDemo();
   return (a) => dispatch(a);
+}
+
+/** Paying also pays the invoice in the premium books (Demo): the
+ * payment is the story's, so the back office sees it too. */
+function usePayAct(sc: ClientScope | null): OnPortalAction {
+  const { state, dispatch } = useDemo();
+  return (a) => {
+    dispatch(a);
+    if (a.type !== "portal-pay" || sc === null) return;
+    const stamp = { by: "Client app", role: state.role, on: sc.today };
+    let links = state.bkPrem.links.length;
+    for (const x of payActions(sc, a, stamp, links)) {
+      dispatch(x);
+      if (x.type === "bkprem-client-pay") links += 1;
+    }
+  };
 }
 
 const Home: Page = ({ v }) => {
@@ -46,14 +66,20 @@ const Cover: Page = ({ v }) => {
 };
 
 const Claims: Page = ({ v }) => {
-  const sc = useScope(v);
+  const base = useScope(v);
   const act = useAct();
-  return sc ? <PortalClaims scope={sc} onAction={act} /> : <></>;
+  const { state } = useDemo();
+  const sc = useMemo(() => base === null ? null
+    : withStoryClaims(base, state.brokerMc.cases,
+      state.brokerPortalClaims), [base, state.brokerMc.cases,
+    state.brokerPortalClaims]);
+  return sc ? <PortalClaims scope={sc} onAction={act} kept
+    motorIntake={<MotorStart scope={sc} />} /> : <></>;
 };
 
 const Payments: Page = ({ v }) => {
   const sc = useScope(v);
-  const act = useAct();
+  const act = usePayAct(sc);
   return sc ? <PortalPayments scope={sc} onAction={act} /> : <></>;
 };
 

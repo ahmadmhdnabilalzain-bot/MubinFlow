@@ -29,12 +29,15 @@ export function dirhamsToFils(text: string) {
  * reimbursement is a short form here.
  */
 export function PortalClaims(p: { scope: ClientScope;
-  motorIntake?: ReactNode; onAction?: OnPortalAction }) {
+  motorIntake?: ReactNode; onAction?: OnPortalAction;
+  /** True when the app keeps a sent claim in the story, so the list
+   * already holds it and no local copy is added. */
+  kept?: boolean }) {
   const sc = p.scope;
   const say = useWords();
   const [start, setStart] = useState<Start | null>(null);
   const [sent, setSent] = useState<PortalClaim[]>([]);
-  const all = [...sent, ...sc.claims];
+  const all = [...(p.kept === true ? [] : sent), ...sc.claims];
   return (
     <PortalPage title={say("claims.title")}
       lede={say("claims.lede")}>
@@ -123,7 +126,7 @@ function MedicalForm(p: { sc: ClientScope; onSent: (c: PortalClaim) => void;
     if (!bill) { setErr(say("claims.errBill")); return; }
     setErr("");
     p.onAction?.({ type: "portal-claim-start", policyId: pol.id,
-      person, amountFils: f, treatedOn: on });
+      person, amountFils: f, treatedOn: on, filedOn: p.sc.today });
     p.onSent({ id: `new-${pol.id}-${on}`, claimNo: "Pending number",
       kind: "medical_reimbursement", policyId: pol.id,
       policyNo: pol.policyNo, claimantName: person,

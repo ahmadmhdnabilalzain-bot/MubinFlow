@@ -18,7 +18,9 @@ interface Row {
 
 /** The stage of a claim touched here: intake, submitted or a step. */
 const stageOfCase = (c: McCase): [string, StatusTone, boolean] =>
-  c.route === null ? [W.stageIntake, "warn", true]
+  c.route === null && c.submittedOn !== null
+    ? [W.submittedByClient, "warn", true]
+    : c.route === null ? [W.stageIntake, "warn", true]
     : c.closed !== null ? [W.stageClosed, "done", false]
     : c.milestone !== null
       ? [MILESTONE_LABELS[c.milestone],

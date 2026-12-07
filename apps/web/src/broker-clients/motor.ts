@@ -41,7 +41,10 @@ const GARAGE_STATE: Record<string, State> = {
  * set's own state stands. */
 function stateOf(c: McCase, s: MotorSlices, inBook: boolean)
   : State | null {
-  if (c.route === null) return inBook ? null : "started";
+  if (c.route === null) {
+    return inBook ? null : c.submittedOn === null ? "started"
+      : "submitted";
+  }
   if (c.route === "garage") {
     if (c.closed !== null) return "closed";
     return c.milestone === null ? (inBook ? null : "submitted")

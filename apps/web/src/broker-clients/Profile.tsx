@@ -45,7 +45,7 @@ export function Profile(p: { id: string }) {
   const link = useLinks();
   const book = brokerBook();
   const { state } = useDemo();
-  const pr = profileOf(book, p.id);
+  const pr = profileOf(book, p.id, state.bkPrem);
   if (pr === null) return <Missing />;
   const c = pr.client;
   const scope = new Set(scopeOf(book, c).map((x) => x.id));

@@ -35,7 +35,8 @@ export function ClaimPage(p: { id: string }) {
         lede={`${linked.client.name}, ${linked.vehicle?.plate ?? ""}`}
         back={{ label: W.listTitle, href: "#/broker-motorclaims/claims" }}
         badge={<StatusChip tone={route === null ? "attention" : "positive"}>
-          {route === null ? W.stageIntake : SCENARIO_WORD[route]}
+          {route === null ? c.submittedOn !== null ? W.submittedByClient
+            : W.stageIntake : SCENARIO_WORD[route]}
         </StatusChip>} />
       {route === null ? (
         <IntakeForm loaded={loaded} staff today={book.today} />

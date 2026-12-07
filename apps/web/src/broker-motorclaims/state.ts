@@ -32,6 +32,14 @@ export interface ReportRead {
 
 export type ReportField = keyof ReportRead;
 
+/** What happened, in the client's words (from the app). */
+export interface Account {
+  what: string;
+  /** ISO date of the accident. */
+  on: string;
+  place: string;
+}
+
 export interface McCase {
   /** The data set's claim id, or "mc-<n>" for a claim started here. */
   id: string;
@@ -60,12 +68,18 @@ export interface McCase {
   /** The demo clock as "HH:MM" when the record was made: no stamp
    * here passes it (flow.ts `stampOf`). */
   clock: string;
+  /** What the client says happened, when they started the claim. */
+  account?: Account | undefined;
+  /** True when the client submitted it from the app: the handler
+   * confirms the report and routes it next. */
+  fromClient?: boolean | undefined;
 }
 
 export type McStep =
   | "started" | "request" | "report-read" | "field-confirmed"
-  | "photo-added" | "photo-removed" | "submitted" | "garage-chosen"
-  | "truck-requested" | "slot-chosen" | "milestone" | "closed";
+  | "photo-added" | "photo-removed" | "account-saved" | "submitted"
+  | "garage-chosen" | "truck-requested" | "slot-chosen" | "milestone"
+  | "closed";
 
 export interface BrokerMcSlice {
   /** Claim id to its working record. Only claims touched here are in. */

@@ -20,6 +20,11 @@ export function bkPremAudit(a: BkPremAction, c: AuditCtx):
         subject(a.linkId, "Payment link"),
         `${c.who} recorded a payment on a Demo payment link; a receipt ` +
         "was raised.");
+    case "bkprem-client-pay":
+      return c.make("pay.broker-client-paid", "pay",
+        subject(a.invoiceId, "Premium invoice"),
+        `${c.who} paid a premium invoice in the app (Demo payment); a ` +
+        "receipt was raised.");
     case "bkprem-plan-new":
       return c.make("pay.broker-plan-created", "pay",
         subject(a.invoiceId, "Premium invoice"),

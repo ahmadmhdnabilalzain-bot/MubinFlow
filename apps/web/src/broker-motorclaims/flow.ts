@@ -5,7 +5,7 @@ import {
 } from "../motorclaims";
 import type { Garage } from "./source";
 import type {
-  Channel, McCase, McStep, ReportField, ReportRead,
+  Account, Channel, McCase, McStep, ReportField, ReportRead,
 } from "./state";
 
 /**
@@ -206,4 +206,54 @@ export function closeClaim(c: McCase, on: string, client: string)
   const next = say(tick({ ...c, closed: { on, at } }), "whatsapp", client,
     `Your claim ${c.claimNo} is closed.`);
   return { step: "closed", next, what: `closed claim ${c.claimNo}` };
+}
+
+/** What is wrong with the client's account of the accident. */
+export function accountErrors(a: Account, today: string): string[] {
+  const out: string[] = [];
+  if (a.what.trim().length < 10) out.push("Say what happened");
+  if (a.on === "") out.push("Give the date");
+  else if (a.on > today) out.push("The date cannot be in the future");
+  if (a.place.trim() === "") out.push("Say where it happened");
+  return out;
+}
+
+/** The client saves what happened, with the date and place. */
+export function setAccount(c: McCase, a: Account, today: string)
+  : Stepped {
+  const bad = accountErrors(a, today);
+  if (bad.length > 0) throw new Error(`Cannot save: ${bad.join("; ")}`);
+  return { step: "account-saved", next: tick({ ...c, account: {
+    what: a.what.trim(), on: a.on, place: a.place.trim() } }),
+  what: `saved what happened on claim ${c.claimNo}` };
+}
+
+/** What stops the client submitting: the handler confirms the report
+ * fields afterwards, so only what the client does is asked here. */
+export function clientBlockers(c: McCase): string[] {
+  const out: string[] = [];
+  if (c.account === undefined) out.push("Say what happened");
+  if (c.report === null) out.push("Read the sample police report");
+  const gone = missingPhotos(factsOf(c));
+  if (gone.length > 0) out.push(`${gone.length} photo${gone.length === 1
+    ? "" : "s"} still missing`);
+  if (c.request === "unknown") out.push("Say what you need");
+  return out;
+}
+
+/**
+ * The client submits the claim from the app. It is a motor claim in
+ * state `submitted` (BROKER-STATES.md): it waits for the handler, who
+ * confirms the report and routes it. Nothing is routed here and the
+ * client is told only that the handler checks it today.
+ */
+export function clientSubmit(c: McCase, on: string, client: string)
+  : Stepped {
+  const b = clientBlockers(c);
+  if (b.length > 0) throw new Error(`Cannot submit: ${b.join("; ")}`);
+  const next = say(tick({ ...c, submittedOn: on, fromClient: true }),
+    "whatsapp", client, `We have your claim ${c.claimNo}. Your handler `
+    + "checks it today.");
+  return { step: "submitted", next,
+    what: `submitted claim ${c.claimNo} from the client app` };
 }
