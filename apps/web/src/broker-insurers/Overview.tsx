@@ -25,7 +25,7 @@ export function Overview() {
       figure={{ label: W.toRemit,
         value: <Money value={sum((a) => a.toRemit)} size="lg"
           tween={false} /> }}
-      meta={<span>{`${W.fullNote} ${W.ref}: ${W.refNote} ` +
+      meta={<span>{`${W.ref}: ${W.refNote} ` +
         `${W.waiting}: ${accounts.filter((a) => a.waiting > 0n).length}. `}
         <a href={W.statementsHref}>{W.statementsLink}</a></span>}
       columns={[{ label: W.insurer },
