@@ -26,6 +26,7 @@ export const W = {
   save: "Save to the file",
   saved: "Saved on the file.",
   savedTitle: "Saved papers",
+  recordNotes: "Notes on the client's papers",
   taskFor: "Check the papers",
   open: "Worth checking: a task was raised for the handler.",
   accept: "image/jpeg,image/png,image/webp,image/heic,image/heif," +

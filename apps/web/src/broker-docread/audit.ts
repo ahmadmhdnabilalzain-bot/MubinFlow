@@ -15,6 +15,6 @@ export function docReadAudit(a: DocReadAction, c: AuditCtx)
   return c.make("broker.paper-read", "people",
     { kind: "broker-paper", id: `${r.subject ?? "none"}:${r.kind}`,
       label: "Document read" },
-    `${c.who} saved a ${KIND_TITLE[r.kind].toLowerCase()} read by the ` +
+    `${c.who} saved the ${KIND_TITLE[r.kind]} read by the ` +
     `demo reader (${r.notes.length} notes, ${checks} worth checking).`);
 }

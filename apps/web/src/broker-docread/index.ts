@@ -9,3 +9,5 @@ export { checkFields } from "./checks";
 export { KIND_TITLE, KINDS, type DocKind } from "./kinds";
 export type { BrokerReading, CheckCtx, Fields, Note } from "./types";
 export { SamplesLink } from "./SamplesLink";
+export { RecordNotes } from "./RecordNotes";
+export { FileDocuments } from "./FileDocuments";
