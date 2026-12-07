@@ -147,3 +147,21 @@ test-first in spirit: pure functions with unit tests before the screens.
 - Refunds are not modelled (`refunded` is never produced).
 - Instalments set up in the demo split the balance owed at that moment
   into equal parts from the later of due date and demo day.
+
+## After merging broker-main (controller's request)
+
+Merged `origin/claude/broker-main` into this branch. Conflicts: the
+boundaries list (kept both lines) and `broker-book.ts` (kept the
+controller's file, added my three helper re-exports). The renamed data
+states broke my code in `world.ts` only (`cancelled` invoice status is
+now `credited` or `refunded`); fixed. My states already used the shared
+names. `pnpm -r typecheck`: no error outside `broker-clients/` and
+`broker-medical-claims/` (known, owned by X1).
+
+Re-run after the merge: `broker-premiums.test.ts` passes. Failures in
+`kernel-registry`, `boundaries`, `module-wiring-doc` and `seat-matrix`
+are all caused by OTHER modules, none names `broker-premiums`: section
+`broker` is registered by both `broker-compliance` and `broker-shell`;
+their data-reading files and module ids are missing from the boundary
+list and the module doc map. Not fixed here (not mine). The browser spec
+and golden were NOT re-run after the merge (they passed before it).

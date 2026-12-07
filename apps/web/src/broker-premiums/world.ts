@@ -78,6 +78,10 @@ export interface Books {
   pastDue: readonly PastDue[];
 }
 
+/** Credited or refunded in the data set: nothing is collected. */
+const closed = (s: PremiumInvoice["status"]): boolean =>
+  s === "credited" || s === "refunded";
+
 /** The pro-rata credit for the unused days of a cancelled policy:
  * the net premium times days left over the days in the term. */
 export function creditOf(p: Policy): CreditNote | null {
@@ -136,7 +140,7 @@ export function booksOf(book: BrokerBook, s: BkPrem): Books {
     const p = pol.get(inv.policyId ?? "");
     const credit = inv.totalFils < 0n;
     const paid = fils(paidBy.get(inv.id) ?? 0n);
-    const owed = credit || inv.status === "cancelled" ? 0n
+    const owed = credit || closed(inv.status) ? 0n
       : fils(inv.totalFils > paid ? inv.totalFils - paid : 0n);
     const plan = plans.get(inv.id) ?? null;
     let pastDue = 0n;
@@ -219,7 +223,7 @@ const hasOpenLink = (b: Books, v: InvoiceView, own: BkPrem): boolean =>
 
 export function premiumStateOf(b: Books, v: InvoiceView, own: BkPrem):
   PremiumState {
-  if (v.credit || v.inv.status === "cancelled") return "credited";
+  if (v.credit || closed(v.inv.status)) return "credited";
   if (v.owed === 0n) return "paid";
   if (v.pastDue > 0n) return "overdue";
   if (v.paid > 0n) return "part-paid";
@@ -229,7 +233,7 @@ export function premiumStateOf(b: Books, v: InvoiceView, own: BkPrem):
 /** Paid in full, or (with a plan) the first instalment paid: it makes
  * the certificate available and enables "Send app invite" (W15a). */
 export function paidEnough(v: InvoiceView): boolean {
-  if (v.credit || v.inv.status === "cancelled") return false;
+  if (v.credit || closed(v.inv.status)) return false;
   if (v.owed === 0n) return true;
   return v.plan !== null && v.plan.instalments[0]?.paid === true;
 }
