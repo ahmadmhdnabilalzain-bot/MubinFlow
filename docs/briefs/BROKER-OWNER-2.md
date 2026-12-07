@@ -71,3 +71,14 @@ and documents expiring, BK2 producer commission into the pay run.
   quotations, renewals, claims, messages, and their Home figures.
 - The principal broker sees everything. Finance and back-office seats
   keep their finance views.
+
+## Owner direction, 20:50 UTC: the demo has to be perfect
+- "The demo has to be perfect. So don't stop building until that is
+  reached." Building and checking continue until every seat's walk is
+  clean; nothing is called done on a partial pass.
+- Open choices left on defaults until the owner says otherwise:
+  company contacts (HR and fleet) both see staff medical and vehicles;
+  the bank stays unchanged (its salary-file page keeps its bank names).
+- Controller ruling 20:52: insurers pay commission on their statements,
+  so premium remittance pays the insurer the full premium collected and
+  keeps nothing back (commission is earned and settled once; BK1F).
