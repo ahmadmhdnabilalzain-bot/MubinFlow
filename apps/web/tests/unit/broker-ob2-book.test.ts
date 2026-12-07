@@ -75,8 +75,8 @@ describe("tasks and the bell (finding 1, 8)", () => {
     const other = emp === JEROME ? AISHA : JEROME;
     const mine = stateOf(emp);
     const text = [...inboxTasks(dd(), mine), ...inboxNotes(dd(), mine)]
-      .map((x) => `${x.title} ${x.detail ?? ""} ${(x as { body?: string })
-        .body ?? ""}`).join("\n");
+      .map((x) => `${x.title} ${"detail" in x ? x.detail : x.body}`)
+      .join("\n");
     const foreign = brokerBook().clients.filter((c) =>
       holders(c.id, other) && !holders(c.id, emp));
     expect(foreign.length).toBeGreaterThan(20);
