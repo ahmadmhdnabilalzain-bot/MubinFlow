@@ -1,4 +1,5 @@
 import { addDays, daysBetween, fils, type Fils } from "@payroll/engine";
+import { content } from "./workforce";
 
 /**
  * Per-diem and business-travel settler, limited (docs/specs/2026-11-29-
@@ -41,6 +42,18 @@ export const BUSINESS_TRIPS: readonly BusinessTrip[] = [
     from: "2026-12-01", to: "2026-12-04", purpose: "Systems conference",
     approvedBy: "emp-001", approvedOn: "2026-10-26" },
 ];
+
+/**
+ * The trips in the active workforce's words (broker edition): the
+ * shipped list is the bank's and is not edited. Call where shown.
+ */
+export function businessTrips(): readonly BusinessTrip[] {
+  const purpose = content<Readonly<Record<string, string>> | undefined>(
+    "intel.tripPurpose", undefined);
+  return purpose === undefined ? BUSINESS_TRIPS
+    : BUSINESS_TRIPS.map((t) => (purpose[t.id] === undefined ? t
+      : { ...t, purpose: purpose[t.id]! }));
+}
 
 export interface PerDiemRate {
   destination: string;

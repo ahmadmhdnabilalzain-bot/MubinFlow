@@ -4,8 +4,8 @@ import b from "../../ui/button.module.css";
 import { Card, SectionHeader } from "../../ui/kit";
 import { PageHead } from "../../ui/templates";
 import { canSettings } from "./access";
-import { MODULES, PROFILE_WORD, PROFILES, type IntelSettings, type Profile }
-  from "./modules";
+import { modulesShown, PROFILE_WORD, PROFILES, type IntelSettings,
+  type Profile } from "./modules";
 import { css as s, NotAvailable, Notice } from "./parts";
 import { useIntel } from "./useIntel";
 
@@ -24,8 +24,8 @@ export function Settings() {
   return (
     <section className={s.page} aria-labelledby="is-h">
       <PageHead id="is-h" title={t("swIntelPeople.settingsTitle")}
-        state={{ word: t("swW2A.settingsStateOn", { n: MODULES.filter(
-          (m) => st.flags[m.id]).length, total: MODULES.length }) }}
+        state={{ word: t("swW2A.settingsStateOn", { n: modulesShown().filter(
+          (m) => st.flags[m.id]).length, total: modulesShown().length }) }}
         lede={t("swIntelPeople.settingsLede")}
         back={{ label: t("swIntelPeople.settingsBackSetup"),
           href: "#/setup" }} />
@@ -54,7 +54,7 @@ export function Settings() {
         title={t("swIntelPeople.settingsNotOn")}
         label={t("swIntelPeople.settingsRefusal")}>{i.is.note}</Notice>}
       <ul className={s.list}>
-        {MODULES.map((m) => {
+        {modulesShown().map((m) => {
           const on = st.flags[m.id];
           return (
             <Card as="li" key={m.id} variant="flat" pad="md" container>

@@ -1,6 +1,7 @@
 import { fils, formatAed } from "@payroll/engine";
 import { useState } from "react";
 import { useDemo } from "../../demo/state";
+import { tenantConfig } from "../../tenant/tenant";
 import { useLocale } from "../../i18n/LocaleProvider";
 import type { MessageKey } from "../../i18n/t";
 import b from "../../ui/button.module.css";
@@ -8,7 +9,7 @@ import { Card, SectionHeader } from "../../ui/kit";
 import { amountsHidden, MONEY_MASK } from "../../ui/mask";
 import { PageHead } from "../../ui/templates";
 import { isHr } from "./access";
-import { WORKFORCE_MODULES } from "./modules";
+import { gateOf, WORKFORCE_MODULES } from "./modules";
 import { Closed } from "./parts";
 import { Nav } from "./Nav";
 import {
@@ -26,6 +27,10 @@ const PROFILES: [Profile, MessageKey][] = [
   ["bank", "swIntelGov.wsUseBank"], ["insurer", "swIntelGov.wsUseInsurer"],
   ["sme", "swIntelGov.wsUseOther"]];
 
+/** A broker is offered no bank or insurer preset and no sector target. */
+const profilesFor = (sector: string): [Profile, MessageKey][] =>
+  sector === "broker" ? PROFILES.filter(([p]) => p === "sme") : PROFILES;
+
 /**
  * `#/intel/settings` (HR): the tenant switches and the settings the
  * modules add. A target without its source is not saved: a figure with no
@@ -34,6 +39,7 @@ const PROFILES: [Profile, MessageKey][] = [
  */
 export function Settings() {
   const { t } = useLocale();
+  const sector = tenantConfig().sector.profile;
   const { intel, who, run } = useIntel();
   const st = intel.settings;
   const hidden = amountsHidden(useDemo().state);
@@ -83,7 +89,8 @@ export function Settings() {
               <span><strong>{m.title}</strong>
                 <span className={s.muted}> {t("swIntelGov.wsDefault", {
                   state: m.defaults.real ? t("swIntelGov.wsOn")
-                    : t("swIntelGov.wsOff") })} {m.gate}</span><br />
+                    : t("swIntelGov.wsOff") })} {gateOf(m, sector)}</span>
+                <br />
                 <span className={s.muted}>
                   {t("swIntelGov.wsRisk", { risk: m.risk })}</span></span>
               <label className={s.check}>
@@ -105,7 +112,7 @@ export function Settings() {
         aria-label={t("swIntelGov.navSettings")}
         onSubmit={(e) => { e.preventDefault(); if (!blocked) save(); }}>
         <div className={s.row}>
-          {PROFILES.map(([pr, label]) => (
+          {profilesFor(sector).map(([pr, label]) => (
             <button key={pr} type="button" className={`${b.btn} ${
               b.secondary}`} aria-pressed={draft.sectorProfile === pr}
             onClick={() => preset(pr)}>{t(label)}</button>))}
@@ -114,7 +121,8 @@ export function Settings() {
           <select className={s.input} value={draft.regime}
             onChange={(e) => setDraft({ ...draft,
               regime: e.target.value as Regime })}>
-            <option value="CBUAE_SECTOR">{t("swIntelGov.wsCbuae")}</option>
+            {sector !== "broker" && (
+              <option value="CBUAE_SECTOR">{t("swIntelGov.wsCbuae")}</option>)}
             <option value="MOHRE_50">{t("swIntelGov.wsMohre")}</option>
           </select></label>
         <label className={s.field}><span>

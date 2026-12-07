@@ -47,6 +47,16 @@ export const PROFILE_DEFAULTS: Record<Profile, IntelSettings> = {
     permitFeeSource: "" },
 };
 
+/**
+ * The settings a new tenant starts from. Every sector keeps the bank's
+ * starting point (as before) except a broker: it is not a bank and
+ * names no regulator, so it starts from the general private-sector
+ * preset, with no sector target and no regulated individuals.
+ */
+export const startingSettings = (sector: string): IntelSettings =>
+  sector === "broker" ? { ...PROFILE_DEFAULTS.sme }
+    : { ...PROFILE_DEFAULTS.bank };
+
 /** The product's flags per kind of tenant (spec 0.1). */
 export const FLAG_DEFAULTS: Record<"demo" | "real",
   Record<ModuleId, boolean>> = {

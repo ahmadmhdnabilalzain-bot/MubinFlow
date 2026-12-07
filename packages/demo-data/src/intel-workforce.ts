@@ -5,6 +5,7 @@ import { personGrade } from "./grades";
 import { leaveDaysOf, unusedLeaveAtExit } from "./settlement";
 import type { DemoCompany, DemoEmployee, Gender } from "./types";
 import { appraisalViews, reportingLineOf } from "./wp2";
+import { content } from "./workforce";
 import {
   departmentText,
   jobTitleText,
@@ -82,8 +83,14 @@ export const noticeDaysForGrade = (grade: number): number =>
 
 export const isSkilledGrade = (grade: number): boolean => grade >= 3;
 
+/**
+ * A workforce that registers an `intel.regulated` table (a broker: an
+ * empty one) has no regulated individuals; the shipped rule is the
+ * bank's.
+ */
 export const regulatedForGrade = (grade: number): WfRegulated =>
-  grade >= 8 ? "authorised" : null;
+  grade >= 8 && content<unknown>("intel.regulated", null) === null
+    ? "authorised" : null;
 
 const money = (v: bigint): Fils => fils(v);
 

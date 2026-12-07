@@ -1,7 +1,8 @@
 import { mirrorFlags } from "../intel/workforce/flags";
+import { tenantConfig } from "../tenant/tenant";
 import {
   FLAG_DEFAULTS,
-  PROFILE_DEFAULTS,
+  startingSettings,
   type IntelSettings,
   type ModuleId,
 } from "../intel/workforce/types";
@@ -63,7 +64,7 @@ export interface IntelState {
 export interface IntelSlice { intel: IntelState }
 
 export const INTEL_INITIAL: IntelSlice = { intel: {
-  flags: { ...FLAG_DEFAULTS.demo }, settings: { ...PROFILE_DEFAULTS.bank },
+  flags: { ...FLAG_DEFAULTS.demo }, settings: startingSettings(tenantConfig().sector.profile),
   drafts: [], nextDraft: 1, proposals: [], nextProposal: 1 } };
 
 export type IntelOp =
