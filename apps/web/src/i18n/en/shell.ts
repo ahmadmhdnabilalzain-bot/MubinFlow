@@ -88,6 +88,9 @@ export const shell = {
   forGm: "the General manager",
   forIt: "IT",
   forManager: "managers",
+  forBrokerGm: "the principal broker",
+  forBrokerGmManager: "the principal broker and the sales team manager",
+  forBrokerStaff: "the broker's staff",
   signInTitle: "Sign in to {company}",
   signInNote: "Demo sign-in: no password needed.",
   signInLede: "Pick who you are. Each person sees and does only what " +

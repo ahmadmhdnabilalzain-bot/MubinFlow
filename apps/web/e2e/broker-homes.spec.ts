@@ -150,7 +150,9 @@ test("a seat refused insights gets a page with a heading", async ({
   await page.evaluate(() => { location.hash = "#/broker/insights"; });
   await expect(page.getByRole("heading", { level: 1 }).first())
     .toBeVisible();
-  await expect(page.getByText("This page is for").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 }).first())
+    .toHaveText("This page is for the principal broker and the sales " +
+      "team manager");
 });
 
 test("the bank's Home is not a broker Home", async ({ page }) => {

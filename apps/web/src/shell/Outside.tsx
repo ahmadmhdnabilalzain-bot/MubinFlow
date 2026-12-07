@@ -2,6 +2,7 @@ import { hrefOf, useRoute } from "../demo/route";
 import { useOptionalDemo, type Role } from "../demo/state";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { MessageKey } from "../i18n/t";
+import { isBrokerCompany } from "../broker-client/viewer";
 import { mayOpen } from "../nav/registry";
 import type { AreaRoute } from "../nav/types";
 import b from "../ui/button.module.css";
@@ -13,8 +14,25 @@ const OWNER: readonly [Role, MessageKey][] = [["hr", "shell.forHr"],
   ["gm", "shell.forGm"], ["it", "shell.forIt"],
   ["manager", "shell.forManager"]];
 
+/**
+ * The broker company names the broker's own seats, never "HR" or "the
+ * General manager": who may open a page among the principal broker, the
+ * sales team manager and the account handler.
+ */
+function brokerOwnerOf(r: AreaRoute): MessageKey | null {
+  const gm = mayOpen("gm", r);
+  const manager = mayOpen("manager", r);
+  if (mayOpen("employee", r) && manager && gm) return "shell.forBrokerStaff";
+  if (gm && manager) return "shell.forBrokerGmManager";
+  return gm ? "shell.forBrokerGm" : null;
+}
+
 /** The word for the people a page is for ("HR"), or null for none. */
 export function ownerOf(r: AreaRoute): MessageKey | null {
+  if (isBrokerCompany()) {
+    const own = brokerOwnerOf(r);
+    if (own !== null) return own;
+  }
   return OWNER.find(([role]) => mayOpen(role, r))?.[1] ?? null;
 }
 
