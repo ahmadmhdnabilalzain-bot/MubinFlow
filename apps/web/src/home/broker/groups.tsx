@@ -48,7 +48,7 @@ function renewal(f: Facts, days: 15 | 30 | 45, mine = false): BrokerTile {
   const n = w[`d${days}` as "d15"];
   return { id: `renew-${days}`, label: `In ${days} days`, value: n,
     sub: `In-force policies ending within ${days} days`,
-    area: "crm.renewals", icon: CalendarCheck,
+    area: "broker-renewals.list", icon: CalendarCheck,
     tone: days === 15 && n > 0 ? "attention" : "info" };
 }
 
@@ -71,7 +71,7 @@ const gm = (f: Facts): BrokerGroup[] => [
     { id: "late", label: "Past the insurer follow-up target",
       value: f.motorLate + f.medicalLate,
       sub: `${f.motorLate} motor, ${f.medicalLate} medical`,
-      area: "broker-motorclaims.list", icon: AlarmClock,
+      area: "broker-claimdesk.board", icon: AlarmClock,
       tone: alert(f.motorLate + f.medicalLate) },
     { id: "mismatch", label: "Mismatches waiting for sign-off",
       value: f.commission.mismatches,
@@ -102,7 +102,8 @@ const manager = (f: Facts): BrokerGroup[] => [
       area: "broker-quotes.list", icon: ShieldCheck, tone: "accent" },
     { id: "risk", label: "Ending within 30 days, no quote yet",
       value: f.atRisk, sub: "At risk of lapsing without a renewal",
-      area: "crm.renewals", icon: CalendarCheck, tone: alert(f.atRisk) }] },
+      area: "broker-renewals.list", icon: CalendarCheck,
+      tone: alert(f.atRisk) }] },
 ];
 
 const handler = (f: Facts): BrokerGroup[] => [
@@ -114,7 +115,7 @@ const handler = (f: Facts): BrokerGroup[] => [
     { id: "my-renew", label: "My renewals due in 30 days",
       value: f.windowsMine.d30,
       sub: `${f.windowsMine.d45} within 45 days`,
-      area: "crm.renewals", icon: CalendarCheck,
+      area: "broker-renewals.list", icon: CalendarCheck,
       tone: f.windowsMine.d15 > 0 ? "attention" : "info" },
     { id: "my-claims", label: "My clients' open claims",
       value: f.openMine, sub: "Motor and medical, not yet closed",

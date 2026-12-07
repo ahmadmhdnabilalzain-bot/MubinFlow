@@ -110,6 +110,31 @@ for (const seat of SEATS) {
   });
 }
 
+/** Every page the Insurance word lists opens for the seat that sees
+ * it: no refusal, no "not on for your company", no sideways scroll. */
+for (const seat of SEATS) {
+  test(`${seat.name}: every Insurance page opens, none refuses`,
+    async ({ page }) => {
+      await signIn(page, seat.who);
+      await page.evaluate(() => { location.hash = "#/s/broker"; });
+      await expect(page.getByRole("heading", { level: 1 }).first())
+        .toBeVisible();
+      const hrefs = await page.locator("main a[href^='#/']").evaluateAll(
+        (els) => els.map((e) => e.getAttribute("href") ?? ""));
+      const pages = [...new Set(hrefs)];
+      expect(pages.length, "pages listed").toBeGreaterThan(5);
+      for (const href of pages) {
+        await page.evaluate((h) => { location.hash = h; }, href);
+        await expect(page.getByRole("heading", { level: 1 }).first())
+          .toBeVisible();
+        const main = (await page.locator("main").innerText()).trim();
+        expect([href, /This page is for|not on for your company/i
+          .test(main)]).toEqual([href, false]);
+        expect([href, await noSideways(page)]).toEqual([href, true]);
+      }
+    });
+}
+
 test("the bank's Home is not a broker Home", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 }).first())
