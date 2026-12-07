@@ -139,10 +139,10 @@ test("seats that may not: HR and IT are refused", async ({ page }) => {
 
 test("the bank company never shows the pages or the link", async ({
   page }) => {
-  await page.goto("/#/broker-motorclaims/claims");
+  await page.goto("/?tenant=zarqan#/broker-motorclaims/claims");
   await expect(page.getByRole("heading", { level: 1,
     name: "Motor claims" })).toHaveCount(0);
-  await page.goto("/#/");
+  await page.goto("/?tenant=zarqan#/");
   await expect(page.getByRole("link", { name: "Motor claims" }))
     .toHaveCount(0);
 });

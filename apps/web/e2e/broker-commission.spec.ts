@@ -109,14 +109,14 @@ for (const who of [/Maryam/, /Anand/, /Jerome/, /Vikram/]) {
 }
 
 test("the bank company has no broker page", async ({ page }) => {
-  await page.goto("/#/broker-commissions/statements");
+  await page.goto("/?tenant=zarqan#/broker-commissions/statements");
   await expect(page.getByRole("heading", { level: 1 }).first())
     .toBeVisible();
   await expect(page.getByRole("heading", { level: 1,
     name: "Insurer statements" })).toHaveCount(0);
   expect(findMoney((await page.locator("main").textContent()) ?? ""))
     .toEqual([]);
-  await page.goto("/#/pay");
+  await page.goto("/?tenant=zarqan#/pay");
   await expect(page.getByRole("link", { name:
     /Insurer statements|Commission from insurers/ })).toHaveCount(0);
 });

@@ -37,7 +37,7 @@ export const me: ArOf<typeof en> = {
   number: "الرقم الوظيفي",
   job: "الوظيفة",
   department: "القسم",
-  branch: "الفرع",
+  branch: "ال{Office}",
   email: "البريد الإلكتروني",
   emiratesId: "الهوية الإماراتية",
   nationality: "الجنسية",

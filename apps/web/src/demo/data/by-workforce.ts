@@ -1,6 +1,7 @@
 import { activeWorkforce } from "@payroll/demo-data/workforce";
 
-export { deptLabel, Term, term } from "@payroll/demo-data/workforce";
+export { content, deptLabel, Term, term }
+  from "@payroll/demo-data/workforce";
 
 /**
  * App-side seeds that read differently for the broker (broker edition,
