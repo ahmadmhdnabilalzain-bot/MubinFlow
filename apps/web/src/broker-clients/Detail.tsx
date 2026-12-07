@@ -6,6 +6,8 @@ import { ActionLink } from "../broker-links/RecordLink";
 import { Related } from "../broker-links/Related";
 import { FULL_CLAIM, START_RENEWAL, pick } from "../broker-links/words";
 import { usePremiumStates } from "../broker-premiums/hooks";
+import { CancelPanel } from "../broker-premiums/CancelPanel";
+import { withCancelled } from "../broker-premiums/cancel";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
   claimRef, relatedOfClaim, relatedOfDocument, relatedOfPolicy,
@@ -39,9 +41,10 @@ export function Detail(p: { clientId: string; kind: DetailKind;
   const { lang } = useLocale();
   const { state } = useDemo();
   const raw = brokerBook();
-  const book = useMemo(() => ({ ...raw, claims: claimsWithSteps(
-    raw.claims, { brokerMedical: state.brokerMedical }) }),
-  [raw, state.brokerMedical]);
+  const book = useMemo(() => ({ ...withCancelled(raw, state.bkPrem),
+    claims: claimsWithSteps(raw.claims,
+      { brokerMedical: state.brokerMedical }) }),
+  [raw, state.brokerMedical, state.bkPrem]);
   const full = p.kind === "claim"
     ? book.claims.find((x) => x.id === p.id) : undefined;
   const policy = p.kind === "policy"
@@ -77,6 +80,7 @@ export function Detail(p: { clientId: string; kind: DetailKind;
       <Panel title={d.title} informational>
         <Facts rows={d.facts.map((f) => [f.label, f.value])} />
       </Panel>
+      {policy === undefined ? null : <CancelPanel policy={policy} />}
       <Related groups={RELATED[p.kind](book, p.id, live)} />
     </Page>
   );

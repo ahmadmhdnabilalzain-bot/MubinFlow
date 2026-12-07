@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { brokerBook } from "../../broker-clients/source";
 import { checkAll } from "../../broker-commission/model";
 import { booksOfState } from "../../broker-premiums/issued";
+import { withCancelled } from "../../broker-premiums/cancel";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
 import { deskNow } from "../../broker-claimdesk/clock";
 import { rowsOf } from "../../broker-claimdesk/rows";
@@ -40,8 +41,11 @@ type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
  * MY_SLOT's. Pure: the same state gives the same facts.
  */
 function work(state: FactState) {
-  const book = brokerBook();
-  const books = booksOfState(book, state);
+  const raw = brokerBook();
+  const book = withCancelled(raw, state.bkPrem);
+  // The premium books read the data set as it was: a policy cancelled
+  // in the story already has its credit note in the book's own steps.
+  const books = booksOfState(raw, state);
   const checks = checkAll(book, state.brokerComRes);
   const mine = clientsOf(book, MY_SLOT);
   // Claims past the insurer target: the claims desk's own "To call".

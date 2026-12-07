@@ -21,6 +21,7 @@ import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
+import { withCancelled } from "../broker-premiums/cancel";
 import s from "./clients.module.css";
 import {
   Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
@@ -41,8 +42,8 @@ export function Profile(p: { id: string }) {
   const say = useWords();
   const { lang } = useLocale();
   const link = useLinks();
-  const book = brokerBook();
   const { state } = useDemo();
+  const book = withCancelled(brokerBook(), state.bkPrem);
   const pr = profileOf(book, p.id, state.bkPrem);
   if (pr === null) return <Missing />;
   const c = pr.client;
