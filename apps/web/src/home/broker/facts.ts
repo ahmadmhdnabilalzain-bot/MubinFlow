@@ -73,18 +73,8 @@ function work(state: FactState) {
 
 export type Facts = ReturnType<typeof work>;
 
-let last: { key: readonly unknown[]; facts: Facts } | null = null;
-
-/** The facts for a state, kept until one of its slices changes (the
- * inbox asks on every render of every Home). */
 export function factsOf(state: FactState): Facts {
-  const key = [state.bkPrem, state.brokerComRes, state.brokerComSign,
-    state.brokerQuotes, state.gmEndorsements];
-  if (last !== null && last.key.every((x, i) => x === key[i])) {
-    return last.facts;
-  }
-  last = { key, facts: work(state) };
-  return last.facts;
+  return work(state);
 }
 
 export function useFacts(): Facts {
