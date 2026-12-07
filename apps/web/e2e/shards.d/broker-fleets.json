@@ -1,5 +1,6 @@
 {
   "broker": [
-    "broker-fleets"
+    "broker-fleets",
+    "broker-fleet-endorse"
   ]
 }

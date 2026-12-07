@@ -145,6 +145,7 @@ export const EN = {
   "up.paste": "Paste the CSV here, or choose a file",
   "up.file": "Choose a CSV file",
   "up.sample": "Fill in a sample",
+  "up.sampleLine": "Sample file, first line: {cols}.",
   "up.check": "Check the file",
   "up.apply": "Apply {n} additions as endorsements",
   "up.ok": "{n} rows are ready. Total with VAT: ",

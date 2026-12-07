@@ -1,5 +1,6 @@
 {
   "broker-medical": [
-    "broker-medical-claims"
+    "broker-medical-claims",
+    "broker-medical-steps"
   ]
 }

@@ -1,3 +1,4 @@
+import { formatDate } from "../i18n/format";
 import type { Channel, IsoDate } from "./source";
 import type { RenewalState } from "./source";
 import type { StatusTone } from "../ui/templates";
@@ -6,15 +7,12 @@ import type { Reminder, RenewalGroup, RenewalRow } from "./schedule";
 /**
  * Words for the renewals page. English only: Arabic is parked by the
  * owner for the broker edition, so no Arabic text is written here.
- * Dates are read from ISO text (no Date object, so no clock).
+ * Dates go through the app's date formatter.
  */
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
-  "Sep", "Oct", "Nov", "Dec"];
 
-/** "2026-12-11" reads "11 Dec 2026". */
+/** "2026-12-11" reads "11 December 2026" (the app's date formatter). */
 export function dayText(iso: IsoDate): string {
-  const [y, m, d] = iso.split("-");
-  return `${Number(d)} ${MONTHS[Number(m) - 1] ?? m} ${y}`;
+  return formatDate(iso, "en");
 }
 
 export const CHANNEL_WORD: Record<Channel, string> = {
@@ -92,7 +90,7 @@ export const W = {
     `Closed here: ${renewed} renewed, ${lost} lost.`,
 };
 
-/** "Ends 11 Dec 2026, 45 days to go" or "Lapsed 15 days ago". */
+/** "Ends 11 December 2026, 45 days to go" or "Lapsed 15 days ago". */
 export function whenText(r: RenewalRow): string {
   if (r.group === "lapsed") {
     const n = Math.max(0, -r.daysLeft);

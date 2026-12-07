@@ -5,6 +5,7 @@ import { heldOutIds } from "../payfx/hold";
 import { cutsOf } from "../payfx/selpay";
 import { loadPayFx, payfxIfLoaded } from "../payfx/load";
 import { useDemo } from "./state";
+import { applyCommission } from "../broker-paycom/run";
 
 /**
  * The pay run in detail for the current demo state (the IBANs entered
@@ -21,9 +22,15 @@ export function useRunDetail(): RunDetail {
     heldOutIds(data, state).includes(h.employeeId))
     .map((h) => [h.employeeId, h.reason])), [state, data]);
   const cuts = useMemo(() => cutsOf(data, state), [state.selPay, data]);
-  return useMemo(() => fx === null || (held.size === 0 && cuts.size === 0)
-    ? source.at(state.ibans) : cuts.size > 0
-      ? fx.splitRun(state.ibans, held, cuts)
-      : fx.holdRun(state.ibans, held),
+  const run = useMemo(() => fx === null || (held.size === 0 &&
+    cuts.size === 0) ? source.at(state.ibans) : cuts.size > 0
+    ? fx.splitRun(state.ibans, held, cuts)
+    : fx.holdRun(state.ibans, held),
   [source, fx, state.ibans, held, cuts]);
+  // Commission added by HR (a broker's producers and handlers). The
+  // same object comes back until some is added, so no other company's
+  // pay run moves.
+  const added = state.brokerPayCom?.added ?? null;
+  return useMemo(() => applyCommission(run, added === null ? null
+    : added.lines), [run, added]);
 }

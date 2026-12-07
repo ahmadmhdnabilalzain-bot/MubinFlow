@@ -1,0 +1,106 @@
+/* Layout only, tokens only: the look comes from the shared templates. */
+.form {
+  display: grid;
+  gap: var(--space-4, 16px);
+  max-width: 480px;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1, 4px);
+  font-size: var(--text-sm);
+}
+
+.select {
+  min-height: 44px;
+  padding: 0 var(--space-3, 12px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+  align-items: center;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: grid;
+  gap: var(--space-1, 4px);
+  padding: var(--space-3, 12px) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.item h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.item p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px) var(--space-4, 16px);
+  font-size: var(--text-sm);
+}
+
+.file {
+  margin: 0;
+  padding: var(--space-3, 12px);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.stmt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.stmt th,
+.stmt td {
+  padding: var(--space-2, 8px);
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
+}
+
+.stmt .end {
+  text-align: end;
+}
+
+.stmtWrap {
+  overflow-x: auto;
+}
+
+/* The page frame the templates use: the container, the page padding. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5, 20px);
+  max-inline-size: var(--container);
+  margin-inline: auto;
+  padding: var(--space-8, 32px) var(--page-pad);
+}

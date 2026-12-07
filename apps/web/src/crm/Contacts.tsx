@@ -138,7 +138,8 @@ export function ContactForm(p: { crm: Crm; id?: string;
           {w.companies.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>))}</select>
       </label>
-      <label className={s.field}>{say("con.email")}
+      <label className={s.field}>{say(crm.state.crm.sector === "broker"
+        ? "con.emailB" : "con.email")}
         <input value={f.email} type="email" dir="ltr"
           onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
       <label className={s.field}>{say("con.phone")}
@@ -187,7 +188,8 @@ export function ContactPage(p: { crm: Crm; id: string }) {
           <Row label={say("con.jobTitle")}>{x.title}</Row>
           <Row label={say("con.company")}>{co === undefined ? "" : (
             <a href={crmHref("companies", co.id)}>{co.name}</a>)}</Row>
-          <Row label={say("con.email")}>{x.email}</Row>
+          <Row label={say(crm.state.crm.sector === "broker"
+        ? "con.emailB" : "con.email")}>{x.email}</Row>
           <Row label={say("con.phone")}>{x.phone}</Row>
           <Row label={say("con.owner")}>{crm.who(x.owner)}</Row>
           <Row label={say("con.created")}>{crm.day(x.on)}</Row>

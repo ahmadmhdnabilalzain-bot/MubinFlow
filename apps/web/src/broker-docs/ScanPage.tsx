@@ -1,3 +1,4 @@
+import { dayWords } from "../broker-links/text";
 import { useMemo, useState } from "react";
 import { useDemo } from "../demo/state";
 import { Card, SectionHeader } from "../ui/kit";
@@ -142,7 +143,7 @@ export function ScanPage() {
         columns={[
           { key: "c", label: W.client, render: (r) => nameOf(r.clientId) },
           { key: "p", label: W.paper, render: (r) => SCAN_TITLE[r.kind] },
-          { key: "d", label: W.filedOn, render: (r) => r.on },
+          { key: "d", label: W.filedOn, render: (r) => dayWords(r.on) },
           { key: "f", label: W.fields, end: true, render: (r) =>
             `${r.fields.length}` },
           { key: "u", label: "", end: true, render: (r) => (

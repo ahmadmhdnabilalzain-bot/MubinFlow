@@ -377,3 +377,12 @@
 .statFlat dd {
   margin: 0;
 }
+
+/* Phones: a link in a tile's label is pressed with a thumb. */
+@media (max-width: 600px) {
+  .statLabel a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+}
