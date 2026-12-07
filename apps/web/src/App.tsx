@@ -28,6 +28,7 @@ import { startPrefetch } from "./demo/prefetch";
 import { isOutside } from "./intel/people/parts";
 import { isPrivateLink } from "./b3/links";
 import { refusalOf, VIEWS } from "./views";
+import { sectionOn } from "./tenant/modules";
 import { markOpeningSeen, opensAtFirstLoad, useWelcome }
   from "./welcome/route";
 import s from "./App.module.css";
@@ -157,6 +158,11 @@ export function App() {
   // Each view refuses a missing, expired or stopped link itself.
   if (route.unknown !== true && isPrivateLink(route.section,
     route.rest)) {
+    // The quote journey is the broker's: elsewhere (the bank) its link
+    // is one plain page, not the "not on for your company" one.
+    if (route.section === "get-quote" && !sectionOn("get-quote")) {
+      return <LinkNotAvailable />;
+    }
     const Link = VIEWS[route.section];
     return Link === undefined ? null : <Link rest={route.rest} />;
   }
