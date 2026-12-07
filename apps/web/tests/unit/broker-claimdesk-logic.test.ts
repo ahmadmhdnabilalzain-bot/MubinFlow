@@ -11,7 +11,7 @@ import {
 import { followUpFor } from "../../src/broker-claimdesk/followup";
 import { inboxItems, inboxView }
   from "../../src/broker-claimdesk/inbox";
-import { countsOf, rowOf, rowsOf }
+import { countsOf, rowOf, rowsOf, waitingFor }
   from "../../src/broker-claimdesk/rows";
 import {
   healthOf, stageOf, stateWord, stepHours, timerOf,
@@ -256,6 +256,16 @@ describe("rows", () => {
       step: "register", note: "n", by: "e", role: "gm",
       at: "2026-10-27T09:30" }] });
     expect(rowOf(book, c, called, NOW).health).toBe("called");
+  });
+});
+
+describe("waiting for", () => {
+  const w = (n: number) => waitingFor(rowOf(book, claim(n),
+    DESK_INITIAL, NOW));
+  it("names who each claim waits for", () => {
+    expect([w(11), w(18), w(10), w(9), w(5), w(28), w(26), w(1)])
+      .toEqual(["us", "us", "insurer", "insurer", "garage", "tpa", "tpa",
+        "none"]);
   });
 });
 

@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const BROKER = "/?tenant=sahra";
 const BANK = "/?tenant=zarqan";
-const DESK = `${BROKER}#/broker-claimdesk`;
+const DESK = `${BROKER}#/broker/claimdesk`;
 
 /** Signs in as a seat of the broker company and opens a desk page. */
 async function open(page: Page, seat: string, rest: string): Promise<void> {
@@ -219,7 +219,7 @@ test.describe("who can open it", () => {
     await page.goto(BANK);
     await page.evaluate(() => localStorage.setItem("signedIn", "gm"));
     for (const rest of ["board", "inbox", "settings", "claim/clm-010"]) {
-      await page.goto(`${BANK}#/broker-claimdesk/${rest}`);
+      await page.goto(`${BANK}#/broker/claimdesk/${rest}`);
       await expect(page.getByRole("heading", { level: 1,
         name: /is not on for your company/ })).toBeVisible();
       await expect(page.getByText("CLM-2026-0010")).toHaveCount(0);

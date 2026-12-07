@@ -21,7 +21,7 @@ export const HEALTH_WORD: Record<Health, WordKey> = {
 
 /** The page of one claim, and of a tab of it. */
 export const claimHref = (id: string, tab?: string): string =>
-  `#/broker-claimdesk/claim/${encodeURIComponent(id)}${
+  `#/broker/claimdesk/claim/${encodeURIComponent(id)}${
     tab === undefined ? "" : `/${tab}`}`;
-export const DESK_HOME = "#/broker-claimdesk/board";
-export const INBOX_HREF = "#/broker-claimdesk/inbox";
+export const DESK_HOME = "#/broker/claimdesk/board";
+export const INBOX_HREF = "#/broker/claimdesk/inbox";

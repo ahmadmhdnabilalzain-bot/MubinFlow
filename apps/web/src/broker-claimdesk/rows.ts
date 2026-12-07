@@ -90,3 +90,18 @@ export function countsOf(rows: readonly DeskRow[]): Counts {
 
 export const KINDS: readonly ClaimKind[] = [
   "motor", "medical_reimbursement", "pre_auth"];
+
+/** Who a claim waits for (BROKER-STATES handoffs). Internal: a client
+ * never sees timers, red flags or this. */
+export type Waiting = "us" | "insurer" | "tpa" | "garage" | "none";
+
+const GARAGE: readonly string[] = ["repair-order-issued", "parts-ordered",
+  "in-repair", "ready-for-collection"];
+
+export function waitingFor(r: DeskRow): Waiting {
+  const { step, state } = r.stage;
+  if (step === "done") return "none";
+  if (step === "send" || step === "ours") return "us";
+  if (r.claim.kind !== "motor") return "tpa";
+  return GARAGE.includes(state) ? "garage" : "insurer";
+}
