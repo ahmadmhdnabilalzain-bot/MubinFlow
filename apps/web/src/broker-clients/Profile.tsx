@@ -18,6 +18,7 @@ import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
+import { CrossActions } from "../broker-links/CrossActions";
 import s from "./clients.module.css";
 import {
   Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
@@ -213,6 +214,7 @@ function Banners(p: { pr: P; say: Say }) {
         <strong>{say("cross.title")}</strong>
         <p className={s.muted}>{say(x.missing === "medical"
           ? "cross.medical" : "cross.motor")}</p>
+        <CrossActions client={pr.client} line={x.missing} />
       </Card>);
   }
   return out.length === 0 ? null : <>{out}</>;

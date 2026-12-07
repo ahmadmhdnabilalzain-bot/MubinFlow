@@ -154,6 +154,18 @@ export function crmAudit(a: CrmAction, c: AuditCtx): AuditAddition | null {
  * which opportunity. Never an amount. */
 function issueAudit(a: IssueAction, c: AuditCtx): AuditAddition | null {
   const w = world(c.s.crm);
+  if (a.type === "broker-desk-follow-up") {
+    return c.make("crm.broker-follow-up", "pay", { kind: "crm-contact",
+      id: `b-cont-${a.clientId}`, label: a.clientName },
+    `${c.who} added a follow-up for ${a.clientName}: ${a.subject}`);
+  }
+  if (a.type === "broker-desk-link") {
+    const n = w.opps.find((o) => o.id === a.oppId)?.name ??
+      "An opportunity";
+    return c.make("crm.broker-quotation-linked", "pay", { kind:
+      "crm-opportunity", id: a.oppId, label: n },
+    `${c.who} linked ${a.quoteId} to ${n}.`);
+  }
   const direct = a.type === "crm-broker-place" ||
     a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept";
   const plc = direct ? undefined

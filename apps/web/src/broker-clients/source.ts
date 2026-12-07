@@ -1,5 +1,6 @@
 import { buildBrokerBook, STAFF_SLOTS, type BrokerBook }
   from "@payroll/demo-data/broker-book";
+import { addDays } from "@payroll/demo-data/broker/dates";
 import { IN_FORCE } from "@payroll/demo-data/broker/types";
 
 /**
@@ -13,7 +14,7 @@ export type {
   ClientDocument, ConsentPurpose, ConsentRecord, Fleet, GroupMember,
   Household, Insurer, Policy, PolicyKind, PremiumInvoice, Quote, Vehicle,
 } from "@payroll/demo-data/broker-book";
-export { IN_FORCE, STAFF_SLOTS };
+export { addDays, IN_FORCE, STAFF_SLOTS };
 
 let built: BrokerBook | null = null;
 

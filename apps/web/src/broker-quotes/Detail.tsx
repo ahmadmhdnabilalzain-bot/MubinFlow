@@ -15,6 +15,7 @@ import { quotationDoc } from "./docs";
 import { SelectField } from "./fields";
 import { deskOf } from "./desk";
 import { clientName, metaOf, pastDay, quoteOf } from "./model";
+import { oppLinkOf } from "./opp-link";
 import { Picked } from "./Picked";
 import type { BqBinding } from "./state";
 import { useBq, type Desk } from "./useBq";
@@ -50,6 +51,7 @@ export function Detail(p: { id: string }) {
     : brokerBook().policies.find((x) => x.id === meta.renewOf);
   const opp = meta.oppId === null ? undefined
     : brokerBook().opportunities.find((o) => o.id === meta.oppId);
+  const link = oppLinkOf(bqx.state, meta.crmOppId ?? null, brokerBook());
   const desk = (qt: Quotation, o: Quotation["options"][number]): Desk =>
     deskOf(qt, o, meta, bqx.by, bqx.today);
   const open = cur.status === "issued" || cur.status === "shared";
@@ -108,9 +110,11 @@ export function Detail(p: { id: string }) {
           <div><dt>{W.validUntil}</dt><dd>{q.validUntil ?? W.notIssued}</dd>
           </div>
           <div><dt>{W.issuedOn}</dt><dd>{q.issuedOn ?? W.notIssued}</dd></div>
-          <div><dt>{W.opportunity}</dt><dd>{opp === undefined
-            ? meta.oppId ?? W.noneLinked
-            : <RecordLink to={oppRef(opp)}>{opp.id}</RecordLink>}</dd>
+          <div><dt>{W.opportunity}</dt><dd>{link !== null
+            ? <><a href={hrefOf("crm", "opportunities", link.id)}>
+              {link.name}</a>{W.stageOf(link.stageLabel)}</>
+            : opp === undefined ? meta.oppId ?? W.noneLinked
+              : <RecordLink to={oppRef(opp)}>{opp.id}</RecordLink>}</dd>
           </div>
           {meta.renewOf !== null && <div><dt>{W.renewsPolicy}</dt>
             <dd>{renewed === undefined ? meta.renewOf

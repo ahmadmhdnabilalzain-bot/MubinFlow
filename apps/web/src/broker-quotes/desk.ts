@@ -16,7 +16,8 @@ export function deskOf(qt: Quotation, o: Quotation["options"][number],
   meta: BqMeta, by: string, on: string, viaClient?: string): Desk {
   const t = totals(qt).find((x) => x.optionId === o.id)!;
   const motor = qt.risk.line === "motor";
-  const base = { oppId: meta.oppId, quoteId: qt.id, by, on,
+  const base = { oppId: meta.oppId, crmOppId: meta.crmOppId ?? null,
+    quoteId: qt.id, by, on,
     ...(viaClient === undefined ? {} : { viaClient }) };
   return { accept: { type: "broker-desk-accept", ...base,
     clientName: clientName(qt.clientRef).replace(" (prospect)", ""),

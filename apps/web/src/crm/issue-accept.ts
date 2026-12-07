@@ -16,8 +16,9 @@ import { world } from "./world";
 type Reduce = <S extends CrmHost>(s: S, a: CrmAction) => S;
 
 export const acceptedOppId = (a: { oppId: string | null;
-  quoteId: string }): string =>
-  a.oppId === null ? `bq-opp-${a.quoteId}` : `b-${a.oppId}`;
+  crmOppId?: string | null | undefined; quoteId: string }): string =>
+  a.crmOppId != null ? a.crmOppId
+    : a.oppId === null ? `bq-opp-${a.quoteId}` : `b-${a.oppId}`;
 export const acceptedQuoteId = (quoteId: string): string => `bq-${quoteId}`;
 
 const without = <T extends { id: string }>(xs: readonly T[], id: string):
@@ -28,7 +29,8 @@ export function acceptOnDesk<S extends CrmHost>(s: S, a: AcceptAction,
   const id = acceptedOppId(a);
   const w = world(s.crm);
   const known = w.opps.find((o) => o.id === id);
-  if ((a.oppId !== null && known === undefined) ||
+  if (((a.oppId !== null || a.crmOppId != null) &&
+    known === undefined) ||
     known?.stage === "issued") return s;
   const opp: CrmOpportunity = known === undefined ? { id,
     name: `${a.clientName}: ${a.offerLabel}`, companyId: null,
