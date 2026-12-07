@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { useDemo } from "../demo/state";
+import { Skeleton } from "../ui/Skeleton";
 import { tenantConfig } from "../tenant/tenant";
 import { maySeeCard } from "./access";
 
@@ -16,5 +17,6 @@ export function CommissionCard() {
   if (tenantConfig().sector.profile !== "broker" || !maySeeCard(state)) {
     return null;
   }
-  return <Suspense fallback={null}><Body /></Suspense>;
+  return <Suspense fallback={<Skeleton height="8rem" />}>
+    <Body /></Suspense>;
 }
