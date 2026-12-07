@@ -4,6 +4,7 @@ import { INITIAL, type DemoState } from "../../src/demo/state";
 import { ctxOf } from "../../src/broker-assist/ctx";
 import { reply } from "../../src/broker-assist/engine";
 import { placesFor } from "../../src/broker-portal/network";
+import { brokerAnswer } from "../../src/broker-assist/assist-bridge";
 import type { Ctx, Reply } from "../../src/broker-assist/types";
 
 const book = buildBrokerBook();
@@ -240,5 +241,16 @@ describe("broker assistant: scope and refusals", () => {
     const b = JSON.stringify(reply("what do I owe", faisal),
       (_k, v) => typeof v === "bigint" ? String(v) : v);
     expect(a).toBe(b);
+  });
+});
+
+describe("broker assistant: the existing staff assistant page", () => {
+  it("the bank's assistant is untouched: the bridge answers nothing", () => {
+    const s = { ...INITIAL, signedIn: true, role: "gm" } as DemoState;
+    expect(brokerAnswer("Which clients are overdue?", s)).toBeNull();
+  });
+
+  it("a payroll question is not taken by the broker rules", () => {
+    expect(reply("show me my payslip", gm).intent).toBe("unknown");
   });
 });

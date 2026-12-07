@@ -165,6 +165,8 @@ function staff(q: string, c: Ctx): Reply {
   if (id === null) return help(c, W.notAbout);
   const names = c.book.clients.map((x) => ({ id: x.id, name: x.name }));
   const who = nameIn(q, names);
+  // "show me" alone is not a question about a client.
+  if (id === "holds" && who === undefined) return help(c, W.notAbout);
   switch (id) {
     case "draft": return st.draft(c, who?.id);
     case "overdue": return st.overdue(c);
