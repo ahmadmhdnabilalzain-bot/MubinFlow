@@ -98,7 +98,9 @@ export function newBusinessExplain(say: Say, book: BookView): Explanation {
   rules: [rule(say, say("bi.ex.new.rule")),
     rule(say, say("bi.ex.growth.base")), sample(say)],
   steps: [{ text: say("bi.ex.new.step", { n: book.newCount }),
-    value: money(book.newFils), op: "total" }],
+    value: money(book.newFils), op: "add" },
+  { text: say("bi.ex.new.total"), value: money(book.newFils),
+    op: "total" }],
   notComputed: [say("bi.ex.new.why"), say("bi.ex.left.vat")] };
 }
 

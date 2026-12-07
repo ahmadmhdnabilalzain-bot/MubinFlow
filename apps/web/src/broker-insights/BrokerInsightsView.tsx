@@ -121,7 +121,7 @@ export function BrokerInsightsView(_p: ViewProps) {
         </li>
       </ul>
       <Segmented<Tab> label={say("bi.viewLabel")} value={tab}
-        className={s.tabs}
+        className={s.tabs ?? ""}
         onChange={setTab}
         options={TABS.map((v) => ({ value: v,
           label: say(`bi.tab.${v}` as WordKey) }))} />
