@@ -16,6 +16,9 @@ import { useTheme } from "../theme/ThemeProvider";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { usePresence } from "../ui/presence";
+import { DEMO_CLIENT_ID, brokerBook, isBrokerCompany }
+  from "../broker-client/viewer";
+import { sayIn } from "../broker-client/words";
 import { DensityMenuItem } from "../prefs/useDensity";
 import { UndoMenuItem } from "../ux/shell/UndoMenuItem";
 import pm from "./PersonMenu.module.css";
@@ -239,6 +242,27 @@ export function RoleMenu() {
                   </button>
                 );
               })}
+            </div>
+          )}
+          {gate.switchAllowed && isBrokerCompany() && (
+            <div role="group" aria-labelledby="switch-client-head">
+              <p className={s.menuHead} id="switch-client-head">
+                {sayIn(lang)("signin.role")}</p>
+              <button type="button" role="menuitemradio"
+                aria-checked={false} className={s.menuItem}
+                onClick={() => {
+                  setOpen(false);
+                  location.hash = hrefOf("client");
+                  gate.enter("switch", { role: "employee", meId: null,
+                    clientId: DEMO_CLIENT_ID });
+                }}>
+                <span className={s.menuText}>
+                  <span>{sayIn(lang)("signin.role")}</span>
+                  <span className={s.menuSub}>
+                    {brokerBook().clients.find((c) =>
+                      c.id === DEMO_CLIENT_ID)?.name}</span>
+                </span>
+              </button>
             </div>
           )}
           <button type="button" role="menuitem" className={s.menuItem}

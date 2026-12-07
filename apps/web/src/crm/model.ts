@@ -11,6 +11,7 @@ import type {
   CrmSettings,
   CrmTemplate,
 } from "../api/contract";
+import type { Placement } from "./issue-logic";
 
 /**
  * CRM in the demo: plain data and pure functions, so the rules are
@@ -78,6 +79,12 @@ export interface CrmState {
   messages: CrmMessage[];
   /** Counters, made in the reducer so a StrictMode replay is sound. */
   next: CrmCounters;
+  /** Set when this company's CRM started from the broker's seed (W3):
+   * the world then takes no bank seed and lists the broker template.
+   * Left out for the bank, so its state is exactly as it was. */
+  sector?: "broker";
+  /** Accepted quotations placed with an insurer (broker only). */
+  placements?: Placement[];
 }
 
 export interface CrmSlice {

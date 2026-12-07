@@ -4,6 +4,7 @@ import {
   apprMay,
   apprPace,
   apprPrefillSelf,
+  apprTrainingChoices,
   type ApprSelfForm,
 } from "../../demo/data/appraisal-rules";
 import { useDemo } from "../../demo/state";
@@ -14,9 +15,7 @@ import { RatingPicker, ratingWords } from "./pieces";
 import s from "./appraisal.module.css";
 
 /** Courses a person may ask for (a short list; HR adds to it in Setup). */
-export const COURSES = ["Excel for reporting", "Customer conversations",
-  "Risk and controls refresher", "Leading a small team",
-  "Presenting to managers"];
+export const courses = (): readonly string[] => apprTrainingChoices();
 
 /** The self review as sent, read only. */
 export function SelfSummary(p: { r: ReviewView }) {
@@ -132,7 +131,7 @@ export function SelfForm(p: { r: ReviewView }) {
       </div>
       <fieldset className={s.field}>
         <legend className="label">{t("swPeopleRest.selfTrainingAsk")}</legend>
-        {COURSES.map((c) => (
+        {courses().map((c) => (
           <label key={c} className={`${s.compAsks} ${s.check}`}>
             <input type="checkbox" checked={form.training.includes(c)}
               onChange={(e) => set({ training: e.target.checked

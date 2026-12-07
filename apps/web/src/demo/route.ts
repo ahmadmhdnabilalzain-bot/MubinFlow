@@ -14,6 +14,11 @@ import type { Section } from "./state";
 export const SECTIONS: readonly Section[] = lazyArray(() =>
   registry().sections() as Section[]);
 
+/**
+ * Broker modules each own one section named `broker-<name>` and are
+ * reached at `#/broker/<name>/...` (broker edition). The two functions
+ * below are the only places that know the alias.
+ */
 export interface Route {
   section: Section;
   /** Path parts after the section, e.g. `["emp-001"]`. */
@@ -27,6 +32,9 @@ export function parseHash(hash: string): Route {
     .map(decodeURIComponent);
   const hit = SECTIONS.find((x) => x === parts[0]);
   if (hit !== undefined) return { section: hit, rest: parts.slice(1) };
+  const sub = parts[0] === "broker" && parts[1] !== undefined
+    ? SECTIONS.find((x) => x === "broker-" + parts[1]) : undefined;
+  if (sub !== undefined) return { section: sub, rest: parts.slice(2) };
   return parts.length === 0 ? { section: "home", rest: [] }
     : { section: "home", rest: [], unknown: true };
 }
@@ -63,7 +71,8 @@ export function useRoute(): Route {
 }
 
 export function hrefOf(s: Section, ...rest: string[]): string {
-  return `#/${[s, ...rest].map(encodeURIComponent).join("/")}`;
+  const path = s.startsWith("broker-") ? ["broker", s.slice(7)] : [s];
+  return `#/${[...path, ...rest].map(encodeURIComponent).join("/")}`;
 }
 
 export function navigate(s: Section, ...rest: string[]): void {

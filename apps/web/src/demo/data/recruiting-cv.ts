@@ -2,10 +2,15 @@
  * Applicant tracking depth: the skill list each role is read against,
  * the CV text of the seeded candidates still in a pipeline, and sample
  * CVs for the CV reader. Every person, address and number is invented.
- * Plain data, no package import: the rule-based reader in
- * `recruiting/cv/` reads it like any pasted text. Nothing here changes
- * a seeded figure; it is read only by the new ranking and CV screens.
+ * The shipped lists below are the bank's. The accessors (skillsFor,
+ * seededCvOf, sampleCvs) return the active workforce's table instead
+ * when the broker is active (broker-content/hiring.ts). The rule-based
+ * reader in `recruiting/cv/` reads them like any pasted text. Nothing
+ * here changes a seeded figure; it is read only by the ranking and CV
+ * screens.
  */
+
+import { hiringTable } from "./hiring";
 
 /** The skills a role is read against, by the role's job key. */
 export const REQ_SKILLS: Readonly<Record<string, readonly string[]>> = {
@@ -24,8 +29,12 @@ export const REQ_SKILLS: Readonly<Record<string, readonly string[]>> = {
 export const DEFAULT_SKILLS: readonly string[] = ["Excel", "Arabic",
   "customer service", "reporting", "teamwork"];
 
-export const skillsFor = (jobKey: string): readonly string[] =>
-  REQ_SKILLS[jobKey] ?? DEFAULT_SKILLS;
+const SHIPPED_SKILLS = { byJob: REQ_SKILLS, fallback: DEFAULT_SKILLS };
+
+export const skillsFor = (jobKey: string): readonly string[] => {
+  const t = hiringTable("hiring.skills", SHIPPED_SKILLS);
+  return t.byJob[jobKey] ?? t.fallback;
+};
 
 /**
  * The CV text of the seeded candidates who are still in a pipeline.
@@ -125,3 +134,12 @@ export const SAMPLE_CVS: readonly SampleCv[] = [
     "Diploma in Network Engineering.",
   ].join("\n") },
 ];
+
+/** The seeded CV text of a candidate, or undefined (no CV on file). */
+export const seededCvOf = (candId: string): string | undefined =>
+  hiringTable<Readonly<Record<string, string>>>("hiring.cvs",
+    SEEDED_CVS)[candId];
+
+/** The sample CVs for the CV reader, for the active workforce. */
+export const sampleCvs = (): readonly SampleCv[] =>
+  hiringTable<readonly SampleCv[]>("hiring.samples", SAMPLE_CVS);

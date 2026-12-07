@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import {
   CHECK_NOW_NOTE,
-  LAW_SOURCES,
+  lawSources,
   noteProblem,
   policyLibrary,
   redline,
@@ -44,7 +44,7 @@ export function LawPage() {
         : { word: t("swW2B.lawUpToDate"), tone: "success" }}
       lede={t("swIntelGov.lawLede")}
       back={{ label: t("swIntelGov.govName"), href: govHref() }}>
-      <Strip items={[[t("swIntelGov.lawSources"), LAW_SOURCES.length],
+      <Strip items={[[t("swIntelGov.lawSources"), lawSources().length],
         [t("swIntelGov.lawDrafts"), drafts.length],
         [t("swIntelGov.lawWaiting"), waiting]]} />
       <Card variant="tinted" container pad="none">
@@ -73,7 +73,7 @@ function Sources(p: { may: boolean }) {
   return (
     <Block id="law-sources" title={t("swIntelGov.lawTracked")}>
       <ul className={s.list}>
-        {LAW_SOURCES.map((x) => {
+        {lawSources().map((x) => {
           const c = lastChecked(state, x.id);
           return (
             <Card as="li" variant="flat" pad="md" key={x.id}>
@@ -82,9 +82,11 @@ function Sources(p: { may: boolean }) {
                 <StatusChip tone="neutral" quiet>{x.body}</StatusChip>
               </div>
               <p className={s.muted}>
-                <a href={x.url} target="_blank" rel="noopener noreferrer">
-                  {x.url.length > 70 ? `${x.url.slice(0, 67)}...` : x.url}
-                </a>
+                {x.url === "" ? null : (
+                  <a href={x.url} target="_blank" rel="noopener noreferrer">
+                    {x.url.length > 70 ? `${x.url.slice(0, 67)}...`
+                      : x.url}
+                  </a>)}
                 {x.partial ? ` ${t("swIntelGov.lawPartial")}` : ""}
                 {` · ${t("swIntelGov.lawSrcMeta", { note: x.note,
                   date: formatDate(x.readOn, lang) })}`}</p>

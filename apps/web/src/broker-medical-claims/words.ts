@@ -1,4 +1,5 @@
-import type { ClaimKind, ClaimStatus } from "@payroll/demo-data/broker/types";
+import type { ClaimKind, ClaimState, MedicalClaimState }
+  from "@payroll/demo-data/broker/types";
 import type { Lang } from "../i18n/types";
 
 /**
@@ -62,37 +63,41 @@ export const KIND_WORD: Record<ClaimKind, Pair> = {
   motor: same("Motor claim"),
 };
 
-export const STATUS_WORD: Record<ClaimStatus, Pair> = {
-  reported: same("Reported"),
-  documents_pending: same("Documents needed"),
-  submitted: same("Sent to administrator"),
-  in_review: same("Being reviewed"),
+export const STATUS_WORD: Record<MedicalClaimState, Pair> = {
+  submitted: same("Submitted"),
+  received: same("Received"),
+  "sent-to-tpa": same("Sent to administrator"),
+  "tpa-reviewing": same("Being reviewed"),
   accepted: same("Accepted"),
-  settled: same("Paid"),
+  paid: same("Paid"),
   declined: same("Declined"),
   closed: same("Closed"),
   authorised: same("Pre-authorisation given"),
-  info_requested: same("Information requested"),
+  "more-information-needed": same("Information requested"),
 };
+
+/** The word for any state in a claim's history (shared vocabulary). */
+export const statusWord = (s: ClaimState): Pair =>
+  STATUS_WORD[s as MedicalClaimState] ?? same(s.replace(/-/g, " "));
 
 /**
  * The one line a handler reads to the client. Says where the claim is,
  * never a date or a sum the insurer has not stated.
  */
-export const CLIENT_WORDS: Record<ClaimStatus, Pair> = {
-  reported: same("We have your claim and are preparing it."),
-  documents_pending: same("We need one more document before we can " +
-    "send your claim."),
-  submitted: same("Your claim is with the administrator."),
-  in_review: same("The administrator is reviewing your claim."),
+export const CLIENT_WORDS: Record<MedicalClaimState, Pair> = {
+  submitted: same("Claim submitted. Your handler checks it today."),
+  received: same("We have your claim and are preparing it."),
+  "sent-to-tpa": same("Your claim is with the administrator. We will " +
+    "tell you when they reply."),
+  "tpa-reviewing": same("The administrator is reviewing your claim."),
   accepted: same("Your claim has been accepted."),
-  settled: same("The payment for your claim has been sent to you."),
+  paid: same("The payment for your claim has been sent to you."),
   declined: same("The administrator has declined this claim. We will " +
     "explain the reason."),
   closed: same("This claim is closed."),
   authorised: same("The treatment has been pre-authorised."),
-  info_requested: same("The administrator has asked the doctor for " +
-    "more information."),
+  "more-information-needed": same("The administrator has asked the " +
+    "doctor for more information."),
 };
 
 /** A pre-authorisation request is worded as a request, not a claim. */

@@ -188,8 +188,13 @@ owns a state slice.
 | Id | Folder | Requires | Sectors | Sections | Kinds | Slice |
 |---|---|---|---|---|---|---|
 | `commissions` | commissions | - | insurer | commissions | 1 | yes |
+| `broker-insights` | broker-insights | - | broker | broker-insights | - | - |
+| `broker-client` | broker-client | - | broker | client, +2 | - | yes |
+| `broker-commission` | same | - | broker | broker-commissions | - | yes |
+| `broker-fleets` | broker-fleets | - | broker | broker-fleets | 0 | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
 | `regulated-roles` | same | - | insurer | same | 1 | yes |
+| `broker-premiums` | broker-premiums | - | broker | bkprem | - | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |
 | `okr` | okr | - | all | okr | 1 | yes |
 | `it` | it | - | all | it | - | yes |
@@ -269,6 +274,7 @@ duplicate with groups deleted by `scripts/remove-module.mjs`
 | Id | Folder | Requires | Sectors | Sections | Kinds | Slice |
 |---|---|---|---|---|---|---|
 | `crm` | crm | - | all | same | - | yes |
+| `crm-broker` | crm-broker | - | broker | - | - | no |
 | `helpdesk` | helpdesk | - | all | same | - | yes |
 | `sales` | sales | - | all | same | - | yes |
 | `purchase` | purchase | `payables` | all | same | - | yes |

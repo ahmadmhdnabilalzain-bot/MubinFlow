@@ -81,7 +81,6 @@ function claim(b: BrokerBook, c: Claim): Detail {
   if (c.settledFils !== undefined) {
     facts.push(f("Settled", { fils: c.settledFils }));
   }
-  if (c.garage !== undefined) facts.push(f("Garage", c.garage));
   facts.push(f("Summary", c.summary));
   for (const h of c.history) {
     facts.push(f(`${h.at.slice(0, 10)}: ${h.status}`, h.note));

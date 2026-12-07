@@ -2,7 +2,7 @@ import { addDays, daysBetween } from "@payroll/engine";
 import { AS_OF } from "./calendar";
 import type { DemoCompany } from "./types";
 import { goalViews } from "./wp2";
-import { payrollBank, theEmployer } from "./workforce";
+import { content, payrollBank, theEmployer } from "./workforce";
 
 /**
  * Objectives and key results (OKRs), FICTIONAL and deterministic: five
@@ -140,7 +140,7 @@ export function okrLive(c: DemoCompany, s: OkrSource): number | null {
   return goalViews(c).find((g) => g.id === s.goalId)?.current ?? null;
 }
 
-interface Kr {
+export interface Kr {
   id: string;
   title: string;
   unit?: OkrUnit;
@@ -158,7 +158,7 @@ interface Kr {
   n?: number;
 }
 
-interface Ob {
+export interface Ob {
   id: string;
   cycle: string;
   level: OkrLevel;
@@ -177,7 +177,7 @@ const FY = "fy-2026";
 const Q3 = "q3-2026";
 const Q4 = "q4-2026";
 
-const COMPANY = (): Ob[] => [
+const SHIPPED_COMPANY = (): Ob[] => [
   { id: "ob-co-service", cycle: FY, level: "company", owner: "emp-001",
     dept: "dept-exec", theme: "service", with: ["emp-003", "emp-004"],
     title: "Serve every customer faster and better",
@@ -253,7 +253,31 @@ const COMPANY = (): Ob[] => [
 ];
 
 /** [short id, department, parent company objective, title, why, KPIs]. */
-const DEPTS = (): [string, string, string, string, string, string[]][] =>
+export type DeptRow = [string, string, string, string, string, string[]];
+export type InitiativeRow = [string, string, string, string, string,
+  boolean];
+
+/**
+ * A workforce's own objectives (broker edition, DB2). Every list keeps
+ * the shipped ids (objectives, key results, goals, people), so links,
+ * check-ins and tests that read them still resolve; only the words and
+ * the figures change. Registered under the key "okr" in
+ * broker-content/okr.ts; the bank has none and reads the tables below.
+ */
+export interface OkrContent {
+  company: () => Ob[];
+  depts: () => DeptRow[];
+  yearlyPersonal: () => Ob[];
+  quarter: () => Ob[];
+  closed: () => Ob[];
+  initiatives: () => InitiativeRow[];
+  review: () => { summary: string; decisions: string[] };
+}
+
+const ownContent = (): OkrContent | null =>
+  content<OkrContent | null>("okr", null);
+
+const SHIPPED_DEPTS = (): DeptRow[] =>
   [
   ["exec", "dept-exec", "risk", "Report clearly to the board and the " +
     "regulator", "Complete, on-time reports are the base of trust.",
@@ -285,8 +309,8 @@ const DEPTS = (): [string, string, string, string, string, string[]][] =>
 ];
 
 /** The yearly department objectives, key results linked to goals. */
-function deptObjectives(c: DemoCompany): Ob[] {
-  return DEPTS().map(([short, dept, parent, title, why, goals]) => ({
+function deptObjectives(c: DemoCompany, rows: DeptRow[]): Ob[] {
+  return rows.map(([short, dept, parent, title, why, goals]) => ({
     id: `ob-dept-${short}`, cycle: FY, level: "department" as const,
     owner: DEPARTMENT_HEADS[dept]!, dept, parent: `ob-co-${parent}`,
     weight: 1, theme: "efficiency" as const, title, why,
@@ -302,7 +326,7 @@ const themeOf = (parent: string): OkrTheme => ({
   "ob-co-efficient": "efficiency" } as Record<string, OkrTheme>)[parent]
   ?? "efficiency";
 
-const YEARLY_PERSONAL: Ob[] = [
+const SHIPPED_YEARLY_PERSONAL: Ob[] = [
   { id: "ob-p-017-fy", cycle: FY, level: "personal", owner: "emp-017",
     dept: "dept-ops", parent: "ob-dept-ops", theme: "efficiency",
     title: "Meet my yearly payment and reconciliation targets",
@@ -323,7 +347,7 @@ const YEARLY_PERSONAL: Ob[] = [
         title: "Reconciliation breaks cleared in 2 days" }] },
 ];
 
-const QUARTER: Ob[] = [
+const SHIPPED_QUARTER: Ob[] = [
   { id: "ob-q4-ops", cycle: Q4, level: "department", owner: "emp-016",
     dept: "dept-ops", parent: "ob-dept-ops", theme: "efficiency",
     with: ["emp-017", "emp-018"], weight: 1,
@@ -412,7 +436,7 @@ const QUARTER: Ob[] = [
         title: "Watch-list accounts waiting for review" }] },
 ];
 
-const CLOSED: Ob[] = [
+const SHIPPED_CLOSED: Ob[] = [
   { id: "ob-q3-ops", cycle: Q3, level: "department", owner: "emp-016",
     dept: "dept-ops", parent: "ob-dept-ops", theme: "efficiency",
     weight: 1, with: ["emp-017"],
@@ -446,7 +470,7 @@ const CLOSED: Ob[] = [
         title: "Training modules finished" }] },
 ];
 
-const INITIATIVES = (): [string, string, string, string, string, boolean][] =>
+const SHIPPED_INITIATIVES = (): InitiativeRow[] =>
   [
   ["kr-q4-ops-2", `Ask ${payrollBank()} for the three oldest unmatched lines`,
     "emp-017", "2026-10-30", "", false],
@@ -495,9 +519,21 @@ function checkInsOf(k: Kr, cur: number, o: Ob, cy: OkrCycle,
   });
 }
 
+const SHIPPED_REVIEW = () => ({
+  summary: "Payment checks moved to the new screen on time. " +
+    "Savings accounts reached 118 of 150 and manual checks 8 of 12. " +
+    "Three key results carry into the fourth quarter.",
+  decisions: ["Carry the unfinished payment checks into Q4.",
+    "Keep the savings target for the next quarter."] });
+
 export function okrSeed(c: DemoCompany): OkrSeed {
-  const obs = [...COMPANY(), ...deptObjectives(c), ...YEARLY_PERSONAL,
-    ...QUARTER, ...CLOSED];
+  const own = ownContent();
+  const obs = own === null
+    ? [...SHIPPED_COMPANY(), ...deptObjectives(c, SHIPPED_DEPTS()),
+      ...SHIPPED_YEARLY_PERSONAL, ...SHIPPED_QUARTER, ...SHIPPED_CLOSED]
+    : [...own.company(), ...deptObjectives(c, own.depts()),
+      ...own.yearlyPersonal(), ...own.quarter(), ...own.closed()];
+  const review = own === null ? SHIPPED_REVIEW() : own.review();
   const goals = goalViews(c);
   const cycleOf = (id: string): OkrCycle => CYCLES.find((x) =>
     x.id === id)!;
@@ -532,16 +568,14 @@ export function okrSeed(c: DemoCompany): OkrSeed {
       }
     }
   }
-  const initiatives: OkrInitiative[] = INITIATIVES().map((x, i) => ({
+  const initiatives: OkrInitiative[] = (own === null
+    ? SHIPPED_INITIATIVES() : own.initiatives()).map((x, i) => ({
     id: `ini-${i + 1}`, krId: x[0], title: x[1], ownerId: x[2],
     dueDate: x[3], done: x[5] }));
   return { asOf: AS_OF, cycles: CYCLES, objectives, keyResults, checkIns,
-    initiatives, reviews: [{ cycleId: Q3, byId: "emp-001", on: "2026-10-05",
-      summary: "Payment checks moved to the new screen on time. " +
-        "Savings accounts reached 118 of 150 and manual checks 8 of 12. " +
-        "Three key results carry into the fourth quarter.",
-      decisions: ["Carry the unfinished payment checks into Q4.",
-        "Keep the savings target for the next quarter."] }] };
+    initiatives, reviews: [{ cycleId: Q3, byId: "emp-001",
+      on: "2026-10-05", summary: review.summary,
+      decisions: review.decisions }] };
 }
 
 /** The item page's responsibility row for a key result (wpf-signing). */

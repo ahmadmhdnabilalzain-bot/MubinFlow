@@ -2,7 +2,7 @@ import { daysBetween } from "@payroll/engine";
 import { AS_OF } from "./calendar";
 import { displayDate, plural } from "./display";
 import type { DemoCompany } from "./types";
-import { salaryFile } from "./workforce";
+import { content, salaryFile } from "./workforce";
 
 /**
  * bb6: the government letters register. Letters and notices that come
@@ -149,8 +149,13 @@ export function sortGov<T extends { dueOn: string; status: GovStatus }>(
 /** The register as the data holds it, overdue first. */
 export function governmentLetters(c: DemoCompany): GovLetter[] {
   const ids = new Set(c.employees.map((e) => e.id));
+  // A workforce may name an authority its own way (by letter id); the
+  // bank names none of these in its table, so its text is unchanged.
+  const names = content<Readonly<Record<string, string>>>(
+    "gov.authority", {});
   return sortGov(SEEDS.filter((s) => s.employeeId === null ||
-    ids.has(s.employeeId)).map((s) => ({ ...s, asks: [...s.asks],
+    ids.has(s.employeeId)).map((s) => ({ ...s,
+    authority: names[s.id] ?? s.authority, asks: [...s.asks],
     attachments: s.attachments.map((a) => ({ ...a })),
     comments: s.comments.map(([byId, on, text]) => ({ byId, on,
       text })) })));

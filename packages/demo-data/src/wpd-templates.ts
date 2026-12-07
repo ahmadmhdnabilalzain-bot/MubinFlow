@@ -6,7 +6,13 @@ import { letters, type LetterKind } from "./papers";
 import { AL_AIN, HQ, KHALIDIYA } from "./roster-data";
 import { punches, unmatchedPunches } from "./time";
 import type { DemoCompany, DemoEmployee } from "./types";
-import { activeWorkforce, DEMO_BANK, hqWord, placeShort } from "./workforce";
+import {
+  activeWorkforce,
+  DEMO_BANK,
+  hqWord,
+  placeShort,
+  Term,
+} from "./workforce";
 import {
   appraisalCycleViews,
   goalViews,
@@ -231,10 +237,11 @@ const DEVICE_DEFS: readonly { id: string; label: string;
   { id: "dev-hq", kind: "reader", locations: [HQ],
     get label() { return `${hqWord()} reader`; },
     get feeds() { return [`${hqWord()} reader`]; } },
-  { id: "dev-branch", label: "Branch reader", kind: "reader",
+  { id: "dev-branch", kind: "reader",
     locations: [KHALIDIYA, AL_AIN],
+    get label() { return `${Term("office")} reader`; },
     get feeds() {
-      return ["Branch reader", `${placeShort(AL_AIN)} reader`];
+      return [`${Term("office")} reader`, `${placeShort(AL_AIN)} reader`];
     } },
   { id: "dev-phone", label: "Phone, inside the office area",
     kind: "phone", locations: [HQ, KHALIDIYA, AL_AIN],

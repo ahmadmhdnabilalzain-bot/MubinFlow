@@ -21,6 +21,8 @@ const CENTRAL: Record<string, string> = {
   "src/setup/rules/data.ts": "built once from the rule packs",
   "src/setup/structure/useStructure.ts": "loader cache",
   "src/kernel/registry.ts": "the module registry, built once",
+  "src/broker-quotes/source.ts": "the broker data set, built once from " +
+    "fixed seeds; never the story",
   "src/feature-switch/mirror.ts": "switch mirror, written by the switch " +
     "reducer (as talentx mirror.ts)",
   // The Engagement extras' switch mirror: written by the switch reducer
