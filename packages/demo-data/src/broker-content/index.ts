@@ -30,3 +30,4 @@ import "./gov";
 import "./messages";
 import "./policies";
 import "./safety";
+import "./intel";

@@ -17,19 +17,32 @@ import {
   type PayslipInput,
   type Traced,
 } from "@payroll/engine";
+import { content } from "./workforce";
 
 /**
  * THE one place for the nationals' pension wording. Official sources
  * say a separate Abu Dhabi pension fund covers UAE nationals employed
  * in Abu Dhabi; the engine's pack models the federal fund (GPSSA);
- * which applies to private-bank staff in Abu Dhabi is unconfirmed.
+ * which applies to staff of a private financial company (a bank, an
+ * insurer or a broker) in Abu Dhabi is unconfirmed.
+ */
+const SHIPPED_PENSION_EN = "Pension for UAE nationals employed in Abu " +
+  "Dhabi may fall under the Abu Dhabi pension fund rather than the " +
+  "federal fund; the rate must be confirmed with the fund before " +
+  "payroll. Not included in this figure.";
+
+/**
+ * `en` is a getter so the active workforce can word it (broker
+ * edition): a broker's offices are in Dubai, so it reads the engine's
+ * emirate-neutral sentence, not the Abu Dhabi one. The shipped wording
+ * is unchanged for every other workforce. The Arabic line is parked
+ * and stays as shipped.
  */
 export const PENSION_NOT_COMPUTED = {
   code: "PENSION_NOT_COMPUTED",
-  en: "Pension for UAE nationals employed in Abu Dhabi may fall under " +
-    "the Abu Dhabi pension fund rather than the federal fund; the rate " +
-    "must be confirmed with the fund before payroll. Not included in " +
-    "this figure.",
+  get en(): string {
+    return content("pension.notComputed", SHIPPED_PENSION_EN);
+  },
   // NEEDS NATIVE REVIEW
   ar: "قد يخضع معاش المواطنين الإماراتيين العاملين في أبوظبي لصندوق " +
     "أبوظبي للمعاشات بدلًا من الصندوق الاتحادي؛ ويُؤكَّد المعدل مع " +

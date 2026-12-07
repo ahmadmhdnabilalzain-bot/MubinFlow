@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocale } from "../../i18n/LocaleProvider";
 import {
   isPulseDay,
-  PULSE_GROUP_OF_DEPT,
+  pulseGroupOfDept,
   PULSE_QUESTION,
   PULSE_SCALE,
   tallyAnswers,
@@ -67,7 +67,7 @@ function Ask(p: { i: Intel; week: string }) {
   const [v, setV] = useState(0);
   const dept = i.d.people.person(i.viewer.me)?.departmentId ?? "";
   // i18n-ok: group key of the data
-  const group = PULSE_GROUP_OF_DEPT[dept] ?? "Head office";
+  const group = pulseGroupOfDept()[dept] ?? "Head office";
   const friday = isPulseDay(i.today, weekday, i.is.settings.pulseWeekday);
   const nextFriday = addDays(week, 4);
   return (
@@ -122,7 +122,7 @@ function Results(p: { i: Intel }) {
   const answers = i.is.pulse.filter((x) => x.week === week)
     .map((x) => ({ group: x.group, value: String(x.value) }));
   const ownDept = i.d.people.person(i.viewer.me)?.departmentId ?? "";
-  const own = PULSE_GROUP_OF_DEPT[ownDept];
+  const own = pulseGroupOfDept()[ownDept];
   const rows = tallyAnswers(answers, min, false).filter((g) =>
     i.viewer.role !== "manager" || g.group === own);
   return (
