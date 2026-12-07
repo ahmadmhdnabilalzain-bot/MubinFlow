@@ -11,7 +11,7 @@ import {
   shortDateOf,
   shortDateText,
 } from "./wp3";
-import { aJob, partnerName } from "./workforce";
+import { aJob, content, partnerName, term, Term } from "./workforce";
 
 /**
  * WPE safety and cover: the health insurance register (P46), the safety
@@ -163,11 +163,13 @@ function seeds(c: DemoCompany): Seed[] {
         "Cleaners reminded to leave the sign until the floor is dry.",
         khalMgr]] },
     { id: "inc-003", title: "Slip at the entrance after rain",
-      what: "A customer service officer slipped on the wet tiles at the " +
-        "branch entrance and bruised a wrist. First aid was given.",
+      what: `${capA(aJob("customer-service-officer"))} slipped on the ` +
+        `wet tiles at the ${term("office")} entrance and bruised a ` +
+        "wrist. First aid was given.",
       severity: "medium", status: "closed", on: "2026-09-14",
       place: AL_AIN, who: slipper, reporter: alAinMgr,
-      actions: [["2026-09-14", "First aid given at the branch.", alAinMgr],
+      actions: [["2026-09-14",
+        `First aid given at the ${term("office")}.`, alAinMgr],
         ["2026-09-15", "Non-slip mat placed at the entrance.", alAinMgr],
         ["2026-09-21", "Entrance checked after rain; nothing further.",
           hrMgr]] },
@@ -187,7 +189,8 @@ function seeds(c: DemoCompany): Seed[] {
         `${FIRE_BRIEFING.time}.`, hrMgr]] },
     { id: "inc-006", title: "Chair with a broken arm rest",
       what: `${capA(aJob("teller"))} reported a broken arm rest on a ` +
-        "counter chair. No injury.", severity: "low", status: "open",
+        `${content("safety.chair", "counter chair")}. No injury.`,
+      severity: "low", status: "open",
       on: "2026-10-22",
       place: KHALIDIYA, who: teller, reporter: khalMgr, actions: [] },
     { id: "inc-007", title: "Hot water spill in the pantry",
@@ -301,7 +304,8 @@ interface PolicySeed { id: string; name: string; version: string;
   on: string; ownerJob: string; summary: string;
   before: [string, string] }
 
-const POLICIES: readonly PolicySeed[] = [
+/** Read when the text is built (the tenant's client and office words). */
+const policySeeds = (): readonly PolicySeed[] => [
   { id: "pol-handbook", name: "Staff handbook", version: "4.2",
     on: "2026-01-01", ownerJob: "hr-manager", before: ["4.1", "2025-01-01"],
     summary: "How working at the company works: hours, conduct at work, " +
@@ -309,16 +313,17 @@ const POLICIES: readonly PolicySeed[] = [
   { id: "pol-conduct", name: "Code of conduct", version: "5.0",
     on: "2026-01-01", ownerJob: "compliance-officer",
     before: ["4.3", "2024-07-01"],
-    summary: "How staff deal with customers, gifts, conflicts of " +
+    summary: `How staff deal with ${term("client")}s, gifts, conflicts of ` +
       "interest and speaking up." },
   { id: "pol-leave", name: "Leave and absence policy", version: "3.1",
     on: "2026-03-01", ownerJob: "hr-manager", before: ["3.0", "2025-03-01"],
     summary: "How to ask for time off, who decides, and what to do when " +
       "you are ill." },
-  { id: "pol-data", name: "Customer data protection policy",
+  { id: "pol-data", name: `${Term("client")} data protection policy`,
     version: "2.3", on: "2026-05-01", ownerJob: "it-manager",
     before: ["2.2", "2025-09-01"],
-    summary: "How customer information is kept, shared and deleted." },
+    summary: `How ${term("client")} information is kept, shared and ` +
+      "deleted." },
   { id: "pol-expenses", name: "Expenses and travel policy", version: "1.4",
     on: "2026-07-01", ownerJob: "finance-manager",
     before: ["1.3", "2026-01-01"],
@@ -367,7 +372,7 @@ function readOn(e: DemoEmployee, p: PolicySeed, i: number): string | null {
 }
 
 export function policies(c: DemoCompany): PolicyView[] {
-  return POLICIES.map((p, i): PolicyView => {
+  return policySeeds().map((p, i): PolicyView => {
     const owner = byJob(c, p.ownerJob);
     const acks = active(c).map((e): AckRow => {
       const on = readOn(e, p, i);
