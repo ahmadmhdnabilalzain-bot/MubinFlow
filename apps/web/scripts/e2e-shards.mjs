@@ -56,6 +56,7 @@ const quick = [
     { project: "desktop" }),
   q("session", 10), q("resign", 15), q("bulk", 15), q("ledger", 20),
   q("payables", 20), q("einvoice", 15), q("crm", 15), q("helpdesk", 15),
+  q("broker", 15),
   q("warnings", 15), q("contracts", 15), q("pos", 15),
   q("security-platform", 25), q("security-controls", 15),
   q("people-core", 25),
