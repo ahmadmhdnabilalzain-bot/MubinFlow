@@ -149,7 +149,7 @@ opportunity id (`opp-NNN`). Contact rows give the company id.
 No count, amount, status, premium, invoice, claim or date changed. A
 structural comparison of the whole book against the generator before this
 change (names, times and ids set aside) found only name text: an
-endorsement description ("Leaver: ...") and the notes of five opportunities
+endorsement description ("Leaver: ...") and the prospect names and notes of six opportunities
 that quote a prospect's name. One follow-up `doneOn` date was capped at
 today (it was tomorrow). No pinned figure in `DATA.md` moved.
 
