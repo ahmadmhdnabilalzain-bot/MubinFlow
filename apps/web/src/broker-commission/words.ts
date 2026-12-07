@@ -48,6 +48,12 @@ export const W = {
   houseShare: "Agency share (the remainder)",
   peopleShare: "Producers and account handlers",
   heldLine: "Paid on a policy not in our book: nobody is paid from it",
+  noGap: "The shares add up to all the commission received.",
+  gapStart: "The shares are lower than the commission received by",
+  gapBecause: "because",
+  gapHeld: "was paid on a policy that is not in our book, and nobody is " +
+    "paid from it",
+  gapOther: "is not yet shared",
   tieHead: "How the shares add up to the commission",
   signOff: "Sign off",
   toResolve: "To resolve",

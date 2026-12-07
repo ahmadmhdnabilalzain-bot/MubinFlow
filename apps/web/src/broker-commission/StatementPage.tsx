@@ -7,11 +7,14 @@ import { Money } from "../ui/Money";
 import { KeyValues, RecordTabs, StatusPill } from "../ui/templates";
 import { Outside } from "../pay/parts";
 import s from "./broker-commission.module.css";
+import { signRule } from "./access";
+import { linesNeedStep } from "./counts";
 import { differenceWhy } from "./explain";
 import {
-  EXCEPTION_WORD, LINE_WORD, RESOLUTION_ACTION, RESOLUTION_WORD, rateText,
-  stepsFor, type BrokerException, type CheckLine, type StatementCheck,
+  EXCEPTION_WORD, LINE_WORD, lineCount, RESOLUTION_ACTION, RESOLUTION_WORD,
+  rateText, type BrokerException, type CheckLine, type StatementCheck,
 } from "./model";
+import { stepPlan } from "./steps";
 import { statusOf } from "./Statements";
 import { lineState, STATE_WORD } from "./waiting";
 import { useChecks, useSteps } from "./use";
@@ -22,10 +25,12 @@ function Exception(p: { c: StatementCheck; e: BrokerException }) {
   const { c, e } = p;
   const done = e.resolution;
   const locked = st.signed(c);
+  const plan = stepPlan(e);
   return (
     <li className={s.item}>
       <h3>{e.title}</h3>
       <p>{EXCEPTION_WORD[e.kind]}. {e.why}</p>
+      {done === null && <p className={s.why}>{plan.why}</p>}
       <div className={s.figures}>
         <span>{W.expected} <Money value={e.expected} size="sm" /></span>
         <span>{W.onStatement} <Money value={e.received} size="sm" /></span>
@@ -43,7 +48,7 @@ function Exception(p: { c: StatementCheck; e: BrokerException }) {
         </div>
       ) : st.can && !locked ? (
         <div className={s.actions}>
-          {stepsFor(e).map((k) => (
+          {plan.steps.map((k) => (
             <button key={k} type="button" className={`${b.btn} ${
               b.secondary}`} onClick={() => st.resolve(c, e, k)}>
               {RESOLUTION_ACTION[k]}</button>))}
@@ -93,9 +98,9 @@ export function StatementPage(p: { id: string }) {
     : signedBy !== undefined
       ? `Signed off on ${formatDate(signedBy.on, lang)}. Next: mark the ` +
         "commission as received when the money arrives."
-      : c.open > 0 ? `${c.open} ${c.open === 1 ? "line needs"
-        : "lines need"} a step before sign-off.`
+      : c.open > 0 ? linesNeedStep(c.open)
         : "Every line is resolved. It can be signed off.";
+  const rule = signRule(state, c.signable, c.open);
   return (
     <RecordTabs title={c.insurer.name}
       lede={`${MONTH_TEXT} commission statement. ${DEMO_LINE}`}
@@ -120,17 +125,22 @@ export function StatementPage(p: { id: string }) {
             <button type="button" className={`${b.btn} ${b.secondary}`}
               onClick={() => st.unsign(c)}>{W.takeBack}</button>)}
         </>
-      ) : st.canSign ? (
-        <button type="button" className={`${b.btn} ${b.primary}`}
-          disabled={!c.signable} onClick={() => st.sign(c)}>
-          {W.signOff}</button>) : undefined}
+      ) : (
+        <>
+          {rule.show && (
+            <button type="button" className={`${b.btn} ${b.primary}`}
+              disabled={!rule.enabled} aria-describedby="sign-reason"
+              onClick={() => st.sign(c)}>{W.signOff}</button>)}
+          {rule.reason !== null && (
+            <span id="sign-reason" className={s.hint}>{rule.reason}</span>)}
+        </>)}
       tabs={[
         { id: "resolve", label: W.toResolve, count: c.exceptions.length,
           render: () => c.exceptions.length === 0
             ? <p>{W.allMatch}</p>
             : <ul className={s.list}>{c.exceptions.map((e) =>
               <Exception key={e.id} c={c} e={e} />)}</ul> },
-        { id: "lines", label: W.allLines, count: c.lines.length,
+        { id: "lines", label: W.allLines, count: lineCount(c),
           render: () => <ul className={s.list}>{c.lines.map((l) =>
             <LineRow key={l.key} l={l} c={c} />)}</ul> },
         { id: "about", label: W.about, render: () => (

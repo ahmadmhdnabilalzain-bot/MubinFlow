@@ -74,9 +74,25 @@ test("Hide amounts masks every figure on every page", async ({ page },
   }
 });
 
+test("the finance officer prepares a statement but cannot sign it off",
+  async ({ page }) => {
+  await signInAs(page, /Sign in as\s*George/);
+  await go(page, NAJMA);
+  await expect(page.getByRole("heading", { level: 1,
+    name: "Najma Demo Insurance" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign off", exact: true }))
+    .toHaveCount(0);
+  await expect(page.getByText("Only the principal broker signs off a " +
+    "statement.")).toBeVisible();
+  await page.getByRole("button", { name:
+    /Ask the insurer to pay|Dispute with the insurer/ }).first().click();
+  await expect(page.getByText("1 line needs a step before sign-off."))
+    .toBeVisible();
+});
+
 test("a statement is resolved line by line, then signed off", async ({
   page }) => {
-  await signInAs(page, /Sign in as\s*George/);
+  await signInAs(page, /Sign in as\s*Yousef/);
   await go(page, NAJMA);
   await expect(page.getByRole("heading", { level: 1,
     name: "Najma Demo Insurance" })).toBeVisible();
