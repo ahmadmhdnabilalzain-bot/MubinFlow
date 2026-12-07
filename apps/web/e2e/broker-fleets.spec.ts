@@ -43,6 +43,9 @@ test.describe("broker fleets", () => {
       await signInAs(page, "gm");
       await page.goto(`${BROKER}#/broker-fleets`);
       await page.locator('a[href^="#/broker/fleets/"]').first().click();
+      // The list rows say the same words: wait for the one fleet's page
+      // so the text below is that page's single line, not 18 rows.
+      await expect(page).toHaveURL(/#\/broker\/fleets\/[^/]+$/);
       await expect(page.getByRole("heading", { level: 1 }))
         .toBeVisible();
       await expect(page.getByText(/multi-car discount at renewal/))

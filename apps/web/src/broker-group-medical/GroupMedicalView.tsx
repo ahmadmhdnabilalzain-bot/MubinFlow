@@ -2,6 +2,7 @@ import { Money } from "../ui/Money";
 import { FilterList } from "../ui/templates";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
+import { PhoneLabel } from "../broker-shell/PhoneLabel";
 import { Outside } from "../shell/Outside";
 import type { ViewProps } from "../views";
 import { censusOf, deadlinesOf, totalsOf } from "./census";
@@ -51,16 +52,25 @@ function Companies() {
           <span className={s.cell}>{g.insurer.name}
             <small>{g.plan.name}</small></span>) },
         { key: "m", label: say("col.members"), end: true,
-          render: (g) => figures(g).t.members },
+          render: (g) => (
+          <PhoneLabel label={say("col.members")}>
+            {figures(g).t.members}</PhoneLabel>) },
         { key: "p", label: say("stat.annual"), end: true,
-          render: (g) => <Money value={figures(g).t.annualFils}
-            size="sm" /> },
-        { key: "e", label: say("col.ends"), render: (g) =>
-          formatDate(g.policy.end, lang) },
+          render: (g) => (
+          <PhoneLabel label={say("stat.annual")}>
+            <Money value={figures(g).t.annualFils} size="sm" />
+          </PhoneLabel>) },
+        { key: "e", label: say("col.ends"), render: (g) => (
+          <PhoneLabel label={say("col.ends")}>
+            {formatDate(g.policy.end, lang)}</PhoneLabel>) },
         { key: "o", label: say("col.open"), end: true,
-          render: (g) => figures(g).open },
+          render: (g) => (
+          <PhoneLabel label={say("col.open")}>
+            {figures(g).open}</PhoneLabel>) },
         { key: "n", label: say("col.near"), end: true,
-          render: (g) => figures(g).near },
+          render: (g) => (
+          <PhoneLabel label={say("col.near")}>
+            {figures(g).near}</PhoneLabel>) },
       ]}
       empty={say("unknown")} />
   );
