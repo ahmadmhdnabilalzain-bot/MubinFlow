@@ -3,7 +3,7 @@ import { formatDate, formatMoney } from "../i18n/format";
 import type { Lang } from "../i18n/types";
 import type { Role } from "../demo/state";
 import { maySeePay } from "../asks/model";
-import { Term } from "@payroll/demo-data/workforce";
+import { Term } from "../demo/data/by-workforce";
 
 /**
  * The merge fields: what a template may name, with a label in both

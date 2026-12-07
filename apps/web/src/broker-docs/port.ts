@@ -1,4 +1,4 @@
-import type { Channel } from "@payroll/demo-data/broker/types";
+import type { Channel } from "./source";
 import type { OnboardStep } from "./state";
 
 /**

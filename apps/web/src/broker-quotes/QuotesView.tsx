@@ -5,6 +5,7 @@ import { Detail } from "./Detail";
 import { List } from "./List";
 import { quoteOf } from "./model";
 import { useBq } from "./useBq";
+import { W } from "./words";
 import { PageHead } from "../ui/templates";
 
 /**
@@ -26,9 +27,9 @@ export function QuotesView(p: ViewProps) {
   }
   const q = quoteOf(bq, first);
   if (q === null) {
-    return <PageHead title="Quotation not found"
+    return <PageHead title={W.notFound}
       lede="There is no quotation with that number."
-      back={{ label: "Quotations", href: "#/broker/quotes" }} />;
+      back={{ label: W.quotations, href: "#/broker/quotes" }} />;
   }
   return q.status === "draft" ? <Builder id={q.id} client={null}
     renew={null} key={q.id} /> : <Detail id={q.id} />;

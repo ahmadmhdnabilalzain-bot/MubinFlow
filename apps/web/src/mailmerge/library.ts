@@ -1,7 +1,7 @@
 // NEEDS NATIVE REVIEW: the Arabic wording is authored by Claude.
 import type { Localized } from "../demo/data/types";
 import type { RequestTypeId } from "../demo/data/signing-types";
-import { term } from "@payroll/demo-data/workforce";
+import { term } from "../demo/data/by-workforce";
 
 /**
  * The sample templates of the library: fictional wording to start from.

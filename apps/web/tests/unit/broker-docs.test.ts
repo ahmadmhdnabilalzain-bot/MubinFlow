@@ -6,7 +6,7 @@ import type {
 import type { AuditAddition } from "../../src/demo/audit-state";
 import type { AuditCtx } from "../../src/kernel/define";
 import { BROKER_TODAY } from "@payroll/demo-data/broker/types";
-import { licenceNumberOf } from "@payroll/demo-data/broker/extra-W4";
+import { licenceNumberOf } from "@payroll/demo-data/broker/extra-w4";
 import { AREAS } from "../../src/broker-docs/areas";
 import { brokerDocsAudit } from "../../src/broker-docs/audit";
 import { demoSender } from "../../src/broker-docs/port";

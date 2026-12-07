@@ -13,11 +13,15 @@ export const AREAS: readonly Area[] = [
   { id: "bkprem.premiums", section: "reports", group: "finance",
     label: { en: "Premiums", ar: "الأقساط" },
     status: "live", archetype: "LF", roles: SEATS, route: at("premiums"),
+    blurb: "Which premium invoices are out, who has paid, and what is " +
+      "still owed?",
     keywords: "premium invoice policy payment link instalment plan " +
       "receipt broker motor medical card wallet" },
   { id: "bkprem.pastdue", section: "reports", group: "finance",
     label: { en: "Past due premiums", ar: "الأقساط المتأخرة" },
     status: "live", archetype: "LF", roles: SEATS, route: at("past-due"),
+    blurb: "Which clients owe premium past the due day, and what is " +
+      "the next step for each?",
     keywords: "past due overdue late premium client policy renewal " +
       "instalment missed broker" },
   { id: "bkprem.cash", section: "reports", group: "finance",

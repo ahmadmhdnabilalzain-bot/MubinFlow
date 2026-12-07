@@ -21,7 +21,7 @@ import { brokerBook, type BrokerClient } from "./source";
 import type { BqMeta, BqTemplate } from "./state";
 import { useBq } from "./useBq";
 import { DEFAULT_TERMS } from "./docs";
-import { DEMO_PANEL } from "./words";
+import { DEMO_PANEL, W } from "./words";
 import s from "./bq.module.css";
 
 const DEFAULT_MOTOR = (year: number): MotorRisk => ({ line: "motor",
@@ -109,7 +109,7 @@ export function Builder(p: { id: string | null; client: string | null;
     const x = withName(q);
     bqx.put(inStore ? "save" : "create", x, `Saved a draft of ${x.id}.`,
       { meta });
-    navigate("broker", "quotes", x.id);
+    navigate("broker-quotes", x.id);
   };
   const go = (): void => {
     if (needClient) { setError("Name the client or the prospect first.");
@@ -120,7 +120,7 @@ export function Builder(p: { id: string | null; client: string | null;
         validUntil: validityFrom(on, Number(days)) });
       bqx.put("issue", x, `Issued ${x.id}, version ${x.version}.`,
         { meta });
-      navigate("broker", "quotes", x.id);
+      navigate("broker-quotes", x.id);
     } catch (e) {
       if (!(e instanceof QuoteBuilderError)) throw e;
       setError(e.message);
@@ -152,30 +152,29 @@ export function Builder(p: { id: string | null; client: string | null;
   const risk = q.risk;
   return (
     <div className={s.stack}>
-      <PageHead title={p.id === null ? "New quotation"
+      <PageHead title={p.id === null ? W.newQuotation
         : `Quotation ${q.id}, version ${q.version} (draft)`}
         lede={DEMO_PANEL}
-        back={{ label: "Quotations", href: hrefOf("broker", "quotes") }} />
-      {policy !== undefined && <p className={s.banner}>Renewal of policy{" "}
-        {policy.policyNo}, ending {policy.end}. The risk below starts from
-        the current cover.</p>}
+        back={{ label: W.quotations, href: hrefOf("broker-quotes") }} />
+      {policy !== undefined && <p className={s.banner}>
+        {W.renewal(policy.policyNo, policy.end)}</p>}
       <Card as="section" container pad="md" ariaLabel="Client and risk">
         <div className={s.stack}>
-          <h2 className={s.h2}>1. Client and risk</h2>
+          <h2 className={s.h2}>{W.clientRisk}</h2>
           <div className={s.grid}>
-            <SelectField label="Client" value={clientRef}
+            <SelectField label={W.client} value={clientRef}
               options={[["", "A new prospect"], ...book.clients.map((c) =>
                 [c.id, c.name] as const)]} onChange={pickClient} />
             {clientRef === "" && (
-              <label className={s.field}>Prospect's name
+              <label className={s.field}>{W.prospectName}
                 <input type="text" value={prospect}
                   onChange={(e) => setProspect(e.target.value)} /></label>)}
-            <SelectField label="Line" value={risk.line}
+            <SelectField label={W.line} value={risk.line}
               options={[["motor", "Motor"], ["medical", "Medical"]]}
               onChange={pickLine} />
           </div>
-          {opp !== undefined && <p className={s.muted}>On opportunity{" "}
-            {opp.id}, stage {opp.stage.replace(/_/g, " ")}.</p>}
+          {opp !== undefined && <p className={s.muted}>
+            {W.onOpp(opp.id, opp.stage.replace(/_/g, " "))}</p>}
           {risk.line === "motor" ? (
             <MotorForm risk={risk} thisYear={year}
               vehicles={book.vehicles.filter((v) =>
@@ -193,14 +192,14 @@ export function Builder(p: { id: string | null; client: string | null;
             {templates.map((t) => (
               <button key={t.id} type="button" className={s.chip}
                 onClick={() => addTemplate(t)}>
-                Start from: {t.name}</button>))}
+                {W.startFrom(t.name)}</button>))}
           </div>
           {note !== null && <p className={s.banner} role="status">{note}</p>}
         </div>
       </Card>
       <Card as="section" container pad="md" ariaLabel="Insurer results">
         <div className={s.stack}>
-          <h2 className={s.h2}>2. Compare insurers</h2>
+          <h2 className={s.h2}>{W.compare}</h2>
           <Results q={q} asOfYear={year} chosen={chosen}
             onChosen={setChosen}
             onAdd={(o: QuoteOption) => guard(() => {
@@ -213,24 +212,23 @@ export function Builder(p: { id: string | null; client: string | null;
       </Card>
       <Card as="section" container pad="md" ariaLabel="The quotation">
         <div className={s.stack}>
-          <h2 className={s.h2}>3. The quotation</h2>
+          <h2 className={s.h2}>{W.theQuotation}</h2>
           <Picked q={q} locked={false}
             onRecommend={(id) => guard(() => setRecommended(q, id))}
             onRemove={(id) => guard(() => removeOption(q, id))} />
           <div className={s.grid}>
-            <AedField label="Broker fee, before VAT (AED)" allowZero
+            <AedField label={W.brokerFeeVat} allowZero
               value={q.brokerFee}
               onCommit={(f) => guard(() => setBrokerFee(q, f))} />
-            <SelectField label="Open for the client" value={days}
+            <SelectField label={W.openFor} value={days}
               options={[["14", "14 days"], ["30", "30 days"],
                 ["60", "60 days"]]} onChange={setDays} />
           </div>
-          <label className={s.field}>Notes for the client
+          <label className={s.field}>{W.notesFor}
             <textarea value={q.notes}
               onChange={(e) => guard(() => setNotes(q, e.target.value,
                 q.terms))} /></label>
-          <label className={s.field}>Terms (a plain default is used when
-            empty)
+          <label className={s.field}>{W.termsLabel}
             <textarea value={q.terms} placeholder={DEFAULT_TERMS}
               onChange={(e) => guard(() => setNotes(q, q.notes,
                 e.target.value))} /></label>
@@ -238,17 +236,17 @@ export function Builder(p: { id: string | null; client: string | null;
           {!bqx.readOnly && (
             <div className={s.bar}>
               <button type="button" className={`${b.btn} ${b.primary}`}
-                onClick={go}>Issue quotation</button>
+                onClick={go}>{W.issueQuotation}</button>
               <button type="button" className={`${b.btn} ${b.secondary}`}
-                onClick={save}>Save draft</button>
+                onClick={save}>{W.saveDraft}</button>
             </div>)}
           {!bqx.readOnly && q.options.length > 0 && (
             <div className={s.bar}>
-              <label className={s.field}>Save these choices as a template
+              <label className={s.field}>{W.saveChoices}
                 <input type="text" value={tplName}
                   onChange={(e) => setTplName(e.target.value)} /></label>
               <button type="button" className={`${b.btn} ${b.secondary}`}
-                onClick={saveTemplate}>Save template</button>
+                onClick={saveTemplate}>{W.saveTemplate}</button>
             </div>)}
         </div>
       </Card>
