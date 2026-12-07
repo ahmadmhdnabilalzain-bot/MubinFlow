@@ -1,6 +1,6 @@
 STATUS: DONE
 
-Checked against claude/broker-int @@SHA@@
+Checked against claude/broker-int bff512c52
 
 # Demo script: one day at Sahra Demo Insurance Brokers
 
@@ -167,8 +167,8 @@ Wording: the product never says "approved". Say **"pre-authorisation"**,
        excess AED 500.00)
      Each shows add-ons as included, priced, or "Not offered".
   3. Press "Add to the quotation" on the top three (Ofuq, Wahat,
-     Mizan). A fourth is refused: "The quotation shows up to three
-     options. Remove one to add another."
+     Mizan). Once three are in, every other button reads "Up to three
+     options" and a fourth cannot be added.
   4. Tick "Recommended" on **Wahat Demo Takaful**.
   5. Broker fee before VAT: type **150**. Each option then reads:
      Ofuq subtotal AED 2,014.42, VAT AED 100.72, **total AED 2,115.14**;
@@ -181,7 +181,8 @@ Wording: the product never says "approved". Say **"pre-authorisation"**,
   7. Leave "Share by" on WhatsApp and press "Share with the client".
      Message: "Demo: a message with bq-0001 would go to Khalid Demo
      Prospect (prospect) by WhatsApp. Nothing was sent." The status
-     becomes "Shared with the client".
+     becomes "Shared with the client" and the page adds "Shared with
+     the client on 2026-10-27; waiting for their answer."
   8. Under "The client chose" pick Wahat Demo Takaful, "Told us by"
      WhatsApp (the list also has "Client app"), press "Record
      acceptance". Status: **Accepted**.
@@ -224,7 +225,8 @@ Wording: the product never says "approved". Say **"pre-authorisation"**,
      **Certificate (sample)** and **Invoice (sample)**. They appear only
      after payment: say "the certificate waits for the premium".
   Press the buttons on Priya's own card; the first card on the page is
-  Olive Demo Trading Co.
+  Olive Demo Trading Co. For a motor card the "Placed with" list shows
+  only the five insurers that write motor (no Hayat).
 - **b. Premium invoice, payment link, instalments.** **Address:**
   `#/bkprem/invoice/inv-0088` (Anand Iyer, WHT-2026-00088H). **Say:**
   "Payment links are simulated. Clients pay by card, wallet or
