@@ -172,7 +172,7 @@ test("a vehicle and a document open their own pages", async ({ page }) => {
   await page.goBack();
   await page.locator("a[href*='/document/']").first().click();
   await expect(page).toHaveURL(/clients\/cli-105\/document\//);
-  await expect(page.getByText("SAMPLE - fictional")).toBeVisible();
+  await expect(page.getByText("SAMPLE - fictional").first()).toBeVisible();
 });
 
 test("insights (gm): a figure opens the list behind it", async ({ page }) => {
