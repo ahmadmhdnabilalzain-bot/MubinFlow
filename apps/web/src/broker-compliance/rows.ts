@@ -2,10 +2,11 @@ import type { AuditAddition } from "../demo/audit-state";
 import type { ClientDocument } from "./source";
 import type { BrokerBook } from "./source";
 import {
-  type ActivityRow, type ConsentNote, noteFromRecord, nameIndex,
+  type ActivityRow, type ConsentNote, nameIndex,
   newestFirst,
 } from "./model";
 import { CHANNEL_WORD, KIND_WORD, PURPOSE_WORD } from "./words";
+import { consentNotes } from "./store";
 
 /** How many activity lines the page lists (newest first). */
 export const ACTIVITY_LIMIT = 200;
@@ -13,7 +14,7 @@ export const ACTIVITY_LIMIT = 200;
 /** Every consent answer: the data set's, then the ones kept here. */
 export function allNotes(book: BrokerBook,
   added: readonly ConsentNote[]): ConsentNote[] {
-  return [...book.consents.map(noteFromRecord), ...added];
+  return consentNotes(book.consents, added);
 }
 
 const consentLine = (n: ConsentNote): string =>

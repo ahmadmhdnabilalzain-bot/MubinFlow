@@ -7,6 +7,8 @@ import type {
 import { IN_FORCE } from "./source";
 import { NO_PREM, pastDueRows } from "../broker-premiums/world";
 import type { BkPrem } from "../broker-premiums/state";
+import { snapshotOf } from "../broker-compliance/store";
+import type { ConsentNote } from "../broker-compliance/model";
 
 /** Cover is in force: live, or live and due for renewal. */
 export const inForce = (p: Policy): boolean => IN_FORCE.includes(p.status);
@@ -113,19 +115,25 @@ export function crossSellOf(policies: readonly Policy[]): CrossSell[] {
 
 export interface ConsentState {
   purpose: ConsentPurpose;
-  /** The latest record for the purpose (the one in force), if any. */
-  record: ConsentRecord | null;
+  /** The answer in force for the purpose (null: never asked). */
+  record: { granted: boolean; at: string; channel: ConsentRecord["channel"] }
+    | null;
 }
 
 export const CONSENT_PURPOSES: readonly ConsentPurpose[] =
   ["marketing", "call_recording", "data_sharing"];
 
-export function consentsOf(b: BrokerBook, clientId: string)
-  : ConsentState[] {
+/** Reads the one consent store (the data set's answers, with the ones
+ * recorded in this session), the same one the consent page writes. */
+export function consentsOf(b: BrokerBook, clientId: string,
+  added: readonly ConsentNote[] = []): ConsentState[] {
+  const snap = snapshotOf(b, added, clientId);
   return CONSENT_PURPOSES.map((purpose) => {
-    const mine = b.consents.filter((c) => c.clientId === clientId &&
-      c.purpose === purpose).sort((x, y) => y.at.localeCompare(x.at));
-    return { purpose, record: mine[0] ?? null };
+    const st = snap[purpose];
+    return { purpose, record: st.status === "none" || st.at === null
+      || st.channel === null ? null
+      : { granted: st.status === "given", at: st.at,
+        channel: st.channel } };
   });
 }
 
@@ -244,7 +252,8 @@ function companyTree(b: BrokerBook, c: BrokerClient): CompanyTree {
 }
 
 export function profileOf(b: BrokerBook, id: string,
-  own: BkPrem = NO_PREM): Profile | null {
+  own: BkPrem = NO_PREM, consentAdded: readonly ConsentNote[] = [])
+  : Profile | null {
   const client = byId(b, id);
   if (client === null) return null;
   const scope = scopeOf(b, client);
@@ -266,7 +275,7 @@ export function profileOf(b: BrokerBook, id: string,
       .sort((x, y) => y.createdOn.localeCompare(x.createdOn)),
     messages: all.slice(0, LATEST_MESSAGES),
     messageCount: all.length,
-    consents: consentsOf(b, id),
+    consents: consentsOf(b, id, consentAdded),
     documents: b.documents.filter((d) => ids.has(d.clientId)),
     pastDue: pastDueOf(b, ids, own),
     crossSell: crossSellOf(policies),
