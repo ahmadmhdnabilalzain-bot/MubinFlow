@@ -1,5 +1,20 @@
 # Broker edition: phases and assignments
 
+## Owner decisions (7 December, binding)
+
+- The demo is for an insurance broker, shown tomorrow. The demo must
+  NOT be about the bank any more: Sahra Demo Insurance Brokers is the
+  default company of the deployed site; every staff member, position,
+  department, goal, letter and figure a client sees reads as a UAE
+  broker. The bank stays inside the code only as the existing test
+  suite's fixture (pinned in the Playwright setup), reachable by a
+  direct link, never shown to the client.
+- No freeze and no deadline: work continues until the owner says
+  stop. Deploy only on the owner's word.
+- Order of work: what the broker sees first lands first: the de-bank
+  pass on Home, People, Pay and Hiring, then the quotation builder,
+  client 360, motor claims, renewals and commissions.
+
 Integration line: `claude/broker-main` (from the live commit
 de01a90bc). Shared brief: docs/briefs/BROKER.md. Reports:
 docs/broker/reports/<ID>.md on each session's branch.
@@ -15,7 +30,21 @@ docs/broker/reports/<ID>.md on each session's branch.
 | G3 | Haiku | claude/broker-g3 | Gap map: commissions, recon, bankfeed, insights, reports against commission reconciliation, producer splits and dashboards. |
 | G4 | Haiku | claude/broker-g4 | Gap map: fleet, docread, messaging-channel, notice-channels, demo-connectors, esign-provider, pdf, audit, sso, second-step, residency, emirati against scanning, messaging, fleet, consent, audit, MFA, visa-linked tracking. |
 
+| D0a | Sonnet | claude/broker-d0a | Audit: bank-specific content in packages/demo-data, by area, with the broker version each needs. |
+| D0b | Haiku | claude/broker-d0b | Audit: bank wording hard-coded in apps/web/src. |
+| W12a | Sonnet | claude/broker-w12a | Quotation builder logic: rating, quotation model (no data dependency). |
+| W13c | Sonnet | claude/broker-w13c | Motor claims logic: rules banner, routing, payout, checklists, follow-up timers, inbox matching. |
+
 Exit: F0a and F0b merged into broker-main, typecheck and golden green.
+
+## Phase 1b: de-bank fixers (parallel with phase 1, once D0a and D0b land)
+
+One fixer per area from the audits (positions and departments, hiring
+and job openings, OKR and goals, appraisal, learning, policies and
+letters, intel and governance, desk and Home boards, any module's
+hard-coded bank words). Each gives its seeds a broker variant through
+the existing per-workforce mechanism, so the bank fixture is unchanged
+and the broker reads as a broker.
 
 ## Phase 1: feature builders (parallel, once phase 0 is merged)
 
