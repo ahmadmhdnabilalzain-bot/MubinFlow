@@ -1,5 +1,4 @@
-import { AssignBox } from "../broker-book/AssignBox";
-import { W } from "../broker-book/words";
+import { AssignBox, ASSIGN_WORDS as W } from "../broker-links/book";
 import { useState, type ReactNode } from "react";
 import { addDays, isoValid, renewalDates } from "@payroll/engine/crm";
 import type { CrmField, CrmOpportunity, CrmValues } from

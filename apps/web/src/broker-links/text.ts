@@ -31,8 +31,8 @@ export const countOf = (n: number, one: string, many: string): string =>
  * holds it: the same people the sales desk lists as owners (a test in
  * broker-links.test.ts keeps the two maps equal). */
 export const SLOT_ROSTER: Readonly<Record<string, number>> = {
-  "PB-01": 1, "SM-01": 16, "PR-01": 17, "PR-02": 17, "PR-03": 16,
-  "AH-01": 17, "AH-02": 16, "BO-01": 26, "BO-02": 27 };
+  "PB-01": 1, "SM-01": 16, "PR-01": 18, "PR-02": 14, "PR-03": 7,
+  "AH-01": 17, "AH-02": 19, "BO-01": 26, "BO-02": 27 };
 
 /**
  * The person who holds a staff slot (PR-01, AH-01): the roster person

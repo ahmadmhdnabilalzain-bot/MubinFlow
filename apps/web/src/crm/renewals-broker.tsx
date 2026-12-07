@@ -1,4 +1,4 @@
-import { useBook } from "../broker-book/hook";
+import { useBook } from "../broker-links/book";
 import { useMemo, useState } from "react";
 import { Card, StatusChip } from "../ui/kit";
 import type { KitTone } from "../ui/kit";

@@ -4,6 +4,7 @@ import { Builder } from "./Builder";
 import { Detail } from "./Detail";
 import { List } from "./List";
 import { useBook } from "../broker-book/hook";
+import { W as BW } from "../broker-book/words";
 import { allQuotes, quoteInBook, quoteOf } from "./model";
 import { useBq } from "./useBq";
 import { W } from "./words";
@@ -36,9 +37,7 @@ export function QuotesView(p: ViewProps) {
     !quoteInBook(book, staffing, row)) {
     return (
       <div className={tp.page}>
-        <PageHead title="Not in your book"
-          lede={"This quotation is in another salesperson's book. Ask " +
-            "the sales team manager to reassign it."}
+        <PageHead title={BW.notInBook} lede={BW.quoteNotInBook}
           back={{ label: W.quotations, href: "#/broker/quotes" }} />
       </div>);
   }

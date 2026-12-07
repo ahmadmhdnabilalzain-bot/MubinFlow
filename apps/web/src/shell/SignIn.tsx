@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { PRODUCT_NAME } from "../brand";
 import { seatHolders, seatRole } from "../demo/seats";
 import { SIGN_IN_SALESPEOPLE } from "../broker-book/staff";
+import { W as BOOK_WORDS } from "../broker-book/words";
 import { CHAIRMAN, leaversToSignIn, otherStaff, personaOf, type SignedIn }
   from "../demo/sign-in";
 import { hrefOf } from "../demo/route";
@@ -154,11 +155,8 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
         </ul>
         {team.length > 0 && (<>
           <SectionHeader level={2} className={s.head}
-            title="Brokerage sales team" />
-          <p className={s.lede}>
-            Each salesperson sees only their own leads and clients. The
-            sales team manager and the principal broker see everything.
-          </p>
+            title={BOOK_WORDS.teamTitle} />
+          <p className={s.lede}>{BOOK_WORDS.teamLede}</p>
           <ul className={s.list} data-testid="sales-team">
             {team.map((x, i) => card(x.emp, "employee",
               { role: "employee", meId: x.emp }, ROLES.length + i,

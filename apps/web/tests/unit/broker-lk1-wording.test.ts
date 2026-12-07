@@ -18,7 +18,10 @@ const use = (id: string): void => {
 };
 afterEach(() => setTenantConfig(null));
 
-const NAMES: Record<string, string> = { "emp-017": "Amal Demo" };
+// OB1: each slot has its own person; PR-01 (the first slot of the
+// employee seat) is emp-018, AH-01 is still emp-017.
+const NAMES: Record<string, string> = { "emp-017": "Amal Demo",
+  "emp-018": "Bea Demo" };
 const nameOf = (id: string): string => NAMES[id] ?? "";
 
 describe("compliance rows: dates, names, sentences", () => {
@@ -31,7 +34,7 @@ describe("compliance rows: dates, names, sentences", () => {
 
   it("shows a staff slot or a seat as the person's name", () => {
     expect(byName("AH-01", nameOf)).toBe("Amal Demo");
-    expect(byName("employee", nameOf)).toBe("Amal Demo");
+    expect(byName("employee", nameOf)).toBe("Bea Demo");
     expect(byName("AH-02", nameOf)).toBe("AH-02");
     expect(byName("someone else", nameOf)).toBe("someone else");
   });

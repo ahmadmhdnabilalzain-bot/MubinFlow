@@ -28,4 +28,10 @@ export const W = {
   nobody: "Not given to anyone yet.",
   sourceOnline: "Online quote",
   quickReason: "New lead given out",
+  teamTitle: "Brokerage sales team",
+  teamLede: "Each salesperson sees only their own leads and clients. " +
+    "The sales team manager and the principal broker see everything.",
+  notInBook: "Not in your book",
+  quoteNotInBook: "This quotation is in another salesperson's book. Ask " +
+    "the sales team manager to reassign it.",
 } as const;

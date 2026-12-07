@@ -26,12 +26,9 @@ export interface Viewer {
   client?: boolean;
 }
 
-/** Grants that make a seat a sales seat, never a wider one. */
-const SALES_GRANTS = ["sales_rep"];
-
 /**
- * A salesperson (plain employee seat, or one holding only the sales
- * grant) sees their own book. Everyone else keeps what the seat showed
+ * A salesperson (the plain employee seat, with no grant on top) sees
+ * their own book. Everyone else keeps what the seat showed
  * before: the principal broker, the sales team manager (and the office
  * manager seats, which are manager seats), HR, IT, the back office and
  * the staff seats with their own work.
@@ -39,7 +36,7 @@ const SALES_GRANTS = ["sales_rep"];
 export function seatKind(v: Viewer): SeatKind {
   if (v.client === true) return "own";
   if (v.role !== "employee") return "all";
-  return v.grants.every((g) => SALES_GRANTS.includes(g)) ? "own" : "all";
+  return v.grants.length === 0 ? "own" : "all";
 }
 
 /** A client's producer and account handler, as of now. */

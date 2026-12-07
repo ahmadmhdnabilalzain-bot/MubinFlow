@@ -1,6 +1,5 @@
-import { AssignBox } from "../broker-book/AssignBox";
-import { NewLeads } from "../broker-book/NewLeads";
-import { W } from "../broker-book/words";
+import { AssignBox, ASSIGN_WORDS as W, NewLeads }
+  from "../broker-links/book";
 import { useState } from "react";
 import type { CrmField, CrmLead, CrmValues } from "../api/contract";
 import { navigate } from "../demo/route";

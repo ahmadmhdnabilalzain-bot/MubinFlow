@@ -1,7 +1,7 @@
 import { fils } from "@payroll/engine";
 import type { CrmStage, CrmVocabulary } from "../api/contract";
 import { useMemo } from "react";
-import { useBook } from "../broker-book/hook";
+import { useBook } from "../broker-links/book";
 import { useDemo } from "../demo/state";
 import { formatDate, formatMoney } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";

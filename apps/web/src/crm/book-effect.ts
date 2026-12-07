@@ -1,9 +1,8 @@
 import type { CrmActivity, CrmEvent, CrmLead } from "../api/contract";
 import type { DemoState } from "../demo/state";
-import { deskOwnerOf, giveClient, mayAssign } from "../broker-book/assign";
-import { assignError, nextLogId, SHARE_ORDER, type AssignLine, type BookAction }
-  from "../broker-book/state";
-import { unassignedLeads } from "../broker-book/queue";
+import { assignError, deskOwnerOf, giveClient, mayAssign, nextLogId,
+  SHARE_ORDER, unassignedLeads, type AssignLine, type BookAction }
+  from "../broker-links/book";
 import type { EffectDef } from "../kernel/define";
 import { put } from "./state-util";
 import { world } from "./world";

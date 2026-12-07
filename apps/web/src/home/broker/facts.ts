@@ -8,7 +8,7 @@ import { deskNow } from "../../broker-claimdesk/clock";
 import { deskRowsOf, type DeskWorld } from "../../broker-claimdesk/world";
 import { BROKER_NOW } from "../../broker-claimdesk/source";
 import { quoteInBook } from "../../broker-quotes/model";
-import { scopeBook, withStaffing, type Book, type Staffing }
+import { bookOf, scopeBook, withStaffing, type Book, type Staffing }
   from "../../broker-book/rule";
 import { unassignedLeads } from "../../broker-book/queue";
 import { useBook } from "../../broker-book/hook";
@@ -97,7 +97,15 @@ export type Facts = ReturnType<typeof work>;
 /** The seat's book and the assignments the figures are read through. */
 export interface View { book: Book; staffing: Staffing }
 
-export function factsOf(state: FactState, view: View): Facts {
+/** Everything seen: the sales team manager's and the principal broker's
+ * view, and the one a caller with no seat reads. */
+const ALL_VIEW: View = { book: bookOf({ role: "gm", grants: [], emp: null },
+  { clientStaff: () => ({ producer: null, handler: null }),
+    oppOwner: () => null }),
+staffing: { clientStaff: () => ({ producer: null, handler: null }),
+  oppOwner: () => null } };
+
+export function factsOf(state: FactState, view: View = ALL_VIEW): Facts {
   return work(state, view);
 }
 

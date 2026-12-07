@@ -8,7 +8,7 @@ import type {
   BrokerBook, BrokerClient, BrokerStage, Opportunity, Quote, StaffSlot,
 } from "../demo/data/adapter";
 import type { CrmSeed } from "./seed-set";
-import { SLOT_EMP } from "../broker-book/staff";
+import { SLOT_EMP } from "../broker-links/book";
 
 export { SLOT_EMP };
 
