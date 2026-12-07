@@ -9,6 +9,7 @@ import { deskOppHref, deskOppsOf, oppRef } from "../broker-links/model";
 import { dayWords } from "../broker-links/text";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useLinks } from "../broker-links/useLinks";
+import { RecordNotes } from "../broker-docread/RecordNotes";
 import { oppLine } from "./opp";
 import { RecordLink } from "../broker-links/RecordLink";
 import { DownloadPdf } from "../pdf";
@@ -168,6 +169,8 @@ export function Detail(p: { id: string }) {
             q.acceptance === null ? ""
               : dayWords(q.acceptance.at, lang))}</p>)}
       </Card>
+      {!cur.clientRef.startsWith("prospect:") &&
+        <RecordNotes clientId={cur.clientRef} />}
       <Card as="section" container pad="md" ariaLabel="The options">
         <div className={s.stack}>
           <h2 className={s.h2}>{W.theOptions}</h2>
