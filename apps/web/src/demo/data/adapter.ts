@@ -249,6 +249,7 @@ export function seatLabelOf(id: string): string {
 export {
   buildBrokerBook,
   BROKER_TODAY,
+  IN_FORCE,
   type BrokerBook,
   type BrokerClient,
   type Household,

@@ -1,6 +1,10 @@
 import { mulDiv } from "@payroll/engine";
 import { PACKS, enabled, resolvePack } from "@payroll/tenant";
-import { buildBrokerBook, type BrokerBook } from "@payroll/demo-data/broker";
+import {
+  buildBrokerBook,
+  IN_FORCE,
+  type BrokerBook,
+} from "@payroll/demo-data/broker";
 import { describe, expect, it } from "vitest";
 import { brokerFleetAudit } from "../../src/broker-fleets/audit";
 import {
@@ -74,7 +78,7 @@ describe("the fleets of the book", () => {
     () => {
       for (const g of groups) {
         const mine = new Set(g.vehicleIds);
-        const live = book.policies.filter((p) => p.status === "live" &&
+        const live = book.policies.filter((p) => IN_FORCE.includes(p.status) &&
           p.kind.startsWith("motor_") &&
           p.vehicleIds.some((id) => mine.has(id)));
         const motor = live.reduce((s, p) => s + p.premiumFils, 0n);

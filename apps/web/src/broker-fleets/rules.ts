@@ -1,5 +1,6 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
-import type { BrokerBook, Household } from "../demo/data/adapter";
+import { IN_FORCE, type BrokerBook, type Household } from
+  "../demo/data/adapter";
 import { discountText, W } from "./words";
 
 /**
@@ -109,7 +110,7 @@ export function buildFleetGroups(book: BrokerBook): FleetGroup[] {
 /** The live policies that cover the group's vehicles, and the money. */
 function figures(book: BrokerBook, d: Draft): FleetGroup {
   const mine = new Set(d.vehicleIds);
-  const policies = book.policies.filter((p) => p.status === "live" &&
+  const policies = book.policies.filter((p) => IN_FORCE.includes(p.status) &&
     p.kind.startsWith("motor_") && p.vehicleIds.some((id) => mine.has(id)));
   const motor = policies.reduce((sum, p) => sum + p.premiumFils, 0n);
   const motorPremiumFils = fils(motor);

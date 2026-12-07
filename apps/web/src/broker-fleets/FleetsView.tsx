@@ -6,7 +6,11 @@ import { Button } from "../ui/Button";
 import { Money } from "../ui/Money";
 import { FilterList } from "../ui/templates";
 import type { ViewProps } from "../views";
-import { buildBrokerBook, type BrokerBook } from "../demo/data/adapter";
+import {
+  buildBrokerBook,
+  IN_FORCE,
+  type BrokerBook,
+} from "../demo/data/adapter";
 import { FLEET_ROLES } from "./areas";
 import {
   buildFleetGroups,
@@ -66,7 +70,7 @@ function FleetPage({ book, fleetKey }: { book: BrokerBook;
   const count = g.vehicleIds.length;
   const rows = book.vehicles.filter((v) => g.vehicleIds.includes(v.id));
   const policyOf = (vehicleId: string): string =>
-    book.policies.find((p) => p.status === "live" &&
+    book.policies.find((p) => IN_FORCE.includes(p.status) &&
       p.vehicleIds.includes(vehicleId))?.policyNo ?? W.noLivePolicy;
   return (
     <FilterList title={g.name}
