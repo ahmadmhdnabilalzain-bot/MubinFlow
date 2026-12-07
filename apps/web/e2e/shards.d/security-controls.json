@@ -4,6 +4,7 @@
     "security-sign-in-code",
     "security-support-access",
     "security-uae-pass",
-    "security-feature-switches"
+    "security-feature-switches",
+    "broker-client"
   ]
 }

@@ -10,6 +10,10 @@ export const LINK_TOKEN = /^[a-z]{2,8}_[0-9a-f]{32}$/;
 
 export function isPrivateLink(section: string,
   rest: readonly string[]): boolean {
+  // The broker's client app invite (W15a): #/client-invite/<token>.
+  if (section === "client-invite") {
+    return rest.length === 1 && LINK_TOKEN.test(rest[0] ?? "");
+  }
   if (section === "candidate") {
     return rest.length === 1 && LINK_TOKEN.test(rest[0] ?? "");
   }

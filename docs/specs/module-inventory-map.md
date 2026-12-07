@@ -188,7 +188,11 @@ owns a state slice.
 | Id | Folder | Requires | Sectors | Sections | Kinds | Slice |
 |---|---|---|---|---|---|---|
 | `commissions` | commissions | - | insurer | commissions | 1 | yes |
+<<<<<<< HEAD
 | `broker-insights` | broker-insights | - | broker | broker-insights | - | - |
+=======
+| `broker-client` | broker-client | - | broker | client, +2 | - | yes |
+>>>>>>> origin/claude/broker-w15a
 | `sales-commission` | pay/commission | - | bank | - | - | - |
 | `regulated-roles` | same | - | insurer | same | 1 | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |

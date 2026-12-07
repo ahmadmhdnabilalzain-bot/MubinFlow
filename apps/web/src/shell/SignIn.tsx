@@ -12,6 +12,9 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { Card, SectionHeader } from "../ui/kit";
+import { DEMO_CLIENT_ID, brokerBook, isBrokerCompany }
+  from "../broker-client/viewer";
+import { sayIn } from "../broker-client/words";
 import { ROLE_KEY, ROLES } from "./RoleMenu";
 import { SmsCodeStep } from "./SmsCodeStep";
 import { useSignInGate } from "./sign-in-gate";
@@ -94,6 +97,8 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
   const staff = otherStaff(data).filter((id) => !(id in seatHolders(data)));
   const leaving = leaversToSignIn(data);
   const seats = Object.entries(seatHolders(data));
+  const clientName = isBrokerCompany() ? brokerBook().clients.find((c) =>
+    c.id === DEMO_CLIENT_ID)?.name ?? DEMO_CLIENT_ID : "";
   if (pending !== null) {
     const { method, who } = pending;
     return (
@@ -161,6 +166,18 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
             { role: seatRole(grants), meId: id, grants },
             ROLES.length + staff.length + i, seatWords(grants, lang)))}
         </ul>
+        {isBrokerCompany() && (<>
+          <SectionHeader level={2} className={s.head}
+            title={sayIn(lang)("signin.head")} />
+          <p className={s.lede}>{sayIn(lang)("signin.lede")}</p>
+          <ul className={s.list}>
+            {face({ id: DEMO_CLIENT_ID, nameEn: clientName, name: clientName,
+              job: sayIn(lang)("signin.job"), grade: null,
+              role: sayIn(lang)("signin.role") },
+            { role: "employee", meId: null, clientId: DEMO_CLIENT_ID },
+            ROLES.length + staff.length + seats.length)}
+          </ul>
+        </>)}
         <SectionHeader level={2} className={s.head}
           title={t("shell.signInBoard")} />
         <ul className={s.list}>
