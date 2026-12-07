@@ -4,7 +4,7 @@ import type { DemoCompany, DemoEmployee } from "./types";
 import { homeRolePersonas, type HomeRole } from "./wp10";
 import { holidays } from "./wpd-templates";
 import { helpTickets } from "./wpe-requests";
-import { deptLabel, salaryFile } from "./workforce";
+import { content, deptLabel, salaryFile } from "./workforce";
 
 /**
  * WPE messages: staff talk to each other in the app, not by email.
@@ -275,8 +275,9 @@ function announcements(c: DemoCompany, hr: string, gm: string)
       refs: next.map((h): ChatRef => ({ kind: "holiday", id: h.id,
         label: h.name })), audience: all, poll: null, pinned: true },
     { ...base, id: "ann-branches", fromId: hr, at: `${yesterday}T14:30`,
-      text: "Branch teams: on the National Day eve the branches close " +
-        "at 13:00. The roster has the cover shifts.",
+      text: content("messages.branchNote", "Branch teams: on the National " +
+        "Day eve the branches close at 13:00. The roster has the cover " +
+        "shifts."),
       audience: { kind: "department", id: retail.id,
         label: deptLabel("retail") }, poll: null, pinned: false },
     { ...base, id: "ann-poll", fromId: hr, at: `${AS_OF}T08:00`,

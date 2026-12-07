@@ -102,7 +102,7 @@ owns a state slice.
 | `gexport` | gexport | - | all | - | - | yes |
 | `books` | books | - | all | same | - | yes |
 | `bankfeed` | bankfeed | - | all | - | - | yes |
-| `bankchan` | bankchan | - | all | same | - | yes |
+| `bankchan` | bankchan | - | bank, insurer, sme | same | - | yes |
 | `acct-split` | acct-split | - | all | - | - | - |
 | `bank-status` | bankchan/status | - | none (off by default) | - | - | - |
 | `einvoice` | einvoice | - | all | same | - | yes |
@@ -168,6 +168,7 @@ owns a state slice.
 | `parttime` | parttime | - | all | same | - | yes |
 | `pay-elements` | pay/elements | - | all | payelements | - | yes |
 | `payhist` | payhist | - | all | same | - | yes |
+| `payhist-banks` | payhist | - | bank, insurer, sme | - | - | - |
 | `peopleterms` | peopleterms | - | all | pterms | - | yes |
 | `residency` | residency | - | all | same | - | yes |
 | `resume` | resume | - | all | same | - | yes |
@@ -188,9 +189,25 @@ owns a state slice.
 | Id | Folder | Requires | Sectors | Sections | Kinds | Slice |
 |---|---|---|---|---|---|---|
 | `commissions` | commissions | - | insurer | commissions | 1 | yes |
+| `broker-insights` | broker-insights | - | broker | broker-insights | - | - |
+| `broker-client` | broker-client | - | broker | client, +2 | - | yes |
+| `broker-shell` | broker-shell | - | broker | broker | - | - |
+| `broker-clients` | broker-clients | - | broker | - | - | - |
+| `broker-comms` | broker-comms | - | broker | broker-comms | - | yes |
+| `broker-compliance` | broker-compliance | - | broker | - | - | yes |
+| `broker-group-medical` | broker-group-medical | - | broker | same | - | yes |
+| `broker-medical-claims` | broker-medical-claims | - | broker | same | - | - |
+| `broker-portal` | broker-portal | - | broker | - | - | yes |
+| `broker-quotes` | broker-quotes | - | broker | same | - | yes |
+| `broker-commission` | same | - | broker | broker-commissions | - | yes |
+| `broker-fleets` | broker-fleets | - | broker | broker-fleets | 0 | yes |
 | `broker-claimdesk` | same | - | broker | same | - | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
 | `regulated-roles` | same | - | insurer | same | 1 | yes |
+| `broker-premiums` | broker-premiums | - | broker | bkprem | - | yes |
+| `commissions` | commissions | - | insurer, broker | commissions | 1 | yes |
+| `broker-comms` | broker-comms | - | broker | same | - | yes |
+| `regulated-roles` | same | - | insurer, broker | same | 1 | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |
 | `okr` | okr | - | all | okr | 1 | yes |
 | `it` | it | - | all | it | - | yes |
@@ -270,6 +287,7 @@ duplicate with groups deleted by `scripts/remove-module.mjs`
 | Id | Folder | Requires | Sectors | Sections | Kinds | Slice |
 |---|---|---|---|---|---|---|
 | `crm` | crm | - | all | same | - | yes |
+| `crm-broker` | crm-broker | - | broker | - | - | no |
 | `helpdesk` | helpdesk | - | all | same | - | yes |
 | `sales` | sales | - | all | same | - | yes |
 | `purchase` | purchase | `payables` | all | same | - | yes |

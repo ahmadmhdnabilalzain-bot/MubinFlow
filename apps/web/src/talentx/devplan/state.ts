@@ -1,6 +1,6 @@
 import { replay, refusal, undoRefusal, type DevEvent, type Payload,
   type Stamp, type View, type Who } from "./model";
-import { SEED } from "./seed";
+import { devplanSeed } from "./seed";
 
 /**
  * The development plan slice: one append-only log, newest first. Every
@@ -27,7 +27,8 @@ interface Host extends DevSlice {
 /** The picture now: the seed (only while the switch is on) and the log. */
 export function devView(s: DevSlice & { talentOn?: { devplan: boolean } })
   : View {
-  return replay(s.talentOn?.devplan === true ? SEED : [], s.devEvents);
+  return replay(s.talentOn?.devplan === true ? devplanSeed() : [],
+    s.devEvents);
 }
 
 const whoOf = (a: { stamp: Stamp; approverId: string | null }): Who => ({

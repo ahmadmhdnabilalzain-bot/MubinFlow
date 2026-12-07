@@ -481,6 +481,7 @@ export const swIntelGov = {
   // ---- workforce/Settings ----
   wsUseBank: "Use the bank defaults",
   wsUseInsurer: "Use the insurer defaults",
+  wsUseBroker: "Use the insurance broker defaults",
   wsUseOther: "Use the other employer defaults",
   wsSaved: "Settings saved.",
   wsTitle: "Workforce intelligence settings",

@@ -4,6 +4,10 @@ import type {
   ConsentPurpose, ConsentRecord, Fleet, GroupMember, Household, Policy,
   PolicyKind, PremiumInvoice, Quote, Vehicle,
 } from "./source";
+import { IN_FORCE } from "./source";
+
+/** Cover is in force: live, or live and due for renewal. */
+export const inForce = (p: Policy): boolean => IN_FORCE.includes(p.status);
 
 /**
  * Client 360 (broker edition, W1): pure selectors over the broker book.
@@ -47,8 +51,13 @@ export function policiesOf(b: BrokerBook, scope: ReadonlySet<string>)
     p.coveredClientIds.some((id) => scope.has(id)));
 }
 
+/** Invoice states that still owe money (shared vocabulary). */
+const OWING: readonly PremiumInvoice["status"][] =
+  ["invoiced", "link-sent", "part-paid", "overdue"];
+
 const STATUS_ORDER: Record<Policy["status"], number> =
-  { live: 0, lapsed: 1, renewed: 2, cancelled: 3 };
+  { live: 0, "renewal-due": 1, issued: 2, "cover-confirmed": 3,
+    placing: 4, lapsed: 5, renewed: 6, cancelled: 7 };
 
 export const byStatusThenEnd = (a: Policy, b: Policy): number =>
   STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
@@ -71,7 +80,7 @@ export function pastDueOf(b: BrokerBook, scope: ReadonlySet<string>)
   let total = 0n;
   for (const inv of b.invoices) {
     if (!scope.has(inv.clientId)) continue;
-    if (inv.status !== "open" && inv.status !== "part_paid") continue;
+    if (!OWING.includes(inv.status)) continue;
     if (inv.dueOn >= b.today) continue;
     const paid = b.payments.filter((p) => p.invoiceId === inv.id)
       .reduce((s, p) => s + p.amountFils, 0n);
@@ -91,7 +100,7 @@ export interface CrossSell { has: Line; missing: Line }
 
 /** Motor without medical, and the reverse, over live policies only. */
 export function crossSellOf(policies: readonly Policy[]): CrossSell[] {
-  const live = policies.filter((p) => p.status === "live")
+  const live = policies.filter(inForce)
     .map((p) => lineOf(p.kind));
   const motor = live.includes("motor");
   const medical = live.includes("medical");
@@ -136,7 +145,7 @@ export function clientRows(b: BrokerBook): ClientRow[] {
   return b.clients.map((client) => {
     const scope = scopeOf(b, client);
     const ids = idsOf(scope);
-    const live = policiesOf(b, ids).filter((p) => p.status === "live");
+    const live = policiesOf(b, ids).filter(inForce);
     const ends = live.map((p) => p.end).sort();
     const nextEnd = ends[0] ?? null;
     const lines = (["motor", "medical"] as const)

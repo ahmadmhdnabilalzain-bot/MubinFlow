@@ -1,3 +1,4 @@
+import { searchKeywords } from "../../tenant/keywords";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { useMemo, useState } from "react";
 import { hrefOf } from "../../demo/route";
@@ -45,7 +46,7 @@ export function Concierge(_p: { rest: string[] }) {
     const nav = { data: c.d, state };
     const out: Place[] = areasFor(seat).map((a) => {
       const r = routeOf(a, nav);
-      return { id: a.id, label: a.label.en, words: a.keywords ?? "",
+      return { id: a.id, label: a.label.en, words: searchKeywords(a.keywords),
         href: hrefOf(r.section, ...(r.rest ?? [])),
         where: a.section in WHERE ? t(WHERE[a.section]!) : a.section };
     });

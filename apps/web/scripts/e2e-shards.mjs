@@ -82,6 +82,8 @@ const quick = [
     { project: "phone" }),
   // W6: broker medical claims (broker sector only).
   q("broker-medical", 10),
+  // Broker edition (W4): documents and onboarding, broker tenant only.
+  q("broker-docs", 15),
 ];
 
 const walks = [

@@ -1,0 +1,119 @@
+import { useState } from "react";
+import type { Fils } from "@payroll/engine";
+import { Card } from "../../ui/kit/Card";
+import { SectionHeader } from "../../ui/kit/SectionHeader";
+import type { BrokerBook } from "../source";
+import { Money } from "../../ui/Money";
+import {
+  addOnsOf, benefitRows, cardsOf, termsOf, TERMS_SAMPLE_NOTE,
+} from "../cover";
+import { Chip, Day, Empty, Facts, Pick, PortalPage } from "../parts";
+import type { ClientScope } from "../scope";
+import {
+  KIND_WORD, POLICY_STATUS, useWords, type Say,
+} from "../words";
+import s from "../portal.module.css";
+
+/**
+ * My cover: one policy at a time with its benefits and limits, excess,
+ * add-ons, the plain terms (a SAMPLE summary) and a digital insurance
+ * card for each insured person or vehicle (SAMPLE).
+ */
+export function MyCover(p: { scope: ClientScope; book: BrokerBook;
+  policyId?: string | undefined }) {
+  const { scope: sc, book } = p;
+  const say = useWords();
+  const list = sc.policies.filter((x) => x.status !== "renewed");
+  const first = list.find((x) => x.id === p.policyId) ?? list[0];
+  const [id, setId] = useState(first?.id ?? "");
+  const pol = list.find((x) => x.id === id) ?? first;
+  if (!pol) {
+    return <PortalPage title={say("cover.title")}><Empty>
+      {say("cover.none")}</Empty></PortalPage>;
+  }
+  const st = POLICY_STATUS[pol.status] ?? POLICY_STATUS["live"]!;
+  const addOns = addOnsOf(book, pol);
+  return (
+    <PortalPage title={say("cover.title")}
+      lede={say("cover.lede")}>
+      <Pick label={say("cover.policy")} value={pol.id}
+        options={list.map((x) => ({ value: x.id,
+          label: `${KIND_WORD[x.kind]} ${x.policyNo.slice(-4)}` }))}
+        onChange={setId} />
+      <Card informational pad="md">
+        <div className={s.item}>
+          <div className={s.itemHead}>
+            <span className={s.title}>{pol.planName}</span>
+            <Chip tone={st.tone}>{st.word}</Chip>
+          </div>
+          <span>{pol.insurerName}</span>
+          <span className={s.sub}>{pol.policyNo}. <Day iso={pol.start} />
+            {say("cover.to")}<Day iso={pol.end} /></span>
+          <span className={s.sub}>{say("cover.cost")}{" "}
+            <Money value={pol.totalFils} /></span>
+        </div>
+      </Card>
+      <section aria-labelledby="pt-ben" className={s.stack}>
+        <SectionHeader id="pt-ben" title={say("cover.benefits")} />
+        <Card informational pad="md">
+          <Facts rows={benefitRows(book, pol)} />
+        </Card>
+      </section>
+      {addOns.length > 0 && (
+        <section aria-labelledby="pt-add" className={s.stack}>
+          <SectionHeader id="pt-add" title={say("cover.addons")} />
+          <Card informational pad="md">
+            <dl className={s.facts}>
+              {addOns.map((a) => (
+                <div key={a.kind} className={s.fact}>
+                  <dt>{a.label}</dt>
+                  <dd>{a.state === "included" ? say("cover.included")
+                    : a.state === "optional"
+                      ? <Optional say={say} fils={a.priceFils} />
+                      : say("cover.notoffered")}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        </section>
+      )}
+      <section aria-labelledby="pt-card" className={s.stack}>
+        <SectionHeader id="pt-card" title={say("cover.cards")}
+          sub={say("cover.cards.sub")} />
+        <ul className={`${s.list} ${s.grid}`}>
+          {cardsOf(pol).map((c) => (
+            <li key={c.key}>
+              <div className={s.card} data-testid="insurance-card">
+                <span className={s.sub}>{c.insurerName}</span>
+                <span className={s.cardName}>{c.holder}</span>
+                <span>{c.detail}</span>
+                <span className={s.sub}>{c.policyNo}. {say("cover.valid")}{" "}
+                  <Day iso={c.validUntil} /></span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {cardsOf(pol).length === 0 && <Empty>{say("cover.nocards")}</Empty>}
+      </section>
+      <section aria-labelledby="pt-terms" className={s.stack}>
+        <SectionHeader id="pt-terms" title={say("cover.terms")} />
+        <Card container pad="md">
+          <p className={s.note}>{TERMS_SAMPLE_NOTE}</p>
+          {termsOf(pol).map((b) => (
+            <details key={b.heading} className={s.terms}>
+              <summary>{b.heading}</summary>
+              <ul>{b.points.map((x) => <li key={x}>{x}</li>)}</ul>
+            </details>
+          ))}
+        </Card>
+      </section>
+    </PortalPage>
+  );
+}
+
+/** "Optional, AED 120 a year": the price sits where the words put it. */
+function Optional(p: { say: Say; fils: Fils }) {
+  const [pre = "", post = ""] = p.say("cover.optional",
+    { price: "\u0000" }).split("\u0000");
+  return <>{pre}<Money value={p.fils} />{post}</>;
+}

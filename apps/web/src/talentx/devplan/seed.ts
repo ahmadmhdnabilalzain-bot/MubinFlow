@@ -1,3 +1,4 @@
+import { hiringTable } from "../../demo/data/hiring";
 import type { DevEvent } from "./model";
 
 /**
@@ -92,3 +93,21 @@ export const SEED: readonly DevEvent[] = [
   ev("dseed-23", st(EMP_012, "2026-09-05"), { kind: "sign",
     personId: "emp-012", who: "employee" }),
 ];
+
+const TEXT_FIELDS = ["title", "measure", "note"] as const;
+
+/** The seed for the active workforce: the bank's, or the broker's words
+ * on the same events (keys "<event id>.<field>", broker-content). */
+export function devplanSeed(): readonly DevEvent[] {
+  const words = hiringTable<Readonly<Record<string, string>>>(
+    "hiring.devplan", {});
+  if (Object.keys(words).length === 0) return SEED;
+  return SEED.map((e) => {
+    const p: Record<string, unknown> = { ...e.p };
+    for (const f of TEXT_FIELDS) {
+      const text = words[`${e.id}.${f}`];
+      if (text !== undefined && typeof p[f] === "string") p[f] = text;
+    }
+    return { ...e, p: p as DevEvent["p"] };
+  });
+}

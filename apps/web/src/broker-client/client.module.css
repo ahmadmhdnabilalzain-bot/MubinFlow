@@ -1,0 +1,146 @@
+/* The client app's shell and pages (W15a). Tokens only; phone first. */
+.shell {
+  min-block-size: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+.brand {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  list-style: none;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  text-decoration: none;
+}
+.link[aria-current="page"] {
+  background: var(--color-info-tint);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .link:hover { background: var(--color-info-tint); }
+}
+.main {
+  max-inline-size: 760px;
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-title);
+  line-height: var(--text-title-lh);
+  font-weight: 600;
+}
+.lede {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+.demo {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-info-line);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+.item small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+.figure {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-info-line);
+  border-radius: var(--radius-card);
+}
+.figure dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.figure dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.form {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 420px;
+}
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-md);
+}
+.field input {
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-info-line);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-md);
+}
+.error {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+}
+.table th, .table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--color-info-line);
+}
+.wrap {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}

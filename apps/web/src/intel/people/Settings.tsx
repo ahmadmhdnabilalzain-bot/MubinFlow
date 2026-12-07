@@ -4,6 +4,7 @@ import b from "../../ui/button.module.css";
 import { Card, SectionHeader } from "../../ui/kit";
 import { PageHead } from "../../ui/templates";
 import { canSettings } from "./access";
+import { isBrokerCompany } from "../workforce/start";
 import { MODULES, PROFILE_WORD, PROFILES, type IntelSettings, type Profile }
   from "./modules";
 import { css as s, NotAvailable, Notice } from "./parts";
@@ -39,7 +40,8 @@ export function Settings() {
             { word: PROFILE_WORD[st.profile] })}</span>
         </div>
         <div className={s.row}>
-          {PROFILES.map((p: Profile) => (
+          {PROFILES.filter((p) => p !== "broker" || isBrokerCompany())
+            .map((p: Profile) => (
             <button key={p} type="button" aria-pressed={st.profile === p}
               className={`${b.btn} ${b.secondary}`}
               onClick={() => {

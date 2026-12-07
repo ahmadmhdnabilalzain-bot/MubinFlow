@@ -5,6 +5,7 @@ import {
   CompanyForm, CompanyList, CompanyPage, ContactForm, ContactList,
   ContactPage,
 } from "./Contacts";
+import { IssuePage } from "./Issue";
 import { LeadForm, LeadList, LeadPage } from "./Leads";
 import { NudgeView } from "./Nudges";
 import { OppForm, OppPage } from "./Opportunity";
@@ -61,6 +62,8 @@ export function CrmView(p: ViewProps) {
     case "reports":
       return b === undefined ? <ReportsHome crm={crm} />
         : <ReportPage crm={crm} id={b} />;
+    case "issue": return crm.state.crm.sector === "broker"
+      ? <IssuePage crm={crm} /> : <Wall crm={crm} />;
     case "templates": return <TemplatesPage crm={crm} />;
     default: return <Overview crm={crm} />;
   }

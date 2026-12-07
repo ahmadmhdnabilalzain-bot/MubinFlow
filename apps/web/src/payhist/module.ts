@@ -27,17 +27,13 @@ const AREAS: readonly Area[] = [
     route: { section: "payhist", rest: [] },
     keywords: "salary history import past revisions basic csv file " +
       "previous pay changes" },
-  { id: "pay.bank-records", section: "pay", group: "imports",
-    label: { en: "SWIFT bank records",
-      ar: "السجلات البنكية وسويفت" },
-    status: "live", archetype: "custom", roles: ["hr", "gm"], noIt: true,
-    route: { section: "payhist", rest: ["banks"] },
-    keywords: "swift bic code bank record iban account bank details" },
 ];
 
 /**
  * Past salary revisions imported from a file, and the SWIFT code on
- * each bank record (LEDGER 24da row 37).
+ * each bank record (LEDGER 24da row 37). The bank records page and its
+ * area belong to the module `payhist-banks` (payhist/banks/module.ts),
+ * so a company with no bank sector can switch that page off alone.
  */
 export default defineModule({
   id: "payhist",

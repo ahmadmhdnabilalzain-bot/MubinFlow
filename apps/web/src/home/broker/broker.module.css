@@ -1,0 +1,13 @@
+/* The broker Homes: a titled group of kit tiles. One shrinkable column
+ * so the tiles fit a 360 px phone with no sideways scroll. */
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+}

@@ -11,6 +11,7 @@ import { isHr } from "./access";
 import { WORKFORCE_MODULES } from "./modules";
 import { Closed } from "./parts";
 import { Nav } from "./Nav";
+import { isBrokerCompany } from "./start";
 import {
   PROFILE_DEFAULTS,
   type CountingRule,
@@ -25,6 +26,11 @@ import s from "./intel.module.css";
 const PROFILES: [Profile, MessageKey][] = [
   ["bank", "swIntelGov.wsUseBank"], ["insurer", "swIntelGov.wsUseInsurer"],
   ["sme", "swIntelGov.wsUseOther"]];
+
+/** The broker's own profile is offered in the broker company only, so
+ * the bank's page keeps the three buttons it has always had. */
+const profilesHere = (): [Profile, MessageKey][] => isBrokerCompany()
+  ? [["broker", "swIntelGov.wsUseBroker"], ...PROFILES] : PROFILES;
 
 /**
  * `#/intel/settings` (HR): the tenant switches and the settings the
@@ -105,7 +111,7 @@ export function Settings() {
         aria-label={t("swIntelGov.navSettings")}
         onSubmit={(e) => { e.preventDefault(); if (!blocked) save(); }}>
         <div className={s.row}>
-          {PROFILES.map(([pr, label]) => (
+          {profilesHere().map(([pr, label]) => (
             <button key={pr} type="button" className={`${b.btn} ${
               b.secondary}`} aria-pressed={draft.sectorProfile === pr}
             onClick={() => preset(pr)}>{t(label)}</button>))}

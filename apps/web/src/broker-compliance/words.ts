@@ -1,9 +1,12 @@
-import type { ConsentPurpose } from "@payroll/demo-data/broker/types";
+import { useLocale } from "../i18n/LocaleProvider";
+import { AR } from "./words-ar";
+import type { ConsentPurpose } from "./source";
 import type { Channel, ConsentStatus, DocFlag } from "./model";
 
 /**
- * Every word this page shows. English only: Arabic is parked by the
- * owner for the broker edition, so `ar` carries the same English text.
+ * Every word this page shows. The English constants and `EN` are here;
+ * the Arabic for `EN` is in `words-ar.ts` and reaches the page only
+ * through `useWords` (a missing Arabic entry shows the English).
  * No compliance claims, no authority names, no "approved".
  */
 export const PAGE_TITLE = "Audit and consent";
@@ -61,3 +64,70 @@ export const ROLE_WORD: Record<string, string> = {
   gm: "Principal broker", manager: "Sales team manager",
   employee: "Producer or account handler", hr: "HR", it: "IT",
 };
+
+/** The page's labels, headings and notes, one key each. */
+export const EN = {
+  "nav": PAGE_TITLE,
+  "demo": DEMO_LINE,
+  "activity.title": "Activity",
+  "activity.lede": ACTIVITY_LEDE,
+  "activity.search": "Search the activity",
+  "activity.empty": "Nothing has been recorded for broker records yet.",
+  "col.when": "When",
+  "col.what": "What",
+  "col.client": "Client",
+  "col.by": "By",
+  "kind.consent": "Consent",
+  "kind.document": "Document",
+  "kind.audit": "Audit",
+  "consent.title": "Consent",
+  "consent.lede": CONSENT_LEDE,
+  "consent.search": "Search clients",
+  "consent.empty": "No clients on file.",
+  "form.label": "Record a consent answer",
+  "form.client": "Client",
+  "form.purpose": "Purpose",
+  "form.answer": "Answer",
+  "form.given": "Given",
+  "form.withdrawn": "Withdrawn",
+  "form.takenBy": "Taken by",
+  "form.button": RECORD_BUTTON,
+  "form.done.given": "Recorded: {purpose} given for {client}.",
+  "form.done.withdrawn": "Recorded: {purpose} withdrawn for {client}.",
+  "docs.title": "Documents",
+  "docs.lede": DOCUMENTS_LEDE,
+  "docs.counted": "Counted against {today}. A document " +
+    "\"expires soon\" when it ends within {days} days.",
+  "docs.search": "Search documents",
+  "docs.empty": "No documents on file.",
+  "docs.onFile": "On file",
+  "docs.expired": "Expired",
+  "docs.soon": "Expires soon",
+  "docs.all": "All",
+  "docs.document": "Document",
+  "docs.expires": "Expires",
+  "docs.status": "Status",
+  "docs.left": "{date} ({n} days)",
+  "signin.title": "Sign-in",
+  "signin.lede": "The second step at sign-in for each seat of the broker.",
+  "signin.rule": SIGNIN_LINE,
+  "signin.seat": "Seat",
+  "signin.step": "Second step",
+  "signin.on": "On",
+  "signin.off": "Off",
+  "signin.empty": "No seats.",
+} as const;
+
+export type WordKey = keyof typeof EN;
+type Vars = Record<string, string | number>;
+export type Say = (k: WordKey, v?: Vars) => string;
+
+const fill = (text: string, v: Vars): string =>
+  text.replace(/\{(\w+)\}/g, (all, name: string) =>
+    v[name] === undefined ? all : String(v[name]));
+
+export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
+  fill((lang === "ar" ? AR[k] : undefined) ?? EN[k], v);
+
+/** The page's words in the page's language. */
+export const useWords = (): Say => sayIn(useLocale().lang);

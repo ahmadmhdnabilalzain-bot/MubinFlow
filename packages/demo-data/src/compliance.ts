@@ -7,8 +7,9 @@ const activeOn = (e: DemoEmployee, d: string) => e.joiningDate <= d &&
 /**
  * Headcount by nationality on the demo date: plain counts, nothing
  * more. The engine's Emiratisation pack rests on secondary research
- * into the general private-sector rule, and whether banks fall under
- * it is unconfirmed, so the bank demo shows no target, status or fine.
+ * into the general private-sector rule, and whether a bank, an insurer
+ * or a broker falls under it is unconfirmed, so every demo company
+ * shows no target, status or fine (the label is the same for each).
  */
 export function buildNationalities(employees: DemoEmployee[])
   : Omit<NationalityHeadcount, "headcountText"> {

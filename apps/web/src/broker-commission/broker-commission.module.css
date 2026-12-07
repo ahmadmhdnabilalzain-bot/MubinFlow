@@ -1,0 +1,50 @@
+/* Layout only, tokens only: the look comes from the shared templates. */
+.cell small {
+  display: block;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: grid;
+  gap: var(--space-2, 8px);
+  padding: var(--space-4, 16px) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.item h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.item p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4, 16px);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+}
+
+.actions > button {
+  min-height: 44px;
+}
+
+.draft {
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}

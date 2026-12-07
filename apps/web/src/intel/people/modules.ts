@@ -1,3 +1,4 @@
+import { isBrokerCompany } from "../workforce/start";
 import {
   INTEL_ACCESS_SYSTEMS,
   KNOWLEDGE_CONSENT,
@@ -21,13 +22,14 @@ export type ModuleId = "exit.regulated" | "exit.knowledge" | "exit.survey" |
   "whistle" | "decisions" | "retention" | "pulse" | "dataroom" | "esg" |
   "alumni";
 
-export type Profile = "demo" | "bank" | "insurer" | "sme";
+export type Profile = "demo" | "bank" | "insurer" | "sme" | "broker";
 
 export const PROFILES: readonly Profile[] = ["demo", "bank", "insurer",
-  "sme"];
+  "sme", "broker"];
 
 export const PROFILE_WORD: Record<Profile, string> = { demo: "Demo tenant",
-  bank: "Bank", insurer: "Insurer", sme: "Small or medium company" };
+  bank: "Bank", insurer: "Insurer", sme: "Small or medium company",
+  broker: "Insurance broker" };
 
 /** The settings these modules add to the tenant configuration. */
 export interface IntelSettings {
@@ -69,8 +71,9 @@ export interface ModuleDef {
   needs(s: IntelSettings): string | null;
 }
 
-const on = (demo: boolean, bank: boolean, insurer = bank, sme = false):
-  Record<Profile, boolean> => ({ demo, bank, insurer, sme });
+const on = (demo: boolean, bank: boolean, insurer = bank, sme = false,
+  broker = sme): Record<Profile, boolean> =>
+  ({ demo, bank, insurer, sme, broker });
 
 const blank = (t: string): boolean => t.trim() === "";
 
@@ -80,7 +83,7 @@ export const MODULES: readonly ModuleDef[] = [
       "individual leaves, shown beside the settlement date.",
     gate: "As we read Fit and Proper Regulation C 4/2024 Art 4.11, 10.4 " +
       "and 10.5. HR enters who is regulated. Not a statement that any " +
-      "exit is lawful.", defaults: on(true, true, true, false),
+      "exit is lawful.", defaults: on(true, true, true, false, false),
     needs: () => null },
   { id: "exit.knowledge", title: "Knowledge capture at exit",
     job: "Questions the leaver answers in writing or by voice, kept in a " +
@@ -150,7 +153,7 @@ export function defaultFlags(p: Profile): Record<ModuleId, boolean> {
     Record<ModuleId, boolean>;
 }
 
-export const INITIAL_SETTINGS: IntelSettings = {
+const BASE_SETTINGS: IntelSettings = {
   profile: "demo", flags: defaultFlags("demo"), minGroup: 5,
   consentLine: KNOWLEDGE_CONSENT,
   retentionMonths: KNOWLEDGE_RETENTION_MONTHS,
@@ -160,6 +163,17 @@ export const INITIAL_SETTINGS: IntelSettings = {
   alumniConsentLine: ALUMNI_CONSENT,
   accessSystems: INTEL_ACCESS_SYSTEMS,
 };
+
+/**
+ * The settings a company starts with: the demo profile, and for the
+ * insurance broker its own profile with the Central Bank exit steps
+ * off (F0c; every other module stays on, as in the demo profile).
+ */
+export function initialSettings(): IntelSettings {
+  if (!isBrokerCompany()) return BASE_SETTINGS;
+  return { ...BASE_SETTINGS, profile: "broker",
+    flags: { ...BASE_SETTINGS.flags, "exit.regulated": false } };
+}
 
 /**
  * May this module be switched on? A module with a gate refuses until

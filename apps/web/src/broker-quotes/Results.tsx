@@ -1,0 +1,119 @@
+import {
+  QuoteBuilderError, MAX_OPTIONS, medicalOption, motorOption,
+  planTerms, type AddOnCode, type MedicalRating, type MotorRating,
+  type Quotation, type QuoteOption,
+} from "../quotebuilder";
+import { Money } from "../ui/Money";
+import b from "../ui/button.module.css";
+import { medicalResults, motorResults, panel, type Chosen }
+  from "./panel";
+import { addOnWord, DEMO_PANEL } from "./words";
+import s from "./bq.module.css";
+
+/**
+ * The insurer panel's results side by side: cheapest first, each with
+ * its excess, add-ons (included, optional with its price, or not
+ * offered) and a button to put it on the quotation. An insurer that
+ * cannot quote the risk says why.
+ */
+type Rated = MotorRating | MedicalRating;
+const total = (r: Rated): bigint => r.eligible ? r.total : 0n;
+
+export function Results(p: { q: Quotation; asOfYear: number;
+  chosen: Chosen; onChosen: (c: Chosen) => void;
+  onAdd: (o: QuoteOption) => void }) {
+  const { q } = p;
+  let rated: Rated[];
+  try {
+    rated = q.risk.line === "motor"
+      ? motorResults(q.risk, p.asOfYear, p.chosen)
+      : medicalResults(q.risk);
+  } catch (e) {
+    if (!(e instanceof QuoteBuilderError)) throw e;
+    return <p className={s.error} role="alert">{e.message}</p>;
+  }
+  rated.sort((x, y) => Number(!y.eligible) - Number(!x.eligible) ||
+    Number(total(x) - total(y)));
+  const lowest = rated.find((r) => r.eligible);
+  const full = q.options.length >= MAX_OPTIONS;
+  const idFor = (r: MotorRating | MedicalRating): string =>
+    `${q.id}-${r.eligible && r.line === "medical" ? r.planId
+      : r.insurerId}`;
+  const toggle = (ins: string, code: AddOnCode, on: boolean): void => {
+    const now = p.chosen[ins] ?? [];
+    p.onChosen({ ...p.chosen, [ins]: on ? [...now, code]
+      : now.filter((c) => c !== code) });
+  };
+  return (
+    <div className={s.stack}>
+      <p className={s.honest}>{DEMO_PANEL}</p>
+      <div className={s.grid} role="list" aria-label="Insurer results">
+        {rated.map((r) => {
+          const has = q.options.some((o) => o.id === idFor(r));
+          const sameInsurer = q.options.find((o) =>
+            o.insurerId === r.insurerId && q.risk.line === "motor");
+          return (
+            <section key={idFor(r)} className={s.card} role="listitem"
+              aria-label={r.insurerName}>
+              <div className={s.cardTop}>
+                <strong>{r.insurerName}</strong>
+                {r === lowest && <small>Lowest price</small>}
+              </div>
+              {!r.eligible ? (
+                <p className={s.muted}>Cannot quote this risk: {
+                  r.reasons.join(" ")}</p>
+              ) : (
+                <>
+                  <div className={s.cardTop}>
+                    <span>{r.line === "medical" ? r.planName
+                      : r.cover === "comprehensive" ? "Comprehensive"
+                        : "Third party"}</span>
+                    <Money value={r.total} size="md" />
+                  </div>
+                  <p className={s.muted}>Total with 5% VAT. Premium{" "}
+                    <Money value={r.premium} size="sm" />; {r.line ===
+                    "motor" ? "excess" : "deductible"}{" "}
+                    <Money value={r.excess} size="sm" />.</p>
+                  {r.line === "motor" ? (
+                    <ul className={s.lines}>
+                      {r.addOns.map((a) => a.status === "not_offered" ? (
+                        <li key={a.code} className={s.line}>
+                          <span>{addOnWord(a.code)}</span>
+                          <span className={s.muted}>Not offered</span></li>
+                      ) : a.status === "included" ? (
+                        <li key={a.code} className={s.line}>
+                          <span>{addOnWord(a.code)}</span>
+                          <span>Included</span></li>
+                      ) : (
+                        <li key={a.code}>
+                          <label className={s.check}>
+                            <input type="checkbox" checked={a.selected}
+                              onChange={(e) => toggle(r.insurerId, a.code,
+                                e.target.checked)} />
+                            <span>{addOnWord(a.code)}, <Money
+                              value={a.listPrice} size="sm" /></span>
+                          </label></li>))}
+                    </ul>
+                  ) : (
+                    <ul className={s.lines}>
+                      {r.terms.map((t) => <li key={t}>{t}</li>)}
+                    </ul>)}
+                  <button type="button" className={`${b.btn} ${b.secondary}`}
+                    disabled={full && !has && sameInsurer === undefined}
+                    onClick={() => p.onAdd(r.line === "motor"
+                      ? motorOption(idFor(r), r)
+                      : medicalOption(idFor(r), r))}>
+                    {has || sameInsurer !== undefined
+                      ? "Update on the quotation" : "Add to the quotation"}
+                  </button>
+                </>)}
+            </section>);
+        })}
+      </div>
+      {full && <p className={s.muted}>The quotation shows up to three
+        options. Remove one to add another.</p>}
+    </div>
+  );
+}
+
+export { panel, planTerms };

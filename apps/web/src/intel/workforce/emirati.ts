@@ -161,7 +161,9 @@ export function scenario(people: readonly WfPerson[], s: IntelSettings,
   const warnings: string[] = [];
   if (reduces) {
     warnings.push(CABINET_43);
-    if (s.sectorProfile !== "sme") warnings.push(CBUAE_6_2025);
+    if (s.sectorProfile === "bank" || s.sectorProfile === "insurer") {
+      warnings.push(CBUAE_6_2025);
+    }
   }
   if (raised) warnings.push("The share rose only because fewer people " +
     "are counted. That is not progress towards the target.");

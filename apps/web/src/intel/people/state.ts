@@ -1,21 +1,22 @@
 import {
   ACCESS_DONE_SEED,
-  ALUMNI_SEED,
+  alumniSeed,
   DISTANCE_SEED,
   FACTOR_SEED,
+  intelAccessSystems,
   type DistanceBand,
   type Factor,
-  DECISIONS_SEED,
+  decisionsSeed,
   INTERVIEW_COMPLETE,
   mayConfirmLastDay,
   mayReview,
   openOutcome,
-  PULSE_SEED,
-  REGULATED,
+  pulseSeed,
+  regulatedSeed,
   ROOM_SEED,
-  SEEDED_ENDINGS,
-  SURVEY_SEED,
-  WIKI_SEED,
+  endingsSeed,
+  surveySeed,
+  wikiSeed,
   type Alumnus,
   type Answer,
   type Decision,
@@ -26,9 +27,10 @@ import {
   type RegulatedClass,
   type RoomLink,
 } from "./data";
+import { tenantConfig } from "../../tenant/tenant";
 import {
   defaultFlags,
-  INITIAL_SETTINGS,
+  initialSettings,
   refusalFor,
   type IntelSettings,
   type ModuleId,
@@ -110,26 +112,37 @@ export interface IntelState {
   note: string | null;
 }
 
+/**
+ * The settings a new store starts from. Reading the tenant first makes
+ * its workforce the active one, so every seed read below is that
+ * tenant's. Only the systems list follows the workforce here: which
+ * modules are on for a sector is the sector's own setting.
+ */
+const seedSettings = (): IntelSettings => {
+  tenantConfig();
+  return { ...initialSettings(), accessSystems: intelAccessSystems() };
+};
+
 export const initialState = (): IntelState => ({
-  settings: INITIAL_SETTINGS,
-  regulated: { ...REGULATED },
-  endings: [...SEEDED_ENDINGS],
+  settings: seedSettings(),
+  regulated: { ...regulatedSeed() },
+  endings: [...endingsSeed()],
   confirmed: {},
   accessDone: Object.fromEntries(Object.entries(ACCESS_DONE_SEED)
     .map(([k, v]) => [k, [...v]])),
   knowledge: {},
-  wiki: WIKI_SEED.map((w) => ({ id: w.id, title: w.title, role: w.role,
+  wiki: wikiSeed().map((w) => ({ id: w.id, title: w.title, role: w.role,
     department: w.department, writtenOn: w.writtenOn, text: w.text,
     voiceNote: w.voiceNote, employeeId: null, managerId: null,
     successorId: null, expiresOn: "2029-12-31" })),
   surveyConsent: {},
   surveyLinks: [],
-  surveyAnswers: [...SURVEY_SEED],
-  pulse: [...PULSE_SEED],
+  surveyAnswers: [...surveySeed()],
+  pulse: [...pulseSeed()],
   demoDay: null,
-  decisions: [...DECISIONS_SEED],
+  decisions: [...decisionsSeed()],
   retentionNotes: {},
-  alumni: [...ALUMNI_SEED],
+  alumni: [...alumniSeed()],
   distances: [...DISTANCE_SEED],
   factor: { ...FACTOR_SEED },
   roomDocs: ROOM_SEED.map((d) => ({ ...d, live: false })),

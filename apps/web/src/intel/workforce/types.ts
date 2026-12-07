@@ -9,7 +9,7 @@ export type ModuleId = "intel.whatif" | "intel.emiratisation" |
 export const MODULE_IDS: readonly ModuleId[] = ["intel.whatif",
   "intel.emiratisation", "intel.org-merge", "intel.pay-equity"];
 
-export type Profile = "bank" | "insurer" | "sme";
+export type Profile = "bank" | "insurer" | "sme" | "broker";
 export type Regime = "CBUAE_SECTOR" | "MOHRE_50";
 export type CountingRule = "all-staff" | "skilled-only";
 
@@ -42,6 +42,13 @@ export const PROFILE_DEFAULTS: Record<Profile, IntelSettings> = {
       "30% by end of 2026 (a sector target, not a quota for one company)",
     countingRule: "all-staff", permitFeeFils: null, permitFeeSource: "" },
   sme: { sectorProfile: "sme", regulatedRolesOn: false,
+    regime: "MOHRE_50", targetBps: null, targetSource: "",
+    countingRule: "skilled-only", permitFeeFils: null,
+    permitFeeSource: "" },
+  /* The insurance broker: no bank or insurer sector target and no
+   * Central Bank exit steps (F0c). HR enters a target and its source
+   * only if the company has one. */
+  broker: { sectorProfile: "broker", regulatedRolesOn: false,
     regime: "MOHRE_50", targetBps: null, targetSource: "",
     countingRule: "skilled-only", permitFeeFils: null,
     permitFeeSource: "" },

@@ -10,6 +10,16 @@ const g = (section: SectionId, id: string, en: string, ar: string)
  * a new group is added here by WP1 only.
  */
 export const GROUPS: readonly Group[] = [
+  // The broker company's own word (nav/broker-places.ts places the
+  // broker areas here); no other company has an area under it.
+  g("broker", "clients", "Clients", "العملاء"),
+  g("broker", "sales", "Sales", "المبيعات"),
+  g("broker", "claims", "Claims", "المطالبات"),
+  g("broker", "group-medical", "Group medical", "التأمين الطبي للمجموعات"),
+  g("broker", "fleet", "Fleet", "الأسطول"),
+  g("broker", "back-office", "Back office", "المكتب الخلفي"),
+  g("broker", "insights", "Insights", "الرؤى"),
+  g("broker", "compliance", "Compliance", "الامتثال"),
   g("people", "team", "Team", "الفريق"),
   g("people", "hiring", "Hiring", "التوظيف"),
   g("people", "moves", "Joining and leaving", "الانضمام والمغادرة"),
