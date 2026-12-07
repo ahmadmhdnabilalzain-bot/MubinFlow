@@ -10,6 +10,7 @@ import {
 import { AS_OF, SETTLEMENT_DUE_DAYS } from "./calendar";
 import { plural, type DisplayDate } from "./display";
 import { DEMO_LABELS_EN, type DemoLabelKey } from "./labels-en";
+import { hiringWord } from "./hiring-words";
 import {
   BASIC_STEP,
   GRADE_BASIC,
@@ -336,13 +337,15 @@ function reqSpecs(es: readonly DemoEmployee[]): ReqSpec[] {
       location: leaver.location, grade: leaver.grade, openings: 1,
       status: "open", reason: "backfill", replaces: leaver.id,
       positions: [positionIdOf(leaver.id)], openedOn: "2026-09-21",
-      published: true, note: "Replaces the resigning relationship " +
-      "manager; the client portfolio was handed over before the last day." },
+      published: true, note: hiringWord("req.002.note", "Replaces the " +
+      "resigning relationship manager; the client portfolio was handed " +
+      "over before the last day.") },
     { id: "req-003", jobKey: "credit-analyst", dept: "dept-credit",
       location: "hq-abu-dhabi", grade: 5, openings: 2, status: "open",
       reason: "growth", positions: [newPositionId(1), newPositionId(2)],
       openedOn: "2026-09-07", published: true,
-      note: "Two new seats for the 2027 lending plan." },
+      note: hiringWord("req.003.note", "Two new seats for the 2027 " +
+        "lending plan.") },
     { id: "req-004", jobKey: "systems-engineer", dept: "dept-it",
       location: "hq-abu-dhabi", grade: 5, openings: 1, status: "on-hold",
       reason: "growth", positions: [newPositionId(3)],
@@ -522,9 +525,10 @@ function buildCandidates(es: readonly DemoEmployee[],
       nationality: hired ? hire.nationality : x.nat, requisitionId: x.req,
       requisitionTitle: req.title, stage: x.stage,
       stageText: STAGE_TEXT[x.stage], appliedOn: shortDateOf(x.applied),
-      source: x.source, interviews: x.interviews.map(([d, o, note]) =>
-        ({ date: shortDateOf(d), outcome: o, outcomeText: OUTCOME_TEXT[o],
-          panel, note })),
+      source: x.source, interviews: x.interviews.map(([d, o, shipped],
+        i) => ({ date: shortDateOf(d), outcome: o,
+        outcomeText: OUTCOME_TEXT[o], panel,
+        note: hiringWord(`cand.${x.id}.i${i + 1}`, shipped) })),
       offerId: x.offer ?? null, employeeId: hired ? hire.id : null,
       formerEmployee: x.former === true, note: x.note, nextStep: next };
   });
@@ -579,8 +583,8 @@ function buildJoiners(es: readonly DemoEmployee[], offers: HiringOffer[],
       isoIn(j, -3), isoIn(j, -3)],
     ["passport-copies", "Passport and photo copies collected", "hr", j, j],
     ["system-access", "Laptop and system access ready", "it", j, j],
-    ["induction", `Branch induction with the ${jobLabel("branch-manager")
-      .toLowerCase()}`, "manager",
+    ["induction", hiringWord("joiner.induction", "Branch induction with " +
+      `the ${jobLabel("branch-manager").toLowerCase()}`), "manager",
       isoIn(j, 4), isoIn(j, 4)],
     ["bank-details", `Bank account details for the ${salaryFile()}`,
       "finance", isoIn(j, 7), bankDone],
