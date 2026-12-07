@@ -6,6 +6,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import b from "../ui/button.module.css";
 import { KeyValues, RecordTabs, StatusPill } from "../ui/templates";
 import { Explainable } from "../components/explain/Explain";
+import { Amt } from "./Amt";
 import s from "./insurers.module.css";
 import type { InsurerAccount, RemitLine } from "./model";
 import { why } from "./why";
@@ -26,12 +27,10 @@ function PolicyRows(p: { a: InsurerAccount }) {
           <li key={no} className={s.item}>
             <h3>{no}</h3>
             <div className={s.figures}>
-              <span>{W.collected} <Money value={fils(c)} size="sm"
-                signed /></span>
-              <span>{W.kept} <Money value={fils(k)} size="sm" signed />
+              <span>{W.collected} <Amt v={fils(c)} /></span>
+              <span>{W.kept} <Amt v={fils(k)} />
               </span>
-              <span>{W.net} <Money value={fils(c - k)} size="sm"
-                signed /></span>
+              <span>{W.net} <Amt v={fils(c - k)} /></span>
             </div>
           </li>);
       })}
@@ -46,13 +45,11 @@ function ReceiptRows(p: { a: InsurerAccount }) {
       {[...p.a.lines].reverse().map((l) => (
         <li key={l.id} className={s.item}>
           <h3>{l.refNo}</h3>
-          <p>{l.kind === "credit" ? W.creditNote : W.receipt}, {W.policyWord}{" "}
-            {l.policyNo}, {formatDate(l.date, lang)}</p>
+          <p>{l.kind === "credit" ? W.creditNote : W.receipt},{" "}
+            {W.policyWord} {l.policyNo}, {formatDate(l.date, lang)}</p>
           <div className={s.figures}>
-            <span>{W.collected} <Money value={l.collected} size="sm"
-              signed /></span>
-            <span>{W.kept} <Money value={fils(l.commission + l.vat)}
-              size="sm" signed /></span>
+            <span>{W.collected} <Amt v={l.collected} /></span>
+            <span>{W.kept} <Amt v={fils(l.commission + l.vat)} /></span>
           </div>
         </li>))}
     </ul>

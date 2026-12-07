@@ -6,6 +6,7 @@ import { useDemo } from "../demo/state";
 import b from "../ui/button.module.css";
 import { Paper, PageHead } from "../ui/templates";
 import { fils } from "@payroll/engine";
+import { Amt } from "./Amt";
 import s from "./insurers.module.css";
 import { monthOf } from "./model";
 import { useRemit } from "./use";
@@ -50,18 +51,14 @@ export function StatementOfAccount(p: { id: string }) {
               {open.map((l) => (
                 <tr key={l.id}><td>{formatDate(l.date, lang)}</td>
                   <td>{l.policyNo}</td><td>{l.refNo}</td>
-                  <td className={s.end}><Money value={l.collected}
-                    size="sm" signed /></td>
-                  <td className={s.end}><Money
-                    value={fils(l.commission + l.vat)} size="sm" signed />
+                  <td className={s.end}><Amt v={l.collected} /></td>
+                  <td className={s.end}><Amt v={fils(l.commission + l.vat)} />
                   </td>
-                  <td className={s.end}><Money value={l.net} size="sm"
-                    signed /></td></tr>))}
+                  <td className={s.end}><Amt v={l.net} /></td></tr>))}
               {released.map((r) => (
                 <tr key={r.id}><td>{formatDate(r.releasedOn ?? "", lang)}
                 </td><td colSpan={4}>{`${W.remittedWord}: ${r.no}`}</td>
-                <td className={s.end}><Money value={fils(-r.net)}
-                  size="sm" signed /></td></tr>))}
+                <td className={s.end}><Amt v={fils(-r.net)} /></td></tr>))}
               <tr><th colSpan={5}>{W.balance}</th>
                 <th className={s.end}><Money value={a.toRemit}
                   size="sm" /></th></tr>

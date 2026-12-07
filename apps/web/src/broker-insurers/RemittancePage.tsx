@@ -5,6 +5,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import b from "../ui/button.module.css";
 import { KeyValues, RecordTabs } from "../ui/templates";
 import { fils } from "@payroll/engine";
+import { Amt } from "./Amt";
 import s from "./insurers.module.css";
 import { bankFile } from "./file";
 import { insurerOf } from "./model";
@@ -78,11 +79,9 @@ export function RemittancePage(p: { id: string }) {
                 <p>{l.kind === "credit" ? W.creditNote : W.receipt}{" "}
                   {l.refNo}, {formatDate(l.date, lang)}</p>
                 <div className={s.figures}>
-                  <span>{W.collected} <Money value={l.collected} size="sm"
-                    signed /></span>
-                  <span>{W.kept} <Money value={fils(l.commission + l.vat)}
-                    size="sm" signed /></span>
-                  <span>{W.net} <Money value={l.net} size="sm" signed />
+                  <span>{W.collected} <Amt v={l.collected} /></span>
+                  <span>{W.kept} <Amt v={fils(l.commission + l.vat)} /></span>
+                  <span>{W.net} <Amt v={l.net} />
                   </span>
                 </div>
               </li>))}</ul>) },
