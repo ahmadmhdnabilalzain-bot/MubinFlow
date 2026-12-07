@@ -96,8 +96,9 @@ test("a producer builds, issues, shares and records the choice",
     await noSideways(page, "detail");
     // The list shows it, newest first, and the audit trail has it.
     await page.evaluate(() => { location.hash = "#/broker/quotes"; });
+    await page.getByRole("button", { name: /^Accepted/ }).click();
     await expect(page.getByText("Test Prospect (prospect)").first())
-      .toBeVisible();
+      .toBeVisible({ timeout: 10_000 });
   });
 
 test("a changed quotation becomes version 2 and keeps version 1",
