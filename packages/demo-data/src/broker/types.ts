@@ -517,6 +517,8 @@ export interface StatementLine {
   policyNo: string;
   policyId?: string;
   kind: StatementLineKind;
+  /** Set on an endorsement line (one policy may have several). */
+  endorsementId?: string;
   basisFils: Fils;
   rateBps: bigint;
   /** Negative for a clawback. */
