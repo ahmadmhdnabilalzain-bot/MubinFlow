@@ -5,7 +5,7 @@ import { useSignInGate } from "../shell/sign-in-gate";
 import b from "../ui/button.module.css";
 import { CLIENT_SECTION } from "./access";
 import { DEMO_CODE, passwordProblem } from "./invite";
-import { inviteByToken, stateToday } from "./state";
+import { inviteFor, stateToday } from "./state";
 import { brokerBook } from "./viewer";
 import { useSay } from "./words";
 import s from "./client.module.css";
@@ -21,7 +21,7 @@ export function InvitePage(p: { rest: string[] }) {
   const { state, dispatch } = useDemo();
   const gate = useSignInGate();
   const token = p.rest[0] ?? "";
-  const invite = inviteByToken(state, token);
+  const invite = inviteFor(state, token, state.clientId);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [pw, setPw] = useState("");
   const [again, setAgain] = useState("");
