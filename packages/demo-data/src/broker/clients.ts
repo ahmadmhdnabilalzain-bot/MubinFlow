@@ -2,6 +2,7 @@ import { fakeEmiratesId } from "../fake-ids";
 import { seededRng, type Rng } from "../rng";
 import { addDays } from "./dates";
 import { HANDLERS, PRODUCERS } from "./reference";
+import { PersonNames, type Gender } from "./names";
 import type {
   BrokerClient, Channel, ConsentPurpose, ConsentRecord, Emirate,
   Household, HouseholdRelation, LeadSource, StaffSlot,
@@ -105,7 +106,11 @@ export interface ClientBlock {
   consents: ConsentRecord[];
 }
 
-export function buildClients(): ClientBlock {
+/**
+ * `names` holds every person name claimed so far in the book, so the
+ * clients, their contacts and everyone built after them stay unique.
+ */
+export function buildClients(names: PersonNames): ClientBlock {
   const rng = seededRng(SEED.clients);
   const clients: BrokerClient[] = [];
   const households: Household[] = [];
@@ -115,23 +120,28 @@ export function buildClients(): ClientBlock {
   const staff = (): { producer: StaffSlot; handler: StaffSlot } =>
     ({ producer: pick(rng, PRODUCERS), handler: pick(rng, HANDLERS) });
 
+  // A contact's name is claimed after every client's (see the end of
+  // this function), so a client never loses its name to a contact.
+  const contactSlots: { company: BrokerClient; first: string;
+    last: string; domain: string }[] = [];
   COMPANY_SEEDS.forEach((s, i) => {
     const first = pick(rng, [...FIRST_F, ...FIRST_M]);
     const last = pick(rng, LAST);
     const id = nextId();
-    clients.push({ id, kind: "company", name: s.name,
+    const company: BrokerClient = { id, kind: "company", name: s.name,
       segment: "company", phone: landline(rng, s.emirate),
       email: `accounts@${slug(s.name.split(" ")[0]!)}.demo.example`,
       emirate: s.emirate, preferredChannel: pick(rng,
         ["email", "call", "whatsapp"] as Channel[]),
-      contactPerson: { name: `${first} ${last}`, role: pick(rng, ROLES),
-        phone: phone(rng),
-        email: `${slug(first)}.${slug(last)}@${slug(
-          s.name.split(" ")[0]!)}.demo.example` },
+      contactPerson: { name: "", role: pick(rng, ROLES),
+        phone: phone(rng), email: "" },
       tradeLicenceNo: `TL-DEMO-${pad(i + 1, 4)}`,
       trn: `1009${pad(8800 + i, 11)}`, industry: s.industry,
       employeeCount: s.staff, leadSource: pickWeighted(rng, SOURCES),
-      clientSince: around(rng, "2020-01-01", 0, 2300), ...staff() });
+      clientSince: around(rng, "2020-01-01", 0, 2300), ...staff() };
+    clients.push(company);
+    contactSlots.push({ company, first, last,
+      domain: slug(s.name.split(" ")[0]!) });
   });
 
   const newPerson = (name: string, base: Partial<BrokerClient>,
@@ -156,6 +166,8 @@ export function buildClients(): ClientBlock {
   };
   const given = (female: boolean): string =>
     pick(rng, female ? FIRST_F : FIRST_M);
+  const personName = (female: boolean, surname: string): string =>
+    names.claim(given(female), surname, female ? "female" : "male").name;
 
   // Households: head, spouse, children, a parent now and then.
   let people = 0;
@@ -168,7 +180,7 @@ export function buildClients(): ClientBlock {
     const st = staff();
     const headFemale = rng.int(1, 5) === 1;
     const headYear = rng.int(1966, 1992);
-    const head = newPerson(`${given(headFemale)} ${last}`, {
+    const head = newPerson(personName(headFemale, last), {
       segment: "household_head", relation: "head" },
       headYear, nat, emirate, st);
     clients.push(head);
@@ -179,7 +191,7 @@ export function buildClients(): ClientBlock {
     let spouseId: string | undefined;
     const member = (rel: HouseholdRelation, female: boolean,
       year: number): BrokerClient => {
-      const p = newPerson(`${given(female)} ${last}`, {
+      const p = newPerson(personName(female, last), {
         segment: "household_member", relation: rel,
         householdId: hid, dependantOfId: head.id }, year, nat, emirate,
         st);
@@ -214,9 +226,20 @@ export function buildClients(): ClientBlock {
   }
   while (clients.length < COMPANY_COUNT + PERSON_COUNT) {
     const female = rng.int(0, 1) === 1;
-    clients.push(newPerson(`${given(female)} ${pick(rng, LAST)}`, {},
-      rng.int(1960, 2000), pickWeighted(rng, NATIONALITIES),
-      pickWeighted(rng, EMIRATES), staff()));
+    const single = given(female);
+    const surname = pick(rng, LAST);
+    clients.push(newPerson(names.claim(single, surname,
+      female ? "female" : "male").name, {},
+    rng.int(1960, 2000), pickWeighted(rng, NATIONALITIES),
+    pickWeighted(rng, EMIRATES), staff()));
+  }
+  for (const slot of contactSlots) {
+    const who = names.claim(slot.first, slot.last,
+      FIRST_F.includes(slot.first) ? "female" : "male");
+    const cp = slot.company.contactPerson!;
+    const email = `${slug(who.first)}.${slug(who.last)}@${slot.domain}`;
+    slot.company.contactPerson = { ...cp, name: who.name,
+      email: `${email}.demo.example` };
   }
   return { clients, households,
     consents: buildConsents(clients, rng) };
