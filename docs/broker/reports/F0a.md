@@ -58,8 +58,8 @@ producers (`teller` slots), client service officers, head of medical
 accounts, senior medical account handlers, medical account handlers,
 claims manager and claims officers, premium collections officers, policy
 servicing officers, operations, finance, HR, IT. Departments: Motor
-sales, Medical accounts, Operations, Claims. Offices: Deira office and
-Al Barsha office, Dubai. Pay bands are the broker's own.
+sales, Medical accounts, Operations, Claims. Offices: head office
+(Dubai), Abu Dhabi office, Dubai sales office. Pay bands are the broker's own.
 
 **4. Switch.** The demo companies are chosen only by `?tenant=<id>`
 (`tenantIdOf`); there is no picker in the UI. `sahra` is added to
