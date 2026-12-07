@@ -16,6 +16,7 @@ import type { DemoCompany, DemoEmployee } from "./types";
 import { appraisalViews, goalViews, type AppraisalView } from "./wp2";
 import { managerIdFor } from "./wp3";
 import { personGrade } from "./grades";
+import { content } from "./workforce";
 
 /**
  * Appraisals, the seeded cycles. FICTIONAL, no randomness: every form
@@ -78,7 +79,10 @@ const CYCLES: ApprCycleSpec[] = [
     stage: "shared", locked: true, sharedOn: "2026-07-31",
     fromCycleId: "cyc-2025" },
   { id: APPR_CALIBRATION, kind: "mid-year", fromCycleId: "cyc-2026-mid",
-    name: "Branches and operations review, Q4 2026",
+    get name() {
+      return content("apprCycleName",
+        "Branches and operations review, Q4 2026");
+    },
     periodStart: "2026-01-01", periodEnd: "2026-09-30",
     dates: { opens: "2026-10-05", selfDue: "2026-10-14",
       managerDue: "2026-10-21", calibrationDue: "2026-11-04",
@@ -112,9 +116,11 @@ const WISHES = [
   "Chances to coach a new joiner.",
   "A certificate course in my field.",
 ];
-const TRAINING = ["Excel for reporting", "Customer conversations",
+const SHIPPED_TRAINING = ["Excel for reporting", "Customer conversations",
   "Risk and controls refresher", "Leading a small team",
   "Presenting to managers"];
+const TRAINING = (): readonly string[] =>
+  content("apprTraining", SHIPPED_TRAINING);
 const NOTES = ["Check the workload before the new year.",
   "Raise the training request with HR.", "Talk about the next grade.",
   "Keep the same pace into Q1."];
@@ -135,7 +141,7 @@ function selfOf(c: DemoCompany, e: DemoEmployee, overall: number)
   const n = hash(e.id) % 3;
   return { ...apprPrefillSelf(goals, apprPace(APPR_YEAR_START, AS_OF)),
     ratings, comments, wishes: WISHES[hash(e.id) % WISHES.length]!,
-    training: TRAINING.slice(n, n + (hash(e.id + "t") % 3)) };
+    training: TRAINING().slice(n, n + (hash(e.id + "t") % 3)) };
 }
 
 /** A manager review sent: competencies a step off the person's own,

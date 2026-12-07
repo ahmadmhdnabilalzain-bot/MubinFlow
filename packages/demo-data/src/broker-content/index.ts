@@ -13,3 +13,6 @@
  * word are built inside a function (tests/words-lazy.test.ts).
  */
 export {};
+import "./goals";
+import "./appraisal";
+import "./okr";
