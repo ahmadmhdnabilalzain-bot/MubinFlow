@@ -43,7 +43,7 @@ applied-only cover).
   untouched `broker-int` build, so they are not from this work (they need
   the full shard set-up); they pass in the broker shard below.
 - Broker shard `E2E_COMPANY=broker ... broker`: exit 0, 153 passed, 1 skipped.
-- Golden shard (no GOLDEN_WRITE): see the final line below.
+- Golden shard (no GOLDEN_WRITE): exit 0, 2 passed, golden files unchanged.
 
 ## Screenshots (`docs/broker/look/gm2/`, 1440x900 and 390x844)
 Client 360 Harbour after a charge and a credit (7 invoices, credit note
