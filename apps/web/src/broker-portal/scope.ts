@@ -1,10 +1,13 @@
 import type { Fils } from "@payroll/engine";
 import { addDays, diffDays } from "@payroll/demo-data/broker/dates";
 import type {
-  BrokerBook, BrokerClient, BrokerLine, Channel, ClaimKind, ClaimStatus,
-  ClientDocument, DocumentKind, Emirate, InvoiceKind, PaymentMethod,
+  BrokerBook, BrokerLine, Channel, ClaimKind, ClaimStatus, DocumentKind,
+  Emirate, InvoiceKind, PaymentMethod,
   PolicyKind, PolicyStatus, Vehicle,
 } from "@payroll/demo-data/broker/types";
+import {
+  clientView, type ClientPerson, type ClientView,
+} from "../broker-client/scope";
 
 /**
  * Who sees what in the client's app (W15b), in ONE place.
@@ -145,7 +148,7 @@ const RELATION: Record<string, string> = {
   parent: "Parent",
 };
 
-const person = (c: BrokerClient): PortalPerson =>
+const person = (c: ClientPerson): PortalPerson =>
   ({ id: c.id, name: c.name, relation: RELATION[c.relation ?? "head"]
     ?? "Family", dob: c.dob });
 
@@ -153,65 +156,57 @@ const sumFils = (xs: readonly Fils[]): Fils =>
   xs.reduce((s, x) => s + x, 0n) as Fils;
 
 /**
- * The records of one household, or null when it does not exist (or is a
- * company: the client app is for households and individuals).
+ * The portal's records, projected from the client's own `ClientView`
+ * (broker-client/scope.ts, W15a: the one door to the book). `book`
+ * supplies reference facts only (insurer names, the demo's today),
+ * never a client record. Null when the view has no head person.
  */
-export function scopeFor(book: BrokerBook, householdId: string)
+export function portalScope(view: ClientView, book: BrokerBook)
   : ClientScope | null {
-  const hh = book.households.find((h) => h.id === householdId);
-  if (!hh) return null;
-  const ids = new Set<string>([hh.headId, ...(hh.spouseId
-    ? [hh.spouseId] : []), ...hh.childIds]);
-  const members = book.clients.filter((c) => ids.has(c.id));
-  const head = members.find((c) => c.id === hh.headId);
-  if (!head || head.kind !== "individual") return null;
-  const byId = new Map(members.map((c) => [c.id, c]));
+  const head = view.people.find((x) => x.id === view.scope.clientId);
+  if (!head) return null;
   const insurer = (id: string): string =>
     book.insurers.find((i) => i.id === id)?.name ?? "Insurer";
   const today = book.today;
+  const policies: PortalPolicy[] = view.policies
+    .filter((p) => !p.id.endsWith("-prev")).map((p) => ({
+      id: p.id, policyNo: p.policyNo, kind: p.kind,
+      line: p.kind.startsWith("motor") ? "motor" : "medical",
+      insurerId: p.insurerId, insurerName: insurer(p.insurerId),
+      planName: p.planName, medicalPlanId: p.medicalPlanId,
+      status: p.status, start: p.start, end: p.end,
+      daysToEnd: diffDays(today, p.end),
+      sumInsuredFils: p.sumInsuredFils, totalFils: p.totalFils,
+      vehicles: p.vehicleIds.flatMap((vid) => {
+        const v = view.vehicles.find((x) => x.id === vid);
+        return v ? [{ id: v.id, label: `${v.year} ${v.make} ${v.model}`,
+          plate: v.plate, year: v.year, use: v.use,
+          registrationExpiry: v.registrationExpiry }] : [];
+      }),
+      people: p.coveredClientIds.flatMap((cid) => {
+        const c = view.people.find((x) => x.id === cid);
+        return c ? [person(c)] : [];
+      }),
+    }));
+  const policyNo = new Map(policies.map((p) => [p.id, p.policyNo]));
 
-  const mine = book.policies.filter((p) => ids.has(p.clientId)
-    && !p.id.endsWith("-prev"));
-  const policyNo = new Map(mine.map((p) => [p.id, p.policyNo]));
-  const policies: PortalPolicy[] = mine.map((p) => ({
-    id: p.id, policyNo: p.policyNo, kind: p.kind,
-    line: p.kind.startsWith("motor") ? "motor" : "medical",
-    insurerId: p.insurerId, insurerName: insurer(p.insurerId),
-    planName: p.planName, medicalPlanId: p.medicalPlanId,
-    status: p.status, start: p.start, end: p.end,
-    daysToEnd: diffDays(today, p.end), sumInsuredFils: p.sumInsuredFils,
-    totalFils: p.totalFils,
-    vehicles: p.vehicleIds.flatMap((vid) => {
-      const v = book.vehicles.find((x) => x.id === vid);
-      return v ? [{ id: v.id, label: `${v.year} ${v.make} ${v.model}`,
-        plate: v.plate, year: v.year, use: v.use,
-        registrationExpiry: v.registrationExpiry }] : [];
-    }),
-    people: p.coveredClientIds.flatMap((cid) => {
-      const c = byId.get(cid);
-      return c ? [person(c)] : [];
-    }),
-  }));
+  const claims: PortalClaim[] = view.claims.map((c) => {
+    const last = c.history[c.history.length - 1];
+    return { id: c.id, claimNo: c.claimNo, kind: c.kind,
+      policyId: c.policyId, policyNo: policyNo.get(c.policyId) ?? "",
+      claimantName: c.claimantName, insurerName: insurer(c.insurerId),
+      incidentOn: c.incidentOn, filedOn: c.filedOn,
+      claimedFils: c.claimedFils, settledFils: c.settledFils,
+      status: c.status, lastNote: "", lastAt: last?.at ?? c.filedOn,
+      summary: c.summary };
+  });
 
-  const claims: PortalClaim[] = book.claims
-    .filter((c) => ids.has(c.clientId)).map((c) => {
-      const last = c.history[c.history.length - 1];
-      return { id: c.id, claimNo: c.claimNo, kind: c.kind,
-        policyId: c.policyId, policyNo: policyNo.get(c.policyId) ?? "",
-        claimantName: c.claimantName, insurerName: insurer(c.insurerId),
-        incidentOn: c.incidentOn, filedOn: c.filedOn,
-        claimedFils: c.claimedFils, settledFils: c.settledFils,
-        status: c.status, lastNote: last?.note ?? "",
-        lastAt: last?.at ?? c.filedOn, summary: c.summary };
-    });
-
-  const myInvoices = book.invoices.filter((i) => ids.has(i.clientId)
-    && i.status !== "cancelled");
+  const myInvoices = view.invoices.filter((i) => i.status !== "cancelled");
   const invoices: PortalInvoice[] = myInvoices.map((i) => {
-    const paid = sumFils(book.payments
+    const paid = sumFils(view.payments
       .filter((p) => p.invoiceId === i.id).map((p) => p.amountFils));
     const due = (i.totalFils - paid > 0n ? i.totalFils - paid : 0n) as Fils;
-    const link = book.paymentLinks.find((l) => l.invoiceId === i.id
+    const link = view.paymentLinks.find((l) => l.invoiceId === i.id
       && l.status !== "paid");
     const plan = book.instalmentPlans.find((x) => x.invoiceId === i.id);
     return { id: i.id, invoiceNo: i.invoiceNo, policyId: i.policyId,
@@ -227,27 +222,31 @@ export function scopeFor(book: BrokerBook, householdId: string)
         paid: x.paymentId !== undefined })) };
   });
   const invNo = new Map(myInvoices.map((i) => [i.id, i.invoiceNo]));
-  const payments: PortalPayment[] = book.payments
-    .filter((p) => ids.has(p.clientId) && invNo.has(p.invoiceId))
+  const payments: PortalPayment[] = view.payments
+    .filter((p) => invNo.has(p.invoiceId))
     .map((p) => ({ id: p.id, invoiceNo: invNo.get(p.invoiceId) ?? "",
       at: p.at, amountFils: p.amountFils, method: p.method }))
     .sort((a, b) => (a.at < b.at ? 1 : -1));
-
-  const documents: PortalDocument[] = book.documents
-    .filter((d: ClientDocument) => ids.has(d.clientId))
-    .map((d) => ({ id: d.id, kind: d.kind, title: d.title,
-      fileName: d.fileName, policyId: d.policyId, issuedOn: d.issuedOn,
+  const documents: PortalDocument[] = view.documents.map((d) =>
+    ({ id: d.id, kind: d.kind, title: d.title, fileName: d.fileName,
+      policyId: d.policyId, issuedOn: d.issuedOn,
       expiresOn: d.expiresOn }));
-
-  const messages: PortalMessage[] = book.messages
-    .filter((m) => ids.has(m.clientId))
+  const messages: PortalMessage[] = view.messages
     .map((m) => ({ id: m.id, channel: m.channel, direction: m.direction,
       at: m.at, subject: m.subject, body: m.body }))
     .sort((a, b) => (a.at < b.at ? -1 : 1));
-
-  return { today, householdId, headId: head.id, headName: head.name,
-    people: members.map(person), emirate: head.emirate, policies,
+  return { today, householdId: view.scope.householdId ?? "",
+    headId: head.id, headName: head.name,
+    people: view.people.map(person), emirate: head.emirate, policies,
     claims, invoices, payments, documents, messages };
+}
+
+/** The household's scope by household id (tests and demos): built
+ * through W15a's `clientView`, so there is still one door. */
+export function scopeFor(book: BrokerBook, householdId: string)
+  : ClientScope | null {
+  const hh = book.households.find((h) => h.id === householdId);
+  return hh ? portalScope(clientView(book, hh.headId), book) : null;
 }
 
 /** A live policy (not lapsed, cancelled or already renewed). */

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { BrokerBook, Emirate } from "@payroll/demo-data/broker/types";
 import type { Specialty } from "@payroll/demo-data/broker/extra-w15b";
 import { Card } from "../../ui/kit/Card";
@@ -22,7 +22,9 @@ type SpecialtyFilter = Specialty | "all";
  * pay-and-claim shown. Motor: my repair type and the insurer's network
  * garages near me. Sample places only.
  */
-export function MyNetwork(p: { scope: ClientScope; book: BrokerBook }) {
+export function MyNetwork(p: { scope: ClientScope; book: BrokerBook;
+  /** Inside another page (My cover): a section, not a page. */
+  embedded?: boolean }) {
   const { scope: sc, book } = p;
   const medical = sc.policies.filter((x) => x.line === "medical"
     && x.status === "live");
@@ -38,8 +40,7 @@ export function MyNetwork(p: { scope: ClientScope; book: BrokerBook }) {
     specialty: spec === "all" ? undefined : spec }) : [];
   const [garEm, setGarEm] = useState<Emirate>(sc.emirate);
   return (
-    <PortalPage title="My network"
-      lede="Where to use your cover. Sample places for the demo.">
+    <Wrap embedded={p.embedded === true}>
       {medical.length > 0 && med && (
         <section aria-labelledby="pt-med" className={s.stack}>
           <SectionHeader id="pt-med" title="Medical network"
@@ -150,6 +151,21 @@ export function MyNetwork(p: { scope: ClientScope; book: BrokerBook }) {
       )}
       {medical.length + motor.length === 0
         && <Empty>No active policy, so no network to show.</Empty>}
+    </Wrap>
+  );
+}
+
+function Wrap(p: { embedded: boolean; children: ReactNode }) {
+  return p.embedded ? (
+    <section aria-labelledby="pt-net" className={s.stack}>
+      <SectionHeader id="pt-net" title="My network"
+        sub="Where to use your cover. Sample places." />
+      {p.children}
+    </section>
+  ) : (
+    <PortalPage title="My network"
+      lede="Where to use your cover. Sample places for the demo.">
+      {p.children}
     </PortalPage>
   );
 }

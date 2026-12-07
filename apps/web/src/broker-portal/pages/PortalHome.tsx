@@ -7,6 +7,7 @@ import {
   isLive, openClaims, openInvoices, renewalsDue, type ClientScope,
 } from "../scope";
 import { CLAIM_STATUS, KIND_WORD, whenWords } from "../words";
+import cs from "../../broker-client/client.module.css";
 import s from "../portal.module.css";
 
 /**
@@ -21,8 +22,16 @@ export function PortalHome(p: { scope: ClientScope }) {
   const renew = renewalsDue(sc);
   const claims = openClaims(sc);
   return (
-    <PortalPage title={`Hello, ${sc.headName.split(" ")[0] ?? ""}`}
+    <PortalPage title={`Welcome, ${sc.headName}`}
       lede="Your cover, payments and claims in one place.">
+      <dl className={cs["figures"]}>
+        <div className={cs["figure"]}><dt>Policies in force</dt>
+          <dd>{live.length}</dd></div>
+        <div className={cs["figure"]}><dt>Payments due</dt>
+          <dd>{due.length}</dd></div>
+        <div className={cs["figure"]}><dt>Open claims</dt>
+          <dd>{claims.length}</dd></div>
+      </dl>
       <section aria-labelledby="pt-attn" className={s.stack}>
         <SectionHeader id="pt-attn" title="Needs your attention"
           count={due.length + renew.length + claims.length} />

@@ -5,6 +5,7 @@
     "security-support-access",
     "security-uae-pass",
     "security-feature-switches",
-    "broker-client"
+    "broker-client",
+    "broker-portal"
   ]
 }

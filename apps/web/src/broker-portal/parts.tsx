@@ -4,10 +4,10 @@ import { Money } from "../ui/Money";
 import { Card } from "../ui/kit/Card";
 import { StatusChip } from "../ui/kit/StatusChip";
 import type { KitTone } from "../ui/kit/tone";
-import { PageHead } from "../ui/templates";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { CoverRow } from "./cover";
+import cs from "../broker-client/client.module.css";
 import s from "./portal.module.css";
 
 /** Every portal page: the head, then the body in one column. */
@@ -15,7 +15,8 @@ export function PortalPage(p: { title: string; lede?: string | undefined;
   children: ReactNode }) {
   return (
     <>
-      <PageHead title={p.title} lede={p.lede} />
+      <h1 className={cs["title"]}>{p.title}</h1>
+      {p.lede !== undefined && <p className={cs["lede"]}>{p.lede}</p>}
       <div className={s.stack}>{p.children}</div>
     </>
   );

@@ -43,7 +43,7 @@ function show(page: ReactNode, hide = false) {
 }
 
 const PAGES: { name: string; heading: RegExp; node: () => ReactNode }[] = [
-  { name: "home", heading: /^Hello,/,
+  { name: "home", heading: /^Welcome,/,
     node: () => <PortalHome scope={scope} /> },
   { name: "cover", heading: /^My cover$/,
     node: () => <MyCover scope={scope} book={book} /> },
