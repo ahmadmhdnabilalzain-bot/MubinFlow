@@ -1,3 +1,4 @@
 {
-  "broker": ["broker-company", "broker-sector-gate"]
+  "broker": ["broker-company", "broker-sector-gate",
+    "broker-default-company"]
 }
