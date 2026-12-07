@@ -9,6 +9,7 @@ import { useLocale } from "../i18n/LocaleProvider";
  */
 export const EN = {
   "brand": "Quick motor quote",
+  "brand.all": "Online quotes",
   "demo.panel": "Demo: quotes come from the sample insurer panel.",
   "demo.docs": "Demo: documents are read from sample files.",
   "demo.pay": "Demo: nothing is charged.",

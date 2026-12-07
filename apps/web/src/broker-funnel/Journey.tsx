@@ -15,12 +15,13 @@ import s from "./funnel.module.css";
  * name and mobile are filled in). Anything else is "This link is not
  * available". A line whose journey is not built yet says so plainly.
  */
-function Page(p: { children: ReactNode }) {
+function Page(p: { children: ReactNode; motor?: boolean }) {
   const say = useSay();
   return (
     <div className={s["page"]}>
       <header className={s["head"]}>
-        <p className={s["brand"]}>{say("brand")}</p>
+        <p className={s["brand"]}>
+          {say(p.motor === true ? "brand" : "brand.all")}</p>
       </header>
       {p.children}
     </div>);
@@ -49,7 +50,7 @@ export function Journey(p: ViewProps) {
       text={say("nolink.text")} /></Page>;
   }
   if (line === "motor") {
-    return <Page><MotorJourney link={key} pre={pre} /></Page>;
+    return <Page motor><MotorJourney link={key} pre={pre} /></Page>;
   }
   // The company requests (CO1) open from the same route, no sign-in.
   if (line === "fleet") return <Page><FleetRequest link={null} /></Page>;
