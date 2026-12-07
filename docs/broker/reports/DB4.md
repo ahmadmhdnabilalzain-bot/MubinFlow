@@ -136,3 +136,33 @@ asked. The merge was clean. After it:
   MedicalList.tsx, source.ts). DB4 does not change those files (checked
   with git diff against broker-main). Left for the controller.
 - The earlier check results above were run before this merge.
+
+## Second check after the merge (controller note on known failures)
+
+Controller note: typecheck errors in apps/web/src/broker-clients and
+apps/web/src/broker-medical-claims are known and owned by X1. Checked on
+the merged state (551b6f85 and later):
+
+- `pnpm -r typecheck`: exit 1, 11 errors. All 11 are in
+  broker-clients (detail.ts, model.ts) and broker-medical-claims
+  (MedicalDetail.tsx, MedicalList.tsx, source.ts, words.ts). Known, owned
+  by X1. No other typecheck errors.
+- `packages/demo-data` full `vitest run`: exit 0, 85 files, 885 tests.
+- `apps/web` full `vitest run tests/unit`: exit 1, 208 of 781 files
+  failed, 1464 tests failed. This is NOT limited to X1's folders. Causes
+  seen in the run: (a) a kernel registration collision, "view "broker"
+  is registered by both broker-compliance and broker-shell", which
+  fails about 45 render and security files; (b) a demo-data import
+  allow-list in boundaries.test.ts that broker-comms, broker-compliance,
+  broker-medical-claims and others are not on; (c) timeouts; (d) the
+  CRM tests (4) that also fail on the base. Two failing files were run
+  on a clean checkout of origin/claude/broker-main (new head): the same
+  failures (91 tests in purchase-req-render and clock-geo-security).
+  So they come from broker-main, not from DB4.
+- DB4's own tests pass in this run: broker-learning.test.ts (both),
+  learning-model.test.ts, tenant-broker.test.tsx. No learning file
+  appears in the boundary failure list.
+
+So "everything else is green" is NOT true on broker-main as merged. The
+controller should know this before relying on the unit folder.
+
