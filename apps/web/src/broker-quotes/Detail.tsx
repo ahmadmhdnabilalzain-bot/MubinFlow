@@ -16,7 +16,7 @@ import { SelectField } from "./fields";
 import { clientName, metaOf, pastDay, quoteOf } from "./model";
 import { Picked } from "./Picked";
 import type { BqBinding } from "./state";
-import { useBq } from "./useBq";
+import { useBq, type Desk } from "./useBq";
 import { CHANNEL_WORD, DEMO_SEND, STATUS_WORD, W } from "./words";
 import s from "./bq.module.css";
 import tp from "../ui/templates/templates.module.css";
@@ -47,15 +47,29 @@ export function Detail(p: { id: string }) {
     : brokerBook().policies.find((x) => x.id === meta.renewOf);
   const opp = meta.oppId === null ? undefined
     : brokerBook().opportunities.find((o) => o.id === meta.oppId);
+  const deskOf = (qt: Quotation, o: Quotation["options"][number]): Desk => {
+    const t = totals(qt).find((x) => x.optionId === o.id)!;
+    const motor = qt.risk.line === "motor";
+    const base = { oppId: meta.oppId, quoteId: qt.id, by: bqx.by,
+      on: bqx.today };
+    return { accept: { type: "broker-desk-accept", ...base,
+      clientName: clientName(qt.clientRef).replace(" (prospect)", ""),
+      offerType: motor ? "motor-comprehensive" : "medical-individual",
+      offerLabel: motor ? "Motor" : "Medical", insurerName: o.insurerName,
+      planName: o.product, premiumFils: Number(t.premium + t.addOns),
+      feeFils: Number(qt.brokerFee), validUntil: qt.validUntil ?? bqx.today },
+    undo: { type: "broker-desk-unaccept", ...base } };
+  };
   const open = cur.status === "issued" || cur.status === "shared";
   const live = !bqx.readOnly && !old;
   const step = (f: () => Quotation, step: Parameters<
     typeof bqx.put>[0], say: string, detail?: string,
-  bind?: BqBinding): void => {
+  bind?: BqBinding, desk?: Desk): void => {
     try {
       const next = f();
       bqx.put(step, next, say, { meta, ...(detail === undefined ? {}
-        : { detail }), ...(bind === undefined ? {} : { bind }) });
+        : { detail }), ...(bind === undefined ? {} : { bind }),
+      ...(desk === undefined ? {} : { desk }) });
       setError(null);
       if (step === "revise") navigate("broker", "quotes", next.id);
     } catch (e) {
@@ -181,7 +195,8 @@ export function Detail(p: { id: string }) {
                     undefined, meta.oppId === null || o === undefined
                       ? undefined : { oppId: meta.oppId, quoteId: cur.id,
                         optionId: o.id, insurerId: o.insurerId,
-                        at: `${bqx.today}T09:00`, channel: takeVia });
+                        at: `${bqx.today}T09:00`, channel: takeVia },
+                    o === undefined ? undefined : deskOf(cur, o));
                   }}>{W.recordAcceptance}</button>
               </div>)}
             {open && (

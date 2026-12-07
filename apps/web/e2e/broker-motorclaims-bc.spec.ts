@@ -143,7 +143,7 @@ test("total loss: Hide amounts masks the payout steps", async ({ page }) => {
 });
 
 test("the bank never shows these screens", async ({ page }) => {
-  await page.goto(`/#/broker-motorclaims/claims/${NEEDS_DOCS}`);
+  await page.goto(`/?tenant=zarqan#/broker-motorclaims/claims/${NEEDS_DOCS}`);
   await expect(page.locator("[data-broker-reimburse]")).toHaveCount(0);
   await expect(page.locator("[data-broker-total-loss]")).toHaveCount(0);
   await expect(page.getByRole("heading", {

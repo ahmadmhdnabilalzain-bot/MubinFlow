@@ -192,8 +192,8 @@ prospect's name).
   cli-005 31, cli-006 33; 16 joiners, 11 leavers this month; 2 newborns.
 - Policies 117: live 59, renewal-due 23, lapsed 8, cancelled 5, renewed
   (prior terms) 22; group 6, motor comprehensive 58, third party 12,
-  individual 21, family 20. In-force net premium 216,635,500 fils (AED
-  2,166,355.00; 82 policies): motor 51 policies 18,562,400; medical 31
+  individual 21, family 20. In-force net premium 216,636,900 fils (AED
+  2,166,369.00; 82 policies): motor 51 policies 18,563,800; medical 31
   policies 198,073,100.
 - Renewals due: 34 in 90 days; 23 in 45; 15 in 30; 7 in 15. At least four
   end on exactly day 45, 30 and 15 (group policies pol-gm-01/02/03 end at
@@ -216,11 +216,11 @@ prospect's name).
 - Invoices 127 (premium 95, endorsement 27, broker fee 5): paid 101,
   invoiced 9, overdue 6, part-paid 3, credited 7, link-sent 1; payments
   120; instalment plans 6; payment links 15. Past due: 6 clients,
-  4,560,675 fils, biggest cli-053.
-- Expected commission records 132 (total 18,321,699 fils; 54 in October;
+  4,565,925 fils, biggest cli-053.
+- Expected commission records 132 (total 18,319,539 fils; 54 in October;
   received 78, matched 51, mismatch 3).
   October statements: hayat 11 lines 180,282; mizan 2 lines 24,006;
-  najma 13 lines 81,155; ofuq 7 lines 104,589; sadaf 14 lines 706,223;
+  najma 13 lines 81,155; ofuq 7 lines 102,839; sadaf 14 lines 706,223;
   wahat 7 lines 137,013 (fils). Planted mismatches, one of each: najma
   `missing_policy` and `clawback` (whole commission taken back, not pro
   rata), sadaf `wrong_rate`, hayat `not_in_book` (policy
@@ -228,6 +228,20 @@ prospect's name).
 - Messages 605: WhatsApp 263, call 150, email 140, SMS 52; calls with no
   recording consent 26. Documents 409 (registration 90, Emirates ID 105,
   licence 40, schedule 87, certificate 87).
+
+## Sample motor rating (fictional demo rating)
+
+Each insurer has its own rate (a scale on the shared band table), its own
+add-on prices and excess, and its own minimum premium for comprehensive
+cover (AED, `MINIMUM_PREMIUM_AED` in `rating.ts`): Najma 1,500, Wahat
+1,420, Sadaf 1,640, Ofuq 1,360, Mizan 1,560. A low-value or older car is
+priced at the insurer's floor, so the floors differ and the panel never
+collapses to one figure (before, every insurer had a 1,500 floor, so a
+2015 Mazda 6 read AED 1,575.00 everywhere). Rating is deterministic and
+whole fils; none of it is a real insurer's rate. Quotation qt-002 options
+(with 5% VAT): Ofuq 1,428.00, Wahat 1,491.00, Najma 1,575.00 (was 1,575.00
+three times). The quotation builder shows "Lowest price" only when one
+option is cheaper than the rest; options that tie show "Same price".
 
 If you change a seed or a rule these numbers move; update the pins and
 this page in the same commit.

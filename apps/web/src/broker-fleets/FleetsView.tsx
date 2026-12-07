@@ -3,7 +3,7 @@ import { useDemo } from "../demo/state";
 import { Outside } from "../pay/parts";
 import { Button } from "../ui/Button";
 import { Money } from "../ui/Money";
-import { FilterList } from "../ui/templates";
+import { FilterList, StatusPill } from "../ui/templates";
 import type { ViewProps } from "../views";
 import {
   brokerBookIfBroker,
@@ -19,6 +19,7 @@ import {
 } from "./rules";
 import { renewalOf } from "./state";
 import { fleetOfText, W } from "./words";
+import { hrefOf } from "../demo/route";
 
 /**
  * `#/broker-fleets`: every fleet (a company or a family with two or more
@@ -39,11 +40,10 @@ export function FleetsView(p: ViewProps) {
 
 const KIND_WORD = { company: W.company, family: W.family } as const;
 
-/** This module's own pages. The section's direct hash is used because
- * the shared `broker/<name>` alias is shadowed by a section named
- * `broker` (see docs/broker/reports/W8.md). */
+/** This module's own pages, through the shared `#/broker/<name>` alias
+ * (demo/route.ts looks the `broker-<name>` section up first). */
 const fleetHref = (...rest: string[]): string =>
-  "#/" + ["broker-fleets", ...rest].map(encodeURIComponent).join("/");
+  hrefOf("broker-fleets", ...rest);
 
 function FleetList({ book }: { book: BrokerBook }) {
   const groups = buildFleetGroups(book);
@@ -55,7 +55,8 @@ function FleetList({ book }: { book: BrokerBook }) {
       summary={[]} empty={W.empty}
       columns={[
         { key: "name", label: W.fleet, render: (g: FleetGroup) =>
-          <span>{g.name}<small>{KIND_WORD[g.kind]}</small></span> },
+          <span>{g.name}{" "}<StatusPill tone="neutral">
+            {KIND_WORD[g.kind]}</StatusPill></span> },
         { key: "vehicles", label: W.vehicles, render: (g: FleetGroup) =>
           String(g.vehicleIds.length) },
         { key: "policies", label: W.motorPolicies, render:

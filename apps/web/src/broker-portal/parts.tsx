@@ -63,7 +63,8 @@ export function Empty(p: { children: ReactNode }) {
   return <p className={`${s.note} ${s.empty}`}>{p.children}</p>;
 }
 
-export function Pick<T extends string>(p: { label: string; value: T;
+/** A row of choices; `value` is null while none is picked. */
+export function Pick<T extends string>(p: { label: string; value: T | null;
   options: readonly { value: T; label: string }[];
   onChange: (v: T) => void }) {
   return (
