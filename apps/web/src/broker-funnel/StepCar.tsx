@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import b from "../ui/button.module.css";
 import { Field, Pick, Tick } from "./Fields";
-import { fromCard, fromDealer, fromTest, sampleFor } from "./samples";
+import { READER, type PaperKind } from "./reader";
 import { Upload } from "./Upload";
 import { BODY_TYPES, type AboutForm, type BodyType, type CarForm,
   type DocKey, type FunnelEmirate, FUNNEL_EMIRATES } from "./types";
@@ -30,8 +30,9 @@ export function StepCar(p: { car: CarForm; about: AboutForm; turn: number;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (c !== p.car) p.onSave(c); }, [c]);
   const set = (patch: Partial<CarForm>): void => setC({ ...c, ...patch });
-  const sample = sampleFor(p.turn);
-  const addFile = (keys: DocKey[], fill: Partial<CarForm>): void => {
+  const addFile = (keys: DocKey[], kind: PaperKind | null): void => {
+    const fill = kind === null ? {} : READER.read(kind, p.turn,
+      Number(p.today.slice(0, 4))).fields;
     const files = { ...c.files };
     for (const k of keys) files[k] = true;
     const next = { ...c, ...fill, files };
@@ -66,17 +67,15 @@ export function StepCar(p: { car: CarForm; about: AboutForm; turn: number;
           <Upload label={say("up.card")} done={files.cardFront === true &&
             files.cardBack === true}
           file="registration-card-front.pdf, registration-card-back.pdf"
-          onAdd={() => addFile(["cardFront", "cardBack"],
-            fromCard(sample))} />
+          onAdd={() => addFile(["cardFront", "cardBack"], "card")} />
           <Upload label={say("up.test")} done={files.test === true}
             file="test-certificate.pdf" help={say("up.testHelp")}
-            onAdd={() => addFile(["test"], fromTest(sample))} />
+            onAdd={() => addFile(["test"], "test")} />
         </>)}
         {fresh && (
           <Upload label={say("up.dealer")} done={files.dealer === true}
             file="dealer-quotation.pdf"
-            onAdd={() => addFile(["dealer"], fromDealer(sample,
-              Number(p.today.slice(0, 4))))} />)}
+            onAdd={() => addFile(["dealer"], "dealer")} />)}
         <p className={s["demo"]}>{say("demo.docs")}</p>
         <div className={s["row2"]}>
           <Field label={say("f.make")} name="make" value={c.make}
@@ -137,7 +136,7 @@ export function StepCar(p: { car: CarForm; about: AboutForm; turn: number;
         </div>
         <Upload label={say("up.noClaims")} done={files.noClaims === true}
           file="no-claims-letter.pdf"
-          onAdd={() => addFile(["noClaims"], {})} />
+          onAdd={() => addFile(["noClaims"], null)} />
       </section>
       <section className={s["panel"]}>
         <h2>{say("use.title")}</h2>

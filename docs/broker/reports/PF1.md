@@ -128,6 +128,14 @@ Staff side, one story (all from the same action):
    ups and calls ("Check the documents for ..."), Clients (the new client),
    Premiums (invoice and receipt), Online quotes (Bought online).
 
+## Controller additions (19:30)
+- `#/get-quote/motor` is a plain in-app route, so the start screen's
+  Customer door and the dashboard's "Get a new quote" can link to it as is
+  (those screens are EN1's).
+- Uploads go through one adapter, `broker-funnel/reader.ts` (`READER`,
+  today the SAMPLE reading); DOC2's reader was not on broker-int, swap it
+  in there.
+
 ## Notes and left open
 - Security review note: the personal link token is deterministic by the
   owner's contract (no clock, no random). It is a Demo link with fictional
