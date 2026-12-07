@@ -41,7 +41,7 @@ export function Detail(p: { clientId: string; kind: DetailKind;
     (policy.status === "live" || policy.status === "renewal-due");
   const client = book.clients.find((c) => c.id === p.clientId);
   if (client === undefined) return <Missing />;
-  const d = detailOf(book, p.clientId, p.kind, p.id);
+  const d = detailOf(book, p.clientId, p.kind, p.id, say);
   const back = `#/broker/clients/${p.clientId}`;
   if (d === null) {
     return (
