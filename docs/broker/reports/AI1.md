@@ -150,6 +150,11 @@ Notes on the runs: an earlier broker-shard run (before CO1 reached
 cannot sign in without CO1. It now runs for real (CO1 is in), and the
 scenario also has a jsdom twin that needs no sign-in.
 
+After these runs `broker-int` took DT1 and a few more commits. I merged
+them (clean, no conflict) and re-ran typecheck, `pnpm lines` and my unit
+and render tests plus boundaries, module-state and assist-ai-model: all
+exit 0. The three browser shards were not repeated for that last merge.
+
 ## Screenshots
 
 `docs/broker/look/ai1/` (Playwright, deviceScaleFactor 1, each looked at):
