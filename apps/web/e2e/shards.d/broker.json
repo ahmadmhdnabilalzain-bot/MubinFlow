@@ -1,6 +1,7 @@
 {
   "broker": [
     "broker-company",
-    "broker-homes"
+    "broker-homes",
+    "broker-renewals"
   ]
 }

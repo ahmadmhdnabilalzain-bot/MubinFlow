@@ -1,0 +1,108 @@
+/* The renewals page: layout only. Colours and type come from the
+ * shared tokens and templates; sizes stay on the type scale
+ * (12, 13, 15, 17, 22, 28, 56 px) and taps are at least 44 px. */
+.page {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.figLabel {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.figCount {
+  margin: 4px 0 8px;
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.groupHead {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.groupLede,
+.none {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.row {
+  display: grid;
+  gap: 6px;
+  min-height: 44px;
+  padding: 12px 16px;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.meta,
+.when {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.when {
+  font-size: 15px;
+  color: inherit;
+}
+
+.steps {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.action {
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  color: var(--color-accent-text);
+}

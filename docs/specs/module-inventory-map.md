@@ -200,6 +200,7 @@ owns a state slice.
 | `broker-quotes` | broker-quotes | - | broker | same | - | yes |
 | `broker-commission` | same | - | broker | broker-commissions | - | yes |
 | `broker-fleets` | broker-fleets | - | broker | broker-fleets | 0 | yes |
+| `broker-claimdesk` | same | - | broker | same | - | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
 | `regulated-roles` | same | - | insurer | same | 1 | yes |
 | `broker-premiums` | broker-premiums | - | broker | bkprem | - | yes |

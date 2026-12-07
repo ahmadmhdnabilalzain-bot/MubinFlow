@@ -9,7 +9,7 @@ import type { Person, PatternAssignment, RoleKey } from "./shifts-core";
 import type { CoverageRule } from "./shifts-cover";
 import type { DemoCompany, DemoEmployee } from "./types";
 import { holidays } from "./wpd-templates";
-import { hqWord, jobLabel, placeShort } from "./workforce";
+import { content, hqWord, jobLabel, placeShort } from "./workforce";
 
 /** The roster's first Monday, and how many weeks it covers. */
 export const ROSTER_FROM = "2026-11-02";
@@ -54,8 +54,9 @@ export const branchOfLocation = (loc: string): string =>
 
 export const ROLE_WORD: Record<RoleKey, string> = {
   get manager() { return jobLabel("branch-manager"); },
-  service: "Customer service",
-  get teller() { return jobLabel("teller"); }, payments: "Payments desk",
+  get service() { return content("db7.role.service", "Customer service"); },
+  get teller() { return jobLabel("teller"); },
+  get payments() { return content("db7.role.payments", "Payments desk"); },
   ops: "Operations", "ops-lead": "Operations lead", office: "Office" };
 
 /** Job to the role it fills and the roles it is trained to cover. */
@@ -96,18 +97,24 @@ const rule = (branchId: string, role: RoleKey, label: string | (() => string),
 const branchRules = (b: string): CoverageRule[] => [
   rule(b, "manager", () => jobLabel("branch-manager"), DAY[0], DAY[1], 1,
     1),
-  rule(b, "service", "Customer service", DAY[0], DAY[1], 1, 1),
-  rule(b, "teller", "Counter, opening", 480, 660, 1, 1),
-  rule(b, "teller", "Counter, busy hours", 660, 900, 2, 2),
-  rule(b, "teller", "Counter, closing", 900, 1020, 1, 2),
+  rule(b, "service", () => content("db7.rule.service", "Customer service"),
+    DAY[0], DAY[1], 1, 1),
+  rule(b, "teller", () => content("db7.rule.teller-opening",
+    "Counter, opening"), 480, 660, 1, 1),
+  rule(b, "teller", () => content("db7.rule.teller-busy",
+    "Counter, busy hours"), 660, 900, 2, 2),
+  rule(b, "teller", () => content("db7.rule.teller-closing",
+    "Counter, closing"), 900, 1020, 1, 2),
 ];
 
 /** Minimum and most heads per role per hour (company-entered). */
 export const COVERAGE_RULES: readonly CoverageRule[] = [
   ...branchRules("kha"), ...branchRules("aln"),
   rule("hq", "ops-lead", "Operations lead", DAY[0], DAY[1], 1, 1),
-  rule("hq", "payments", "Payments desk, morning", 480, 660, 1, 3),
-  rule("hq", "payments", "Payments desk, cut-off hours", 660, 1020, 2, 3),
+  rule("hq", "payments", () => content("db7.rule.payments-morning",
+    "Payments desk, morning"), 480, 660, 1, 3),
+  rule("hq", "payments", () => content("db7.rule.payments-cutoff",
+    "Payments desk, cut-off hours"), 660, 1020, 2, 3),
 ];
 
 let seq = 0;
@@ -155,12 +162,15 @@ export interface OpenShiftSeed {
 /** Open shifts the demo opens with (a rest day, a late, a cut-off). */
 export const SEED_OPEN: readonly OpenShiftSeed[] = [
   { id: "os-1", branchId: "kha", date: "2026-11-14", shiftId: "S-SAT",
-    role: "teller", reason: "Saturday morning counter for salary-day " +
-      "queues" },
+    role: "teller",
+    get reason() { return content("db7.open.os-1",
+      "Saturday morning counter for salary-day queues"); } },
   { id: "os-2", branchId: "aln", date: "2026-11-26", shiftId: "S-LATE",
     role: "teller", reason: "Late opening before month end" },
   { id: "os-3", branchId: "hq", date: "2026-11-26", shiftId: "S-LATE",
-    role: "payments", reason: "Month-end payments cut-off" },
+    role: "payments",
+    get reason() { return content("db7.open.os-3",
+      "Month-end payments cut-off"); } },
 ];
 
 export interface ClaimSeed {
@@ -210,7 +220,8 @@ export const SEED_LOANS: readonly LoanSeed[] = [
   { id: "ln-1", employeeId: "emp-018", fromBranch: "hq", toBranch: "aln",
     from: "2026-10-12", to: "2026-10-16",
     get note() {
-      return `Covered the counter while a ${jobLabel("teller")
+      const desk = content("db7.desk", "counter");
+      return `Covered the ${desk} while a ${jobLabel("teller")
         .toLowerCase()} was on a course.`;
     } },
 ];
