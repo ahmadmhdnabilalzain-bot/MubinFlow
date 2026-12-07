@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { FleetPage } from "./FleetPage";
 import { useDemo } from "../demo/state";
+import { PhoneLabel } from "../broker-shell/PhoneLabel";
 import { Outside } from "../pay/parts";
 import { Money } from "../ui/Money";
 import { FilterList, StatusPill } from "../ui/templates";
@@ -55,11 +56,14 @@ function FleetList({ book }: { book: BrokerBook }) {
           <span>{g.name}{" "}<StatusPill tone="neutral">
             {KIND_WORD[g.kind]}</StatusPill></span> },
         { key: "vehicles", label: W.vehicles, render: (g: FleetGroup) =>
-          String(g.vehicleIds.length) },
+          <PhoneLabel label={W.vehicles}>
+            {g.vehicleIds.length}</PhoneLabel> },
         { key: "policies", label: W.motorPolicies, render:
-          (g: FleetGroup) => String(g.policyIds.length) },
+          (g: FleetGroup) => <PhoneLabel label={W.motorPolicies}>
+            {g.policyIds.length}</PhoneLabel> },
         { key: "premium", label: W.motorPremium, render:
-          (g: FleetGroup) => <Money value={g.motorPremiumFils} /> },
+          (g: FleetGroup) => <PhoneLabel label={W.motorPremium}>
+            <Money value={g.motorPremiumFils} /></PhoneLabel> },
         { key: "discount", label: W.multiCar, render:
           (g: FleetGroup) => multiCarWords(g.vehicleIds.length) },
       ]} />

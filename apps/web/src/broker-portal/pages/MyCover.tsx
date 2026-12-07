@@ -5,7 +5,8 @@ import { SectionHeader } from "../../ui/kit/SectionHeader";
 import type { BrokerBook } from "../source";
 import { Money } from "../../ui/Money";
 import {
-  addOnsOf, benefitRows, cardsOf, termsOf, TERMS_SAMPLE_NOTE,
+  addOnsOf, benefitRows, cardsOf, termsText, TERMS_DEMO_LINE, TERMS_SAMPLE_NOTE,
+  type TermsLine,
 } from "../cover";
 import { Chip, Day, Empty, Facts, Pick, PortalPage } from "../parts";
 import type { ClientScope } from "../scope";
@@ -98,12 +99,14 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
       <section aria-labelledby="pt-terms" className={s.stack}>
         <SectionHeader id="pt-terms" title={say("cover.terms")} />
         <Card container pad="md">
+          <p className={s.note}>{TERMS_DEMO_LINE}</p>
           <p className={s.note}>{TERMS_SAMPLE_NOTE}</p>
-          {termsOf(pol).map((b) => (
-            <details key={b.heading} className={s.terms}>
-              <summary>{b.heading}</summary>
-              <ul>{b.points.map((x) => <li key={x}>{x}</li>)}</ul>
-            </details>
+          {termsText(book, pol).map((b) => (
+            <section key={b.heading} className={s.terms}>
+              <h3 className={s.termsHead}>{b.heading}</h3>
+              <ul>{b.lines.map((x) => (
+                <li key={x.text}><TermLine line={x} /></li>))}</ul>
+            </section>
           ))}
         </Card>
       </section>
@@ -116,4 +119,11 @@ function Optional(p: { say: Say; fils: Fils }) {
   const [pre = "", post = ""] = p.say("cover.optional",
     { price: "\u0000" }).split("\u0000");
   return <>{pre}<Money value={p.fils} />{post}</>;
+}
+
+/** A terms line; its amount, where it has one, goes through Money. */
+function TermLine(p: { line: TermsLine }) {
+  const [pre = "", post = ""] = p.line.text.split("{money}");
+  return p.line.money === undefined ? <>{p.line.text}</>
+    : <>{pre}<Money value={p.line.money} />{post}</>;
 }

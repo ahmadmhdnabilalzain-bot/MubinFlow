@@ -102,11 +102,12 @@ export function Panel(p: { title: string; children: ReactNode;
 
 /** Headline figures, read only. Pass <Money/> for money. */
 export function Figures(p: { items: { key: string; label: ReactNode;
-  value: ReactNode }[] }) {
+  value: ReactNode; why?: string }[] }) {
   return (
     <div className={s.figures}>
       {p.items.map((t) => (
-        <StatTile key={t.key} flat label={t.label} value={t.value} />))}
+        <StatTile key={t.key} flat label={t.label} value={t.value}
+          {...(t.why === undefined ? {} : { sub: t.why })} />))}
     </div>
   );
 }

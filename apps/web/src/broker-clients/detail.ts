@@ -1,4 +1,5 @@
 import type { Fils } from "@payroll/engine";
+import { dayWords, plainTitle, whenWords } from "../broker-links/text";
 import { insurerName, scopeOf } from "./model";
 import { sayIn, type Say } from "./words";
 import type {
@@ -50,8 +51,8 @@ function policy(b: BrokerBook, p: Policy, say: Say): Detail {
   const facts: Fact[] = [
     f("Policy number", p.policyNo), f("Kind", KIND_WORD[p.kind]),
     f("Insurer", insurerName(b, p.insurerId)), f("Plan", p.planName),
-    f("Status", say(`st.${p.status}`)), f("Starts", p.start),
-    f("Ends", p.end),
+    f("Status", say(`st.${p.status}`)), f("Starts", dayWords(p.start)),
+    f("Ends", dayWords(p.end)),
     f("Sum insured", { fils: p.sumInsuredFils }), f("Limits", p.limits),
     f("Premium before VAT", { fils: p.premiumFils }),
     f("VAT", { fils: p.vatFils }), f("Total", { fils: p.totalFils }),
@@ -65,7 +66,7 @@ function policy(b: BrokerBook, p: Policy, say: Say): Detail {
     facts.push(f("Group members covered", String(p.memberIds.length)));
   }
   if (p.cancelledOn !== undefined) {
-    facts.push(f("Cancelled on", p.cancelledOn));
+    facts.push(f("Cancelled on", dayWords(p.cancelledOn)));
   }
   return { kind: "policy", title: p.policyNo, sub: KIND_WORD[p.kind], facts };
 }
@@ -81,7 +82,8 @@ function claim(b: BrokerBook, c: Claim, say: Say): Detail {
     f("Claim number", c.claimNo), f("Kind", CLAIM_KIND[c.kind]),
     f("Status", say(`st.${c.status}`)), f("Claimant", c.claimantName),
     f("Insurer", insurerName(b, c.insurerId)),
-    f("Incident on", c.incidentOn), f("Filed on", c.filedOn),
+    f("Incident on", dayWords(c.incidentOn)),
+    f("Filed on", dayWords(c.filedOn)),
     f("Claimed", { fils: c.claimedFils }),
   ];
   if (c.settledFils !== undefined) {
@@ -89,7 +91,7 @@ function claim(b: BrokerBook, c: Claim, say: Say): Detail {
   }
   facts.push(f("Summary", c.summary));
   for (const h of c.history) {
-    const when = `${h.at.slice(0, 10)}: ${say(`st.${h.status}`)}`;
+    const when = `${dayWords(h.at)}: ${say(`st.${h.status}`)}`;
     facts.push(f(when, h.note));
   }
   return { kind: "claim", title: c.claimNo, sub: CLAIM_KIND[c.kind], facts };
@@ -101,7 +103,7 @@ function vehicle(v: Vehicle): Detail {
       f("Plate", v.plate), f("Year", String(v.year)),
       f("Class", v.class), f("Use", v.use),
       f("Value", { fils: v.valueFils }),
-      f("Registration expires", v.registrationExpiry),
+      f("Registration expires", dayWords(v.registrationExpiry)),
       f("Colour", v.colour)] };
 }
 
@@ -109,7 +111,8 @@ function quote(b: BrokerBook, q: Quote, say: Say): Detail {
   const facts: Fact[] = [
     f("Version", String(q.version)),
     f("Status", say(`st.${q.status}`)),
-    f("Created", q.createdOn), f("Valid until", q.validUntil)];
+    f("Created", dayWords(q.createdOn)),
+    f("Valid until", dayWords(q.validUntil))];
   for (const o of q.options) {
     facts.push(f(`${insurerName(b, o.insurerId)}, ${o.planName}` +
       (o.recommended ? " (recommended)" : ""), { fils: o.premiumFils }));
@@ -118,8 +121,9 @@ function quote(b: BrokerBook, q: Quote, say: Say): Detail {
     f("Subtotal", { fils: q.subtotalFils }), f("VAT", { fils: q.vatFils }),
     f("Total", { fils: q.totalFils }));
   if (q.acceptedAt !== undefined) {
-    facts.push(f("Accepted", `${q.acceptedAt.replace("T", " ")}` +
-      (q.acceptedVia === undefined ? "" : ` by ${q.acceptedVia}`)));
+    facts.push(f("Accepted", whenWords(q.acceptedAt) +
+      (q.acceptedVia === undefined ? ""
+        : `, ${say(`via.${q.acceptedVia}`)}`)));
   }
   return { kind: "quote", title: `Quotation ${q.id}, version ${q.version}`,
     sub: say(`st.${q.status}`), facts };
@@ -127,11 +131,17 @@ function quote(b: BrokerBook, q: Quote, say: Say): Detail {
 
 function document(d: ClientDocument): Detail {
   const facts: Fact[] = [
-    f("Title", d.title), f("File", d.fileName), f("Kind", d.kind),
-    f("Uploaded on", d.uploadedOn), f("Sample", "SAMPLE - fictional")];
-  if (d.issuedOn !== undefined) facts.push(f("Issued on", d.issuedOn));
-  if (d.expiresOn !== undefined) facts.push(f("Expires on", d.expiresOn));
-  return { kind: "document", title: d.title, sub: d.fileName, facts };
+    f("Title", plainTitle(d.title)), f("Kind", d.kind),
+    f("Uploaded on", dayWords(d.uploadedOn)),
+    f("Sample", "SAMPLE - fictional")];
+  if (d.issuedOn !== undefined) {
+    facts.push(f("Issued on", dayWords(d.issuedOn)));
+  }
+  if (d.expiresOn !== undefined) {
+    facts.push(f("Expires on", dayWords(d.expiresOn)));
+  }
+  return { kind: "document", title: plainTitle(d.title), sub: "Sample document",
+    facts };
 }
 
 /** The detail of one record of the client's scope, or null. */

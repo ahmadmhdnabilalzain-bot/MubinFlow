@@ -1,7 +1,7 @@
 import type {
   HomeNotice, HomeNotification, HomeTask,
 } from "../../demo/data/home-types";
-import { addDays, diffDays } from "../../broker-insights/source";
+import { addDays, daysBetween as diffDays } from "@payroll/engine";
 import { shortDate } from "../inbox/session-rows";
 import type { Facts } from "./facts";
 import { N } from "./words";
@@ -92,7 +92,9 @@ function commission(f: Facts, verb: string): Item[] {
   return c.unsigned === 0 ? [] : [{ key: "commission",
     title: `${verb} commission: ${N(c.mismatches, "mismatch", "mismatches")}`,
     detail: `${N(c.withMismatch, "insurer statement", "insurer statements")}` +
-      ` to resolve, ${c.readyToSign} ready to sign off. Open Statements.`,
+      ` to resolve, ${c.readyToSign} ready ${verb === "Sign off"
+        ? "to sign off" : "for the principal broker to sign off"}. ` +
+      "Open Statements.",
     area: "broker-commission.statements", urgency: "soon",
     bell: "action" }];
 }
