@@ -1,6 +1,7 @@
 import { ar } from "./ar";
 import { en, type EnCatalog } from "./en";
 import { wordVars, wpsShown } from "../tenant/tenant";
+import { officeWords, officeWordsAr } from "../tenant/workforce";
 import type { Lang } from "./types";
 
 type Value = string | Readonly<Record<string, string>>;
@@ -49,13 +50,33 @@ export function hasMessage(key: string): key is MessageKey {
   return Object.hasOwn(FLAT.en, key);
 }
 
+/** The place-of-work words of the active workforce: a bank's
+ * `{office}` is "branch", a broker's is "office" (DB7). Arabic has no
+ * article to fill `{a}`. */
+function officeVars(lang: Lang): Record<string, string> {
+  if (lang === "ar") {
+    // Arabic stays the bank's words for every company (parked, DB7).
+    const [one, many] = officeWordsAr();
+    return { office: one, offices: many, Office: one, Offices: many,
+      a: "", siteT: many, siteL: many, siteS: one, aSite: one };
+  }
+  const w = officeWords();
+  return { office: w.office, offices: w.offices, Office: w.Office,
+    Offices: w.Offices, a: w.a,
+    // Shared names with fixed Arabic forms (swShifts DB7): the English
+    // follows the workforce, the Arabic word is fixed per name.
+    siteT: w.Office, siteL: w.office, siteS: w.office,
+    aSite: `${w.a} ${w.office}` };
+}
+
 export function createT(lang: Lang): T {
   return (key, vars = {}) => {
     const value = FLAT[lang][key];
     if (value === undefined) return key;
     // The tenant words fill `{theEmployer}`-style placeholders; a
     // variable the caller passes wins.
-    return fill(pick(value, lang, vars), { ...wordVars(lang), ...vars });
+    return fill(pick(value, lang, vars),
+      { ...officeVars(lang), ...wordVars(lang), ...vars });
   };
 }
 
