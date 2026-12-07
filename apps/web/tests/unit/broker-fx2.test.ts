@@ -245,3 +245,36 @@ describe("AW12 #21: dates are written day first", () => {
     expect(toIso("30/02/2026")).toBeNull();
   });
 });
+
+describe("AW13 #14: every sample passes the journey's own checks", () => {
+  it("each simulated car has a valid 17-character chassis and fills a " +
+    "form that passes the car checks", async () => {
+    const { SAMPLE_CARS, fromCard, fromTest } = await import(
+      "../../src/broker-funnel/samples");
+    const { chassisOk, carProblems } = await import(
+      "../../src/broker-funnel/validate");
+    const { valueRange } = await import("../../src/broker-funnel/value");
+    for (const c of SAMPLE_CARS) {
+      expect(chassisOk(c.chassis), c.id).toBe(true);
+      const car = { ...BLANK_CAR, ...fromCard(c), ...fromTest(c),
+        dob: "1990-05-14", licenceIssue: "2010-06-01", yearsNoClaim: "3",
+        value: String(valueRange(c.body, c.year, T).suggested) };
+      expect(carProblems(car, { today: T, range: valueRange(c.body, c.year,
+        T) }), c.id).toEqual({});
+    }
+  });
+  it("every sample paper's chassis is valid too", async () => {
+    const { chassisOk } = await import("../../src/broker-funnel/validate");
+    const { labelled } = await import("../../src/broker-docread/read");
+    for (const d of SAMPLE_PAPERS) {
+      const c = labelled(d.kind, d.lines)["chassis"];
+      if (c !== undefined) expect(chassisOk(c), d.id).toBe(true);
+    }
+    for (const s of SAMPLE_SHEETS) {
+      const at = s.header.indexOf("chassis");
+      if (at >= 0) for (const r of s.rows) {
+        if (r[at] !== "") expect(chassisOk(r[at]!), s.id).toBe(true);
+      }
+    }
+  });
+});

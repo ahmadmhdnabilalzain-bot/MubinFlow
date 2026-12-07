@@ -318,3 +318,16 @@ test.describe("AW12 #16, #18, #19, #21: the company forms' reader", () => {
       await noSideways(page);
     });
 });
+
+test("AW13 #14: a second purchase in the same visit gets past the car " +
+  "step with its sample papers", async ({ page }) => {
+  await visitor(page);
+  await toDone(page);
+  await page.getByRole("button", { name: "Start another quote" }).click();
+  await aboutYou(page);
+  await carDetails(page);
+  await expect(page.getByLabel("Chassis number")).toHaveValue(
+    /^[A-HJ-NPR-Z0-9]{17}$/);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await h1(page, "Your quotes");
+});
