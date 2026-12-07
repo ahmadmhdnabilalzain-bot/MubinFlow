@@ -152,7 +152,8 @@ const backOffice = (f: Facts): BrokerGroup[] => [
   { id: "reconcile", title: W.groups.reconcile, tiles: [
     { id: "statements", label: W.tiles.statements,
       value: f.commission.unsigned,
-      sub: `${f.commission.mismatches} mismatches to resolve`,
+      sub: `${N(f.commission.mismatches, "mismatch", "mismatches")} to ` +
+        "resolve",
       area: "broker-commission.statements", icon: ShieldCheck,
       tone: alert(f.commission.mismatches) },
     { id: "endorse", label: W.tiles.endorse,

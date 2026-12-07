@@ -48,3 +48,13 @@
   font-size: var(--text-sm);
   white-space: pre-wrap;
 }
+
+.why {
+  font-size: var(--text-sm);
+}
+
+.hint {
+  align-self: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
