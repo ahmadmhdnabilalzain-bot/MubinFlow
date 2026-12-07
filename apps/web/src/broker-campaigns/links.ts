@@ -20,3 +20,11 @@ export function campaignLinks(s: Pick<CampaignsSlice, "brokerCampaigns">)
   return allCampaigns(s).flatMap((c) => c.recipients.map((r) =>
     ({ leadId: r.id, campaignId: c.id, line: c.line })));
 }
+
+/** The same recipients with their names, for the quote journey to greet
+ * a campaign recipient who is not a lead (a contact or a client). */
+export function campaignPeople(s: Pick<CampaignsSlice, "brokerCampaigns">)
+  : (QuoteLink & { name: string })[] {
+  return allCampaigns(s).flatMap((c) => c.recipients.map((r) =>
+    ({ leadId: r.id, campaignId: c.id, line: c.line, name: r.name })));
+}
