@@ -1,6 +1,8 @@
 import type { Person } from "../demo/data/people-types";
 import type { TrainingRecord } from "../demo/data/talent-types";
+import { activeWorkforce } from "@payroll/demo-data/workforce";
 import { COURSES, PATHS } from "./courses";
+import { BROKER_COURSES, BROKER_PATHS } from "./courses-broker";
 import { addMonths, daysBetween } from "./dates";
 import { seedCerts, seedEnrols } from "./seed";
 import type { LearnEvent } from "./state";
@@ -150,8 +152,18 @@ export interface BuildIn {
   hrId: string;
 }
 
+/** The catalogue of the active company: the broker's own, else the
+ * bank's (read at call time, as the workforce is chosen after load). */
+function catalogueNow(): { courses: readonly Course[];
+  paths: readonly Path[] } {
+  return activeWorkforce().seed.id === "broker"
+    ? { courses: BROKER_COURSES, paths: BROKER_PATHS }
+    : { courses: COURSES, paths: PATHS };
+}
+
 export function buildView(i: BuildIn): LearnView {
-  const byCourse = new Map(COURSES.map((c) => [c.id, c]));
+  const { courses, paths } = catalogueNow();
+  const byCourse = new Map(courses.map((c) => [c.id, c]));
   const t: Table = new Map();
   for (const x of seedEnrols(i.people, i.records, i.asOf)) {
     t.set(keyOf(x.personId, x.courseId),
@@ -176,10 +188,10 @@ export function buildView(i: BuildIn): LearnView {
   }
   const people = i.people.filter((p) => p.status !== "left");
   const rows = [...t.values()];
-  return { asOf: i.asOf, courses: COURSES, paths: PATHS, people,
+  return { asOf: i.asOf, courses, paths, people,
     enrols: rows, certs, nudges,
     course: (id) => byCourse.get(id),
-    path: (id) => PATHS.find((p) => p.id === id),
+    path: (id) => paths.find((p) => p.id === id),
     person: (id) => i.people.find((p) => p.id === id),
     enrol: (p, c) => t.get(keyOf(p, c)) };
 }

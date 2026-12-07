@@ -28,7 +28,7 @@ import { displayDate, duration } from "./display";
 import { NIGHT_OVERTIME, OVERTIME, payslipInput } from "./pay-inputs";
 import { payslipWithoutPension } from "./pension";
 import type { AttendanceDay, DemoCompany, DemoEmployee } from "./types";
-import { hqWord, placeShort } from "./workforce";
+import { hqWord, placeShort, Term } from "./workforce";
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24)
   .padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -214,7 +214,7 @@ export function punches(c: DemoCompany): Punch[] {
     const e = c.employees.find((x) => x.id === d.employeeId)!;
     const source = e.jobKey === "relationship-manager"
       ? "Phone, inside the office area" : e.location === "hq-abu-dhabi"
-        ? `${hqWord()} reader` : "Branch reader";
+        ? `${hqWord()} reader` : `${Term("office")} reader`;
     return { employeeId: e.id, name: e.fullName, date: d.date,
       in: hhmm(minutesOf(d.clockIn!)), out: hhmm(minutesOf(d.clockOut!)),
       source };

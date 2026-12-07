@@ -1,3 +1,4 @@
+import { activeWorkforce } from "@payroll/demo-data/workforce";
 import type { Person } from "../demo/data/people-types";
 import type { TrainingRecord } from "../demo/data/talent-types";
 import { addDays } from "./dates";
@@ -12,7 +13,23 @@ import type { Cert, SeedEnrol } from "./types";
  */
 const TALENT_TO_COURSE: Readonly<Record<string, string>> = {
   "tr-induction": "c-induction", "tr-aml": "c-aml", "tr-data": "c-data",
-  "tr-fire": "c-fire", "tr-lead": "c-lead" };
+  "tr-fire": "c-fire", "tr-lead": "c-lead", "tr-motor": "c-motor",
+  "tr-medical": "c-medical", "tr-claims": "c-claims",
+  "tr-complaints": "c-complaints" };
+
+/** The bank's department names for the rules below; the broker's are
+ * its own labels (read at call time, as the workforce loads late). */
+const isBroker = (): boolean => activeWorkforce().seed.id === "broker";
+const NAMES = {
+  bank: { service: "Retail and branches", credit: "Credit and risk",
+    regulated: ["Compliance", "Credit and risk", "Operations", "Finance",
+      "Corporate banking"] },
+  broker: { service: "Motor sales", credit: "Claims",
+    regulated: ["Compliance", "Claims", "Operations", "Finance",
+      "Medical accounts"] },
+};
+const namesNow = (): typeof NAMES.bank => isBroker() ? NAMES.broker
+  : NAMES.bank;
 
 const proofOf = (courseId: string, personId: string): string =>
   `${courseId.slice(2)}-completion-${personId}.pdf`;
@@ -54,8 +71,8 @@ function fromTalent(records: readonly TrainingRecord[],
 /** The new mandatory courses and the optional ones, by position. */
 function spread(staff: readonly Person[], asOf: string): SeedEnrol[] {
   const out: SeedEnrol[] = [];
-  const regulated = new Set(["Compliance", "Credit and risk", "Operations",
-    "Finance", "Corporate banking"]);
+  const names = namesNow();
+  const regulated = new Set(names.regulated);
   staff.forEach((p, i) => {
     const late = i % 9 === 4;
     // Cyber awareness: a year's validity, expiry spread from -15 to +94.
@@ -74,13 +91,14 @@ function spread(staff: readonly Person[], asOf: string): SeedEnrol[] {
         86 + i % 10) : done(p, "c-sanctions", addDays(asOf, gap - 365),
         82 + (i * 5) % 18));
     }
-    if (p.department.en === "Retail and branches") {
+    if (p.department.en === names.service) {
       out.push(i % 3 === 0 ? done(p, "c-service", addDays(asOf, -120),
         74 + i % 20) : open(p, "c-service", addDays(asOf, -20),
         addDays(asOf, 40)));
     }
-    if (p.department.en === "Credit and risk") {
-      out.push(done(p, "c-credit", addDays(asOf, -300), 77 + i % 20));
+    if (p.department.en === names.credit) {
+      out.push(done(p, isBroker() ? "c-claims" : "c-credit",
+        addDays(asOf, -300), 77 + i % 20));
     }
     if (i % 6 === 1) {
       out.push(open(p, "c-sheets", addDays(asOf, -14), addDays(asOf, 60)));
@@ -109,6 +127,11 @@ const cert = (n: number, personId: string, courseId: string | null,
 export function seedCerts(people: readonly Person[], asOf: string,
   hr: string): Cert[] {
   const has = (id: string): boolean => people.some((p) => p.id === id);
+  const credit = isBroker()
+    ? cert(5, "emp-021", null, "Claims handling course certificate",
+      addDays(asOf, -900), null, hr)
+    : cert(5, "emp-021", null, "Credit analysis diploma",
+      addDays(asOf, -900), null, hr);
   const all = [
     cert(1, "emp-004", "c-firstaid", "First aid basics",
       addDays(asOf, -700), addDays(asOf, 395), hr),
@@ -118,8 +141,7 @@ export function seedCerts(people: readonly Person[], asOf: string,
       addDays(asOf, -1060), addDays(asOf, 35), hr),
     cert(4, "emp-026", null, "Certified accountant, annual practice card",
       addDays(asOf, -300), addDays(asOf, 65), hr),
-    cert(5, "emp-021", null, "Credit analysis diploma",
-      addDays(asOf, -900), null, hr),
+    credit,
     cert(6, "emp-017", null, "Defensive driving, company vehicles",
       addDays(asOf, -340), addDays(asOf, 25), hr),
   ];
