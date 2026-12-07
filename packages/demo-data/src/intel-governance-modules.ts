@@ -14,7 +14,7 @@ export type GovModuleId = "fraud" | "stepup" | "passport" | "binder" |
 export const GOV_MODULE_IDS: readonly GovModuleId[] = ["fraud", "stepup",
   "passport", "binder", "latency", "routing", "lawwatch"];
 
-export type GovSector = "bank" | "insurer" | "sme";
+export type GovSector = "bank" | "insurer" | "broker" | "sme";
 export type TenantKind = "real" | "demo";
 
 export interface GovSetting {
@@ -165,13 +165,16 @@ export const GOV_FLAGS: Record<TenantKind, Record<GovSector, Flags>> = {
   // spec's "on by sector" is not followed (the register governs).
   real: { bank: f(false, true, false, false),
     insurer: f(false, true, false, false),
+    // A broker is office based like an insurer: the same defaults.
+    broker: f(false, true, false, false),
     sme: f(false, false, false, false) },
   demo: { bank: f(true, true, false, true),
-    insurer: f(true, true, false, true), sme: f(true, true, true, true) },
+    insurer: f(true, true, false, true),
+    broker: f(true, true, false, true), sme: f(true, true, true, true) },
 };
 
 export const isSector = (x: string | null | undefined): x is GovSector =>
-  x === "bank" || x === "insurer" || x === "sme";
+  x === "bank" || x === "insurer" || x === "broker" || x === "sme";
 
 /** `?tenant=real` shows the defaults a real client would get. */
 export const tenantKindFrom = (search: string): TenantKind =>
@@ -199,7 +202,7 @@ export function modulesFor(kind: TenantKind, sector: GovSector,
  */
 export const WPS_MODE: Record<GovSector, "required" | "excluded" |
   "unconfirmed"> = { bank: "excluded", insurer: "unconfirmed",
-  sme: "required" };
+  broker: "unconfirmed", sme: "required" };
 
 export const usesWps = (sector: GovSector): boolean =>
   WPS_MODE[sector] !== "excluded";

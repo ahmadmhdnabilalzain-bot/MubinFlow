@@ -64,6 +64,40 @@ export const SECTOR_INSURER: LayerInput = {
   },
 };
 
+/**
+ * The broker layer. An insurance broker places a client's risk with
+ * insurers and earns commission from them; it does not carry the risk,
+ * so it is NOT the insurer layer: no underwriting, no technical
+ * reserves, no claims it pays. What it shares with the insurer is
+ * record-keeping: the commission register (what it earns and what it
+ * owes its producers) and the role register. Both are on here. The
+ * salary-file route is `unconfirmed` as for the insurer: the product
+ * states no value as lawful and the company records its own evidence.
+ */
+export const SECTOR_BROKER: LayerInput = {
+  name: "sector",
+  id: "sector-broker",
+  version: "1",
+  config: {
+    sector: { profile: "broker", subProfile: null },
+    words: {
+      theEmployer: "the broker", TheEmployer: "The broker",
+      payrollBank: "the payroll bank", ThePayrollBank: "The payroll bank",
+      site: "office", sites: "offices", fileFormat: "SIF",
+    },
+    wordsAr: {
+      theEmployer: "شركة الوساطة", TheEmployer: "شركة الوساطة",
+      site: "مكتب", sites: "مكاتب", fileFormat: "SIF",
+    },
+    payroll: { wps: "unconfirmed", wageDueDate: "unconfirmed" },
+    modules: {
+      commissions: { enabled: true, flags: {}, settings: {} },
+      "regulated-roles": { enabled: true, flags: {}, settings: {} },
+    },
+    regulated: { enabled: true },
+  },
+};
+
 export const SECTOR_SME: LayerInput = {
   name: "sector",
   id: "sector-sme",
@@ -83,5 +117,6 @@ export const SECTOR_SME: LayerInput = {
 export const SECTORS: Readonly<Record<string, LayerInput>> = {
   "sector-bank@1": SECTOR_BANK,
   "sector-insurer@1": SECTOR_INSURER,
+  "sector-broker@1": SECTOR_BROKER,
   "sector-sme@1": SECTOR_SME,
 };

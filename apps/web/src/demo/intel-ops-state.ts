@@ -11,7 +11,7 @@ import type { OpsHoliday } from "./data/intel-ops-types";
  * "Waiting for a decision" never moves.
  */
 
-export type OpsSector = "bank" | "insurer" | "sme";
+export type OpsSector = "bank" | "insurer" | "broker" | "sme";
 
 export interface OpsPrayer {
   on: boolean;
