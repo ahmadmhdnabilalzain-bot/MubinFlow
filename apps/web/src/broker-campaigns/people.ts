@@ -1,4 +1,5 @@
 import type { BrokerBook, BrokerClient, StaffSlot } from "./source";
+import { SLOT_EMP } from "../broker-book/staff";
 import { IN_FORCE } from "./source";
 import type { ConsentNote } from "../broker-compliance/model";
 import { consentFor } from "../broker-compliance/model";
@@ -26,32 +27,30 @@ export interface PeopleInput {
   consents: readonly ConsentNote[];
 }
 
-/** The staff slot to the roster id of the person who holds that seat
- * (the same table the sales desk uses, kept here so this module reads
- * no sales code). */
-const SLOT_OWNER: Readonly<Record<StaffSlot, string>> = {
-  "PB-01": "emp-001", "SM-01": "emp-016", "PR-01": "emp-017",
-  "PR-02": "emp-017", "PR-03": "emp-016", "AH-01": "emp-017",
-  "AH-02": "emp-016", "BO-01": "emp-026", "BO-02": "emp-027",
-};
+export const slotOwner = (slot: StaffSlot): string => SLOT_EMP[slot];
 
-export const slotOwner = (slot: StaffSlot): string => SLOT_OWNER[slot];
+/** The staff slot a roster person holds (first one), read from the one
+ * table in broker-book/staff.ts. */
+const slotOfEmp = (owner: string): StaffSlot | undefined =>
+  (Object.keys(SLOT_EMP) as StaffSlot[]).find((k) => SLOT_EMP[k] === owner);
 
 /** How a handler is named inside a message ({handler}). */
-export const HANDLER_WORD: Readonly<Record<string, string>> = {
-  "emp-001": "your principal broker", "emp-016": "your sales manager",
-  "emp-017": "your account handler",
-};
-export const handlerWord = (owner: string): string =>
-  HANDLER_WORD[owner] ?? "your account handler";
+export function handlerWord(owner: string): string {
+  const slot = slotOfEmp(owner);
+  if (slot === "PB-01") return "your principal broker";
+  if (slot === "SM-01") return "your sales manager";
+  return "your account handler";
+}
 
 /** How an owner is named in a filter. */
-export const OWNER_LABEL: Readonly<Record<string, string>> = {
-  "emp-001": "Principal broker", "emp-016": "Sales team manager",
-  "emp-017": "Producer / account handler",
-};
-export const ownerLabel = (owner: string): string =>
-  OWNER_LABEL[owner] ?? "Team member";
+export function ownerLabel(owner: string): string {
+  const role: Readonly<Record<string, string>> = {
+    PB: "Principal broker", SM: "Sales team manager", PR: "Producer",
+    AH: "Account handler" };
+  const slot = slotOfEmp(owner);
+  return slot === undefined ? "Team member"
+    : role[slot.slice(0, 2)] ?? "Team member";
+}
 
 const firstWord = (name: string): string =>
   name.trim().split(/\s+/)[0] ?? "";
@@ -75,7 +74,7 @@ function fromClient(c: BrokerClient, book: BrokerBook,
   return {
     key: `client:${c.id}`, id: c.id, kind: "client", name: c.name,
     firstName: firstWord(who), isCompany: c.kind === "company",
-    emirate: c.emirate, owner: SLOT_OWNER[c.handler],
+    emirate: c.emirate, owner: SLOT_EMP[c.handler],
     holdsMotor: mine.some((p) => p.kind.startsWith("motor")),
     holdsMedical: mine.some((p) => p.kind.startsWith("medical")),
     renewalMonth: ends[0] === undefined ? "" : monthOf(ends[0]),

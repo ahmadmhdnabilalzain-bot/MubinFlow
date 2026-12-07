@@ -14,7 +14,8 @@ import {
 } from "../../src/broker-links/targets";
 import { linkFor, listLinkFor } from "../../src/broker-links/useLinks";
 import { oppLine } from "../../src/broker-quotes/opp";
-import { SLOT_ROSTER } from "../../src/broker-links/text";
+import { staffName } from "../../src/broker-links/text";
+import { staffNames } from "../../src/demo/data/by-workforce";
 import { SLOT_EMP } from "../../src/crm/broker-seed";
 import type { IssueAction } from "../../src/crm/actions";
 import { reduceCrm, type CrmHost } from "../../src/crm/state";
@@ -314,8 +315,8 @@ describe("the opportunity line of a quotation", () => {
 
   it("each staff slot's person is the one the desk lists", () => {
     for (const [slot, emp] of Object.entries(SLOT_EMP)) {
-      expect(`emp-${String(SLOT_ROSTER[slot]).padStart(3, "0")}`)
-        .toBe(emp);
+      expect(staffName(slot))
+        .toBe(staffNames()[Number(emp.slice(4)) - 1]);
     }
   });
 });
