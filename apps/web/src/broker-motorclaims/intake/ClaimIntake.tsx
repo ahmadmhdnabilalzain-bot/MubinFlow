@@ -72,11 +72,11 @@ export function IntakePage(p: { policyId: string | undefined }) {
                   <span className={s.choiceName}>{book.clients.find((c) =>
                     c.id === x.clientId)?.name ?? ""}</span>
                   <span className={s.choiceMeta}>{car === undefined
-                    ? "No vehicle on file"
+                    ? W.noVehicle
                     : `${car.make} ${car.model} ${car.year}, ${car.plate}`}
                   </span>
                   <span className={s.choiceMeta}>
-                    {COVER_WORD[x.kind] ?? "Motor"} cover</span>
+                    {W.coverOf(COVER_WORD[x.kind])}</span>
                 </button>
               </li>);
           })}
