@@ -3,7 +3,7 @@ STATUS: DONE
 # BK1: insurer accounts, policy cancellation, documents expiring
 
 Branch `claude/broker-bk1` (from `claude/broker-int`; merged again at
-f475f9b3c before the final checks). No sub-agents, no pull request, no
+ad727f410 before the final checks). No sub-agents, no pull request, no
 deploy. The bank (Zarqan) and `e2e/golden` are untouched; every new
 module is ON for the broker sector only. No pinned figure moved: overdue
 AED 45,659.25 across 6 invoices, commission received 12,315.18,
@@ -115,7 +115,7 @@ no second ledger and no second invoicing route.
 ## Checks (real exit codes)
 - `pnpm -r typecheck`: 0
 - `pnpm lines`: 0 (line length ok, max 80)
-- Unit, after the last merge (109 files, 1482 pass, 1 skipped, 0
+- Unit, after the last merge (120 files, 1623 pass, 1 skipped, 0
   fail), exit 0: all `tests/unit/broker-*` (with my three new files),
   module-state, arabic-audit, arabic-surfaces, style-rules, rtl-css,
   crm-removal, boundaries, kernel-registry, tenant-*,
@@ -126,13 +126,15 @@ no second ledger and no second invoicing route.
 - demo-data vitest: not run, `packages/demo-data` is not touched.
 - Browser specs against my server (broker build, port 4545): `e2e/
   broker-bk1.spec.ts`, `broker-premiums.spec.ts`,
-  `broker-commission.spec.ts`: 40 passed, 0 failed (desktop and phone).
-  After the last small layout change `broker-bk1` was run again: 6
-  desktop and 6 phone passed.
-- `E2E_COMPANY=broker node scripts/e2e-shard.mjs broker`: exit 0, 175
-  passed, 1 skipped (my spec is in `e2e/shards.d/broker.json`).
-- `node scripts/e2e-shard.mjs ledger` (bank build): exit 0, 51 passed,
-  5 skipped.
+  `broker-commission.spec.ts`: 40 passed, 0 failed (desktop and phone,
+  before the last merge). After the layout change `broker-bk1` was run
+  again: 6 desktop and 6 phone passed; after the last merge it also
+  ran inside the broker shard below.
+- `E2E_COMPANY=broker node scripts/e2e-shard.mjs broker` (after the
+  last merge): exit 0, 219 passed, 1 skipped (my spec is in
+  `e2e/shards.d/broker.json`).
+- `node scripts/e2e-shard.mjs ledger` (bank build, after the last
+  merge): exit 0, 51 passed, 5 skipped.
 - `node scripts/e2e-shard.mjs golden`, no GOLDEN_WRITE: exit 0, 2
   passed. `apps/web/e2e/golden` has no change on this branch.
 - Screenshots (Playwright, deviceScaleFactor 1, 1440x900 `d-*.png` and
