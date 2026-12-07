@@ -86,3 +86,10 @@ scroll, the reason reads under the message, the disabled button is clear.
   (12 passed), not the full shards again.
 - RN1, LK1 and LK4 touch the same screens; no conflicts arose (nothing
   new on `claude/broker-int` when I merged).
+
+## After the second merge
+`claude/broker-int` had moved by the final push; it merged without
+conflicts. After that merge: `pnpm -r typecheck` exit 0, `pnpm lines`
+ok, and the consent, comms, compliance, clients, kernel-registry and
+boundaries unit tests pass (95). The shards were not re-run after this
+last merge.
