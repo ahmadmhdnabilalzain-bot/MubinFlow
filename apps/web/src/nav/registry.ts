@@ -90,7 +90,7 @@ const pageSwitchOn = (a: Area): boolean =>
  * existing rules, so no other page's access moves.
  */
 const NEW_FEATURE_SECTIONS: readonly string[] = ["projects", "forecast",
-  "feature-switches", "demo-connectors", "broker-insights"];
+  "feature-switches", "demo-connectors"];
 
 /** Broker modules whose page lives at a one-part route (#/broker-
  * insights): judged like the sections above where the module is on, so
