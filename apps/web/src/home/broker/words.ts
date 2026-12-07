@@ -37,6 +37,7 @@ export const W = {
   /** The tile labels on the Homes (the words a figure is read by). */
   tiles: {
     policies: "Policies in force",
+    expiry: "Client documents expiring",
     premium: "Annual premium in force",
     overdue: "Overdue premiums",
     late: "Past the insurer follow-up target",

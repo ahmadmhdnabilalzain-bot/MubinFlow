@@ -98,7 +98,7 @@ const NEW_FEATURE_SECTIONS: readonly string[] = ["projects", "forecast",
  * the guard names the right seats. Where it is off (the bank), the page
  * says "not on for your company" itself. */
 const BROKER_ROOT_SECTIONS: readonly string[] = ["broker-insights",
-  "broker-fleets", "broker-medical-claims"];
+  "broker-fleets", "broker-medical-claims", "broker-performance"];
 
 const UNLISTED: Partial<Record<Section, string>> = {
   "pay-run": "pay.run", reports: "reports.all", setup: "setup.company",

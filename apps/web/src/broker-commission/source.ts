@@ -5,6 +5,7 @@ import {
   buildBrokerBook,
   INSURERS,
   lineOf,
+  SLOT_TARGETS,
   splitsFor,
   vatOf,
   type BrokerBook,
@@ -39,6 +40,7 @@ export type {
   ReconResult,
 };
 export type {
+  SlotTarget,
   CommissionSplit,
   ExpectedCommission,
   Insurer,
@@ -57,6 +59,7 @@ export {
   INSURERS,
   lineOf,
   reconcile,
+  SLOT_TARGETS,
   splitsFor,
   vatOf,
 };

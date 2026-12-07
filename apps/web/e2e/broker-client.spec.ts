@@ -2,7 +2,8 @@ import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import { expect, test, type Page } from "@playwright/test";
 import { BROKER as BROKER_STAFF }
   from "../../../packages/demo-data/src/workforce-broker";
-import { clientScope, hasPaid } from "../src/broker-client/scope";
+import { clientScope, hasPaid, inviteReady }
+  from "../src/broker-client/scope";
 import { findMoney } from "../src/ui/moneyScan";
 import { leakRoutes } from "./leak-routes";
 
@@ -17,6 +18,13 @@ const CLIENT = "cli-053";
 const mine = clientScope(book, CLIENT);
 const name = book.clients.find((c) => c.id === CLIENT)!.name;
 const BROKER = "/?tenant=sahra";
+/** A household head ready for the app invite (a premium paid and none
+ * overdue, the rule for "Send app invite") and not invited yet: the one
+ * the broker invites in these tests. Picked from the data, so a change
+ * to who owes what cannot leave the tests on a client with no invite. */
+const READY = book.households.map((h) => h.headId).find((id) =>
+  id !== CLIENT && inviteReady(book, id) &&
+  !book.appInvites.some((a) => a.clientId === id))!;
 const REFUSED = "This page is not part of your account";
 const SEVEN = ["Home", "My cover", "Claims", "Payments", "Documents",
   "Messages", "Profile"];
@@ -146,7 +154,7 @@ test("every staff route refuses the client", async ({ page }) => {
 
 test("the broker sends an invite after payment; the client signs up",
   async ({ page }) => {
-    const NEW = "cli-016";
+    const NEW = READY;
     const newName = book.clients.find((c) => c.id === NEW)!.name;
     const unpaid = book.households.map((h) => h.headId)
       .find((id) => !hasPaid(book, id))!;
@@ -307,7 +315,7 @@ test("S1: the staff pages named in the brief refuse the client",
 
 test("S1: a signed-in client cannot use another client's invite link",
   async ({ page }) => {
-    const NEW = "cli-016";
+    const NEW = READY;
     const newName = book.clients.find((c) => c.id === NEW)!.name;
     // Who signs in at each load is kept in `who` so the test can switch.
     await page.addInitScript(() => localStorage.setItem("signedIn",

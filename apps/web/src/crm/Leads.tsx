@@ -23,6 +23,13 @@ const STATE_TONE: Record<string, KitTone> = { new: "info",
   working: "attention", qualified: "positive", disqualified: "neutral",
   converted: "accent" };
 
+/** A lead the online quote journey made says where it came from in its
+ * first note line: "Campaign: <name>" or "Online, open link". */
+const journeySource = (x: CrmLead): string | null => {
+  const first = x.note.split("\n")[0] ?? "";
+  return /^(Campaign: .+|Online, open link)$/.test(first) ? first : null;
+};
+
 const leadFields = (crm: Crm): CrmField[] =>
   crm.tpl.fields.filter((f) => f.appliesTo !== "opportunity");
 
@@ -54,6 +61,7 @@ export function LeadList(p: { crm: Crm }) {
     const f = tpl.leadSources.find((x) => x.id === id);
     return f === undefined ? id : crm.label(f.label);
   };
+  const srcOf = (x: CrmLead): string => journeySource(x) ?? srcWord(x.source);
   return (
     <Page title={crm.word("leads")}>
       <Tabs at="leads" />
@@ -103,7 +111,7 @@ export function LeadList(p: { crm: Crm }) {
                   <strong>{x.name}</strong>
                   <span className={s.muted}>{x.contactName === ""
                     ? say("lead.noContact") : x.contactName}</span>
-                  <span className={s.muted}>{srcWord(x.source)}
+                  <span className={s.muted}>{srcOf(x)}
                     {" · "}{crm.who(x.owner)}{" · "}{crm.day(x.on)}</span>
                 </span>
                 <StatusChip tone={STATE_TONE[x.state] ?? "neutral"}>
@@ -365,7 +373,7 @@ export function LeadPage(p: { crm: Crm; id: string }) {
         ? "lead.emailB" : "lead.email")}>{x.email}</Row>
         <Row label={say("lead.phone")}>{x.phone}</Row>
         <Row label={say("lead.source")}>
-          {find(tpl.leadSources, x.source)}</Row>
+          {journeySource(x) ?? find(tpl.leadSources, x.source)}</Row>
         <Row label={say("lead.offer")}>
           {find(tpl.offerTypes, x.offerType)}</Row>
         <Row label={say("lead.owner")}>{crm.who(x.owner)}</Row>

@@ -83,6 +83,8 @@ export const WORDS = {
     "حصة المنتج من العمولة"],
   "source.broker-commission-received": ["Commission received from an " +
     "insurer", "عمولة مستلمة من شركة تأمين"],
+  "source.broker-remittance": ["Premium remitted to an insurer",
+    "قسط محوّل إلى شركة تأمين"],
   "next.broker.title": ["What the broker posts", "ما يرحّله الوسيط"],
   "next.broker.sub": ["Each row is a kind of broker journal and how many " +
     "are posted now.", "كل صف نوع من قيود الوسيط وعدد المرحَّل منها الآن."],
@@ -292,6 +294,8 @@ export const WORDS = {
     "حصص المنتجين من العمولة"],
   "ev.broker-commission-received": ["Commission received from insurers",
     "عمولات مستلمة من شركات التأمين"],
+  "ev.broker-remittance": ["Premium remitted to insurers",
+    "أقساط محوّلة إلى شركات التأمين"],
   "signer.gm": ["The General manager signs off",
     "يوقّع المدير العام"],
   "signer.hr": ["HR marks it", "تعلّمه الموارد البشرية"],
