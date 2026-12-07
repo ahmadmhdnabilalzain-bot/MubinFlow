@@ -69,6 +69,9 @@ export function AddForm(p: { c: GroupCompany; census: CensusRow[] }) {
     : effectiveProblem(p.c, leaver.on, today);
   const credit = row !== undefined && leaveProblem === null
     ? leaverFigures(p.c, row, leaver.on) : null;
+  const deps = row === undefined || row.relation !== "employee" ? 0
+    : p.census.filter((r) => r.dependantOfId === row.id &&
+      r.leftOn === null).length;
   const leave = (): void => {
     if (row === undefined || leaveProblem !== null) return;
     dispatch(leaveAction(p.c, row, leaver.on, stamp));
@@ -136,6 +139,9 @@ export function AddForm(p: { c: GroupCompany; census: CensusRow[] }) {
         {field("gm-left", say("leave.date"), <input id="gm-left"
           className={s.input} value={leaver.on} onChange={(e) =>
             setLeaver({ ...leaver, on: e.target.value })} />)}
+        {deps > 0 && <p className={s.note} role="status"
+          data-testid="gm-deps">{deps === 1 ? say("leave.dep1")
+          : say("leave.deps", { n: deps })}</p>}
         {credit !== null && (
           <p className={s.note} data-testid="gm-credit">
             {say("step.total")}: <Money value={credit.totalFils}

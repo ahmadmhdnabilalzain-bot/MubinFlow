@@ -14,6 +14,7 @@ import {
   type CrossRow,
   type LeadRow,
 } from "./model";
+import { CrossActions } from "../broker-links/CrossActions";
 import { RecordLink } from "../broker-links/RecordLink";
 import { Lists } from "./Lists";
 import { DataTable } from "./Table";
@@ -147,6 +148,12 @@ export function CrossPanel({ c }: { c: Ctx }) {
                 <Money value={r.existingFils} size="sm" /></Explainable>) },
           { key: "n", label: c.say("bi.cross.col.note"),
             render: (r) => crossNote(c, r) },
+          { key: "a", label: "", render: (r) => {
+            const cl = c.book.clients.find((x) => x.id === r.clientId);
+            return cl === undefined ? null : <CrossActions client={cl}
+              line={r.direction === "motor_to_medical" ? "medical"
+                : "motor"} />;
+          } },
         ]}
         why={first === undefined ? undefined : (
           <ExplainLink className={s.hit} explanation={crossExplain(c.say,

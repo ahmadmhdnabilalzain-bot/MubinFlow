@@ -1,3 +1,4 @@
+import { FleetRequests } from "../broker-company/FleetRequests";
 import { useState } from "react";
 import { Outside } from "../pay/parts";
 import { Button } from "../ui/Button";
@@ -67,8 +68,11 @@ export function FleetPage({ book, fleetKey }: { book: BrokerBook;
     }
     dispatch({ type: "broker-fleet-renew-undo", groupKey: g.key });
   };
+  const owners = [...new Set(book.vehicles.filter((v) =>
+    g.vehicleIds.includes(v.id)).map((v) => v.ownerId))];
   return (
     <>
+      <FleetRequests companyIds={owners} />
       <FilterList title={g.name}
         lede={`${fleetOfText(KIND_WORD[g.kind], view.count)} ` +
           `${multiCarWords(view.count)}.`}

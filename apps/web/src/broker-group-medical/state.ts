@@ -82,6 +82,10 @@ export interface GmEndorsement extends GmStamp, GmFigures {
   /** Set when the endorsement came from a census upload. */
   batchId?: string;
   status: GmStatus;
+  /** The company contact who asked for it in the client app, when the
+   * company raised it (the staff page reads "Requested by the
+   * company"); absent when the broker's own staff raised it. */
+  requestedBy?: string;
   /** Every state it has been in, oldest first. */
   trail: GmStep[];
   undone: boolean;

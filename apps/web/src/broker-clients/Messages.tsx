@@ -2,7 +2,7 @@ import { MessageList } from "./MessageList";
 import { messagesOf } from "./model";
 import { Missing } from "./Missing";
 import { useDemo } from "../demo/state";
-import { brokerBook } from "./source";
+import { useClientsBook } from "./live";
 import { useWords } from "./words";
 import s from "./clients.module.css";
 import { Page, Panel } from "./parts";
@@ -10,7 +10,7 @@ import { Page, Panel } from "./parts";
 /** `#/broker/clients/<id>/messages`: every message for one client. */
 export function Messages(p: { clientId: string }) {
   const say = useWords();
-  const book = brokerBook();
+  const book = useClientsBook();
   const { state } = useDemo();
   const client = book.clients.find((c) => c.id === p.clientId);
   if (client === undefined) return <Missing />;

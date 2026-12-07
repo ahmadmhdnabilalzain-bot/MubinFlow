@@ -32,3 +32,14 @@ export const OPEN_LIST: Pair = { en: "Open the list",
   ar: "فتح القائمة" };
 export const FULL_CLAIM: Pair = { en: "Open the full claim page",
   ar: "فتح صفحة المطالبة كاملة" };
+
+export const START_QUOTATION: Pair = { en: "Start quotation",
+  ar: "بدء عرض سعر" };
+export const ADD_FOLLOW_UP: Pair = { en: "Add a follow-up",
+  ar: "إضافة متابعة" };
+export const FOLLOW_UP_ADDED: Pair = { en: "Follow-up added for the handler",
+  ar: "أُضيفت المتابعة لمسؤول الحساب" };
+export const followUpSubject = (name: string, line: "motor" | "medical",
+  lang: Lang): string => lang === "ar"
+  ? `عرض تأمين ${line === "motor" ? "المركبات" : "طبي"} على ${name}`
+  : `Offer ${line} cover to ${name}`;
