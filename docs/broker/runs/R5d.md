@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: intel shard not yet started
+STATUS: INCOMPLETE: switched shard running
 
 # R5d test run report
 
@@ -7,7 +7,7 @@ GOLDEN_WRITE: unset
 
 | Shard | Exit | Passed | Failed | Skipped | Duration |
 |---|---|---|---|---|---|
-| intel | pending | | | | |
+| intel | 0 (inferred from runner summary "0 not passed") | 181 | 0 | 41 | 618 s (10.3 min) |
 | switched | pending | | | | |
 | session | pending | | | | |
 | resign | pending | | | | |
@@ -15,4 +15,5 @@ GOLDEN_WRITE: unset
 
 ## Failures
 
-_none recorded yet_
+### intel
+No failures. Log: /home/user/MubinFlow/apps/web/e2e-progress/intel.log (desktop and phone projects both ran; 41 tests skipped).
