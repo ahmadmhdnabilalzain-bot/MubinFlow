@@ -1,5 +1,7 @@
 import { Card, StatusChip } from "../../ui/kit";
 import { Button } from "../../ui/Button";
+import { formatDate } from "../../i18n/format";
+import { useLocale } from "../../i18n/LocaleProvider";
 import { FAULT_LABELS, faultRow } from "../../motorclaims";
 import {
   allConfirmed, confirmField, FIELD_WORD, readReport, type Stepped,
@@ -21,6 +23,7 @@ const FIELDS: readonly ReportField[] = ["date", "reportNumber", "plate",
 export function ReportCard(p: { l: Linked; c: McCase; staff: boolean;
   incident: string; onStep(x: Stepped, say: string): void }) {
   const { c } = p;
+  const { lang } = useLocale();
   const read = (): void => {
     const found = readOf(sampleFor(p.l, c.claimNo, p.incident));
     p.onStep(readReport(c, found), "Read the sample police report");
@@ -28,7 +31,9 @@ export function ReportCard(p: { l: Linked; c: McCase; staff: boolean;
   const word = (f: ReportField): string => {
     const r = c.report;
     if (r === null) return "";
-    return f === "fault" ? faultRow(r.fault)?.label ?? r.fault : r[f];
+    if (f === "fault") return faultRow(r.fault)?.label ?? r.fault;
+    // The client reads the date in words; the handler keeps the raw one.
+    return f === "date" && !p.staff ? formatDate(r.date, lang) : r[f];
   };
   return (
     <Card as="section" labelledBy="mc-report" container>

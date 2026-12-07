@@ -46,6 +46,11 @@
 @media (hover: hover) {
   .link:hover { background: var(--color-info-tint); }
 }
+/* Phone: seven links wrap to two rows, each at least 44 px tall. */
+@media (max-width: 600px) {
+  .nav { gap: var(--space-1); }
+  .link { padding-inline: var(--space-2); }
+}
 .main {
   max-inline-size: 760px;
   margin-inline: auto;

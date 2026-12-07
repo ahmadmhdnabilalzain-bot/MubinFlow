@@ -62,7 +62,8 @@ describe("terms text from the policy's own terms", () => {
     expect(TERMS_DEMO_LINE).toBe("Demo: sample terms, fictional; the policy "
       + "wording from the insurer is what counts.");
     for (const p of demo.policies) {
-      expect(words(p)).not.toMatch(/approved|guarantee|always covered|we will pay/i);
+      expect(words(p)).not.toMatch(
+        /approved|guarantee|always covered|we will pay/i);
     }
   });
 });
