@@ -70,9 +70,10 @@ const Claims: Page = ({ v }) => {
   const act = useAct();
   const { state } = useDemo();
   const sc = useMemo(() => base === null ? null
-    : withStoryClaims(base, state.brokerMc.cases), [base,
-    state.brokerMc.cases]);
-  return sc ? <PortalClaims scope={sc} onAction={act}
+    : withStoryClaims(base, state.brokerMc.cases,
+      state.brokerPortalClaims), [base, state.brokerMc.cases,
+    state.brokerPortalClaims]);
+  return sc ? <PortalClaims scope={sc} onAction={act} kept
     motorIntake={<MotorStart scope={sc} />} /> : <></>;
 };
 

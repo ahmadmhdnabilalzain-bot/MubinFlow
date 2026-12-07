@@ -288,6 +288,17 @@ export interface StoryClaim {
   account?: { on: string } | undefined;
 }
 
+/** A medical claim sent from the app, as the list needs it. */
+export interface StoryMedical {
+  id: string;
+  claimNo: string;
+  policyId: string;
+  person: string;
+  amountFils: Fils;
+  treatedOn: string;
+  filedOn: string;
+}
+
 /**
  * The household's own scope with the motor claims submitted in the
  * story added (a claim the client started in the app, or one a handler
@@ -296,7 +307,8 @@ export interface StoryClaim {
  * has routed reads "with your handler", never the routing itself.
  */
 export function withStoryClaims(sc: ClientScope,
-  cases: Readonly<Record<string, StoryClaim>>): ClientScope {
+  cases: Readonly<Record<string, StoryClaim>>,
+  medical: readonly StoryMedical[] = []): ClientScope {
   const mine = new Map(sc.policies.map((p) => [p.id, p]));
   const known = new Set(sc.claims.map((c) => c.id));
   const added: PortalClaim[] = [];
@@ -311,6 +323,16 @@ export function withStoryClaims(sc: ClientScope,
         ?? c.submittedOn, filedOn: c.submittedOn, claimedFils: 0n as Fils,
       status: c.route === null ? "submitted" : "received", lastNote: "",
       lastAt: c.submittedOn, summary: "Motor accident" });
+  }
+  for (const m of medical) {
+    const pol = mine.get(m.policyId);
+    if (pol === undefined || known.has(m.id)) continue;
+    added.push({ id: m.id, claimNo: m.claimNo,
+      kind: "medical_reimbursement", policyId: pol.id,
+      policyNo: pol.policyNo, claimantName: m.person,
+      insurerName: pol.insurerName, incidentOn: m.treatedOn,
+      filedOn: m.filedOn, claimedFils: m.amountFils, status: "submitted",
+      lastNote: "", lastAt: m.filedOn, summary: "Medical reimbursement" });
   }
   return added.length === 0 ? sc
     : { ...sc, claims: [...added.reverse(), ...sc.claims] };

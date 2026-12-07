@@ -36,3 +36,40 @@ export function storyClaims(book: BrokerBook,
   }
   return out;
 }
+
+/** A medical claim sent from the client app (broker-portal's story). */
+export interface StoryMedical {
+  id: string;
+  claimNo: string;
+  policyId: string;
+  person: string;
+  amountFils: bigint;
+  treatedOn: string;
+  filedOn: string;
+}
+
+/** Those claims as claims of the desk and the medical claims list:
+ * `submitted`, with the insurer's administrator found from the
+ * insurer's other medical claims. Only the policies of the book. */
+export function storyMedicalClaims(book: BrokerBook,
+  list: readonly StoryMedical[]): Claim[] {
+  const out: Claim[] = [];
+  for (const m of list) {
+    const pol = book.policies.find((p) => p.id === m.policyId);
+    if (pol === undefined || book.claims.some((x) => x.id === m.id)) {
+      continue;
+    }
+    const tpaId = book.claims.find((x) => x.insurerId === pol.insurerId
+      && x.tpaId !== undefined)?.tpaId;
+    out.push({ id: m.id, claimNo: m.claimNo, kind: "medical_reimbursement",
+      policyId: pol.id, clientId: pol.clientId, claimantName: m.person,
+      insurerId: pol.insurerId, ...(tpaId === undefined ? {} : { tpaId }),
+      incidentOn: m.treatedOn, filedOn: m.filedOn,
+      claimedFils: fils(m.amountFils), status: "submitted",
+      history: [{ status: "submitted", at: `${m.filedOn}T09:00`,
+        by: "client", note: "Submitted from the client app." }],
+      followUps: [], handler: "AH-01",
+      summary: "Medical reimbursement" });
+  }
+  return out;
+}

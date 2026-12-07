@@ -129,6 +129,17 @@ test("the client starts a motor claim and pays; the broker sees both",
     const mine = page.locator("main").getByText("MC-0001").first();
     await expect(mine).toBeVisible();
 
+    // A medical claim stays after leaving the page and a reload.
+    await page.getByRole("button", { name: "Medical bill" }).click();
+    await page.getByLabel(/Amount on the bill/).fill("1250.50");
+    await page.getByLabel(/Attach the bill/).check();
+    await page.getByRole("button", { name: "Send claim" }).click();
+    await page.goto(`${BROKER}#/client/messages`);
+    await page.goto(`${BROKER}#/client/claims`);
+    await page.reload();
+    await expect(page.locator("main").getByText("CLM-APP-0001").first())
+      .toBeVisible();
+
     // Paying: a card payment is kept, and nothing is due after a reload.
     await page.goto(`${BROKER}#/client/payments`);
     await page.getByRole("button", { name: "Pay by link" }).first().click();
@@ -152,6 +163,8 @@ test("the client starts a motor claim and pays; the broker sees both",
     await expect(page.getByText("MC-0001").first()).toBeVisible();
     await expect(page.getByText("Submitted by the client").first())
       .toBeVisible();
+    await page.goto(`${BROKER}#/broker-medical-claims`);
+    await expect(page.getByText("CLM-APP-0001").first()).toBeVisible();
     await page.goto(`${BROKER}#/bkprem/premiums`);
     await page.getByPlaceholder(/Search/).first().fill(OWES);
     await expect(page.getByText(OWES).first()).toBeVisible();

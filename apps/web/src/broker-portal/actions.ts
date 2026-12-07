@@ -8,7 +8,7 @@ import type { Fils } from "@payroll/engine";
  */
 export type PortalAction =
   | { type: "portal-claim-start"; policyId: string; person: string;
-    amountFils: Fils; treatedOn: string }
+    amountFils: Fils; treatedOn: string; filedOn: string }
   | { type: "portal-pay-link-open"; invoiceId: string }
   | { type: "portal-pay"; invoiceId: string; amountFils: Fils;
     method: "card" | "wallet" | "instalment" }

@@ -16,7 +16,12 @@ import { accountErrors, clientBlockers, clientSubmit, newCase, setAccount,
   "../../src/broker-motorclaims/flow";
 import { PHOTO_ANGLES } from "../../src/motorclaims";
 import { claimablePolicies } from "../../src/broker-motorclaims/source";
-import { storyClaims } from "../../src/broker-claimdesk/story";
+import { storyClaims, storyMedicalClaims } from
+  "../../src/broker-claimdesk/story";
+import { medicalClaimRows } from "../../src/broker-medical-claims/source";
+import { BROKER_PORTAL_INITIAL, reduceBrokerPortal } from
+  "../../src/broker-portal/state";
+import { INITIAL, type DemoState } from "../../src/demo/state";
 
 const book = buildBrokerBook();
 const stamp: Stamp = { by: "Client app", role: "gm", on: book.today };
@@ -256,5 +261,45 @@ describe("certificates and the invite read the real premium state", () => {
       amount: inv().dueFils, instalmentN: null, method: "card", url: "u",
       stamp });
     expect(inviteReady(withReceipts(book, s), OWN)).toBe(true);
+  });
+});
+
+describe("the client's medical claim is kept in the story", () => {
+  const medPol = scope().policies.find((p) => p.line === "medical")!;
+  const sent = (s: DemoState): DemoState => reduceBrokerPortal(s, {
+    type: "portal-claim-start", policyId: medPol.id, person: "Faisal",
+    amountFils: fils(125_050n), treatedOn: book.today,
+    filedOn: book.today });
+  const after = sent({ ...INITIAL, ...BROKER_PORTAL_INITIAL });
+
+  it("is stored with a number, and logged without the amount", () => {
+    expect(after.brokerPortalClaims).toHaveLength(1);
+    expect(after.brokerPortalClaims[0]).toMatchObject({
+      claimNo: "CLM-APP-0001", policyId: medPol.id });
+    expect(JSON.stringify(after.brokerPortalLog)).not.toContain("125050");
+    expect(sent(after).brokerPortalClaims[1]?.claimNo)
+      .toBe("CLM-APP-0002");
+  });
+
+  it("shows on the client's list, the medical list and the desk", () => {
+    const mine = withStoryClaims(scope(), {}, after.brokerPortalClaims);
+    expect(mine.claims[0]).toMatchObject({ status: "submitted",
+      kind: "medical_reimbursement", claimedFils: 125_050n });
+    const extra = storyMedicalClaims(book as never,
+      after.brokerPortalClaims);
+    expect(extra[0]).toMatchObject({ status: "submitted",
+      claimNo: "CLM-APP-0001" });
+    const rows = medicalClaimRows(book as never, extra);
+    expect(rows.some((r) => r.claimNo === "CLM-APP-0001"
+      && r.status === "submitted")).toBe(true);
+    expect(rows.length).toBe(medicalClaimRows(book as never).length + 1);
+  });
+
+  it("is not added for someone else's policy", () => {
+    const other = book.policies.find((p) => p.kind.startsWith("medical")
+      && p.clientId !== OWN && !scope().policies.some((q) =>
+        q.id === p.id))!;
+    const x = { ...after.brokerPortalClaims[0]!, policyId: other.id };
+    expect(withStoryClaims(scope(), {}, [x])).toStrictEqual(scope());
   });
 });
