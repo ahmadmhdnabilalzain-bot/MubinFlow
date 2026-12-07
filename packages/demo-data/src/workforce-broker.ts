@@ -115,6 +115,7 @@ export const BROKER: WorkforceSeed = {
     "job.aml-analyst": "Client checks analyst",
   },
   terms: { coreSystem: "a broking system",
-    coreUpgrade: "Broking system upgrade" },
+    coreUpgrade: "Broking system upgrade", client: "client",
+    office: "office" },
   placeHq: true,
 };
