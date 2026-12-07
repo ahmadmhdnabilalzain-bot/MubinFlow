@@ -2,6 +2,7 @@
   "broker": [
     "broker-company",
     "broker-renewals",
-    "broker-sector-gate"
+    "broker-sector-gate",
+    "broker-homes"
   ]
 }

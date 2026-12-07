@@ -13,7 +13,7 @@ const BROKER = "/?tenant=sahra";
 
 type Seat = "hr" | "gm" | "employee";
 const SEAT_NAME: Record<Seat, RegExp> = { hr: /^HR manager/,
-  gm: /^General manager/, employee: /^Employee/ };
+  gm: /^Principal broker/, employee: /^Account handler/ };
 const SEATS: readonly Seat[] = ["hr", "gm", "employee"];
 
 async function pickSeat(page: Page, seat: Seat): Promise<void> {

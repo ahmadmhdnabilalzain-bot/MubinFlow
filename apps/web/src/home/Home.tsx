@@ -7,6 +7,7 @@ import { ItHome } from "./ItHome";
 import { HomeHr } from "./HomeHr";
 import { ManagerHome } from "./ManagerHome";
 import { SeatBoards } from "./seat/SeatBoards";
+import { BrokerHome, brokerSeatOf } from "./broker/BrokerHome";
 
 /**
  * Home, per role. HR and the GM: can October be paid, and what is the
@@ -30,6 +31,10 @@ export function Home(p: Partial<ViewProps>) {
     return id === undefined ? <NoticesPage /> : <NoticePage id={id} />;
   }
   if (page === "sign") return <AccessToSign />;
+  // The broker company's own Homes (J1); every other company, and the
+  // HR and IT seats, keep the Homes below.
+  const broker = brokerSeatOf(state);
+  if (broker !== null) return <BrokerHome seat={broker} />;
   if (state.role === "employee") {
     return <EmployeeHome above={<SeatBoards />} />;
   }

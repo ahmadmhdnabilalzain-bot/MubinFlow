@@ -19,6 +19,7 @@ import { usePresence } from "../ui/presence";
 import { DEMO_CLIENT_ID, brokerBook, isBrokerCompany }
   from "../broker-client/viewer";
 import { sayIn } from "../broker-client/words";
+import { roleKeyFor } from "../nav/broker-places";
 import { DensityMenuItem } from "../prefs/useDensity";
 import { UndoMenuItem } from "../ux/shell/UndoMenuItem";
 import pm from "./PersonMenu.module.css";
@@ -82,7 +83,7 @@ export function RoleMenu() {
       removeEventListener("keydown", esc);
     };
   }, [open]);
-  const roleLabel = (r: Role): string => t(ROLE_KEY[r]);
+  const roleLabel = (r: Role): string => t(roleKeyFor(r, ROLE_KEY[r]));
   const seatLabel = state.seatGrants.length > 0
     ? seatWords(state.seatGrants, lang) : roleLabel(state.role);
   const me = data.employee(personOf(data, state.role));

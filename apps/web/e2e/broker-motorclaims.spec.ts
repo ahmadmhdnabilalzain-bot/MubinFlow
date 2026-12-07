@@ -42,7 +42,7 @@ async function noSideways(page: Page): Promise<void> {
 test("the claims list opens as the principal broker, with a figure",
   async ({ page }, info) => {
     await page.goto(LIST);
-    await pickRole(page, /^General manager/);
+    await pickRole(page, /^Principal broker/);
     await expect(page.getByRole("heading", { level: 1,
       name: "Motor claims" })).toBeVisible();
     await expect(page.getByText(/Demo: police report, garages/))
@@ -59,7 +59,7 @@ test("an open claim: banner, report, photos, submit, garage, tracker",
   async ({ page }, info) => {
     test.setTimeout(180_000);
     await page.goto(`${HOME}#/broker-motorclaims/intake`);
-    await pickRole(page, /^General manager/);
+    await pickRole(page, /^Principal broker/);
     await page.getByRole("button", { name: /^[A-Z]{2,4}-\d{4}-/ }).first()
       .click();
     // The policy rules show before the claim is started.
@@ -111,7 +111,7 @@ test("an open claim: banner, report, photos, submit, garage, tracker",
 
 test("a claim of the data set opens with its tracker", async ({ page }) => {
   await page.goto(LIST);
-  await pickRole(page, /^General manager/);
+  await pickRole(page, /^Principal broker/);
   await page.getByRole("link", { name: /CLM-2026-0001/ }).first().click();
   await expect(page.getByRole("heading", { level: 1,
     name: /Motor claim CLM-2026-0001/ })).toBeVisible();
