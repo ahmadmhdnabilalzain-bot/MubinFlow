@@ -39,9 +39,11 @@ export async function readXlsx(bytes: Uint8Array,
   const shared = sst === undefined ? [] : [...decode(sst.bytes)
     .matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => unxml(m[1]!));
   const rows: Rows = [];
-  for (const r of decode(sheet.bytes).matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+  const ROW = /<row\b[^>]*>([\s\S]*?)<\/row>/g;
+  for (const r of decode(sheet.bytes).matchAll(ROW)) {
     const row: string[] = [];
-    for (const c of r[1]!.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+    const CELL = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    for (const c of r[1]!.matchAll(CELL)) {
       const attrs = c[1]!;
       const ref = /\br="([A-Z]+)\d+"/.exec(attrs)?.[1] ?? "";
       const type = /\bt="(\w+)"/.exec(attrs)?.[1] ?? "";

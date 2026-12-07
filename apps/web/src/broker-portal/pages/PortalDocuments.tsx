@@ -1,5 +1,7 @@
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
+import { FileDocuments } from "../../broker-docread/FileDocuments";
+import { CLIENT_KINDS } from "../../broker-docread/kinds";
 import { DownloadPdf } from "../../pdf";
 import type { OnPortalAction } from "../actions";
 import { sampleDoc } from "../docs";
@@ -62,6 +64,11 @@ export function PortalDocuments(p: { scope: ClientScope;
           </section>
         );
       })}
+      <section className={s.stack} aria-label={say("docs.add")}>
+        <SectionHeader title={say("docs.add")} />
+        <FileDocuments clientId={sc.headId} kinds={CLIENT_KINDS}
+          purpose="other" />
+      </section>
     </PortalPage>
   );
 }

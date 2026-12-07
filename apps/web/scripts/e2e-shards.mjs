@@ -84,6 +84,8 @@ const quick = [
   q("broker-medical", 10),
   // Broker edition (W4): documents and onboarding, broker tenant only.
   q("broker-docs", 15),
+  // Broker edition (DOC2): the document reader, notes and sample pack.
+  q("broker-docread", 15),
 ];
 
 const walks = [

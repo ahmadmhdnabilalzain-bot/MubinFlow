@@ -34,6 +34,19 @@ export const KIND_TITLE: Record<DocKind, string> = {
 
 export const KINDS = Object.keys(KIND_TITLE) as DocKind[];
 
+/** The papers a person or a household uploads to their own file. */
+export const CLIENT_KINDS: readonly DocKind[] = ["emirates_id", "licence",
+  "registration_card", "test_certificate", "passport_visa",
+  "salary_certificate"];
+
+/** The papers a company uploads to its file. */
+export const COMPANY_KINDS: readonly DocKind[] = ["trade_licence", "census",
+  "vehicle_list", "registration_card", "test_certificate"];
+
+/** The papers a motor claim needs on the file. */
+export const CLAIM_KINDS: readonly DocKind[] = ["registration_card",
+  "licence", "emirates_id"];
+
 /** Spreadsheets are read by rows, not by printed labels. */
 export const SHEET_KINDS: readonly DocKind[] = ["census", "vehicle_list"];
 export const isSheetKind = (k: DocKind): boolean => SHEET_KINDS.includes(k);

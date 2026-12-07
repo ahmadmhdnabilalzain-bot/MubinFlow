@@ -109,19 +109,17 @@ const KNOWN = (m: Record<string, readonly string[]>): string[] =>
 const DEPENDANT = /spouse|wife|husband|child|son|daughter|dependant|dependent/i;
 
 function readSheet(kind: DocKind, name: string, rows: Rows): BrokerReading {
-  const sheet = kind === "census" ? CENSUS : LIST;
+  const sheet: Record<string, readonly string[]> = kind === "census"
+    ? CENSUS : LIST;
   const at = headerRow(rows, KNOWN(sheet));
-  const header = rows[at] ?? [];
-  const col = columns(header, sheet as Record<string, readonly string[]>);
-  const need = kind === "census" ? ["name"] : ["plate"];
-  const absent = need.filter((k) => col[k as keyof typeof col] < 0);
+  const col = columns(rows[at] ?? [], sheet);
+  const need = kind === "census" ? "name" : "plate";
   const body = rows.slice(at + 1).filter((r) => r.some((c) => c.trim()));
-  if (absent.length > 0 || body.length === 0) return empty(kind, name,
-    `I could not find the ${absent.join(", ") || "rows"} in this sheet.`,
-    kind === "census" ? ["members"] : ["vehicles"]);
+  if ((col[need] ?? -1) < 0 || body.length === 0) return empty(kind, name,
+    `I could not find the ${(col[need] ?? -1) < 0 ? need : "rows"} in ` +
+    "this sheet.", kind === "census" ? ["members"] : ["vehicles"]);
   const cell = (r: string[], k: string): string =>
-    (col[k as keyof typeof col] < 0 ? "" : r[col[k as keyof typeof col]]
-      ?? "").trim();
+    (col[k] ?? -1) < 0 ? "" : (r[col[k]!] ?? "").trim();
   if (kind === "census") {
     const members = body.map((r) => ({ name: cell(r, "name"),
       dob: cell(r, "dob"), category: cell(r, "category") }));
@@ -174,4 +172,13 @@ export async function readBrokerDocument(kind: DocKind, file: FileIn,
   }
   return unreadable(kind, name, "This is a picture or another kind of " +
     "file. The demo reader reads only the sample files and text PDFs.");
+}
+
+/** Which paper a file is, from its heading; null when it does not say. */
+export async function detectKind(file: FileIn, inflate?: Inflate)
+  : Promise<DocKind | null> {
+  const { bytes } = file;
+  const lines = isPng(bytes) ? sampleLines(bytes)
+    : isPdf(bytes) ? await pdfLines(bytes, inflate) : null;
+  return lines === null ? null : headingOf(lines);
 }

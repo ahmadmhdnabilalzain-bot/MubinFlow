@@ -21,6 +21,8 @@ import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
+import { FileDocuments } from "../broker-docread/FileDocuments";
+import { CLIENT_KINDS, COMPANY_KINDS } from "../broker-docread/kinds";
 import s from "./clients.module.css";
 import {
   Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
@@ -183,6 +185,9 @@ export function Profile(p: { id: string }) {
             end: d.expiresOn === undefined ? ""
               : say("doc.expires", { date: dayWords(d.expiresOn, lang) }) }))}
           />}
+        <FileDocuments clientId={c.id} purpose={c.kind === "company"
+          ? "company" : "other"} kinds={c.kind === "company"
+          ? COMPANY_KINDS : CLIENT_KINDS} />
       </Panel>
     </Page>
   );

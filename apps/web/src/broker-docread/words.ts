@@ -1,0 +1,55 @@
+import type { Severity, Who } from "./types";
+
+/** Every word on these screens, in one place. British spelling. */
+export const W = {
+  demo: "Demo reader: the live product uses a document-AI service.",
+  sim: "Demo: reading is simulated. Nothing leaves your device.",
+  drop: "Drop a file here, or choose one",
+  choose: "Choose a file",
+  photo: "Take a photo",
+  samples: "Sample documents",
+  samplesLink: "Sample documents to try",
+  reading: "Reading the file...",
+  paper: "Paper",
+  readOk: "Read from the file. Check it, then go on.",
+  readSome: "I read some of it. Please type the rest.",
+  readNone: "I could not read this file. Please type the details.",
+  typeIt: "I could not read this part: please type it.",
+  notesTitle: "Notes on this paper",
+  noNotes: "No notes on this paper.",
+  goOn: "Notes never stop you. You can continue.",
+  preview: "Preview",
+  remove: "Remove",
+  fields: "What was read",
+  skipped: "Not read:",
+  kindLabel: "Which paper",
+  save: "Save to the file",
+  saved: "Saved on the file.",
+  savedTitle: "Saved papers",
+  taskFor: "Check the papers",
+  open: "Worth checking: a task was raised for the handler.",
+  accept: "image/jpeg,image/png,image/webp,image/heic,image/heif," +
+    ".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,application/pdf,.zip",
+  acceptSheet: ".csv,.xlsx,text/csv,application/vnd.openxmlformats-" +
+    "officedocument.spreadsheetml.sheet,.zip",
+  packTitle: "Sample documents",
+  packLede: "Plain, fictional papers, each marked SAMPLE, to upload and " +
+    "see the notes on a real file. Some are made to bring a note out.",
+  packAll: "Download all (zip)",
+  packWhy: "Each file is generated here from fictional data. No real " +
+    "person or company is named.",
+  pdf: "PDF", png: "Picture", csv: "CSV", xlsx: "XLSX",
+  makingZip: "Preparing the pack...",
+  zipFailed: "The pack could not be made here. Download the files one " +
+    "at a time.",
+  clean: "Clean paper",
+} as const;
+
+export const SEVERITY_WORD: Record<Severity, string> = {
+  note: "Note", check: "Worth checking" };
+
+export const WHO_WORD: Record<Who, string> = {
+  client: "For the client", handler: "For the handler" };
+
+export const MARK_WORD = { sure: "Read", check: "Check", unsure:
+  "Please type it" } as const;
