@@ -1,6 +1,7 @@
 import type { MessageKey } from "../i18n/t";
 import type { Role } from "../demo/state";
 import { isBrokerCompany } from "../broker-client/viewer";
+import { clientWords } from "../tenant/clientword";
 import type { Area } from "./types";
 
 /**
@@ -81,16 +82,29 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
  * same object back, untouched. */
 export function placeArea(a: Area): Area {
   if (!isBrokerCompany()) return a;
-  const at = BROKER_PLACES[a.id];
-  if (at === undefined) return a;
   const hit = CACHE.get(a);
   if (hit !== undefined) return hit;
-  const moved: Area = { ...a, section: "broker", group: at.group,
-    ...(at.roles === undefined ? {} : { roles: at.roles }),
-    ...(at.label === undefined ? {} : { label: { en: at.label,
-      ar: a.label.ar } }) };
+  const at = BROKER_PLACES[a.id];
+  const placed: Area = at === undefined ? a
+    : { ...a, section: "broker", group: at.group,
+      ...(at.roles === undefined ? {} : { roles: at.roles }),
+      ...(at.label === undefined ? {} : { label: { en: at.label,
+        ar: a.label.ar } }) };
+  const moved = clientWordsOf(placed);
   CACHE.set(a, moved);
   return moved;
+}
+
+/** A broker says "client": the sales and ledger areas' English label,
+ * blurb and search words get the tenant's word (search keeps the old
+ * word too, so "customer" still finds the page). */
+function clientWordsOf(a: Area): Area {
+  if (!/^(sales|ledger)\./.test(a.id)) return a;
+  const kw = a.keywords === undefined ? undefined
+    : `${a.keywords} ${clientWords(a.keywords)}`;
+  return { ...a, label: { en: clientWords(a.label.en), ar: a.label.ar },
+    ...(a.blurb === undefined ? {} : { blurb: clientWords(a.blurb) }),
+    ...(kw === undefined ? {} : { keywords: kw }) };
 }
 
 const CACHE = new WeakMap<Area, Area>();
