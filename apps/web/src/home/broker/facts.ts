@@ -4,9 +4,8 @@ import { checkAll } from "../../broker-commission/model";
 import { booksOfState } from "../../broker-premiums/issued";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
 import { deskNow } from "../../broker-claimdesk/clock";
-import { rowsOf } from "../../broker-claimdesk/rows";
-import { BROKER_NOW, deskBook } from "../../broker-claimdesk/source";
-import type { DeskSlice } from "../../broker-claimdesk/state";
+import { deskRowsOf, type DeskWorld } from "../../broker-claimdesk/world";
+import { BROKER_NOW } from "../../broker-claimdesk/source";
 import { useDemo } from "../../demo/state";
 import type { DemoState } from "../../demo/state";
 import {
@@ -30,7 +29,7 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
-  "brokerComSign" | "brokerQuotes" | "gmEndorsements"> & DeskSlice;
+  "brokerComSign" | "brokerQuotes" | "gmEndorsements"> & DeskWorld;
 
 /**
  * Everything the four Homes (and the broker inbox) read, worked out
@@ -45,8 +44,7 @@ function work(state: FactState) {
   const checks = checkAll(book, state.brokerComRes);
   const mine = clientsOf(book, MY_SLOT);
   // Claims past the insurer target: the claims desk's own "To call".
-  const desk = deskToCall(rowsOf(deskBook(), state,
-    deskNow(BROKER_NOW, 0)));
+  const desk = deskToCall(deskRowsOf(state, deskNow(BROKER_NOW, 0)));
   const gm = state.gmEndorsements === undefined ? undefined
     : { gmEndorsements: state.gmEndorsements };
   return {
@@ -89,5 +87,6 @@ export function useFacts(): Facts {
   return useMemo(() => factsOf(state), [state.bkPrem, state.brokerComRes,
     state.brokerComSign, state.brokerQuotes, state.gmEndorsements,
     state.bcdDispatches, state.bcdFollowUps, state.bcdCalls,
-    state.bcdTargets]);
+    state.bcdTargets, state.brokerMedical, state.brokerMc,
+    state.brokerPortalClaims]);
 }

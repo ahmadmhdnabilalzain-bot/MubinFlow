@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { withSent } from "../broker-claimdesk/sent";
 import { useToast } from "../ui/Toast";
 import { useDemo } from "../demo/state";
 import {
@@ -8,16 +7,17 @@ import {
 } from "./source";
 import type { McCase } from "./state";
 import type { Stepped } from "./flow";
+import { withMotorSent } from "./sent";
 
 /** The broker data set, built once per screen (pure, about 30 ms). */
 export function useBook(): BrokerBook {
   const { state } = useDemo();
-  const sent = state.bcdSent;
+  const cases = state.brokerMc.cases;
   return useMemo(() => {
     const book = buildBrokerBook();
-    // A send from the claims desk gives the claim its new status.
-    return { ...book, claims: withSent(book.claims, sent) };
-  }, [sent]);
+    // A send from the claims desk is on the claim's own record.
+    return { ...book, claims: withMotorSent(book.claims, cases) };
+  }, [cases]);
 }
 
 export interface Loaded {

@@ -38,14 +38,13 @@ export function ClaimList() {
   const book = useBook();
   const { state } = useDemo();
   const kept = state.brokerMc.cases;
-  const sent = state.bcdSent;
   const rows: Row[] = [];
   for (const claim of motorClaims(book)) {
     const l = link(book, claim.policyId, claim);
     if (l === null) continue;
     const mine = kept[claim.id];
     const [stage, tone, open] = mine !== undefined
-      && !(sent[claim.id] !== undefined && mine.milestone === null)
+      && !(mine.sent !== undefined && mine.milestone === null)
       ? stageOfCase(mine) : stageOfState(claim.status as MotorClaimState);
     rows.push({ id: claim.id, claimNo: claim.claimNo,
       client: l.client.name, plate: l.vehicle?.plate ?? "", stage, tone,
@@ -54,7 +53,7 @@ export function ClaimList() {
   for (const c of Object.values(kept)) {
     if (rows.some((r) => r.id === c.id)) continue;
     const l = link(book, c.policyId, null);
-    const [stage, tone, open] = sent[c.id] !== undefined
+    const [stage, tone, open] = c.sent !== undefined
       && c.milestone === null ? stageOfState("sent-to-insurer")
       : stageOfCase(c);
     rows.push({ id: c.id, claimNo: c.claimNo, client: l?.client.name ?? "",
