@@ -7,7 +7,8 @@ import type {
 /**
  * The read-only detail pages that open from a client's rows
  * (`#/broker/clients/<id>/<kind>/<record>`): a policy, a claim, a vehicle,
- * a quotation or a document, as plain facts. A record outside the client's own scope
+ * a quotation or a document, as plain facts. A record outside the
+ * client's own scope
  * (its household for a person) is not found, so a typed link never shows
  * another client's record.
  */

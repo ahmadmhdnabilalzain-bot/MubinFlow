@@ -88,7 +88,8 @@ export function RenewalList(p: { crm: Crm }) {
 /**
  * The broker's own links on a renewal row: the client, and a renewal
  * quotation for the policy that is ending (the builder starts from its
- * cover), or a plain quotation for the client when it has none. Only for a broker company's pipeline; the bank's rows are
+ * cover), or a plain quotation for the client when it has none. Only
+ * for a broker company's pipeline; the bank's rows are
  * unchanged. Each link shows only when the seat may open its page.
  */
 function BrokerLinks(p: { crm: Crm; oppId: string; open: boolean }) {
