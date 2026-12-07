@@ -208,6 +208,9 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
   "apps/web/e2e/broker-funnel.spec.ts": "opens crm pages (Bind and " +
     "issue, leads, follow-ups) to check the desk side of an online " +
     "purchase; goes with the broker-funnel folder",
+  "apps/web/e2e/broker-fx1.spec.ts": "opens crm pages (follow-ups, " +
+    "contacts, Bind and issue) to check the desk side of the AW9 " +
+    "fixes; goes with the broker-funnel folder",
   "apps/web/tests/unit/broker-funnel-staff.test.ts": "walks the crm " +
     "steps of an online purchase; goes with the broker-funnel folder",
   "apps/web/src/nav/broker-places.ts": "places crm areas under the broker " +
