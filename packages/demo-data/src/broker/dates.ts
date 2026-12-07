@@ -62,3 +62,19 @@ export function ageOn(dob: IsoDate, on: IsoDate): number {
 
 export const at = (iso: IsoDate, hhmm: string): string =>
   `${iso}T${hhmm}`;
+
+const minutesOf = (stamp: string): number =>
+  toDays(stamp.slice(0, 10)) * 1440 + Number(stamp.slice(11, 13)) * 60
+  + Number(stamp.slice(14, 16));
+
+/** Whole hours from `a` to `b` ("YYYY-MM-DDTHH:MM"), rounded down. */
+export const hoursBetween = (a: string, b: string): number =>
+  Math.floor((minutesOf(b) - minutesOf(a)) / 60);
+
+/** `stamp` moved by a whole number of hours (negative goes back). */
+export function shiftHours(stamp: string, hours: number): string {
+  const m = minutesOf(stamp) + hours * 60;
+  const day = Math.floor(m / 1440);
+  const rest = m - day * 1440;
+  return `${fromDays(day)}T${two(Math.floor(rest / 60))}:${two(rest % 60)}`;
+}
