@@ -13,6 +13,18 @@ import s from "./compliance.module.css";
 import { TABS } from "./words";
 
 /**
+ * The page a deep link shows when the route guard refuses the seat (or
+ * the module is off): the module's own "not on" page for a company that
+ * has not switched it on, so a bank seat never sees a broker refusal.
+ */
+export function ComplianceRefused() {
+  if (!enabled(MODULE_ID)) {
+    return <NotOn title={moduleTitle(MODULE_ID)} />;
+  }
+  return <Outside />;
+}
+
+/**
  * `#/broker/compliance/<tab>`: the broker's audit and consent page.
  * The module must be on for the company (a bank seat gets "not on for
  * your company"); the page shows to the principal broker and the sales
