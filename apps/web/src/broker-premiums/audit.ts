@@ -1,0 +1,29 @@
+import type { AuditAddition } from "../demo/audit-state";
+import type { AuditCtx } from "../kernel/define";
+import type { BkPremAction } from "./state";
+
+/**
+ * The audit line for a premium step: who did what to which invoice
+ * or link. Never an amount or a client's name.
+ */
+export function bkPremAudit(a: BkPremAction, c: AuditCtx):
+  AuditAddition | null {
+  const subject = (id: string, label: string) =>
+    ({ kind: "broker-invoice", id, label });
+  switch (a.type) {
+    case "bkprem-link-new":
+      return c.make("pay.broker-link-created", "pay",
+        subject(a.invoiceId, "Premium invoice"),
+        `${c.who} made a Demo payment link for a premium invoice.`);
+    case "bkprem-link-pay":
+      return c.make("pay.broker-link-paid", "pay",
+        subject(a.linkId, "Payment link"),
+        `${c.who} recorded a payment on a Demo payment link; a receipt ` +
+        "was raised.");
+    case "bkprem-plan-new":
+      return c.make("pay.broker-plan-created", "pay",
+        subject(a.invoiceId, "Premium invoice"),
+        `${c.who} set up an instalment plan of ${a.n} on a premium ` +
+        "invoice.");
+  }
+}

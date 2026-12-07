@@ -71,6 +71,7 @@ export {
   usesWps,
   wpsUnconfirmed,
 } from "@payroll/demo-data";
+export { lawSources } from "@payroll/demo-data/intel-broker";
 
 /** Governance data. Imported by adapter.ts; the screens take the rules
  * and words from here too, so this is the one door to the package. */

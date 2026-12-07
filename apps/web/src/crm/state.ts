@@ -17,7 +17,8 @@ import {
   stageGate,
 } from "@payroll/engine/crm";
 import type { GrantId } from "../nav/seats";
-import type { CrmAction, QuoteInput } from "./actions";
+import type { CrmAction, CrmCoreAction, QuoteInput } from "./actions";
+import { isIssue, reduceIssue } from "./issue-state";
 import {
   crmAccess,
   mayEdit,
@@ -45,7 +46,7 @@ export type { CrmAction } from "./actions";
 export type CrmHost = CrmSlice & { role: Seat["role"];
   seatGrants: readonly GrantId[]; readOnly: boolean };
 
-type A<T extends CrmAction["type"]> = Extract<CrmAction, { type: T }>;
+type A<T extends CrmCoreAction["type"]> = Extract<CrmCoreAction, { type: T }>;
 
 interface Cx { d: CrmState; w: World; tpl: CrmTemplate; acc: CrmAccess }
 
@@ -611,7 +612,7 @@ function renewalClose(c: Cx, a: A<"crm-renewal-close">): boolean {
 
 /* ---- the reducer --------------------------------------------------------- */
 
-function run(c: Cx, a: CrmAction, seat: Seat): boolean {
+function run(c: Cx, a: CrmCoreAction, seat: Seat): boolean {
   switch (a.type) {
     case "crm-template-set": return tplSet(c, a);
     case "crm-template-edit": return tplEdit(c, a);
@@ -653,6 +654,7 @@ function run(c: Cx, a: CrmAction, seat: Seat): boolean {
 export function reduceCrm<S extends CrmHost>(s: S, a: CrmAction): S {
   const seat = seatOfState(s);
   const acc = crmAccess(seat);
+  if (isIssue(a)) return reduceIssue(s, a, reduceCrm, mayWork(acc));
   if (!mayWork(acc) || a.by === "" || !isDay(a.on)) return s;
   const p = s.crm;
   const c: Cx = { d: { ...p, next: { ...p.next } }, w: world(p),

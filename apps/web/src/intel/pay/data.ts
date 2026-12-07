@@ -3,3 +3,4 @@
  * allows one file per module, not one per screen).
  */
 export * from "@payroll/demo-data";
+export * from "@payroll/demo-data/intel-broker";

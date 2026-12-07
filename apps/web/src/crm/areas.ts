@@ -70,6 +70,12 @@ export const AREAS: readonly Area[] = [
     keywords: "sales reports pipeline win rate activity renewals " +
       "forecast pdf تقارير المبيعات معدل الفوز",
     blurb: "How much is in the pipeline, and what is likely to close?" },
+  { id: "broker.bind-issue", section: "pay", group: "sales",
+    flag: "crm-broker",
+    label: { en: "Bind and issue", ar: "Bind and issue" },
+    status: "live", archetype: "LF", roles: OFFICE, route: at("issue"),
+    keywords: "bind issue placement insurer policy number certificate " +
+      "invoice premium paid accepted quotation broker" },
   { id: "setup.crm-templates", section: "setup", group: "data",
     label: { en: "CRM templates", ar: "قوالب المبيعات" },
     status: "live", archetype: "ST", roles: OFFICE, noIt: true,

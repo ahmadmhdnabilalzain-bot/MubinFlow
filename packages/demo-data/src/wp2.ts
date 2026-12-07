@@ -25,7 +25,7 @@ import {
   vacancyViews,
   type MoneyText,
 } from "./wp3";
-import { jobLabel } from "./workforce";
+import { content, jobLabel, term } from "./workforce";
 
 /**
  * WP2: team and growth. FICTIONAL org chart, positions, appraisals,
@@ -403,7 +403,8 @@ function cyclesOf(rows: AppraisalView[]): AppraisalCycleView[] {
 }
 
 /** [title, target, unit]: three yearly goals for each department. */
-const GOAL_TEMPLATES: Record<string, [string, number, string][]> = {
+export type GoalTemplates = Record<string, [string, number, string][]>;
+const SHIPPED_GOAL_TEMPLATES: GoalTemplates = {
   "dept-exec": [["Management reports on time", 100, "%"],
     ["Regulator queries answered in 5 days", 95, "%"],
     ["Staff engagement score", 75, "%"]],
@@ -431,6 +432,10 @@ const GOAL_TEMPLATES: Record<string, [string, number, string][]> = {
   "dept-it": [["Core system availability", 99, "%"],
     ["Access requests closed in 2 days", 95, "%"],
     ["Security patches applied on time", 100, "%"]] };
+
+/** The active workforce's goal templates (the broker has its own). */
+const goalTemplates = (): GoalTemplates =>
+  content("goalTemplates", SHIPPED_GOAL_TEMPLATES);
 
 /** Whole days into 2026 as a share of the year, as a percentage. */
 const PACE_PCT = Math.floor(daysBetween("2026-01-01", AS_OF) * 100 / 364);
@@ -465,7 +470,8 @@ function goalOf(id: string, kind: GoalKind, e: DemoEmployee | null,
 function goalsOf(es: readonly DemoEmployee[],
   c: DemoCompany): GoalView[] {
   const depts = c.departments.map((d) => d.id);
-  const dept = depts.flatMap((d, di) => GOAL_TEMPLATES[d]!.map((t, k) =>
+  const tpl = goalTemplates();
+  const dept = depts.flatMap((d, di) => tpl[d]!.map((t, k) =>
     goalOf(`goal-${d.slice(5)}-${k + 1}`, "department", null, d, t,
       62 + ((di * 17 + k * 31) % 39), 0, YEAR_END)));
   const cy = CYCLES[2]!;
@@ -473,7 +479,7 @@ function goalsOf(es: readonly DemoEmployee[],
     const i = es.indexOf(e);
     const a = i % 3;
     return [a, (a + 1) % 3].map((t, k) => goalOf(`goal-${e.id}-${k + 1}`,
-      "individual", e, e.departmentId, GOAL_TEMPLATES[e.departmentId]![t]!,
+      "individual", e, e.departmentId, tpl[e.departmentId]![t]!,
       62 + ((i * 13 + k * 29) % 39), k === 0 ? 60 : 40, YEAR_END));
   });
   return [...dept, ...mine, ...probationGoals(es)];
@@ -494,7 +500,8 @@ function probationGoals(es: readonly DemoEmployee[]): GoalView[] {
       statusText: STATUS_TEXT[status], weight: 50,
       dueOn: shortDateOf(due) };
   };
-  return [mk(1, "Finish the branch induction", 1, addDays(j, 4), true),
+  return [mk(1, `Finish the ${term("office")} induction`, 1,
+    addDays(j, 4), true),
     mk(2, `Pass the ${jobLabel("teller").toLowerCase()} system test`, 0,
       addDays(j, 30), false)];
 }

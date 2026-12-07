@@ -12,7 +12,23 @@
  * workforce's table, else the shipped one. Tables that hold a tenant
  * word are built inside a function (tests/words-lazy.test.ts).
  */
+import "./learning";
+import "./gov";
+import "./messages";
+import "./policies";
+import "./safety";
+import "./hiring";
+
 export {};
 import "./positions";
 import "./expiry";
 import "./erp";
+import "./goals";
+import "./appraisal";
+import "./okr";
+import "./learning";
+import "./gov";
+import "./messages";
+import "./policies";
+import "./safety";
+import "./intel";

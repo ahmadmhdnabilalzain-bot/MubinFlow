@@ -13,6 +13,7 @@ import {
 } from "./wp3";
 import { employedIn } from "./payroll";
 import {
+  content,
   EmployerNoun,
   hqWord,
   partnerName,
@@ -39,6 +40,7 @@ const active = (c: DemoCompany): DemoEmployee[] =>
 
 export interface SkillItem { id: string; name: string; family: string }
 
+/** The bank's skills; the active workforce may replace the table. */
 export const SKILLS: readonly SkillItem[] = [
   { id: "sk-customer", name: "Customer service", family: "Branch" },
   { id: "sk-cash", name: "Cash and counter control", family: "Branch" },
@@ -55,6 +57,7 @@ export const SKILLS: readonly SkillItem[] = [
   { id: "sk-data", name: "Customer data protection", family: "All staff" },
 ];
 
+/** The bank's skills per department (the broker's via content()). */
 const DEPT_SKILLS: Record<string, string[]> = {
   exec: ["sk-reporting"], retail: ["sk-customer", "sk-cash"],
   corp: ["sk-clients", "sk-credit"], ops: ["sk-payments", "sk-recon"],
@@ -85,8 +88,8 @@ export interface SkillRow { employeeId: string; name: string;
 /** The skills for a person: their department's, plus the shared ones. */
 export function skillIdsFor(e: DemoEmployee): string[] {
   const code = e.departmentId.replace(/^dept-/, "");
-  return [...(DEPT_SKILLS[code] ?? []), ...(e.grade >= 7 ? ["sk-leading"]
-    : []), "sk-data"];
+  return [...(content("talent.deptSkills", DEPT_SKILLS)[code] ?? []),
+    ...(e.grade >= 7 ? ["sk-leading"] : []), "sk-data"];
 }
 
 export function skillMatrix(c: DemoCompany): SkillRow[] {
@@ -95,7 +98,9 @@ export function skillMatrix(c: DemoCompany): SkillRow[] {
     const required = requiredLevel(e.grade);
     const skills = skillIdsFor(e).map((id) => {
       const gap = Math.max(0, required - held);
-      return { skillId: id, name: SKILLS.find((s) => s.id === id)!.name,
+      const skill = content("talent.skills", SKILLS).find((s) =>
+        s.id === id)!;
+      return { skillId: id, name: skill.name,
         required, held, gap, display: { level:
           `Level ${held} of ${required} needed` } };
     });
@@ -111,7 +116,7 @@ export interface SkillSummary { skillId: string; name: string;
 
 export function skillSummary(c: DemoCompany): SkillSummary[] {
   const rows = skillMatrix(c);
-  return SKILLS.map((s) => {
+  return content("talent.skills", SKILLS).map((s) => {
     const cells = rows.flatMap((r) => r.skills.filter((x) =>
       x.skillId === s.id));
     const gaps = cells.filter((x) => x.gap > 0).length;
@@ -133,6 +138,7 @@ export interface TrainingCourse { id: string; name: string;
 
 const academy = (): string => partnerName("Academy");
 
+/** The bank's training courses (the active workforce may replace them). */
 export const TRAINING_COURSES: readonly TrainingCourse[] = [
   { id: "tr-induction", mandatory: true, repeatDays: null,
     get name() { return `${EmployerNoun()} induction`; },
@@ -153,6 +159,11 @@ export const TRAINING_COURSES: readonly TrainingCourse[] = [
     get provider() { return academy(); }, mandatory: false,
     repeatDays: null, audience: "Grades 7 to 9" },
 ];
+
+/** A broker-only training record: a course done in a fixed window. */
+export interface TalentPlanRow { courseId: string; from: string;
+  to: string; dueDays: number }
+const NO_PLANS: Readonly<Record<string, TalentPlanRow[]>> = {};
 
 export const FIRE_BRIEFING = { on: "2026-11-04", time: "10:00" } as const;
 export const LEADERSHIP_SESSION = { on: "2026-11-24", time: "09:30" } as
@@ -216,6 +227,9 @@ function plansFor(e: DemoEmployee): Plan[] {
     out.push({ courseId: "tr-lead", e, status: "scheduled",
       on: LEADERSHIP_SESSION.on, due: null });
   }
+  for (const r of content("talent.plans", NO_PLANS)[code] ?? []) {
+    doneOrDue(r.courseId, r.from, r.to, r.dueDays);
+  }
   return out;
 }
 
@@ -224,7 +238,8 @@ export function trainingRecords(c: DemoCompany, f: { employeeId?: string;
   courseId?: string } = {}): TrainingRecord[] {
   const plans = active(c).flatMap(plansFor);
   return plans.map((p, i): TrainingRecord => {
-    const course = TRAINING_COURSES.find((x) => x.id === p.courseId)!;
+    const course = content("talent.courses", TRAINING_COURSES)
+      .find((x) => x.id === p.courseId)!;
     const repeat = course.repeatDays;
     const next = p.status === "done" && repeat !== null
       ? addDays(p.on!, repeat) : null;
@@ -256,7 +271,7 @@ export interface TrainingCourseView extends TrainingCourse {
 
 export function trainingCourseViews(c: DemoCompany): TrainingCourseView[] {
   const recs = trainingRecords(c);
-  return TRAINING_COURSES.map((t) => {
+  return content("talent.courses", TRAINING_COURSES).map((t) => {
     const mine = recs.filter((r) => r.courseId === t.id);
     const n = (s: TrainingStatus) => mine.filter((r) =>
       r.status === s).length;
