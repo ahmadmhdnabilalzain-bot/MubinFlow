@@ -33,6 +33,8 @@ export interface BkPlan {
   invoiceId: string;
   n: number;
   firstDue: string;
+  /** The balance the plan was cut from, fixed when it was set up. */
+  base?: Fils;
   on: string;
   by: string;
 }
@@ -52,7 +54,7 @@ export type BkPremAction =
   | { type: "bkprem-link-pay"; linkId: string; method: LinkMethod;
     stamp: Stamp }
   | { type: "bkprem-plan-new"; invoiceId: string; n: number;
-    firstDue: string; stamp: Stamp }
+    firstDue: string; base?: Fils; stamp: Stamp }
   /** A client paid in the app (simulated): the open link of that
    * invoice and instalment is paid, or a link is made and paid at
    * once. One receipt follows, as for a staff payment. */
@@ -110,6 +112,7 @@ export function reduceBkPrem<S extends BkPremSlice>(s: S,
       return put({ plans: [...st.plans, { id:
         `ip-own-${String(st.plans.length + 1).padStart(3, "0")}`,
       invoiceId: a.invoiceId, n: a.n, firstDue: a.firstDue,
+      ...(a.base === undefined ? {} : { base: a.base }),
       on: a.stamp.on, by: a.stamp.by }] });
     }
   }

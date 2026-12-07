@@ -70,27 +70,29 @@ function quotesOf(b: BrokerBook, clientId: string, line: Line | null)
 }
 
 /** Invoices of a policy, and of its endorsements. */
-function invoicesOf(b: BrokerBook, p: Policy): Item[] {
+function invoicesOf(b: BrokerBook, p: Policy,
+  live?: ReadonlyMap<string, string>): Item[] {
   const ends = new Set(b.endorsements.filter((e) => e.policyId === p.id)
     .map((e) => e.id));
   return b.invoices.filter((i) => i.policyId === p.id ||
     (i.endorsementId !== undefined && ends.has(i.endorsementId)))
     .map((i) => ({ key: i.id, ref: { kind: "invoice", id: i.id } as Ref,
       title: i.invoiceNo, sub: `${i.kind.replace(/_/g, " ")}, ${
-        i.status.replace(/-/g, " ")}` }));
+        (live?.get(i.id) ?? i.status).replace(/-/g, " ")}` }));
 }
 
 const group = (id: GroupId, items: Item[]): Group[] =>
   items.length === 0 ? [] : [{ id, items }];
 
-export function relatedOfPolicy(b: BrokerBook, id: string): Group[] {
+export function relatedOfPolicy(b: BrokerBook, id: string,
+  live?: ReadonlyMap<string, string>): Group[] {
   const p = b.policies.find((x) => x.id === id);
   if (p === undefined) return [];
   return [
     ...group("client", clientItem(b, p.clientId)),
     ...group("claims", b.claims.filter((c) => c.policyId === p.id)
       .map((c) => claimItem(b, c))),
-    ...group("invoices", invoicesOf(b, p)),
+    ...group("invoices", invoicesOf(b, p, live)),
     ...group("quotations", quotesOf(b, p.clientId, lineOf(p))
       .map(quoteItem)),
     ...group("vehicles", p.vehicleIds.flatMap((v) =>

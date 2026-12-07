@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { brokerBook } from "../../broker-clients/source";
 import { checkAll } from "../../broker-commission/model";
-import { booksOf } from "../../broker-premiums/world";
+import { booksOfState } from "../../broker-premiums/issued";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
 import { deskNow } from "../../broker-claimdesk/clock";
 import { rowsOf } from "../../broker-claimdesk/rows";
@@ -29,7 +29,7 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 }
 
 /** The slices of the demo state the figures are worked out from. */
-type FactState = Pick<DemoState, "bkPrem" | "brokerComRes" |
+type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
   "brokerComSign" | "brokerQuotes" | "gmEndorsements"> & DeskSlice;
 
 /**
@@ -41,7 +41,7 @@ type FactState = Pick<DemoState, "bkPrem" | "brokerComRes" |
  */
 function work(state: FactState) {
   const book = brokerBook();
-  const books = booksOf(book, state.bkPrem);
+  const books = booksOfState(book, state);
   const checks = checkAll(book, state.brokerComRes);
   const mine = clientsOf(book, MY_SLOT);
   // Claims past the insurer target: the claims desk's own "To call".
