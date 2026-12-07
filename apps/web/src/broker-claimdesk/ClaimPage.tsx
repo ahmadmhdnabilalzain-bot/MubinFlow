@@ -16,6 +16,18 @@ import { WhyDrawer } from "./Why";
 const TABS = ["timeline", "send", "follow"] as const;
 type Tab = (typeof TABS)[number];
 
+/** The form of a tab (ClaimSend and ClaimFollow give it this id). */
+export const formId = (tab: Tab): string => `desk-form-${tab}`;
+
+/** Already on the tab: bring its form into view and put focus on its
+ * first button, so the press never looks like nothing happened. */
+function focusForm(tab: Tab): void {
+  const form = document.getElementById(formId(tab));
+  if (form === null) return;
+  form.scrollIntoView({ block: "center" });
+  form.querySelector<HTMLElement>("button:not([disabled])")?.focus();
+}
+
 /**
  * `#/broker-claimdesk/claim/<id>/<tab>`: one claim. The timeline of
  * what happened (the insurer's steps, our sends, follow-ups, calls and
@@ -61,6 +73,7 @@ export function ClaimPage(p: { id: string; tab: string | undefined }) {
       : <>{say("why.amount.settled")}{" "}
         <Money value={c.settledFils} size="sm" /></>]
     : t === null ? [say("follow.noTimer")] : [
+    ...(c.kind === "motor" ? [] : [say("why.due.rule")]),
     say("why.due.start", { at: whenMs(row.stage.startedAt ?? 0, lang) }),
     say("why.due.hours", { insurer: row.insurer.name, hours: t.hours }),
     say("why.due.sum", { hours: t.hours, due: whenMs(t.dueAt, lang) }),
@@ -86,8 +99,9 @@ export function ClaimPage(p: { id: string; tab: string | undefined }) {
           <>
             {primary !== null && (
               <button type="button" className={`${b.btn} ${b.primary}`}
-                onClick={() => navigate("broker-claimdesk", "claim", c.id,
-                  primary.tab)}>{say(primary.word)}</button>)}
+                onClick={() => primary.tab === tab ? focusForm(tab)
+                  : navigate("broker-claimdesk", "claim", c.id,
+                    primary.tab)}>{say(primary.word)}</button>)}
             <button type="button" className={`${b.btn} ${b.secondary}`}
               onClick={() => setWhy("due")}>{say("btn.whyDue")}</button>
             <button type="button" className={`${b.btn} ${b.secondary}`}

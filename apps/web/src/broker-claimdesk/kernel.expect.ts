@@ -14,7 +14,8 @@ export default {
     "broker-claimdesk-target", "broker-claimdesk-target-undo",
   ],
   stateKeys: [
-    "bcdDispatches", "bcdFollowUps", "bcdCalls", "bcdFiled", "bcdTargets",
+    "bcdDispatches", "bcdSent", "bcdFollowUps", "bcdCalls", "bcdFiled",
+    "bcdTargets",
     "bcdTargetLog", "bcdNext",
   ],
   slices: 1,

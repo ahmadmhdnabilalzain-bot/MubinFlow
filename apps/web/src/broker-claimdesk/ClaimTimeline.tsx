@@ -1,3 +1,4 @@
+import { useDemo } from "../demo/state";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Empty } from "../ui/templates";
 import {
@@ -20,6 +21,11 @@ interface Entry { at: string; item: Omit<TimelineItem, "date"> }
 export function ClaimTimeline(p: { row: DeskRow; d: Desk }) {
   const say = useSay();
   const { lang } = useLocale();
+  const { data } = useDemo();
+  /** The person's name, not the staff id the story keeps. */
+  const who = (id: string): string => {
+    try { return data.employee(id).name[lang]; } catch { return id; }
+  };
   const { claim: c } = p.row;
   const story = p.d.story;
   const filed = Object.fromEntries(Object.entries(story.bcdFiled)
@@ -39,13 +45,13 @@ export function ClaimTimeline(p: { row: DeskRow; d: Desk }) {
   const dsp = story.bcdDispatches[c.id];
   if (dsp !== undefined) {
     add(dsp.at, Mail, say("tl.dispatch", { to: dsp.to }), dsp.subject,
-      dsp.by, "accent");
+      who(dsp.by), "accent");
   }
   for (const f of story.bcdFollowUps.filter((x) => x.claimId === c.id)) {
     add(f.at, AlarmClock, say("tl.followUp"), f.text, f.to, "attention");
   }
   for (const n of story.bcdCalls.filter((x) => x.claimId === c.id)) {
-    add(n.at, Settings, say("tl.call"), n.note, n.by, "info");
+    add(n.at, Settings, say("tl.call"), n.note, who(n.by), "info");
   }
   for (const m of view.matched.filter((x) => x.claimId === c.id)) {
     add(m.item.receivedAt, Inbox, say(m.how === "filed" ? "tl.filed"
