@@ -19,7 +19,8 @@ import { W } from "../words";
  * does the rest. `staff` is false for a client, who sees what was read
  * and that the handler will confirm it.
  */
-export function ClaimIntake(p: { policyId: string; staff?: boolean }) {
+export function ClaimIntake(p: { policyId: string; staff?: boolean;
+  onSubmitted?: (claimNo: string) => void }) {
   const book = useBook();
   const { state } = useDemo();
   const step = useStep();
@@ -30,7 +31,8 @@ export function ClaimIntake(p: { policyId: string; staff?: boolean }) {
   const l = link(book, p.policyId, null);
   if (l === null) return <p>{W.notMotor}</p>;
   if (loaded !== null) {
-    return <IntakeForm loaded={loaded} staff={staff} today={book.today} />;
+    return <IntakeForm loaded={loaded} staff={staff} today={book.today}
+      {...(p.onSubmitted ? { onDone: p.onSubmitted } : {})} />;
   }
   const no = state.brokerMc.nextNo;
   const start = (): void => {

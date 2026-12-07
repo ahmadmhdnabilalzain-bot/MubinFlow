@@ -132,10 +132,11 @@ function rowOf(book: BrokerBook, today: string, c: Claim)
  * (the name is empty) so no claim disappears from the list.
  */
 export function medicalClaimRows(book: BrokerBook,
+  extra: readonly Claim[] = [],
   steps: Readonly<Record<string, readonly MedStep[]>> = {})
   : MedicalClaimRow[] {
   const today = book.today;
-  return book.claims
+  return [...book.claims, ...extra]
     .filter((c) => MEDICAL_KINDS.includes(c.kind))
     .map((c) => rowOf(book, today, withSteps(c, steps[c.id])))
     .sort((a, b) => b.lastChangeAt.localeCompare(a.lastChangeAt)

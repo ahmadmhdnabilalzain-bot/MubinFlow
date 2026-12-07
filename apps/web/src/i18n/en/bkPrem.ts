@@ -7,8 +7,10 @@ export const bkPrem = {
   lede: "Premium invoices per policy, what has been paid and what is " +
     "still owed.",
   pastDueTitle: "Overdue premiums",
-  pastDueLede: "Invoices, or missed instalments, whose due date has " +
-    "passed. Renewals and the client page read this list.",
+  pastDueLede: "The rule: an invoice is overdue when its state is " +
+    "overdue, or it is unpaid or part paid past its due day; on an " +
+    "instalment plan only the missed instalments count. Home, " +
+    "Insights, Client 360 and renewals read this same list.",
   cashTitle: "Cash flow by line of business",
   cashPeriod: "To 27 October 2026",
   cashNote: "Demo figures from the sample broker book. Cash is what " +

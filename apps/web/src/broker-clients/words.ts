@@ -32,9 +32,11 @@ export const EN = {
   "pastdue.title": "Premium overdue",
   "pastdue.body": "{n} invoice(s) are overdue. Waiting for the client to " +
     "pay: the account handler contacts them before the next renewal.",
-  "pastdue.why": "How this is worked out: each open or part paid " +
-    "invoice whose due day is before today, less the payments " +
-    "recorded against it.",
+  "pastdue.why": "How this is worked out: an invoice is overdue when " +
+    "its state is overdue, or it is unpaid or part paid past its due " +
+    "day. On an instalment plan only the missed instalments count. " +
+    "The amount is what is left to pay. Home, Insights and the past " +
+    "due premiums page use the same rule.",
   "cross.title": "Cross-sell",
   "cross.medical": "Has motor cover, no medical cover. Offer medical.",
   "cross.motor": "Has medical cover, no motor cover. Offer motor.",
