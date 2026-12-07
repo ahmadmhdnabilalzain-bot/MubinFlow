@@ -62,6 +62,7 @@ export const EN = {
   "sec.docs": "Documents",
   "sec.invoices": "Premium invoices",
   "invoice.due": "Due {date}",
+  "invoice.receipt": "Receipt {no}",
   "phone": "Phone",
   "email": "Email",
   "emirate": "Emirate",

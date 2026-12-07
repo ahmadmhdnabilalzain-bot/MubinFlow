@@ -15,3 +15,4 @@
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2);
   align-items: center; }
 .pick { display: grid; gap: 4px; font-size: var(--text-sm); }
+.pick select { min-height: 44px; }

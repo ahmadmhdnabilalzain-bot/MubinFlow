@@ -13,7 +13,7 @@ import { Card, StatusChip } from "../ui/kit";
 import { KIND_WORD } from "./detail";
 import { MessageList } from "./MessageList";
 import {
-  inForce, insurerName, invoicesOfScope, profileOf, scopeOf,
+  inForce, insurerName, invoicesOfScope, profileOf, receiptOf, scopeOf,
   type Profile as P,
 } from "./model";
 import { useBooks } from "../broker-premiums/hooks";
@@ -113,11 +113,15 @@ export function Profile(p: { id: string }) {
           <Items label={say("sec.invoices")} items={invoices.map((v) => {
             const i = v.inv;
             const st = premiumStateOf(books, v, state.bkPrem);
+            const no = receiptOf(book, i.invoiceNo);
             return { key: i.id, title: i.invoiceNo,
               href: link({ kind: "invoice", id: i.id }) ?? here(c.id),
               sub: say("invoice.due", { date: dayWords(i.dueOn, lang) }),
               end: <span><Money value={i.totalFils} size="sm" />{" "}
                 <StatusChip tone={TONE[st]}>{say(`st.${st}`)}</StatusChip>
+                {no !== null && st === "paid" && (
+                  <> <span className={s.muted}>{say("invoice.receipt",
+                    { no })}</span></>)}
               </span> };
           })} />
         </Panel>)}

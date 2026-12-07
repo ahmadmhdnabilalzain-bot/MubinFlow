@@ -36,6 +36,7 @@ export function Requests(p: { co: GroupCompany;
     on: today });
   const [leaver, setLeaver] = useState({ id: "", on: today });
   const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }):
     void => { setF({ ...f, [k]: e.target.value }); setError(null); };
   const census = censusOf(p.co.client.id, state);
@@ -78,6 +79,7 @@ export function Requests(p: { co: GroupCompany;
     dispatch(a);
     toast.show(`Requested: ${f.name.trim()}. Your account handler ` +
       "checks it today.");
+    setSent(say("ask.sent", { name: f.name.trim() }));
     setF({ ...f, name: "", dob: "", eid: "", visa: "" });
     setMode(null);
   };
@@ -92,6 +94,7 @@ export function Requests(p: { co: GroupCompany;
     dispatch(marked(leaveAction(p.co, row, leaver.on, stamp)));
     toast.show(`Requested: ${row.name} leaves. Your account handler ` +
       "checks it today.");
+    setSent(say("ask.sent.leaver", { name: row.name }));
     setLeaver({ id: "", on: today });
     setMode(null);
   };
@@ -107,10 +110,14 @@ export function Requests(p: { co: GroupCompany;
             aria-pressed={mode === m} onClick={() => {
               setMode(mode === m ? null : m);
               setError(null);
+              setSent(null);
             }}>{say(m === "joiner" ? "ask.joiner"
               : m === "newborn" ? "ask.newborn"
                 : "ask.leaver")}</button>))}
       </div>
+      {sent !== null && (
+        <p role="status" className={s["note"]} data-testid="request-sent">
+          {sent}</p>)}
       {(mode === "joiner" || newborn) && (
         <form className={s["form"]} onSubmit={(e) => {
           e.preventDefault();

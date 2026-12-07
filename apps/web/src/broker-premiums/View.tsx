@@ -102,9 +102,11 @@ function Premiums() {
           </span>) },
         { key: "tot", label: t("bkPrem.colTotal"), end: true,
           render: (v) => <Money value={v.inv.totalFils} size="sm" /> },
-        { key: "owed", label: t("bkPrem.colOwed"), end: true,
-          render: (v) => v.owed === 0n ? t("bkPrem.none")
-            : <Money value={v.owed} size="sm" /> },
+        // Nothing owed shows "-"; when no invoice owes anything the
+        // whole column would be blank, so it is left out.
+        ...(owed === 0n ? [] : [{ key: "owed", label: t("bkPrem.colOwed"),
+          end: true, render: (v: InvoiceView) => v.owed === 0n ? "-"
+            : <Money value={v.owed} size="sm" /> }]),
         { key: "st", label: t("bkPrem.colStatus"), render: (v) => (
           <StatusPill tone={TONE[st(v)]}>{t(WORD[st(v)] as "bkPrem.stPaid")}
           </StatusPill>) },

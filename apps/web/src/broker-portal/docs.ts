@@ -28,9 +28,10 @@ export function sampleDoc(d: PortalDocument, sc: ClientScope): PdfDoc {
 
 /** The receipt number of a payment: the books' own receipt number when
  * the payment was made in the demo (`RC-L-0001`), else the payment's
- * number written as a receipt. */
+ * number written as a receipt. A receipt the public quote journey
+ * made (`RCT-F0001`) keeps its own number. */
 export const receiptNo = (p: PortalPayment): string =>
-  p.id.startsWith("RC-") ? p.id : `RC-${p.id.replace(/^pay-/, "")
+  /^RCT?-/.test(p.id) ? p.id : `RC-${p.id.replace(/^pay-/, "")
     .toUpperCase()}`;
 
 /** The file behind "Receipt": a plain sample page for one paid row.

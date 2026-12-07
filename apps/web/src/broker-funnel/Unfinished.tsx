@@ -2,17 +2,21 @@ import { formatAed, type Fils } from "@payroll/engine";
 import { brokerBook } from "../broker-quotes/source";
 import { useDemo } from "../demo/state";
 import type { ViewProps } from "../kernel/ui";
+import { formatDate } from "../i18n/format";
+import { useLocale } from "../i18n/LocaleProvider";
 import { Outside } from "../pay/parts";
 import { FilterList, StatusPill } from "../ui/templates";
 import { expectedCommission } from "./commission";
 import { knownPeople, personalLink } from "./known";
 import { quoteHref } from "./link";
+import { seenOf } from "./seen";
 import { journeysOf } from "./state";
 import type { Journey } from "./types";
 import { useSay } from "./words";
 import s from "./funnel.module.css";
 
 const aed = (n: number | bigint): string => formatAed(BigInt(n) as Fils);
+const dash = (x: string): string => x === "" ? "-" : x;
 const SEATS = ["gm", "manager", "employee"];
 
 /**
@@ -24,6 +28,7 @@ const SEATS = ["gm", "manager", "employee"];
  */
 export function Unfinished(_p: ViewProps) {
   const say = useSay();
+  const { lang } = useLocale();
   const { state } = useDemo();
   if (!SEATS.includes(state.role) || state.clientId !== null ||
     state.readOnly) return <Outside />;
@@ -60,11 +65,22 @@ export function Unfinished(_p: ViewProps) {
         { key: "w", label: say("staff.col.who"), render: (j) =>
           j.about.name === "" ? j.id : j.about.name },
         { key: "s", label: say("staff.col.started"), render: (j) =>
-          <>{j.startedOn} <StatusPill tone={j.status === "paid" ? "done"
-            : "warn"}>{j.status === "paid" ? say("staff.finished")
-              : say("staff.unfinished")}</StatusPill></> },
+          <>{formatDate(j.startedOn, lang)} <StatusPill tone={j.status ===
+            "paid" ? "done" : "warn"}>{j.status === "paid"
+              ? say("staff.finished") : say("staff.unfinished")}
+          </StatusPill></> },
+        { key: "v", label: say("staff.col.car"), render: (j) =>
+          dash(seenOf(j).car) },
+        { key: "r", label: say("staff.col.step"), render: (j) =>
+          say(`step.${j.step}`) },
         { key: "i", label: say("staff.col.insurer"), render: (j) =>
-          j.insurerName === "" ? "-" : j.insurerName },
+          dash(j.insurerName === "" ? seenOf(j).cheapestInsurer
+            : j.insurerName) },
+        { key: "m", label: say("staff.col.cheapest"), end: true,
+          render: (j) => {
+            const c = seenOf(j).cheapestFils;
+            return c === null ? "-" : aed(c);
+          } },
         { key: "t", label: say("staff.col.total"), end: true,
           render: (j) => j.totalFils === 0 ? "-" : aed(j.totalFils) },
         { key: "p", label: say("staff.col.policy"), render: (j) =>

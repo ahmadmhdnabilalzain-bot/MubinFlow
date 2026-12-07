@@ -5,7 +5,7 @@ import type { QuoteRequestIn } from "../../broker-company/state";
 import {
   InsurerSelect, Licence, Text, Field,
 } from "./Parts";
-import { formProblem, type CompanyForm } from "./submit";
+import { formProblems, plainList, type CompanyForm } from "./submit";
 import { say } from "./words";
 import s from "./corporate.module.css";
 
@@ -69,15 +69,19 @@ export function RequestPage(p: { title: string; lede: string;
   const [error, setError] = useState<string | null>(null);
   const [ref, setRef] = useState<string | null>(null);
   const send = (): void => {
-    const why = formProblem(p.f) ?? p.missing;
-    const req = why === null ? p.build() : null;
-    if (why !== null || req === null) {
-      setError(say("need", { what: why ?? "the form" }));
+    // Every missing field at once, not only the first.
+    const why = [...formProblems(p.f),
+      ...(p.missing === null ? [] : [p.missing])];
+    const req = why.length === 0 ? p.build() : null;
+    if (why.length > 0 || req === null) {
+      setError(say("need", { what: why.length > 0 ? plainList(why)
+        : "the form" }));
       return;
     }
     setError(null);
     dispatch({ type: "bkco-quote-request", request: req });
-    setRef(`bkco-qr-${String(state.nextBkCo).padStart(3, "0")}`);
+    setRef(say("done.request", { n: String(state.nextBkCo)
+      .padStart(3, "0") }));
   };
   return (
     <div className={s["page"]}>

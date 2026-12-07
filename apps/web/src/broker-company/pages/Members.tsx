@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
 import { Chip, Day, Empty } from "../../broker-portal/parts";
@@ -51,18 +51,26 @@ export function Members(p: { v: ClientView }) {
   const hits = list.filter((m) => m.name.toLowerCase()
     .includes(find.trim().toLowerCase()));
   const shown = all || find !== "" ? hits : hits.slice(0, SHOWN);
-  const emp = list.filter((m) => m.relation === "employee").length;
+  const cover = list.filter((m) => m.state !== "joining");
+  const joining = list.length - cover.length;
+  const emp = cover.filter((m) => m.relation === "employee").length;
   const open = list.find((m) => m.id === card);
   return (
     <CompanyPage title={say("gm")}
       lede={`${pol.insurerName}, ${pol.planName}. Cover ends ${
         formatDate(pol.end, lang)}.`}>
+      {open !== undefined && (
+        <ECard m={open} insurer={pol.insurerName} no={pol.policyNo}
+          end={pol.end} onClose={() => setCard(null)} />)}
       <dl className={s["figures"]}>
-        <Figure label={say("gm.cover")} value={list.filter((m) =>
-          m.state !== "joining").length} />
+        <Figure label={say("gm.cover")} value={cover.length} />
         <Figure label={say("gm.employees")} value={emp} />
-        <Figure label={say("gm.dependants")} value={list.length - emp} />
+        <Figure label={say("gm.dependants")} value={cover.length - emp} />
       </dl>
+      {joining > 0 && (
+        <p className={s["note"]} data-testid="joiners-waiting">
+          {say(joining === 1 ? "gm.joining.one" : "gm.joining.many",
+            { n: joining })}</p>)}
       <Requests co={co} list={list} />
       <section aria-labelledby="co-mem" className={s["stack"]}>
         <SectionHeader id="co-mem" title={say("gm.members")}
@@ -80,9 +88,6 @@ export function Members(p: { v: ClientView }) {
             onClick={() => setAll(true)}>
             {say("gm.all", { n: hits.length })}</button>)}
       </section>
-      {open !== undefined && (
-        <ECard m={open} insurer={pol.insurerName} no={pol.policyNo}
-          end={pol.end} onClose={() => setCard(null)} />)}
       <section aria-labelledby="co-ben" className={s["stack"]}>
         <SectionHeader id="co-ben" title={say("gm.network")}
           sub="The same for every category on this plan." />
@@ -115,14 +120,21 @@ function Row(p: { m: CompanyMember; onCard: () => void }) {
 
 function ECard(p: { m: CompanyMember; insurer: string; no: string;
   end: string; onClose: () => void }) {
+  const ref = useRef<HTMLElement>(null);
+  // The card opens at the top of the view, so bring it into sight.
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: "start" });
+  }, [p.m.id]);
   return (
-    <section aria-label={`E-card of ${p.m.name}`} className={s["stack"]}>
+    <section ref={ref} aria-label={`E-card of ${p.m.name}`}
+      className={s["stack"]}>
       <div className={s["card"]} data-testid="member-card">
         <span className={s["sub"]}>{p.insurer}</span>
         <span className={s["name"]}>{p.m.name}</span>
         <span>{p.m.category}, {p.m.plan}</span>
         <span className={s["sub"]}>{p.no}. Valid to <Day iso={p.end} />
         </span>
+        <span className={s["sub"]}>{say("gm.card.sample")}</span>
       </div>
       <button type="button" className={s["pick"]}
         onClick={p.onClose}>{say("gm.card.close")}</button>

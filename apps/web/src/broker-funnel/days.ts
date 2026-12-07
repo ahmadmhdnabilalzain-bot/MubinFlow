@@ -47,3 +47,16 @@ export function addDays(d: string, n: number): string {
   if (p === null) throw new RangeError("funnel: not a day");
   return fromNum(toNum(...p) + n);
 }
+
+/** The first working day after `d` (the Demo's weekend is Saturday and
+ * Sunday), so a task "due the next working day" never lands on one. */
+export function nextWorkingDay(d: string): string {
+  let n = addDays(d, 1);
+  for (let i = 0; i < 7; i += 1) {
+    const p = split(n);
+    const dow = p === null ? 1 : (((toNum(...p) + 4) % 7) + 7) % 7;
+    if (dow !== 0 && dow !== 6) break;
+    n = addDays(n, 1);
+  }
+  return n;
+}

@@ -8,6 +8,9 @@
 .cell small { display: block; font-size: 12px; }
 .field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   justify-content: space-between; min-height: 44px; }
+.field input[type="text"], .field input[type="date"] {
+  min-block-size: 44px;
+}
 .field dt { font-size: 13px; }
 .field dd { margin: 0; font-size: 15px; }
 .paper { position: relative; border: 1px solid currentColor;

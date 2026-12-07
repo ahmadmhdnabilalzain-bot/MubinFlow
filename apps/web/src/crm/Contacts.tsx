@@ -37,6 +37,14 @@ export function ContactList(p: { crm: Crm }) {
   const text = q.trim().toLowerCase();
   const nameOf = (id: string | null): string =>
     w.companies.find((c) => c.id === id)?.name ?? "";
+  // Where the person first came from: the lead that became this contact.
+  const sourceOf = (id: string): string => {
+    const lead = w.leads.find((l) => l.contactId === id);
+    // Only the online quote journey (broker edition) names a source here.
+    if (lead === undefined || lead.source !== "online-quote") return "";
+    const f = crm.tpl.leadSources.find((x) => x.id === lead.source);
+    return f === undefined ? lead.source : crm.label(f.label);
+  };
   const shown = w.contacts.filter((x) => (co === "" || x.companyId === co)
     && (text === "" || `${x.name} ${x.email} ${x.title} ${nameOf(x.companyId)}`
       .toLowerCase().includes(text)));
@@ -79,6 +87,9 @@ export function ContactList(p: { crm: Crm }) {
                   <span className={s.muted}>{x.email}
                     {x.email !== "" && x.phone !== "" ? " · " : ""}
                     {x.phone}</span>
+                  {sourceOf(x.id) !== "" && (
+                    <span className={s.muted}>{say("con.source")}: {
+                      sourceOf(x.id)}</span>)}
                 </span>
                 <span className={s.muted}>{crm.who(x.owner)}</span>
               </RowLink>

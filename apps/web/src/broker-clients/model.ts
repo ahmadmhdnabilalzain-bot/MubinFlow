@@ -340,3 +340,13 @@ export function waitingFor(b: BrokerBook, seat: Waiting["seat"],
   }
   return out.sort((x, y) => (x.fils < y.fils ? 1 : x.fils > y.fils ? -1 : 0));
 }
+
+/** The receipt number of a paid invoice the client bought online, when
+ * the book holds one (the journey's receipt); else null. */
+export function receiptOf(book: BrokerBook, invoiceNo: string):
+  string | null {
+  const inv = book.invoices.find((x) => x.invoiceNo === invoiceNo);
+  const pay = inv === undefined ? undefined : book.payments.find((x) =>
+    x.invoiceId === inv.id && x.id.startsWith("RCT-"));
+  return pay === undefined ? null : pay.id;
+}
