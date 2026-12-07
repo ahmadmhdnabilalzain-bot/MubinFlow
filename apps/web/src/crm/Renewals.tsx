@@ -13,7 +13,7 @@ import {
 import {
   dueCounts, filterRenewals, renewalRows, type RenewalRow, type Window,
 } from "./renewal-view";
-import { BrokerRenewalList } from "../broker-renewals/CrmRenewals";
+import { BrokerRenewalList } from "./renewals-broker";
 import type { Crm } from "./useCrm";
 import s from "./crm-renewals.module.css";
 

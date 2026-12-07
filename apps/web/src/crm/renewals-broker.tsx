@@ -1,21 +1,18 @@
 import { useMemo, useState } from "react";
 import { Card, StatusChip } from "../ui/kit";
 import type { KitTone } from "../ui/kit";
-import { Face, Figures, Page, Panel } from "../crm/bits";
+import { Face, Figures, Page, Panel } from "./bits";
 import { useDemo } from "../demo/state";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
-import type { Crm } from "../crm/useCrm";
-import { countRows, openRenewals } from "./count";
-import { clientHref } from "./routes";
-import { policyHref, RenewalActions } from "./RenewalActions";
-import { ReminderLog } from "./ReminderLog";
-import type { RenewalGroup, RenewalRow } from "./schedule";
-import { buildBrokerBook } from "./source";
-import { lostReasonWord } from "./state";
-import { GROUP_WORD, RENEWAL_STATE_WORD, whenText } from "./words";
-import { A } from "./words-actions";
-import s from "../crm/crm-renewals.module.css";
+import {
+  buildBrokerBook, clientHref, countRows, GROUP_WORD, lostReasonWord,
+  openRenewals, policyHref, ReminderLog, RENEWAL_STATE_WORD,
+  RENEWAL_WORDS as R, RenewalActions, whenText,
+  type RenewalGroup, type RenewalRow,
+} from "../broker-links/renewals";
+import type { Crm } from "./useCrm";
+import s from "./crm-renewals.module.css";
 
 /**
  * `#/crm/renewals` in the broker company: the SAME renewals as Home
@@ -26,7 +23,7 @@ import s from "../crm/crm-renewals.module.css";
 type Filter = "all" | RenewalGroup;
 const FILTERS: readonly Filter[] = ["all", "lapsed", "d15", "d30", "d45",
   "later"];
-const FILTER_WORD: Record<Filter, string> = { all: "All open",
+const FILTER_WORD: Record<Filter, string> = { all: R.filterAll,
   lapsed: GROUP_WORD.lapsed, d15: GROUP_WORD.d15, d30: GROUP_WORD.d30,
   d45: GROUP_WORD.d45, later: GROUP_WORD.later };
 
@@ -48,14 +45,13 @@ export function BrokerRenewalList(p: { crm: Crm }) {
     book.clients.find((c) => c.id === id)?.name ?? id;
   return (
     <Page title={say("ren.title")}>
-      <p className={s.muted}>{A.demo}. The same renewals as Home and the
-        Renewals page.</p>
+      <p className={s.muted}>{R.deskLede}</p>
       <Figures items={[
-        { key: "open", label: "Due or lapsed", value: n.open },
+        { key: "open", label: R.figOpen, value: n.open },
         { key: "lapsed", label: GROUP_WORD.lapsed, value: n.lapsed },
-        { key: "d15", label: "Within 15 days", value: n.within15 },
-        { key: "d30", label: "Within 30 days", value: n.within30 },
-        { key: "d45", label: "Within 45 days", value: n.within45 },
+        { key: "d15", label: R.figD15, value: n.within15 },
+        { key: "d30", label: R.figD30, value: n.within30 },
+        { key: "d45", label: R.figD45, value: n.within45 },
       ]} />
       <div className={s.filters}>
         <label className={s.field}>{say("ren.f.window")}
@@ -72,14 +68,14 @@ export function BrokerRenewalList(p: { crm: Crm }) {
             <Row key={r.policyId} r={r} canWork={canWork} />))}</ul>
         </Card>}
       {store.outcomes.length > 0 && (
-        <Panel title={A.closedTitle} count={store.outcomes.length}>
+        <Panel title={R.closedTitle} count={store.outcomes.length}>
           <ul className={s.list}>{store.outcomes.map((o) => (
             <li key={o.policyId} className={s.row}>
               <a className={s.name} href={clientHref(o.clientId)}>
                 {named(o.clientId)}</a>
               <p className={s.muted}>{o.outcome === "renewed"
-                ? A.outcomeRenewed(formatDate(o.on, lang))
-                : A.outcomeLost(formatDate(o.on, lang),
+                ? R.outcomeRenewed(formatDate(o.on, lang))
+                : R.outcomeLost(formatDate(o.on, lang),
                   lostReasonWord(o.reason ?? ""))}
               {o.note === "" ? "" : ` ${o.note}`}</p>
             </li>))}</ul>
@@ -99,12 +95,13 @@ function Row(p: { r: RenewalRow; canWork: boolean }) {
         <StatusChip tone={TONE[r.group]}>{GROUP_WORD[r.group]}</StatusChip>
       </div>
       <dl className={s.facts}>
-        <div><dt>Policy</dt><dd>
+        <div><dt>{R.colPolicy}</dt><dd>
           <a href={policyHref(r.clientId, r.policyId)}>{r.policyNo}</a>
           {" · "}{r.planName}</dd></div>
-        <div><dt>Insurer</dt><dd>{r.insurerName}</dd></div>
-        <div><dt>Ends</dt><dd>{whenText(r)}</dd></div>
-        <div><dt>Renewal</dt><dd>{RENEWAL_STATE_WORD[r.state]}</dd></div>
+        <div><dt>{R.colInsurer}</dt><dd>{r.insurerName}</dd></div>
+        <div><dt>{R.colEnds}</dt><dd>{whenText(r)}</dd></div>
+        <div><dt>{R.colRenewal}</dt>
+          <dd>{RENEWAL_STATE_WORD[r.state]}</dd></div>
       </dl>
       <ReminderLog policyId={r.policyId} />
       <RenewalActions row={r} canAct={p.canWork} />

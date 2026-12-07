@@ -8,7 +8,7 @@ import type { Crm } from "./useCrm";
 import type { WordKey } from "./words";
 import { forecastOf, nudgeQueue, quotesWaiting, renewalsDue } from "./world";
 import { brokerBookIfBroker } from "../demo/data/adapter";
-import { renewalCounts } from "../broker-renewals/count";
+import { renewalCounts } from "../broker-links/renewals";
 import { BROKER_ROLE_KEY } from "../nav/broker-places";
 import { useLocale } from "../i18n/LocaleProvider";
 import s from "./crm.module.css";

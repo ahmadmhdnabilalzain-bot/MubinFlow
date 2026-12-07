@@ -106,7 +106,8 @@ export const W = {
     "options from the results above.",
   insurerResults: "Insurer results", lowest: "Lowest price",
   samePrice: "Same price",
-  cannotQuote: (why: string): string => `Cannot quote this risk: ${why}`,
+  cannotQuote: (why: string): string =>
+    `Cannot quote this risk: ${emirateCase(why)}`,
   totalVat: "Total with 5% VAT. Premium", excess: "excess",
   deductible: "deductible", notOffered: "Not offered",
   included: "Included", updateOn: "Update on the quotation",
@@ -131,3 +132,12 @@ export const W = {
       : "person or family"}). Cover is priced by age band.`,
   age: (band: string): string => `Age ${band}`,
 };
+
+/** "... is not sold in abu dhabi." reads "... Abu Dhabi." (the rating
+ * engine names an emirate by its key; the broker's page writes it with
+ * capitals). */
+export function emirateCase(text: string): string {
+  return text.replace(/(sold in )([a-z][a-z ]*)\./g, (_m, a: string,
+    where: string) => `${a}${where.replace(/\b[a-z]/g,
+    (c) => c.toUpperCase())}.`);
+}

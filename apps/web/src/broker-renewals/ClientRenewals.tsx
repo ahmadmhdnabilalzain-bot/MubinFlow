@@ -33,9 +33,9 @@ export function ClientRenewals(p: { scope: ReadonlySet<string> }) {
     <a href={policyHref(clientId, id)}>{no(id)}</a>;
   if (open.length + done.length + sent.length === 0) return null;
   return (
-    <Panel title="Renewals" count={open.length + done.length}
+    <Panel title={A.sectionTitle} count={open.length + done.length}
       sub={A.demo}>
-      <ul className={s.log} aria-label="Renewals">
+      <ul className={s.log} aria-label={A.sectionTitle}>
         {open.map((r) => (
           <li key={r.policyId}>{link(r.clientId, r.policyId)}{": "}
             {whenText(r)}. {RENEWAL_STATE_WORD[r.state]}.</li>))}

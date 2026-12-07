@@ -87,9 +87,7 @@ export function rateMedical(risk: MedicalRisk, p: MedicalPlan): MedicalRating {
       ? "companies" : "individuals and families"}.`);
   }
   if (!p.emirates.includes(risk.emirate)) {
-    // "abu_dhabi" reads "Abu Dhabi".
-    const where = risk.emirate.split("_").map((w) =>
-      w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    const where = risk.emirate.replace(/_/g, " ");
     return no(`${p.planName} is not sold in ${where}.`);
   }
   if (risk.members.length < p.minMembers) {
