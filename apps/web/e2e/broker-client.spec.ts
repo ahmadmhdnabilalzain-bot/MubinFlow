@@ -1,5 +1,6 @@
 import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import { expect, test, type Page } from "@playwright/test";
+import { pastStart } from "./broker-start-helpers";
 import { BROKER as BROKER_STAFF }
   from "../../../packages/demo-data/src/workforce-broker";
 import { clientScope, hasPaid, inviteReady }
@@ -43,6 +44,7 @@ const noSideways = (page: Page) => page.evaluate(() =>
 test("the client signs in from the sign-in screen", async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem("signedIn"));
   await page.goto(BROKER);
+  await pastStart(page, new RegExp(`Sign in as ${name}`));
   await page.getByRole("button", { name: new RegExp(`Sign in as ${name}`) })
     .click();
   await expect(page.getByRole("heading", { name: `Welcome, ${name}` }))

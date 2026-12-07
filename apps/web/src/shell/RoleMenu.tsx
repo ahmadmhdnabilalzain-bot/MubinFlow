@@ -24,6 +24,7 @@ import { roleKeyFor } from "../nav/broker-places";
 import { DensityMenuItem } from "../prefs/useDensity";
 import { UndoMenuItem } from "../ux/shell/UndoMenuItem";
 import pm from "./PersonMenu.module.css";
+import { useSwitchView } from "../start/switchView";
 import { useSignInGate } from "./sign-in-gate";
 import s from "./TopBar.module.css";
 
@@ -59,6 +60,7 @@ export function RoleMenu() {
   const { data, state, dispatch } = useDemo();
   const switchRole = useSwitchRole();
   const signOut = useSignOut();
+  const switchView = useSwitchView();
   const gate = useSignInGate();
   const held = seatHolders(data);
   const { resolved, setPref } = useTheme();
@@ -180,6 +182,17 @@ export function RoleMenu() {
                 <span className={s.menuText}>{t("shell.toSign")}</span>
                 {toSign > 0 && <span className={s.menuCount}>{toSign}</span>}
               </a>
+            )}
+            {isBrokerCompany() && (
+              <button type="button" role="menuitem" className={s.menuItem}
+                onClick={() => {
+                  setOpen(false);
+                  switchView();
+                }}>
+                <Icon name="users" size={18} />
+                <span className={s.menuText}>
+                  {sayIn(lang)("switch.view")}</span>
+              </button>
             )}
             <button type="button" role="menuitem" className={s.menuItem}
               onClick={() => {

@@ -36,7 +36,9 @@ const atHome = (hash: string): boolean => /^(#\/?(home\/?)?)?$/.test(hash);
  * waits underneath: the hash is left alone, so the page it names opens
  * once someone is signed in (or says whose page it is).
  */
-export function SignIn(p: { onSignedIn(role: Role): void }) {
+export function SignIn(p: { onSignedIn(role: Role): void;
+  /** The start screen's way back (broker company only). */
+  onBack?: () => void }) {
   const { lang, t } = useLocale();
   const { data, state, dispatch } = useDemo();
   const gate = useSignInGate();
@@ -121,6 +123,9 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
   return (
     <main className={s.page}>
       <div className={s.inner}>
+        {p.onBack !== undefined && (
+          <button type="button" className={`${b.btn} ${b.secondary}`}
+            onClick={p.onBack}>{sayIn(lang)("signin.back")}</button>)}
         <div className={s.brand}>
           <Wordmark label={PRODUCT_NAME[lang]} height={20} />
         </div>

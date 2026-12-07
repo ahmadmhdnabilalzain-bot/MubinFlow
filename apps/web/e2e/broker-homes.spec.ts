@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pastStart } from "./broker-start-helpers";
 import { findMoney } from "../src/ui/moneyScan";
 
 /**
@@ -41,6 +42,7 @@ async function signIn(page: Page, who: RegExp): Promise<void> {
   await page.goto(BROKER);
   await page.evaluate(() => localStorage.removeItem("signedIn"));
   await page.reload();
+  await pastStart(page, who);
   await page.getByRole("button", { name: who }).first().click();
   await page.waitForLoadState("domcontentloaded");
   await page.evaluate(() => { location.hash = "#/home"; });
@@ -169,6 +171,7 @@ test("seat names: the broker's, and the bank's unchanged", async ({
   await page.goto(BROKER);
   await page.evaluate(() => localStorage.removeItem("signedIn"));
   await page.reload();
+  await pastStart(page, /Sign in as/);
   const cards = page.getByRole("button", { name: /Sign in as/ });
   await expect(cards.filter({ hasText: "Principal broker" }).first())
     .toBeVisible();

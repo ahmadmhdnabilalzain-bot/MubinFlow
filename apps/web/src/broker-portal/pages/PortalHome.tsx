@@ -4,6 +4,7 @@ import { formatDate } from "../../i18n/format";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { Money } from "../../ui/Money";
 import { Chip, Day, Empty, PortalPage } from "../parts";
+import { QuickActions } from "./QuickActions";
 import type { PortalQuote } from "../quotes";
 import { portalHref } from "../routes";
 import {
@@ -39,6 +40,7 @@ export function PortalHome(p: { scope: ClientScope;
         <div className={cs["figure"]}><dt>{say("home.openClaims")}</dt>
           <dd>{claims.length}</dd></div>
       </dl>
+      <QuickActions />
       <section aria-labelledby="pt-attn" className={s.stack}>
         <SectionHeader id="pt-attn" title={say("home.attention")}
           count={quotes.length + due.length + renew.length

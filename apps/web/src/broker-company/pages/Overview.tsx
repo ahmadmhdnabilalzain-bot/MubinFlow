@@ -12,6 +12,7 @@ import { useQuotes } from "../../broker-portal/mount";
 import { useMedicalCount, useCompanyScope, useContact } from "../hooks";
 import { openRequests } from "../view";
 import { CompanyPage, Figure } from "./Page";
+import { Quick } from "./Quick";
 import s from "../company.module.css";
 import { say } from "../words";
 
@@ -43,6 +44,7 @@ export function Overview(p: { v: ClientView }) {
         <Figure label={say("claims.med")}
           value={medical} />
       </dl>
+      <Quick />
       <section aria-labelledby="co-pol" className={s["stack"]}>
         <SectionHeader id="co-pol" title={say("ov.yours")} />
         {live.length === 0 && <Empty>{say("ov.none")}</Empty>}
