@@ -1,6 +1,5 @@
 import { fils } from "@payroll/engine";
 import { vatOf } from "./endorse";
-import { liveEndorsements } from "./census";
 import { book, type BrokerBook } from "./source";
 import type {
   BrokerGmSlice, GmEndorsement, GmKind,
@@ -50,5 +49,13 @@ export function historyOf(companyId: string, s: BrokerGmSlice,
     c.effectiveOn.localeCompare(a.effectiveOn) || a.id.localeCompare(c.id));
 }
 
-export const openCount = (s: BrokerGmSlice, companyId: string): number =>
-  liveEndorsements(s, companyId).length;
+/**
+ * Endorsements of the demo clock's current month (data set and this
+ * session, undone ones left out), by their effective day.
+ */
+export function changesThisMonth(s: BrokerGmSlice, companyId: string,
+  today: string, b: BrokerBook = book()): number {
+  const month = today.slice(0, 7);
+  return historyOf(companyId, s, b).filter((r) => !r.undone &&
+    r.effectiveOn.slice(0, 7) === month).length;
+}

@@ -4,6 +4,7 @@ import { contractProblems } from "../../src/components/explain/types";
 import { buildInsights, GROWTH_BASE_MIN_BPS, LINES, lineOf, ratioBps }
   from "../../src/broker-insights/model";
 import { brokerBook } from "../../src/broker-insights/source";
+import { pastDueRows } from "../../src/broker-premiums/world";
 import {
   cashExplain,
   churnExplain,
@@ -159,13 +160,11 @@ describe("cash flow by line", () => {
   });
 
   it("past due is the unpaid part of invoices past their due date", () => {
-    const due = book.invoices.filter((i) => (i.status === "invoiced" ||
-      i.status === "link-sent" || i.status === "part-paid" ||
-      i.status === "overdue") && i.dueOn < book.today);
+    // One rule for Home, Insights, Client 360 and the premiums page.
+    const due = pastDueRows(book);
     expect(ins.cash.pastDueCount).toBe(due.length);
     expect(ins.cash.totals.pastDueFils).toBeGreaterThan(0n);
-    expect(ins.cash.totals.pastDueFils).toBeLessThanOrEqual(
-      sum(due.map((i) => i.totalFils)));
+    expect(ins.cash.totals.pastDueFils).toBe(sum(due.map((x) => x.owed)));
   });
 
   it("monthly collections add up to the payments in those months", () => {
@@ -233,10 +232,7 @@ describe("renewal risk", () => {
 
   it("a past-due invoice of the client is 25 points, none is 0", () => {
     for (const r of ins.churn) {
-      const past = book.invoices.some((i) => i.clientId === r.clientId &&
-        (i.status === "invoiced" || i.status === "link-sent" ||
-          i.status === "part-paid" || i.status === "overdue") &&
-        i.dueOn < book.today);
+      const past = pastDueRows(book).some((x) => x.clientId === r.clientId);
       expect(r.factors.find((f) => f.id === "pastdue")!.points)
         .toBe(past ? 25 : 0);
     }
