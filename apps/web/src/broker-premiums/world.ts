@@ -1,10 +1,6 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import { addDays, diffDays } from "@payroll/demo-data/broker/dates";
-import { vatOf } from "@payroll/demo-data/broker/util";
-import type {
-  BrokerBook, Instalment, Policy, PremiumInvoice,
-} from "@payroll/demo-data/broker/types";
+import { addDays, diffDays, vatOf, type BrokerBook, type Instalment,
+  type Policy, type PremiumInvoice } from "./source";
 import type { BkPrem } from "./state";
 
 /**

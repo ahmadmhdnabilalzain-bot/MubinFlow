@@ -3,7 +3,7 @@ import type { OtherPosting } from "../ledger/derive";
 import { tenantConfig } from "../tenant/tenant";
 import { booksOf, lineOf, type Books } from "./world";
 import type { BkPrem } from "./state";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { buildBrokerBook } from "./source";
 
 /**
  * The broker's journals, one per policy event, stable id

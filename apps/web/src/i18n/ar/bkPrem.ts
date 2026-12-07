@@ -45,6 +45,7 @@ export const bkPrem: ArOf<typeof en> = {
   stOverdue: "متأخرة",
   stCredited: "مُرصدة كدائن",
   stRefunded: "مستردة",
+  segAll: "الكل",
   total: "الإجمالي",
   none: "لا شيء",
   noRows: "لا توجد فواتير مطابقة.",

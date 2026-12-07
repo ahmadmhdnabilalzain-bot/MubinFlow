@@ -83,7 +83,7 @@ function Premiums() {
         v.inv.clientId) ?? ""} ${policy.get(v.inv.policyId ?? "") ?? ""}`}
       rowHref={(v) => href(v.inv.id)}
       segments={[
-        { id: "all", label: "All", match: () => true },
+        { id: "all", label: t("bkPrem.segAll"), match: () => true },
         { id: "late", label: t("bkPrem.stOverdue"),
           match: (v) => st(v) === "overdue" },
         { id: "open", label: t("bkPrem.summaryOwed"),

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { buildBrokerBook } from "./source";
 import { useDemo } from "../demo/state";
 import { booksOf, type Books } from "./world";
 

@@ -42,6 +42,7 @@ export const bkPrem = {
   stOverdue: "Overdue",
   stCredited: "Credited",
   stRefunded: "Refunded",
+  segAll: "All",
   total: "Total",
   none: "None",
   noRows: "No invoices match.",
