@@ -20,6 +20,7 @@ export default {
     "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid",
     "broker-desk-accept", "broker-desk-unaccept", "broker-desk-link",
     "broker-desk-follow-up", "broker-funnel-lead", "broker-funnel-paid",
+    "broker-health-lead", "broker-health-sale",
   ],
   stateKeys: [
     "crm",

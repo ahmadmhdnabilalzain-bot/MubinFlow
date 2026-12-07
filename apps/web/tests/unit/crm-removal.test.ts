@@ -158,8 +158,6 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
   // client copy without the crm module removes the whole folder.
   "apps/web/src/broker-client/useClientView.ts": "the client app's book " +
     "reads the crm placements for an online buyer's policy number",
-  "apps/web/src/broker-funnel/Journey.tsx": "the public quote route reads " +
-    "the crm leads through lead.crm.ts (a crm-named file)",
   "apps/web/src/broker-funnel/health/HealthJourney.tsx": "reads the issued " +
     "placement's policy number from the crm slice",
   "apps/web/src/broker-funnel/health/state.ts": "the health slice writes " +

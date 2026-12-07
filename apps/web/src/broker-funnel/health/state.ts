@@ -1,15 +1,17 @@
 import type { DemoState } from "../../demo/state";
 import type { Contact, Draft, OnlineSale } from "./model";
-import { insurerName } from "./plans";
 import { buildSale, emailOk, phoneOk, type BuyInput } from "./sale";
-import { captureLead, sellOnline } from "./staff.crm";
 
 /**
- * The health journey's slice: unfinished quotes (one per email, with
- * the CRM lead and the follow-up task) and finished purchases. The
- * staff story itself lives in the CRM (staff.ts); this slice keeps
- * what the CRM has no place for: the family, the plan, the declaration
- * result and the receipt, which the client app and Client 360 read.
+ * The health journey's slice: unfinished quotes (one per email) and
+ * finished purchases. The staff story is the CRM's: the journey
+ * dispatches `broker-health-lead` and `broker-health-sale` (handled in
+ * src/crm, see actions.ts here) just before these, so by the time this
+ * reducer runs the CRM has made the lead, the opportunity and the
+ * placement, and their ids are read back from the CRM's own record of
+ * the sale. This slice keeps what the CRM has no place for: the
+ * family, the plan, the declaration result and the receipt, which the
+ * client app and Client 360 read.
  */
 export interface HealthSlice {
   bfHealth: { drafts: Record<string, Draft>; sales: readonly OnlineSale[] };
@@ -20,9 +22,8 @@ export const HEALTH_INITIAL: HealthSlice = {
 };
 
 export type HealthAction =
-  | { type: "bfh-save"; contact: Contact; family: boolean;
-    emirate: "dubai" | "abu-dhabi" | "northern"; campaignId: string | null;
-    summary: string; on: string }
+  | { type: "bfh-save"; contact: Contact; campaignId: string | null;
+    on: string }
   | { type: "bfh-buy"; buy: BuyInput };
 
 /** One draft per person: the same email is the same draft. */
@@ -36,10 +37,10 @@ export function draftKey(email: string): string {
 }
 
 /** The CRM template's emirate value for a visa emirate. */
-export const crmEmirate = (e: "dubai" | "abu-dhabi" | "northern"): string =>
+export const deskEmirate = (e: "dubai" | "abu-dhabi" | "northern"): string =>
   e === "northern" ? "sharjah" : e;
 
-const offerOf = (family: boolean): string =>
+export const offerOf = (family: boolean): string =>
   family ? "medical-family" : "medical-individual";
 
 function save(s: DemoState, a: Extract<HealthAction,
@@ -49,19 +50,13 @@ function save(s: DemoState, a: Extract<HealthAction,
     return s;
   }
   const key = draftKey(c.email);
-  const was = s.bfHealth.drafts[key];
-  if (was !== undefined) return s;
-  const got = captureLead(s, { name: c.name.trim(), email: c.email.trim(),
-    phone: c.phone.trim(), offerType: offerOf(a.family),
-    emirate: crmEmirate(a.emirate), campaignId: a.campaignId,
-    note: `Started a health quote online. ${a.summary}` +
-      (a.campaignId === null ? "" : ` Campaign ${a.campaignId}.`),
-    on: a.on }, { leadId: null, followUpId: null });
+  if (s.bfHealth.drafts[key] !== undefined) return s;
+  const made = s.crm.healthLeads?.[key];
   const draft: Draft = { id: key, name: c.name.trim(),
     email: c.email.trim(), phone: c.phone.trim(), savedOn: a.on,
-    campaignId: a.campaignId, leadId: got.leadId,
-    followUpId: got.followUpId, done: false };
-  return { ...got.s, bfHealth: { ...s.bfHealth,
+    campaignId: a.campaignId, leadId: made?.leadId ?? null,
+    followUpId: made?.followUpId ?? null, done: false };
+  return { ...s, bfHealth: { ...s.bfHealth,
     drafts: { ...s.bfHealth.drafts, [key]: draft } } };
 }
 
@@ -69,31 +64,18 @@ function buy(s: DemoState, a: Extract<HealthAction,
   { type: "bfh-buy" }>): DemoState {
   const built = buildSale(a.buy, s.bfHealth.sales.length + 1);
   if (built === null) return s;
-  const { sale, plan } = built;
+  const { sale } = built;
   const key = draftKey(sale.contact.email);
+  const story = s.crm.healthSales?.[sale.id];
+  const kept: OnlineSale = { ...sale, leadId: story?.leadId ?? null,
+    oppId: story?.oppId ?? null, placementId: story?.placementId ?? null };
   const draft = s.bfHealth.drafts[key];
-  const family = a.buy.applicant.people.length > 1;
-  const out = sellOnline(s, { name: sale.contact.name,
+  const next: Draft = { ...(draft ?? { id: key, name: sale.contact.name,
     email: sale.contact.email, phone: sale.contact.phone,
-    offerType: offerOf(family), emirate: crmEmirate(sale.emirate),
-    campaignId: sale.campaignId, on: a.buy.on,
-    note: `Bought ${plan.name} online.`, leadId: draft?.leadId ?? null,
-    followUpId: draft?.followUpId ?? null, insurerId: plan.insurerId,
-    insurerName: insurerName(plan.insurerId),
-    planName: plan.name, netFils: sale.netFils,
-    totalFils: sale.totalFils, review: sale.review });
-  const kept: OnlineSale = { ...sale, leadId: out.leadId,
-    oppId: out.oppId, placementId: out.placementId };
-  const nextDraft: Draft = { ...(draft ?? { id: key, name: sale.contact.name,
-    email: sale.contact.email, phone: sale.contact.phone,
-    savedOn: a.buy.on, campaignId: sale.campaignId, leadId: out.leadId,
-    followUpId: null }), done: true };
-  // The premium book names the client by the placement's company id.
-  const placed = (out.s.crm.placements ?? []).map((x) =>
-    x.id === out.placementId ? { ...x, companyId: sale.clientId } : x);
-  return { ...out.s, crm: { ...out.s.crm, placements: placed },
-    bfHealth: { sales: [...s.bfHealth.sales, kept],
-    drafts: { ...s.bfHealth.drafts, [key]: nextDraft } } };
+    savedOn: a.buy.on, campaignId: sale.campaignId,
+    leadId: kept.leadId, followUpId: null }), done: true };
+  return { ...s, bfHealth: { sales: [...s.bfHealth.sales, kept],
+    drafts: { ...s.bfHealth.drafts, [key]: next } } };
 }
 
 export function reduceHealth(s: DemoState, a: HealthAction): DemoState {

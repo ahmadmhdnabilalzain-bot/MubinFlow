@@ -18,6 +18,9 @@ import { buildSale } from "../../src/broker-funnel/health/sale";
 import { ONLINE_PLANS, TODAY } from "../../src/broker-funnel/health/source";
 import { HEALTH_INITIAL, reduceHealth, draftKey }
   from "../../src/broker-funnel/health/state";
+import { buyActions, saveActions }
+  from "../../src/broker-funnel/health/actions";
+import { reduceCrm } from "../../src/crm/state";
 import { setTenantConfig } from "../../src/tenant/tenant";
 
 /** The health journey: pricing, the declaration rule, the staff side. */
@@ -165,30 +168,36 @@ describe("the declaration rule", () => {
 const host = (): DemoState => ({ role: "gm", seatGrants: [],
   readOnly: false, clientId: null, crm: crmStart(),
   ...HEALTH_INITIAL }) as unknown as DemoState;
-const buy = (answers: Answers, a: Applicant = family) => ({
-  type: "bfh-buy" as const, buy: { applicant: a,
-    planId: "onl-najma-essential", answers, method: "card" as const,
-    campaignId: null, on: TODAY } });
+const buyOf = (answers: Answers, a: Applicant = family) => ({
+  applicant: a, planId: "onl-najma-essential", answers,
+  method: "card" as const, campaignId: null, on: TODAY });
+/** Apply the plain actions as the demo store does: crm first. */
+const run = (s: DemoState, acts: readonly unknown[]): DemoState =>
+  acts.reduce<DemoState>((x, a) => (a as { type: string }).type
+    .startsWith("broker-health") ? reduceCrm(x as never, a as never) as
+    unknown as DemoState : reduceHealth(x, a as never), s);
+const buy = (s: DemoState, answers: Answers, a: Applicant = family):
+  DemoState => run(s, buyActions(buyOf(answers, a), s.bfHealth.sales
+    .length + 1)!);
 
 describe("the sale", () => {
   it("builds from the plan, never from a price on screen", () => {
-    const got = buildSale(buy(noYes).buy, 1)!;
+    const got = buildSale(buyOf(noYes), 1)!;
     expect(got.sale.id).toBe("onl-0001");
     expect(got.sale.clientId).toBe("cli-ol-0001");
     expect(got.sale.totalFils).toBe(Number(got.price.total));
     expect(got.sale.members).toHaveLength(3);
     expect(got.sale.end).toBe("2027-10-26");
-    expect(buildSale({ ...buy(noYes).buy, planId: "nope" }, 1)).toBeNull();
-    expect(buildSale(buy({}).buy, 1)).toBeNull();
+    expect(buildSale({ ...buyOf(noYes), planId: "nope" }, 1)).toBeNull();
+    expect(buildSale(buyOf({}), 1)).toBeNull();
   });
 });
 
 describe("the staff side of a purchase with no yes", () => {
   it("makes lead, opportunity, issued placement, premium and task", () => {
     const s0 = host();
-    const saved = reduceHealth(s0, { type: "bfh-save", contact:
-      family.contact, family: true, emirate: "dubai", campaignId: "cmp-1",
-    summary: "Family of 3.", on: TODAY });
+    const saved = run(s0, saveActions(family.contact, true, "dubai",
+      "cmp-1", "Family of 3.", TODAY));
     const w1 = world(saved.crm);
     const lead = w1.leads.find((l) => l.email === family.contact.email)!;
     expect(lead.source).toBe("online-quote");
@@ -200,11 +209,11 @@ describe("the staff side of a purchase with no yes", () => {
     expect(open).toHaveLength(1);
     expect(open[0]!.subject).toContain("unfinished online quote");
     // The same person saving again changes nothing.
-    expect(reduceHealth(saved, { type: "bfh-save", contact: family.contact,
-      family: true, emirate: "dubai", campaignId: null, summary: "",
-      on: TODAY })).toBe(saved);
+    const again = run(saved, saveActions(family.contact, true, "dubai",
+      null, "", TODAY));
+    expect(world(again.crm).leads).toHaveLength(w1.leads.length);
 
-    const done = reduceHealth(saved, buy(noYes));
+    const done = buy(saved, noYes);
     const w2 = world(done.crm);
     expect(w2.leads.find((l) => l.id === lead.id)!.state).toBe("converted");
     expect(w2.activities.find((a) => a.id === open[0]!.id)!.doneOn)
@@ -230,7 +239,7 @@ describe("the staff side of a purchase with no yes", () => {
 
   it("a yes keeps the policy with the insurer and makes a handler task",
     () => {
-      const done = reduceHealth(host(), buy(oneYes, single));
+      const done = buy(host(), oneYes, single);
       const w = world(done.crm);
       const sale = done.bfHealth.sales[0]!;
       expect(sale.review).toBe(true);
@@ -248,10 +257,9 @@ describe("the staff side of a purchase with no yes", () => {
     });
 
   it("a second purchase gets the next ids", () => {
-    const a = reduceHealth(host(), buy(noYes, single));
-    const b = reduceHealth(a, { type: "bfh-buy", buy: { ...buy(noYes).buy,
-      applicant: { ...single, contact: { ...single.contact,
-        email: "two@example.test" } } } });
+    const a = buy(host(), noYes, single);
+    const b = buy(a, noYes, { ...single, contact: { ...single.contact,
+      email: "two@example.test" } });
     expect(b.bfHealth.sales.map((x) => x.id)).toEqual(
       ["onl-0001", "onl-0002"]);
     expect(b.bfHealth.sales[1]!.clientId).toBe("cli-ol-0002");

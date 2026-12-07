@@ -10,9 +10,9 @@ import { StepWho } from "./StepWho";
 import { applicantOf, emptyForm, formProblem, type Form } from "./form";
 import type { Answer, Answers, PayMethod } from "./model";
 import { offers, toggleCompare } from "./plans";
-import { buildSale } from "./sale";
+import { buyActions, saveActions } from "./actions";
 import { TODAY } from "./source";
-import { crmEmirate } from "./state";
+import { deskEmirate } from "./state";
 import { say } from "./words";
 import s from "./health.module.css";
 
@@ -53,12 +53,11 @@ export function HealthJourney(p: { link: QuoteLink | null }) {
     const why = formProblem(form, TODAY);
     setProblem(why);
     if (why !== null) return;
-    dispatch({ type: "bfh-save", contact: applicant.contact,
-      family: applicant.people.length > 1, emirate: applicant.emirate,
-      campaignId: p.link?.campaignId ?? null, on: TODAY,
-      summary: `${applicant.people.length} member${
-        applicant.people.length === 1 ? "" : "s"}, ${crmEmirate(
-        applicant.emirate)}.` });
+    for (const x of saveActions(applicant.contact,
+      applicant.people.length > 1, applicant.emirate,
+      p.link?.campaignId ?? null, `${applicant.people.length} member${
+        applicant.people.length === 1 ? "" : "s"}, ${deskEmirate(
+        applicant.emirate)}.`, TODAY)) dispatch(x);
     setPicked([]);
     go("compare");
   };
@@ -66,8 +65,9 @@ export function HealthJourney(p: { link: QuoteLink | null }) {
     if (planId === null) return;
     const buy = { applicant, planId, answers, method, on: TODAY,
       campaignId: p.link?.campaignId ?? null };
-    if (buildSale(buy, 1) === null) return;
-    dispatch({ type: "bfh-buy", buy });
+    const acts = buyActions(buy, state.bfHealth.sales.length + 1);
+    if (acts === null) return;
+    for (const x of acts) dispatch(x);
     setEmail(applicant.contact.email.trim());
     go("done");
   };

@@ -4,6 +4,7 @@ import {
   certificateNumber, invoiceNumber, policyNumber, stepOf, acceptedQuote,
   quoteSplitFils, type Placement,
 } from "./issue-logic";
+import { healthLead, healthSale } from "./broker-health";
 import { acceptOnDesk, unacceptOnDesk } from "./issue-accept";
 import { followUpOnDesk, linkQuotation } from "./issue-link";
 import { funnelLead, funnelPaid } from "./funnel-steps";
@@ -115,7 +116,8 @@ export const isIssue = (a: CrmAction): a is IssueAction =>
   a.type === "crm-broker-issue" || a.type === "crm-broker-paid" ||
   a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept" ||
   a.type === "broker-desk-link" || a.type === "broker-desk-follow-up" ||
-  a.type === "broker-funnel-lead" || a.type === "broker-funnel-paid";
+  a.type === "broker-funnel-lead" || a.type === "broker-funnel-paid" ||
+  a.type === "broker-health-lead" || a.type === "broker-health-sale";
 
 /** The seat is the CRM's: only a manager or a rep may work (checked by
  * the CRM steps themselves; `paid` is checked here too). */
@@ -130,6 +132,8 @@ export function reduceIssue<S extends CrmHost>(s: S, a: IssueAction,
   switch (a.type) {
     case "broker-funnel-lead": return funnelLead(s, a);
     case "broker-funnel-paid": return funnelPaid(s, a);
+    case "broker-health-lead": return healthLead(s, a, reduce);
+    case "broker-health-sale": return healthSale(s, a, reduce);
     case "crm-broker-place": return place(s, a, reduce);
     case "crm-broker-confirm": return confirm(s, a);
     case "crm-broker-issue": return issue(s, a, reduce);

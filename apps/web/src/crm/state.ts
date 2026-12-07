@@ -676,8 +676,12 @@ const clientOwnAccept = (s: CrmHost, a: CrmAction): boolean =>
   (a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept")
   && a.viaClient !== undefined && s.clientId === a.viaClient;
 
+/** The public health journey's steps are the desk's own. */
+const deskOwn = (a: CrmAction): boolean =>
+  a.type === "broker-health-lead" || a.type === "broker-health-sale";
+
 function reduceCrmAs<S extends CrmHost>(s: S, a: CrmAction, as: Seat): S {
-  const seat = clientOwnAccept(s, a) ? DESK_SEAT : as;
+  const seat = clientOwnAccept(s, a) || deskOwn(a) ? DESK_SEAT : as;
   const acc = crmAccess(seat);
   const reduce = <T extends CrmHost>(x: T, b: CrmAction): T =>
     reduceCrmAs(x, b, seat);

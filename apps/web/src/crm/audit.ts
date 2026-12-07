@@ -1,7 +1,8 @@
 import type { AuditAddition } from "../demo/audit-state";
 import type { AuditCtx } from "../kernel/define";
 import type {
-  CrmAction, FunnelLeadAction, FunnelPaidAction, IssueAction,
+  CrmAction, FunnelLeadAction, FunnelPaidAction, HealthLeadAction,
+  HealthSaleAction, IssueAction,
 } from "./actions";
 import { acceptedOppId } from "./issue-accept";
 import { isIssue } from "./issue-state";
@@ -171,7 +172,24 @@ function funnelAudit(a: FunnelLeadAction | FunnelPaidAction, c: AuditCtx):
       "check was put on the handler (demo).");
 }
 
+function healthAudit(a: HealthLeadAction | HealthSaleAction, c: AuditCtx)
+  : AuditAddition {
+  const lead = a.type === "broker-health-lead";
+  const subject = { kind: lead ? "crm-lead" : "crm-opportunity",
+    id: lead ? a.key : a.saleId, label: `${a.name}: online health quote` };
+  return lead
+    ? c.make("crm.broker-online-lead", "pay", subject,
+      `${a.name} became a lead from an online health quote (source: ` +
+      "Online quote).")
+    : c.make("crm.broker-online-issued", "pay", subject,
+      `${a.name} bought health cover online (Demo: nothing was ` +
+      "charged).");
+}
+
 function issueAudit(a: IssueAction, c: AuditCtx): AuditAddition | null {
+  if (a.type === "broker-health-lead" || a.type === "broker-health-sale") {
+    return healthAudit(a, c);
+  }
   if (a.type === "broker-funnel-lead" || a.type === "broker-funnel-paid") {
     return funnelAudit(a, c);
   }
