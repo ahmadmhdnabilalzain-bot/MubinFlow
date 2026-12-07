@@ -40,8 +40,9 @@ test("producer performance has bars and people's names", async ({ page }) => {
   await open(page, "#/broker/performance");
   const bars = page.locator("rect[data-mark]");
   await expect(bars).toHaveCount(5);
-  for (const h of await bars.evaluateAll((els) => els.map((e) =>
-    e.getBoundingClientRect().height))) expect(h).toBeGreaterThan(1);
+  // The bars grow in once; wait for the entrance to end, then measure.
+  await expect.poll(() => bars.evaluateAll((els) => Math.min(...els.map(
+    (e) => e.getBoundingClientRect().height)))).toBeGreaterThan(20);
   await expect(page.locator("main")).toContainText(
     "Dark bars: month target reached.");
   await expect(page.locator("svg text").filter({ hasText: /^PR-0/ }))
