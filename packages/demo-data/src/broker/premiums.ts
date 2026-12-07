@@ -73,9 +73,9 @@ export function buildPremiums(policies: readonly Policy[],
     const i = inv(p, "premium", p.issuedOn, p.premiumFils);
     const age = diffDays(p.issuedOn, BROKER_TODAY);
     const r = rng.int(1, 100);
-    const mode = age <= 25 ? (r <= 55 ? "paid" : "open")
-      : age <= 75 ? (r <= 58 ? "paid" : r <= 84 ? "open" : "plan")
-        : (r <= 78 ? "paid" : "plan");
+    const mode = age <= 30 ? (r <= 50 ? "paid" : "open")
+      : age <= 180 ? (r <= 35 ? "paid" : r <= 80 ? "open" : "plan")
+        : (r <= 88 || age > 240 ? "paid" : "plan");
     if (p.status === "cancelled" || p.status === "lapsed"
       || p.kind === "medical_group") {
       const m = pickWeighted(rng, METHODS);
@@ -107,7 +107,8 @@ export function buildPremiums(policies: readonly Policy[],
         const amount = k === n - 1
           ? fils(i.totalFils - each * BigInt(n - 1)) : each;
         const dueNow = due <= BROKER_TODAY;
-        const isMissed = dueNow && k >= 1 && k <= missing;
+        const isMissed = dueNow && k >= 1 && k <= missing
+          && diffDays(due, BROKER_TODAY) <= 90;
         if (dueNow && !isMissed) {
           const px = pay(i, amount, due, "instalment",
             { instalmentPlanId: planId });
