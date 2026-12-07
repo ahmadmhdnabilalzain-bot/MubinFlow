@@ -245,7 +245,14 @@ export function buildPolicies(inp: PolicyInput): PolicyBlock {
     cur.renewsPolicyId = prior.id;
     policies.push(prior);
   }
-  return { policies, endorsements: buildEndorsements(inp, policies) };
+  const endorsements = buildEndorsements(inp, policies);
+  // In force and ending within 45 days: renewal-due.
+  for (const p of policies) {
+    if (p.status === "live" && diffDays(BROKER_TODAY, p.end) <= 45) {
+      p.status = "renewal-due";
+    }
+  }
+  return { policies, endorsements };
 }
 
 function buildEndorsements(inp: PolicyInput, policies: readonly Policy[])
@@ -256,9 +263,11 @@ function buildEndorsements(inp: PolicyInput, policies: readonly Policy[])
     requestedOn: string): void => {
     const termDays = diffDays(p.start, p.end) + 1;
     const daysRemaining = diffDays(effectiveOn, p.end) + 1;
-    const status = diffDays(requestedOn, BROKER_TODAY) > 6 ? "issued"
-      : diffDays(requestedOn, BROKER_TODAY) > 2 ? "sent_to_insurer"
-        : "requested";
+    const age = diffDays(requestedOn, BROKER_TODAY);
+    const status: Endorsement["status"] = age > 14 ? "applied"
+      : age > 10 ? (annual < 0n ? "credited" : "invoiced")
+        : age > 6 ? "confirmed" : age > 2 ? "sent-to-insurer"
+          : "requested";
     out.push({ id: `end-${pad(out.length + 1, 3)}`, policyId: p.id, kind,
       effectiveOn, subjectId, description, annualDeltaFils: annual,
       daysRemaining, termDays,
