@@ -31,6 +31,8 @@ const CENTRAL: Record<string, string> = {
   "src/broker-claimdesk/source.ts": "the broker data set, built once; " +
     "pure and deterministic, holds nothing of the story",
   "src/kernel/ui.ts": "the module screens, built once",
+  "src/kernel/people-port.ts": "the sales people port: wired once by " +
+    "the crm module's install, read by the campaigns; none when off",
   "src/kernel/opp-port.ts": "the pipeline port: wired once by the crm " +
     "module, and a scope that lasts only inside one call",
   "src/demo/prefetch.ts": "a started flag for chunk prefetch",

@@ -370,7 +370,7 @@ export function PipelineView(p: { crm: Crm; mode?: "board" | "list";
       {...(crm.canWork ? { actions: (
         <a className={`${b.btn} ${b.primary}`}
           href={crmHref("opportunities", "new")}>{say("pipe.add",
-            { thing: crm.word("opportunity") })}</a>) } : {})}>
+            { thing: crm.mid("opportunity") })}</a>) } : {})}>
       <div className={s.stack}>
         <Tabs at="pipeline" />
         <p className={s.muted}>{say(crm.state.crm.sector === "broker"

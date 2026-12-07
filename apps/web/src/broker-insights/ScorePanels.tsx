@@ -115,10 +115,12 @@ export function ChurnPanel({ c }: { c: Ctx }) {
 
 function crossNote(c: Ctx, r: CrossRow): string {
   const notes = [
-    ...(r.bareVehicles > 0 ? [c.say("bi.cross.noteBare",
-      { n: r.bareVehicles })] : []),
-    ...(r.dependants > 0 ? [c.say("bi.cross.noteKids",
-      { n: r.dependants })] : []),
+    ...(r.bareVehicles > 0 ? [c.say(r.bareVehicles === 1
+      ? "bi.cross.noteBare1" : "bi.cross.noteBare",
+    { n: r.bareVehicles })] : []),
+    ...(r.dependants > 0 ? [c.say(r.dependants === 1
+      ? "bi.cross.noteKids1" : "bi.cross.noteKids",
+    { n: r.dependants })] : []),
   ];
   return notes.length === 0 ? c.say("bi.cross.noteNone") : notes.join("; ");
 }

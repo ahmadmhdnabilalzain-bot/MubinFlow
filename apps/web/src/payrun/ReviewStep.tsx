@@ -24,6 +24,7 @@ import { RunSheet } from "../grid/sheets/RunSheet";
 import { NotPaidInFull } from "../absence/PayImpact";
 import { FlagPanel } from "../hrflags/Panel";
 import { NextRunPanel } from "../payfx/NextRun";
+import { CommissionCard } from "../broker-paycom/CommissionCard";
 import { DifcReviewNote } from "../settle-difc/Lines";
 import { ServerCheck } from "./ServerCheck";
 import { SplitRunNote } from "../selpay/RunNote";
@@ -165,6 +166,7 @@ export function ReviewStep() {
         ))}
       </Card>
       <NotPaidInFull />
+      <CommissionCard />
       <NextRunPanel />
       <ServerCheck />
       <SplitRunNote />

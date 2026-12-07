@@ -25,7 +25,8 @@ export function certificateDoc(p: Placement, w: World, insurer: string,
   coverLabel: string): PdfDoc {
   const { client } = party(w, p);
   const from = p.issuedOn ?? p.placedOn;
-  return { kind: "statement", reference: p.certificateNo ?? p.id,
+  return { kind: "statement", label: "Certificate",
+    reference: p.certificateNo ?? p.id,
     title: `Insurance certificate - ${SAMPLE}`,
     subtitle: "A sample document for the demo. It is not a certificate " +
       "of insurance.",
@@ -47,7 +48,8 @@ export function invoiceDoc(p: Placement, q: CrmQuote, w: World,
   const t = quoteTotals(q.current.lines.map((l) => ({ id: l.id,
     qtyMilli: l.qtyMilli, unit: l.unit, discountBp: l.discountBp })),
   vatPercent);
-  return { kind: "statement", reference: p.invoiceNo ?? p.id,
+  return { kind: "statement", label: "Invoice",
+    reference: p.invoiceNo ?? p.id,
     title: `Invoice - ${SAMPLE}`,
     meta: [["Invoice", p.invoiceNo ?? "-"],
       ["Policy number", p.policyNo ?? "-"], ["Client", client],

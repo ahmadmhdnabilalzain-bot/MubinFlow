@@ -6,12 +6,15 @@ import { ActionLink } from "../broker-links/RecordLink";
 import { Related } from "../broker-links/Related";
 import { FULL_CLAIM, START_RENEWAL, pick } from "../broker-links/words";
 import { usePremiumStates } from "../broker-premiums/hooks";
+import { CancelPanel } from "../broker-premiums/CancelPanel";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
   claimRef, relatedOfClaim, relatedOfDocument, relatedOfPolicy,
   relatedOfQuote, relatedOfVehicle, type Group,
 } from "../broker-links/model";
+import { DownloadPdf, PrintPdf } from "../pdf";
 import { detailOf, type DetailKind } from "./detail";
+import { clientDocFile } from "./docFile";
 import { Missing } from "./Missing";
 import { useClientsBook } from "./live";
 import type { BrokerBook } from "./source";
@@ -53,6 +56,8 @@ export function Detail(p: { clientId: string; kind: DetailKind;
   if (client === undefined) return <Missing />;
   const d = detailOf(book, p.clientId, p.kind, p.id, say);
   const back = `#/broker/clients/${p.clientId}`;
+  const file = p.kind === "document"
+    ? book.documents.find((x) => x.id === p.id) : undefined;
   if (d === null) {
     return (
       <Page title={client.name}>
@@ -75,9 +80,17 @@ export function Detail(p: { clientId: string; kind: DetailKind;
           label={pick(START_RENEWAL, lang)} />}</>}>
       <p className={s.muted}><StatusChip tone="neutral">{d.sub}
       </StatusChip></p>
+      {file === undefined ? null : (
+        <p className={s.linkRow}>
+          <PrintPdf doc={() => clientDocFile(file)} label={say("doc.open")}
+            filename={file.fileName} />
+          <DownloadPdf doc={() => clientDocFile(file)} menu={false}
+            label={say("doc.download")} filename={file.fileName} />
+        </p>)}
       <Panel title={d.title} informational>
         <Facts rows={d.facts.map((f) => [f.label, f.value])} />
       </Panel>
+      {policy === undefined ? null : <CancelPanel policy={policy} />}
       <RecordNotes clientId={p.clientId} />
       <Related groups={RELATED[p.kind](book, p.id, live)} />
     </Page>

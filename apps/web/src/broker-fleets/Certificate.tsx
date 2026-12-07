@@ -1,3 +1,4 @@
+import { PDF_LABEL } from "../broker-links/text";
 import { DownloadPdf, type PdfDoc } from "../pdf";
 import { Drawer } from "../ui/Drawer";
 import { formatDate } from "../i18n/format";
@@ -21,7 +22,8 @@ export const certNo = (c: CertFacts): string =>
 
 /** The file behind "Download": a plain sample page, marked SAMPLE. */
 export function certDoc(c: CertFacts, today: string): PdfDoc {
-  return { kind: "report", title: `Insurance certificate ${certNo(c)}`,
+  return { kind: "report", label: PDF_LABEL.certificate,
+    title: `Insurance certificate ${certNo(c)}`,
     subtitle: "SAMPLE - fictional", reference: certNo(c),
     generatedOn: today,
     sections: [{ paragraphs: ["SAMPLE - fictional. Demo: this page " +

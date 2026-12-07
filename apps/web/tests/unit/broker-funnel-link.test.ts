@@ -65,9 +65,21 @@ describe("a personal link finds its lead", () => {
     const t = quoteToken({ leadId: "lead-1", campaignId: null,
       line: "motor" });
     expect(prefillOf(t, people)).toEqual({ leadId: "lead-1",
-      campaignId: null, about: { name: "Sara Demo",
+      campaignId: null, line: "motor", about: { name: "Sara Demo",
         mobile: "0501234567", email: "sara@demo.example" } });
     expect(prefillOf(quoteToken({ ...a, leadId: "nobody" }), people))
       .toBeNull();
+  });
+
+  it("a campaign's link names its campaign and line", () => {
+    const sent = [{ leadId: "cli-099", campaignId: "cmp-0007",
+      line: "health" as const, name: "Nadia Aziz" }];
+    const t = quoteToken({ leadId: "cli-099", campaignId: "cmp-0007",
+      line: "health" });
+    expect(prefillOf(t, people, sent)).toEqual({ leadId: "cli-099",
+      campaignId: "cmp-0007", line: "health", about: {
+        name: "Nadia Aziz", mobile: "", email: "" } });
+    expect(prefillOf(quoteToken({ leadId: "cli-099",
+      campaignId: "cmp-0008", line: "health" }), people, sent)).toBeNull();
   });
 });

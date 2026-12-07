@@ -2,9 +2,12 @@ import type {
   HomeNotice, HomeNotification, HomeTask,
 } from "../../demo/data/home-types";
 import { addDays, daysBetween as diffDays } from "@payroll/engine";
-import { shortDate } from "../inbox/session-rows";
+import { formatDate } from "../../i18n/format";
 import type { Facts } from "./facts";
 import { N } from "./words";
+
+/** "26 October 2026", through the app's one date formatter. */
+const longDate = (iso: string): string => formatDate(iso, "en");
 
 /**
  * The broker's own tasks, bell and notices (B1). The bank's lists come
@@ -75,6 +78,17 @@ function overdue(f: Facts, mine = false): Item[] {
     detail: `${N(o.invoices, "invoice", "invoices")} past the due date. ` +
       "Open Overdue premiums.",
     area: "bkprem.pastdue", urgency: "overdue", bell: "warning" }];
+}
+
+function expiring(f: Facts, mine: boolean): Item[] {
+  const e = mine ? f.expiryMine : f.expiry;
+  const n = e.soon + e.expired;
+  return n === 0 ? [] : [{ key: mine ? "expiry-mine" : "expiry",
+    title: `${N(n, "document", "documents")} expiring or expired`,
+    detail: `${e.soon} within 30 days, ${e.expired} expired. Open ` +
+      "Client documents expiring.",
+    area: "broker-expiry.list", urgency: e.expired > 0 ? "overdue"
+      : "soon" }];
 }
 
 function claimsLate(f: Facts): Item[] {
@@ -176,18 +190,20 @@ const leave = (): Item => ({ key: "leave",
 
 const joiner = (on: string, detail: string, area: string): Item => ({
   key: "joiner", title: `New producer starting on Sunday: ${NEW_PRODUCER}`,
-  detail: `${detail} (${shortDate(on)}).`, area, urgency: "soon",
+  detail: `${detail} (${longDate(on)}).`, area, urgency: "soon",
   bell: "info" });
 
 function itemsFor(seat: InboxSeat, f: Facts): Item[] {
   const sun = nextSunday(f.today);
   switch (seat) {
-    case "gm": return [...overdue(f), ...claimsLate(f), ...commission(f,
+    case "gm": return [...overdue(f), ...expiring(f, false),
+      ...claimsLate(f), ...commission(f,
       "Sign off"), ...renewals(f), joiner(sun, "Joins the motor " +
       "team. Check the joining checklist", "people.joiners")];
     case "manager": return [...place(f, false), ...atRisk(f), ...pastDay(f),
       ...claimsLate(f), leave()];
-    case "handler": return [...place(f, true), ...replies(f),
+    case "handler": return [...place(f, true), ...expiring(f, true),
+      ...replies(f),
       ...endorse(f, "handler"), ...openClaimsMine(f)];
     case "back-office": return [...endorse(f, "back-office"),
       ...commission(f, "Resolve"), ...overdue(f), ...links(f)];
@@ -195,7 +211,7 @@ function itemsFor(seat: InboxSeat, f: Facts): Item[] {
       "Complete the joining checklist", "people.joiners")];
     default: return [{ key: "joiner",
       title: `Set up access for the new producer: ${NEW_PRODUCER}`,
-      detail: `Starts on Sunday (${shortDate(sun)}). Open Access ` +
+      detail: `Starts on Sunday (${longDate(sun)}). Open Access ` +
         "requests.",
       area: "setup.access-requests", urgency: "soon", bell: "info" }];
   }
@@ -221,7 +237,7 @@ export interface BrokerInbox {
 
 /** The seat's To-do rows and bell notes, urgent first. */
 export function brokerInbox(i: BrokerInboxIn): BrokerInbox {
-  const day = { iso: i.facts.today, display: shortDate(i.facts.today) };
+  const day = { iso: i.facts.today, display: longDate(i.facts.today) };
   const open = itemsFor(i.seat, i.facts).map((x) => ({ x,
     href: i.link(x.area) })).filter((r) => r.href !== null);
   const tasks = open.map(({ x, href }): HomeTask => ({
@@ -292,7 +308,7 @@ export function brokerNotices(i: { facts: Facts;
     const byHr = k % 2 === 0;
     const on = addDays(i.facts.today, -n.ago);
     const notice: HomeNotice = { id: n.id, title: n.title, body: n.body,
-      category: n.category, postedOn: { iso: on, display: shortDate(on) },
+      category: n.category, postedOn: { iso: on, display: longDate(on) },
       postedBy: byHr ? { employeeId: i.hrId, name: i.hrName }
         : { employeeId: i.gmId, name: i.gmName },
       pinned: n.pinned, expiresOn: null, audience: "all",

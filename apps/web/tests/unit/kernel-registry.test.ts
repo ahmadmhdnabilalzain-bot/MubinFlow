@@ -237,7 +237,7 @@ describe("the registry equals today's lists", () => {
     expect(r.tailNotes().map((n) => n.id)).toEqual(["pro"]);
     expect(r.tasks().map((t) => t.id))
       .toEqual(["hiring", "asks", "recruiting", "absence", "assets",
-        "broker-renewals", "budgets",
+        "broker-campaigns", "broker-renewals", "budgets",
         "contracts", "crm", "dataimport", "directory-sync", "docgaps",
         "emirati",
         "exitdocs", "gexport", "helpdesk", "hirepol", "hrflags",

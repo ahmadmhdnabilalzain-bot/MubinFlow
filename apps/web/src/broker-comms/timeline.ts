@@ -4,6 +4,7 @@ import type {
 import type { SentMessage } from "./state";
 import { consentSnapshot } from "../broker-compliance/store";
 import type { ConsentNote } from "../broker-compliance/model";
+import { plainText } from "../broker-links/text";
 
 /**
  * One client's timeline (W5): the data set's calls, texts, emails and
@@ -53,7 +54,8 @@ export function rowFromData(m: BrokerMessage): TimelineRow {
     id: m.id, clientId: m.clientId, channel: m.channel,
     direction: m.direction, at: m.at, day: m.at.slice(0, 10),
     time: m.at.slice(11, 16), kind: kindOf(m),
-    summary: m.subject !== undefined ? `${m.subject}: ${m.body}` : m.body,
+    summary: plainText(m.subject !== undefined
+      ? `${m.subject}: ${m.body}` : m.body),
     who: m.staff, durationSec: m.durationSec ?? null,
     recorded: m.recorded === true,
     consent: call ? m.recordingConsent === true : null,
@@ -66,7 +68,7 @@ export function rowFromSent(s: SentMessage): TimelineRow {
   return {
     id: s.id, clientId: s.clientId, channel: s.channel, direction: "out",
     at: s.at, day: s.at.slice(0, 10), time: s.at.slice(11, 16),
-    kind: "sent", summary: s.body, who: s.by, durationSec: null,
+    kind: "sent", summary: plainText(s.body), who: s.by, durationSec: null,
     recorded: s.recorded, consent: call ? s.consent : null,
     simulated: true,
   };
