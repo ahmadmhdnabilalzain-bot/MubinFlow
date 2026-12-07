@@ -86,6 +86,7 @@ export const AR: Record<WordKey, string> = {
   "docs.certificates": "الشهادات",
   "docs.schedules": "جداول الوثائق",
   "docs.papers": "أوراقي",
+  "docs.certWait": "تصبح شهادتك جاهزة بعد سداد القسط.",
   "docs.none": "لا يوجد شيء هنا بعد.",
   "docs.issued": "صدرت في",
   "docs.valid": "صالح حتى",

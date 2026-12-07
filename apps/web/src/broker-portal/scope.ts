@@ -315,3 +315,16 @@ export function withStoryClaims(sc: ClientScope,
   return added.length === 0 ? sc
     : { ...sc, claims: [...added.reverse(), ...sc.claims] };
 }
+
+/**
+ * A policy's certificate is available once its premium is paid in
+ * full, or the first instalment of a plan is (BROKER-STATES: premium
+ * and payment). A policy with no premium invoice on the household's
+ * list has nothing to wait for.
+ */
+export function certificateReady(sc: ClientScope, policyId: string)
+  : boolean {
+  const mine = sc.invoices.filter((i) => i.policyId === policyId
+    && i.kind === "premium");
+  return mine.every((i) => i.paid || i.instalments[0]?.paid === true);
+}

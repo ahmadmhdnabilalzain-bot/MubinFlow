@@ -191,6 +191,7 @@ export const EN = {
   "docs.certificates": "Certificates",
   "docs.schedules": "Policy schedules",
   "docs.papers": "My papers",
+  "docs.certWait": "Your certificate is ready once the premium is paid.",
   "docs.none": "Nothing here yet.",
   "docs.issued": "Issued",
   "docs.valid": "Valid until",

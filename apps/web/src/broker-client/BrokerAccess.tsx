@@ -3,7 +3,7 @@ import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import b from "../ui/button.module.css";
 import { inviteHref, inviteToken } from "./invite";
-import { hasPaid } from "./scope";
+import { hasOverdue, inviteReady } from "./scope";
 import { canSend, stateToday, type InviteState } from "./state";
 import { useLiveBook } from "./useClientView";
 import { clientSignInHeads } from "./viewer";
@@ -39,7 +39,8 @@ export function BrokerAccess() {
           {clientSignInHeads().map((id) => {
             const c = book.clients.find((x) => x.id === id);
             if (c === undefined) return null;
-            const paid = hasPaid(book, id);
+            const paid = inviteReady(book, id);
+            const late = hasOverdue(book, id);
             const mine = state.brokerInvites[id];
             const seed = book.appInvites.find((a) => a.clientId === id);
             const baseline: InviteState = seed?.state ?? "not-sent";
@@ -54,8 +55,9 @@ export function BrokerAccess() {
             const sentOn = mine?.sentOn ?? seed?.sentOn ?? book.today;
             return (
               <tr key={id} data-client={id}>
-                <td>{c.name}</td>
-                <td>{say(paid ? "access.paid" : "access.notPaid")}</td>
+                <td>{c.name} <small>({id})</small></td>
+                <td>{say(paid ? "access.paid" : late ? "access.overdue"
+                  : "access.notPaid")}</td>
                 <td>
                   <span>{say(`access.status.${now}` as const,
                     { date: formatDate(sentOn, lang) })}</span>{" "}
@@ -67,7 +69,7 @@ export function BrokerAccess() {
                           { name: c.name })}>{say("access.send")}</button>
                       {" "}
                       <span className={s["demo"]} data-testid="invite-why">
-                        {say("access.notYet")}</span>
+                        {say(late ? "access.notYetLate" : "access.notYet")}</span>
                     </>)}
                   {paid && canSend(baseline, mine, book.today) && (
                     <button type="button"

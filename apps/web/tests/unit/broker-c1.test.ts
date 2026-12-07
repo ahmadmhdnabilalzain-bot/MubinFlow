@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { fils } from "@payroll/engine";
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import { clientView, hasPaid } from "../../src/broker-client/scope";
+import { clientView, hasOverdue, hasPaid, inviteReady } from "../../src/broker-client/scope";
 import { withReceipts } from "../../src/broker-premiums/overlay";
 import { BKPREM_INITIAL, reduceBkPrem, type BkPrem, type BkPremAction,
   type Stamp } from "../../src/broker-premiums/state";
 import { booksOf, premiumStateOf } from "../../src/broker-premiums/world";
 import { payActions } from "../../src/broker-portal/pay";
-import { portalScope, withStoryClaims, type StoryClaim } from
+import { certificateReady, portalScope, withStoryClaims,
+  type StoryClaim } from
   "../../src/broker-portal/scope";
 import { accountErrors, clientBlockers, clientSubmit, newCase, setAccount,
   setRequest, addPhoto, readReport } from
@@ -226,5 +227,33 @@ describe("the client's own motor claim", () => {
     const x: StoryClaim = { id: "mc-9", claimNo: "MC-0009",
       policyId: theirs.id, submittedOn: book.today, route: null };
     expect(withStoryClaims(sc, { "mc-9": x })).toBe(sc);
+  });
+});
+
+describe("certificates and the invite read the real premium state", () => {
+  it("a certificate waits for payment, in full or the first instalment",
+    () => {
+      expect(certificateReady(scope(), "pol-076")).toBe(true);
+      expect(certificateReady(scope(), "pol-082")).toBe(false);
+      const s0 = apply(NONE, { type: "bkprem-client-pay", invoiceId: DUE,
+        amount: inv().dueFils, instalmentN: null, method: "card",
+        url: "u", stamp });
+      expect(certificateReady(scope(withReceipts(book, s0)), "pol-082"))
+        .toBe(true);
+      const acts = payActions(scope(), { type: "portal-pay",
+        invoiceId: DUE, amountFils: inv().dueFils, method: "instalment" },
+      stamp, 0);
+      const s1 = acts.reduce(apply2, NONE);
+      expect(certificateReady(scope(withReceipts(book, s1)), "pol-082"))
+        .toBe(true);
+    });
+
+  it("an overdue premium means the household is not invite-ready", () => {
+    expect(hasOverdue(book, OWN)).toBe(true);
+    expect(inviteReady(book, OWN)).toBe(false);
+    const s = apply(NONE, { type: "bkprem-client-pay", invoiceId: DUE,
+      amount: inv().dueFils, instalmentN: null, method: "card", url: "u",
+      stamp });
+    expect(inviteReady(withReceipts(book, s), OWN)).toBe(true);
   });
 });
