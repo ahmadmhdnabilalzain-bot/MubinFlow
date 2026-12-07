@@ -6,4 +6,11 @@ export default {
   sections: [
     "broker-medical-claims",
   ],
+  reducers: [
+    "broker-medical-step",
+  ],
+  stateKeys: [
+    "brokerMedical",
+  ],
+  slices: 1,
 };

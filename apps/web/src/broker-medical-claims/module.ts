@@ -1,5 +1,6 @@
 import { defineModule } from "../kernel/define";
 import { AREAS } from "./areas";
+import { medAuditDef, medSlice } from "./slice";
 
 declare module "../demo/state" {
   interface SectionMap { "broker-medical-claims": true }
@@ -11,14 +12,17 @@ declare module "../demo/state" {
  * gate, so the bank, the insurer and the SME never see its link or page.
  * The title names no sector, because a seat that is refused sees it in
  * the "not on for your company" notice.
- * Read-only in this build: the status, the history and the follow-up log
- * come from the broker data set (F0b). It has no state of its own, so it
- * records no audit line.
+ * It owns the medical claim story (`state.ts`): each step a handler
+ * records, and the administrator's answer as its own step, is an audited
+ * demo store action. The claims list, page, desk and client app read
+ * the status from it.
  */
 export default defineModule({
   id: "broker-medical-claims",
   title: "Medical claims and pre-authorisations",
   sectors: ["broker"],
   sections: ["broker-medical-claims"],
+  slices: () => [medSlice()],
   areas: () => [{ group: "broker-medical-claims", areas: AREAS }],
+  audit: () => [medAuditDef()],
 });

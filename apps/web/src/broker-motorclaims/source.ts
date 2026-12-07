@@ -1,4 +1,5 @@
 import { fils } from "@payroll/engine";
+import { STAFF_WORD } from "../broker-claim-words";
 import {
   EXTRA_GARAGES, samplePoliceReport, type BrokerBook, type BrokerClient,
   type Claim, type Garage, type MotorClaimState, type MotorPolicyTerms
@@ -43,19 +44,22 @@ export const milestoneOf = (s: MotorClaimState): Milestone | null =>
 /** What a person reads for each state (BROKER-STATES.md): a state that
  * waits on someone else never reads as done. */
 export const STATE_WORD: Record<MotorClaimState, string> = {
-  started: "Started", submitted: "Submitted",
-  received: "Handler checking", "sent-to-insurer": "Sent to the insurer",
-  registered: "Registered by the insurer",
-  "surveyor-inspection": "Surveyor inspection",
-  "repair-order-issued": "Repair order issued",
-  "parts-ordered": "Parts ordered", "in-repair": "In repair",
-  "ready-for-collection": "Ready for collection",
-  "documents-needed": "Documents needed",
-  "documents-complete": "Documents complete",
-  "packet-sent": "Packet sent to the insurer",
-  "insurer-reviewing": "Insurer reviewing", paid: "Paid",
-  valuation: "Valuation", checklist: "Checklist", settled: "Settled",
-  declined: "Declined", closed: "Closed",
+  started: STAFF_WORD.started, submitted: STAFF_WORD.submitted,
+  received: STAFF_WORD.received,
+  "sent-to-insurer": STAFF_WORD["sent-to-insurer"],
+  registered: STAFF_WORD.registered,
+  "surveyor-inspection": STAFF_WORD["surveyor-inspection"],
+  "repair-order-issued": STAFF_WORD["repair-order-issued"],
+  "parts-ordered": STAFF_WORD["parts-ordered"],
+  "in-repair": STAFF_WORD["in-repair"],
+  "ready-for-collection": STAFF_WORD["ready-for-collection"],
+  "documents-needed": STAFF_WORD["documents-needed"],
+  "documents-complete": STAFF_WORD["documents-complete"],
+  "packet-sent": STAFF_WORD["packet-sent"],
+  "insurer-reviewing": STAFF_WORD["insurer-reviewing"],
+  paid: STAFF_WORD.paid, valuation: STAFF_WORD.valuation,
+  checklist: STAFF_WORD.checklist, settled: STAFF_WORD.settled,
+  declined: STAFF_WORD.declined, closed: STAFF_WORD.closed,
 };
 
 export const CLOSED: readonly MotorClaimState[] = ["closed", "paid",
