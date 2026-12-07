@@ -140,3 +140,14 @@ describe("one word per state", () => {
     }
   });
 });
+
+describe("plurals", () => {
+  it("has a singular line for one item, one year and one day", async () => {
+    const { EN: desk } = await import("../../src/broker-claimdesk/words");
+    const { EN: reimb } = await import(
+      "../../src/broker-motorclaims/reimburse/words");
+    expect(desk["send.missingNote.one"]).toMatch(/^1 item is /);
+    expect(reimb["tl.ageYears.one"]).toMatch(/^1 year /);
+    expect(reimb["tl.why.text"]).not.toMatch(/half up/);
+  });
+});

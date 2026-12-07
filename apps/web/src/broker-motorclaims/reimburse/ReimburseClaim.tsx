@@ -1,6 +1,5 @@
 import { CircleCheck, CircleX } from "lucide-react";
 import { STAFF_WORD } from "../../broker-claim-words";
-import type { ClaimState } from "../../broker-medical-claims/source";
 import { todayOf } from "../../clock/model";
 import { useDemo } from "../../demo/state";
 import { formatDate } from "../../i18n/format";
@@ -62,9 +61,9 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
   /** A claim nobody has worked on here keeps the word of its own state
    * (one word per state): "received" is not "documents needed". */
   const dataState = p.loaded.linked.claim?.status;
-  const stateText = stored === undefined && dataState !== undefined
-    && !(dataState in REIMB_NEXT) && dataState in STAFF_WORD
-    ? STAFF_WORD[dataState as ClaimState] : say(`rb.state.${st}`);
+  const stateText = stored === undefined
+    && (dataState === "submitted" || dataState === "received")
+    ? STAFF_WORD[dataState] : say(`rb.state.${st}`);
   const answer = (value: ReimbReply): void => act({
     type: "broker-reimb-reply", claimId: id,
     answer: { ...stamp, state: value } });

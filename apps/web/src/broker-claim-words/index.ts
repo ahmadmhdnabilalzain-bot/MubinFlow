@@ -21,7 +21,7 @@ export const STAFF_WORD: Record<ClaimState, string> = {
   "ready-for-collection": "Ready for collection",
   "documents-needed": "Documents needed",
   "documents-complete": "Documents complete",
-  "packet-sent": "Packet sent to the insurer",
+  "packet-sent": "Packet sent",
   "insurer-reviewing": "Insurer reviewing",
   paid: "Paid",
   declined: "Declined",

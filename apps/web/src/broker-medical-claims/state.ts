@@ -107,9 +107,11 @@ export function withSteps(c: Claim, steps: readonly MedStep[] | undefined)
 
 /** The claim list through the story, by claim id. */
 export function claimsWithSteps(claims: readonly Claim[],
-  story: Pick<MedSlice, "brokerMedical">): Claim[] {
+  story: Partial<Pick<MedSlice, "brokerMedical">>): Claim[] {
+  const steps = story.brokerMedical;
+  if (steps === undefined) return [...claims];
   return claims.map((c) => c.kind === "motor" ? c
-    : withSteps(c, story.brokerMedical[c.id]));
+    : withSteps(c, steps[c.id]));
 }
 
 export function reduceMed<S extends MedSlice>(s: S, a: MedAction): S {
