@@ -1,10 +1,13 @@
 import { fils } from "@payroll/engine";
 import type { ReactNode } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
+import type { Lang } from "../i18n/types";
 import { claimRef } from "../broker-links/model";
 import { ActionLink } from "../broker-links/RecordLink";
 import { useLinks } from "../broker-links/useLinks";
 import { OPEN_CONVERSATION, pick } from "../broker-links/words";
+import { dayWords, plainTitle, staffName, whenWords }
+  from "../broker-links/text";
 import { Money } from "../ui/Money";
 import { Card, StatusChip } from "../ui/kit";
 import { KIND_WORD } from "./detail";
@@ -12,7 +15,7 @@ import { MessageList } from "./MessageList";
 import {
   inForce, insurerName, profileOf, scopeOf, type Profile as P,
 } from "./model";
-import { brokerBook, STAFF_SLOTS } from "./source";
+import { brokerBook } from "./source";
 import type { BrokerClient, Claim, Policy } from "./source";
 import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
@@ -33,11 +36,6 @@ const OPEN = new Set(["settled", "declined", "closed"]);
 const here = (id: string, ...rest: string[]): string =>
   `#/broker/clients/${[id, ...rest].join("/")}`;
 
-const staff = (slot: string): string => {
-  const x = STAFF_SLOTS.find((y) => y.slot === slot);
-  return x === undefined ? slot : `${x.role}, ${slot}`;
-};
-
 /** `#/broker/clients/<id>`: one profile for the whole client. */
 export function Profile(p: { id: string }) {
   const say = useWords();
@@ -55,10 +53,10 @@ export function Profile(p: { id: string }) {
   const stored = storedClaims(book, scope, state);
   const rows: ClaimRow[] = [
     ...stored.added.map((x) => ({ key: x.id, no: x.claimNo,
-      sub: `${x.claimant}, ${x.filedOn}`, status: x.status,
+      sub: `${x.claimant}, ${dayWords(x.filedOn, lang)}`, status: x.status,
       href: x.href })),
     ...pr.claims.map((x) => ({ key: x.id, no: x.claimNo,
-      sub: `${x.claimantName}, ${x.filedOn}`,
+      sub: `${x.claimantName}, ${dayWords(x.filedOn, lang)}`,
       status: stored.moved[x.id] ?? x.status,
       href: link(claimRef(x)) ?? here(c.id, "claim", x.id) }))];
   const openClaims = rows.filter((x) => !OPEN.has(x.status));
@@ -69,23 +67,26 @@ export function Profile(p: { id: string }) {
         {say("back")}</a>}>
       <Banners pr={pr} say={say} />
       <Figures items={[
-        { key: "n", label: say("figure.policies"), value: live.length },
+        { key: "n", label: say("figure.policies"), value: live.length,
+          why: say("figure.why.policies") },
         { key: "p", label: say("figure.premium"),
-          value: <Money value={fils(premium)} size="md" /> },
-        { key: "c", label: say("figure.claims"), value: openClaims.length },
+          value: <Money value={fils(premium)} size="md" />,
+          why: say("figure.why.premium") },
+        { key: "c", label: say("figure.claims"), value: openClaims.length,
+          why: say("figure.why.claims") },
         { key: "d", label: say("figure.pastdue"), value: pr.pastDue === null
-          ? say("none") : <Money value={pr.pastDue.total} size="md" /> },
+          ? say("none") : <Money value={pr.pastDue.total} size="md" />,
+        why: say("figure.why.pastdue") },
       ]} />
-      <Why label={say("figure.why")} text={`${say("figure.why.policies")} ` +
-        `${say("figure.why.premium")} ${say("figure.why.claims")}`} />
       <div className={s.cols}>
-        <Contact c={c} say={say} />
+        <Contact c={c} say={say} lang={lang} />
         <Tree pr={pr} say={say} />
       </div>
       <Panel title={say("sec.policies")} count={pr.policies.length}>
         {pr.policies.length === 0 ? <p className={s.muted}>
           {say("no.policies")}</p> : <Items label={say("sec.policies")}
-          items={pr.policies.map((x) => policyItem(c.id, x, say))} />}
+          items={pr.policies.map((x) => policyItem(c.id, x, say,
+            lang))} />}
       </Panel>
       {invoices.length === 0 ? null : (
         <Panel title={say("sec.invoices")} count={invoices.length}>
@@ -93,7 +94,7 @@ export function Profile(p: { id: string }) {
             key: i.id, title: i.invoiceNo,
             href: link({ kind: "invoice", id: i.id })
               ?? here(c.id),
-            sub: say("invoice.due", { date: i.dueOn }),
+            sub: say("invoice.due", { date: dayWords(i.dueOn, lang) }),
             end: <span><Money value={i.totalFils} size="sm" />{" "}
               <StatusChip tone={i.status === "overdue" ? "attention"
                 : i.status === "paid" ? "positive" : "neutral"}>
@@ -115,7 +116,8 @@ export function Profile(p: { id: string }) {
             items={pr.vehicles.map((v) => ({ key: v.id,
               href: here(c.id, "vehicle", v.id),
               title: `${v.make} ${v.model} ${v.year}`,
-              sub: `${v.plate}, registration ${v.registrationExpiry}` }))}
+              sub: say("vehicle.reg", { plate: v.plate,
+                date: dayWords(v.registrationExpiry, lang) }) }))}
           />}
         </Panel>
       </div>
@@ -135,7 +137,7 @@ export function Profile(p: { id: string }) {
             href: link({ kind: "quotation", id: q.id })
               ?? here(c.id, "quote", q.id),
             title: `${q.id}, version ${q.version}`,
-            sub: `Valid until ${q.validUntil}`,
+            sub: say("quote.valid", { date: dayWords(q.validUntil, lang) }),
             end: <StatusChip tone="info">{say(`st.${q.status}`)}</StatusChip>
               }))} />}
       </Panel>
@@ -159,7 +161,7 @@ export function Profile(p: { id: string }) {
                 <span className={s.itemMain}>
                   {say(`consent.${x.purpose}`)}
                   {x.record === null ? null : <small>
-                    {say("consent.on", { when: x.record.at.replace("T", " "),
+                    {say("consent.on", { when: whenWords(x.record.at, lang),
                       channel: say(`via.${x.record.channel}`) })}
                   </small>}</span>
                 <StatusChip tone={x.record === null ? "neutral"
@@ -175,19 +177,24 @@ export function Profile(p: { id: string }) {
         {pr.documents.length === 0 ? <p className={s.muted}>
           {say("no.docs")}</p> : <Items label={say("sec.docs")}
           items={pr.documents.map((d) => ({ key: d.id,
-            href: here(c.id, "document", d.id), title: d.title,
-            sub: `${d.fileName}, ${say("sample")}`,
-            end: d.expiresOn ?? "" }))} />}
+            href: here(c.id, "document", d.id),
+            title: plainTitle(d.title),
+            sub: say("doc.uploaded", { date: dayWords(d.uploadedOn, lang) }),
+            end: d.expiresOn === undefined ? ""
+              : say("doc.expires", { date: dayWords(d.expiresOn, lang) }) }))}
+          />}
       </Panel>
     </Page>
   );
 }
 
-function policyItem(clientId: string, x: Policy, say: Say): ListItem {
+function policyItem(clientId: string, x: Policy, say: Say, lang: Lang)
+  : ListItem {
   const book = brokerBook();
   return { key: x.id, href: here(clientId, "policy", x.id),
     title: `${x.policyNo}, ${KIND_WORD[x.kind]}`,
-    sub: `${insurerName(book, x.insurerId)}, ${say("ends", { date: x.end })}`,
+    sub: `${insurerName(book, x.insurerId)}, ${say("ends",
+      { date: dayWords(x.end, lang) })}`,
     end: <StatusChip tone={inForce(x) ? "positive"
       : x.status === "renewed" ? "info" : "attention"}>{say(`st.${x.status}`)}
     </StatusChip> };
@@ -200,8 +207,9 @@ function Banners(p: { pr: P; say: Say }) {
     out.push(
       <Card key="pd" variant="tinted" tone="critical" pad="md" informational>
         <strong>{say("pastdue.title")}</strong>
-        <p className={s.muted}>{say("pastdue.body",
-          { n: pr.pastDue.lines.length })}</p>
+        <p className={s.muted}>{say(pr.pastDue.lines.length === 1
+          ? "pastdue.one" : "pastdue.many",
+        { n: pr.pastDue.lines.length })}</p>
         <Money value={pr.pastDue.total} size="md" />
         <Why label={say("figure.why")} text={say("pastdue.why")} />
       </Card>);
@@ -218,21 +226,23 @@ function Banners(p: { pr: P; say: Say }) {
   return out.length === 0 ? null : <>{out}</>;
 }
 
-function Contact(p: { c: BrokerClient; say: Say }) {
-  const { c, say } = p;
+function Contact(p: { c: BrokerClient; say: Say; lang: Lang }) {
+  const { c, say, lang } = p;
   const rows: [string, Cell][] = [
     [say("phone"), c.phone],
     [say("email"), { node: <Breakable text={c.email} /> }],
     [say("emirate"), c.emirate],
     [say("channel"), say(`pref.${c.preferredChannel}`)],
-    [say("since"), c.clientSince],
-    [say("producer.is"), staff(c.producer)],
-    [say("handler.is"), staff(c.handler)],
+    [say("since"), dayWords(c.clientSince, lang)],
+    [say("producer.is"), staffName(c.producer)],
+    [say("handler.is"), staffName(c.handler)],
   ];
   if (c.emiratesIdMasked !== undefined) {
     rows.push([say("eid"), c.emiratesIdMasked]);
   }
-  if (c.visaExpiry !== undefined) rows.push([say("visa"), c.visaExpiry]);
+  if (c.visaExpiry !== undefined) {
+    rows.push([say("visa"), dayWords(c.visaExpiry, lang)]);
+  }
   return (
     <Panel title={say("sec.contact")} informational>
       <div style={{ display: "flex", gap: "var(--space-3)",

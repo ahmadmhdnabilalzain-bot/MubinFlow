@@ -11,6 +11,10 @@ export { content, deptLabel, Term, term }
  * after the modules load.
  */
 
+/** The active workforce's staff names, in roster order (emp-001 first). */
+export const staffNames = (): readonly string[] =>
+  activeWorkforce().seed.staff.map((x) => x.name);
+
 /** True while the insurance broker's workforce is the active one. */
 export const isBrokerNow = (): boolean =>
   activeWorkforce().seed.id === "broker";

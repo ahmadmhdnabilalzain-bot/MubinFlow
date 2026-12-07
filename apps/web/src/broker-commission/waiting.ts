@@ -1,3 +1,4 @@
+import { mismatchesToResolve } from "./counts";
 import type { Resolutions, StatementCheck } from "./model";
 
 /**
@@ -47,7 +48,7 @@ export function waitingFor(cs: readonly StatementCheck[],
     .map((c): Waiting => c.open > 0
       ? { seat: "back-office", statementId: c.statement.id,
         insurer: c.insurer.name, open: c.open,
-        word: `${c.insurer.name}: ${c.open} mismatches to resolve` }
+        word: `${c.insurer.name}: ${mismatchesToResolve(c.open)}` }
       : { seat: "gm", statementId: c.statement.id,
         insurer: c.insurer.name, open: 0,
         word: `${c.insurer.name}: waiting for the principal broker's ` +

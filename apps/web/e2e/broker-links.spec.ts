@@ -81,7 +81,8 @@ for (const role of SEATS) {
         await heading(page, /Quotation qt-001/);
         await noSideways(page);
         // The opportunity opens in the broker CRM.
-        const opp = page.getByRole("link", { name: "opp-024" });
+        const opp = page.getByRole("link",
+          { name: /Dalia Mansoor, medical, quote comparison/ });
         await expect(opp).toBeVisible();
         await opp.click();
         await expect(page).toHaveURL(/crm\/opportunities\/b-opp-024/);

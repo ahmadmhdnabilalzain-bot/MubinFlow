@@ -5,9 +5,13 @@ import {
   type Channel, type Quotation, type QuotationVersion,
 } from "../quotebuilder";
 import { brokerBook } from "../broker-clients/source";
-import { oppRef } from "../broker-links/model";
+import { deskOppHref, deskOppsOf, oppRef } from "../broker-links/model";
+import { dayWords } from "../broker-links/text";
+import { useLocale } from "../i18n/LocaleProvider";
+import { useLinks } from "../broker-links/useLinks";
+import { oppLine } from "./opp";
 import { RecordLink } from "../broker-links/RecordLink";
-import { DownloadDoc } from "../ui/DownloadDoc";
+import { DownloadPdf } from "../pdf";
 import { Card } from "../ui/kit";
 import { PageHead, StatusPill } from "../ui/templates";
 import b from "../ui/button.module.css";
@@ -32,6 +36,8 @@ const ACCEPT_VIA = [["email", "Email"], ["whatsapp", "WhatsApp"],
 /** `#/broker/quotes/<id>`: an issued quotation and what can be done. */
 export function Detail(p: { id: string }) {
   const bqx = useBq();
+  const { lang } = useLocale();
+  const link = useLinks();
   const cur = quoteOf(bqx.bq, p.id)!;
   const [seen, setSeen] = useState<number | null>(null);
   const [via, setVia] = useState<Channel>("whatsapp");
@@ -50,6 +56,11 @@ export function Detail(p: { id: string }) {
     : brokerBook().policies.find((x) => x.id === meta.renewOf);
   const opp = meta.oppId === null ? undefined
     : brokerBook().opportunities.find((o) => o.id === meta.oppId);
+  const oppOn = oppLine({ book: brokerBook(), oppId: meta.oppId,
+    quoteId: cur.id, desk: deskOppsOf(bqx.state) });
+  const deskHref = oppOn.kind === "desk" && oppOn.id !== null
+    && link({ kind: "opportunity", id: "x", lead: false }) !== null
+    ? deskOppHref(oppOn.id) : null;
   const desk = (qt: Quotation, o: Quotation["options"][number]): Desk =>
     deskOf(qt, o, meta, bqx.by, bqx.today);
   const open = cur.status === "issued" || cur.status === "shared";
@@ -87,8 +98,9 @@ export function Detail(p: { id: string }) {
         badge={<StatusPill tone={shownStatus === "accepted" ? "done"
           : "warn"} pill>{statusText}</StatusPill>}
         back={{ label: W.quotations, href: hrefOf("broker", "quotes") }}
-        actions={<span className={s.downloads}><DownloadDoc
-          menu={false} doc={() => quotationDoc(q, bqx.today)} /></span>}
+        actions={<span className={s.downloads}><DownloadPdf menu={false}
+          label={W.downloadPdf}
+          doc={() => quotationDoc(q, bqx.today)} /></span>}
         />
       {old && (
         <p className={s.banner} role="status">{W.looking(q.version)}{" "}
@@ -97,7 +109,8 @@ export function Detail(p: { id: string }) {
           </button></p>)}
       {pastDay(cur, bqx.today) && !old && (
         <p className={s.banner} role="status">
-          {W.pastValid(cur.validUntil)}</p>)}
+          {W.pastValid(cur.validUntil === null ? null
+            : dayWords(cur.validUntil, lang))}</p>)}
       <Card as="section" container pad="md" ariaLabel="Quotation facts">
         <dl className={s.totals}>
           <div><dt>{W.client}</dt><dd>
@@ -105,12 +118,15 @@ export function Detail(p: { id: string }) {
               ? clientName(cur.clientRef)
               : <RecordLink to={{ kind: "client", id: cur.clientRef }}>
                 {clientName(cur.clientRef)}</RecordLink>}</dd></div>
-          <div><dt>{W.validUntil}</dt><dd>{q.validUntil ?? W.notIssued}</dd>
+          <div><dt>{W.validUntil}</dt><dd>{q.validUntil === null ? W.notIssued
+            : dayWords(q.validUntil, lang)}</dd>
           </div>
-          <div><dt>{W.issuedOn}</dt><dd>{q.issuedOn ?? W.notIssued}</dd></div>
-          <div><dt>{W.opportunity}</dt><dd>{opp === undefined
-            ? meta.oppId ?? W.noneLinked
-            : <RecordLink to={oppRef(opp)}>{opp.id}</RecordLink>}</dd>
+          <div><dt>{W.issuedOn}</dt><dd>{q.issuedOn === null ? W.notIssued
+            : dayWords(q.issuedOn, lang)}</dd></div>
+          <div><dt>{W.opportunity}</dt><dd>{opp !== undefined
+            ? <RecordLink to={oppRef(opp)}>{oppOn.text}</RecordLink>
+            : deskHref !== null ? <a href={deskHref}>{oppOn.text}</a>
+              : oppOn.text !== "" ? oppOn.text : W.noneLinked}</dd>
           </div>
           {meta.renewOf !== null && <div><dt>{W.renewsPolicy}</dt>
             <dd>{renewed === undefined ? meta.renewOf
@@ -118,31 +134,33 @@ export function Detail(p: { id: string }) {
                 clientId: renewed.clientId }}>{renewed.policyNo}
               </RecordLink>}</dd></div>}
           {q.shares.map((x, i) => (
-            <div key={i}><dt>{W.shared}</dt><dd>{x.on} by{" "}
+            <div key={i}><dt>{W.shared}</dt><dd>{dayWords(x.on, lang)}, by{" "}
               {CHANNEL_WORD[x.channel] ?? x.channel}</dd></div>))}
           {q.acceptance !== null && (
             <div><dt>{W.clientsChoice}</dt><dd>{taken?.insurerName ??
-              q.acceptance.optionId}, {q.acceptance.at.slice(0, 10)} by{" "}
+              q.acceptance.optionId}, {dayWords(q.acceptance.at, lang)}, by{" "}
             {CHANNEL_WORD[q.acceptance.channel]}</dd></div>)}
           {q.declined !== null && (
-            <div><dt>{W.declined}</dt><dd>{q.declined.at.slice(0, 10)}:{" "}
+            <div><dt>{W.declined}</dt><dd>{dayWords(q.declined.at, lang)}:{" "}
               {q.declined.reason}</dd></div>)}
         </dl>
         {!old && cur.status === "shared" && lastShare !== null && (
           <p className={s.banner} role="status">
-            {W.shareWaiting(lastShare.on)}</p>)}
+            {W.shareWaiting(dayWords(lastShare.on, lang))}</p>)}
         {q.risk.line === "medical" && (
           <div><h3 className={s.h2}>{W.peopleCovered}</h3>
             <ul className={s.terms} role="list">
               {q.risk.members.map((m, i) => (
                 <li key={i}>{`${i + 1}. ${RELATION_WORD[m.relation] ??
                   m.relation}, ${W.age(m.ageBand)}`}</li>))}</ul></div>)}
-        {cur.status === "accepted" && meta.oppId !== null &&
-          bqx.bq.binding[meta.oppId] !== undefined && (
-          <p className={s.banner} role="status">{W.atBinding(meta.oppId,
+        {cur.status === "accepted" && ((meta.oppId !== null &&
+          bqx.bq.binding[meta.oppId] !== undefined) ||
+          oppOn.kind === "desk") && (
+          <p className={s.banner} role="status">{W.atBinding(oppOn.text,
             taken?.insurerName ?? W.theInsurer,
             taken?.insurerName ?? W.anOption,
-            q.acceptance?.at.slice(0, 10) ?? "")}</p>)}
+            q.acceptance === null ? ""
+              : dayWords(q.acceptance.at, lang))}</p>)}
       </Card>
       <Card as="section" container pad="md" ariaLabel="The options">
         <div className={s.stack}>

@@ -70,7 +70,7 @@ test("a policy row opens its own page and the way back works",
   async ({ page }) => {
     await seat(page, "gm");
     await page.goto(TARIQ);
-    await page.getByRole("link", { name: /Ends 20/ }).first().click();
+    await page.getByRole("link", { name: /Ends \d/ }).first().click();
     await expect(page).toHaveURL(/\/clients\/cli-021\/policy\//);
     await expect(page.getByText("Sum insured")).toBeVisible();
     await page.getByRole("link", { name: /Back to Tariq Aziz/ }).first()
