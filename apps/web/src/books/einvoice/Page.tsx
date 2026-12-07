@@ -13,7 +13,7 @@ import type { BooksDraftEvent } from "../types";
 import { EinBlock, EinPanel, ReadView, CheckView } from "./Result";
 import { planImport, readFile, type ReadResult } from "./read";
 import { whyNotEinvoice } from "./rules";
-import { DEMO_FILE, DEMO_FILE_NEW, DEMO_NAME, DEMO_NAME_NEW }
+import { demoFile, demoFileNew, DEMO_NAME, DEMO_NAME_NEW }
   from "./samples";
 import { hasWord, useSay, type WordKey } from "./words";
 import c from "./einvoice-page.module.css";
@@ -111,10 +111,10 @@ export function EinvoicePage(_p: { rest: string[] }) {
         <p className={c.muted}>{say("demo.note")}</p>
         <div className={c.actions}>
           <button type="button" className={`${b.btn} ${b.secondary}`}
-            onClick={() => load(DEMO_FILE, DEMO_NAME)}>
+            onClick={() => load(demoFile(), DEMO_NAME)}>
             {say("demo.known")}</button>
           <button type="button" className={`${b.btn} ${b.secondary}`}
-            onClick={() => load(DEMO_FILE_NEW, DEMO_NAME_NEW)}>
+            onClick={() => load(demoFileNew(), DEMO_NAME_NEW)}>
             {say("demo.new")}</button>
         </div>
       </EinBlock>

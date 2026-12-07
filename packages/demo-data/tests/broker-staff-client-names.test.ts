@@ -30,4 +30,11 @@ describe("broker staff and client names", () => {
   it("no two staff share a display name", () => {
     expect(new Set(staff).size).toBe(staff.length);
   });
+
+  it("every company client carries Demo", () => {
+    const companies = book.clients.filter((c) => c.kind === "company");
+    expect(companies.length).toBeGreaterThan(0);
+    expect(companies.filter((c) => !/\bDemo\b/.test(c.name))
+      .map((c) => c.name)).toEqual([]);
+  });
 });
