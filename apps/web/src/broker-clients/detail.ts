@@ -1,5 +1,6 @@
 import type { Fils } from "@payroll/engine";
 import { insurerName, scopeOf } from "./model";
+import { sayIn, type Say } from "./words";
 import type {
   BrokerBook, Claim, ClientDocument, Policy, Quote, Vehicle,
 } from "./source";
@@ -41,7 +42,7 @@ export const KIND_WORD: Record<Policy["kind"], string> = {
   medical_group: "Medical, group",
 };
 
-function policy(b: BrokerBook, p: Policy): Detail {
+function policy(b: BrokerBook, p: Policy, say: Say): Detail {
   const cars = p.vehicleIds.map((id) => b.vehicles.find((v) => v.id === id))
     .filter((v): v is Vehicle => v !== undefined);
   const people = p.coveredClientIds.map((id) =>
@@ -49,7 +50,8 @@ function policy(b: BrokerBook, p: Policy): Detail {
   const facts: Fact[] = [
     f("Policy number", p.policyNo), f("Kind", KIND_WORD[p.kind]),
     f("Insurer", insurerName(b, p.insurerId)), f("Plan", p.planName),
-    f("Status", p.status), f("Starts", p.start), f("Ends", p.end),
+    f("Status", say(`st.${p.status}`)), f("Starts", p.start),
+    f("Ends", p.end),
     f("Sum insured", { fils: p.sumInsuredFils }), f("Limits", p.limits),
     f("Premium before VAT", { fils: p.premiumFils }),
     f("VAT", { fils: p.vatFils }), f("Total", { fils: p.totalFils }),
@@ -74,10 +76,10 @@ const CLAIM_KIND: Record<Claim["kind"], string> = {
   pre_auth: "Pre-authorisation request",
 };
 
-function claim(b: BrokerBook, c: Claim): Detail {
+function claim(b: BrokerBook, c: Claim, say: Say): Detail {
   const facts: Fact[] = [
     f("Claim number", c.claimNo), f("Kind", CLAIM_KIND[c.kind]),
-    f("Status", c.status), f("Claimant", c.claimantName),
+    f("Status", say(`st.${c.status}`)), f("Claimant", c.claimantName),
     f("Insurer", insurerName(b, c.insurerId)),
     f("Incident on", c.incidentOn), f("Filed on", c.filedOn),
     f("Claimed", { fils: c.claimedFils }),
@@ -87,7 +89,8 @@ function claim(b: BrokerBook, c: Claim): Detail {
   }
   facts.push(f("Summary", c.summary));
   for (const h of c.history) {
-    facts.push(f(`${h.at.slice(0, 10)}: ${h.status}`, h.note));
+    const when = `${h.at.slice(0, 10)}: ${say(`st.${h.status}`)}`;
+    facts.push(f(when, h.note));
   }
   return { kind: "claim", title: c.claimNo, sub: CLAIM_KIND[c.kind], facts };
 }
@@ -102,9 +105,10 @@ function vehicle(v: Vehicle): Detail {
       f("Colour", v.colour)] };
 }
 
-function quote(b: BrokerBook, q: Quote): Detail {
+function quote(b: BrokerBook, q: Quote, say: Say): Detail {
   const facts: Fact[] = [
-    f("Version", String(q.version)), f("Status", q.status),
+    f("Version", String(q.version)),
+    f("Status", say(`st.${q.status}`)),
     f("Created", q.createdOn), f("Valid until", q.validUntil)];
   for (const o of q.options) {
     facts.push(f(`${insurerName(b, o.insurerId)}, ${o.planName}` +
@@ -118,7 +122,7 @@ function quote(b: BrokerBook, q: Quote): Detail {
       (q.acceptedVia === undefined ? "" : ` by ${q.acceptedVia}`)));
   }
   return { kind: "quote", title: `Quotation ${q.id}, version ${q.version}`,
-    sub: q.status, facts };
+    sub: say(`st.${q.status}`), facts };
 }
 
 function document(d: ClientDocument): Detail {
@@ -132,7 +136,7 @@ function document(d: ClientDocument): Detail {
 
 /** The detail of one record of the client's scope, or null. */
 export function detailOf(b: BrokerBook, clientId: string, kind: DetailKind,
-  id: string): Detail | null {
+  id: string, say: Say = sayIn("en")): Detail | null {
   const client = b.clients.find((c) => c.id === clientId);
   if (client === undefined) return null;
   const scope = new Set(scopeOf(b, client).map((c) => c.id));
@@ -140,11 +144,12 @@ export function detailOf(b: BrokerBook, clientId: string, kind: DetailKind,
     case "policy": {
       const p = b.policies.find((x) => x.id === id);
       return p !== undefined && (scope.has(p.clientId) ||
-        p.coveredClientIds.some((x) => scope.has(x))) ? policy(b, p) : null;
+        p.coveredClientIds.some((x) => scope.has(x)))
+        ? policy(b, p, say) : null;
     }
     case "claim": {
       const c = b.claims.find((x) => x.id === id);
-      return c !== undefined && scope.has(c.clientId) ? claim(b, c) : null;
+      return c !== undefined && scope.has(c.clientId) ? claim(b, c, say) : null;
     }
     case "vehicle": {
       const v = b.vehicles.find((x) => x.id === id);
@@ -159,7 +164,7 @@ export function detailOf(b: BrokerBook, clientId: string, kind: DetailKind,
       const o = q === undefined ? undefined : b.opportunities.find((x) =>
         x.id === q.opportunityId);
       return q !== undefined && o?.clientId !== undefined &&
-        scope.has(o.clientId) ? quote(b, q) : null;
+        scope.has(o.clientId) ? quote(b, q, say) : null;
     }
   }
 }

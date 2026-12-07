@@ -11,7 +11,8 @@ import { isLive, type ClientScope, type PortalClaim } from "../scope";
 import { CLAIM_KIND, CLAIM_STATUS, useWords } from "../words";
 import s from "../portal.module.css";
 
-type Start = "none" | "motor" | "medical";
+/** The kind the client picked; null until they pick one. */
+type Start = "motor" | "medical";
 
 /** Whole dirhams typed by the client, to fils; null when not a number. */
 export function dirhamsToFils(text: string) {
@@ -31,7 +32,7 @@ export function PortalClaims(p: { scope: ClientScope;
   motorIntake?: ReactNode; onAction?: OnPortalAction }) {
   const sc = p.scope;
   const say = useWords();
-  const [start, setStart] = useState<Start>("none");
+  const [start, setStart] = useState<Start | null>(null);
   const [sent, setSent] = useState<PortalClaim[]>([]);
   const all = [...sent, ...sc.claims];
   return (
@@ -39,9 +40,9 @@ export function PortalClaims(p: { scope: ClientScope;
       lede={say("claims.lede")}>
       <section aria-labelledby="pt-new" className={s.stack}>
         <SectionHeader id="pt-new" title={say("claims.start")} />
+        <p className={s.prompt} id="pt-what">{say("claims.choose")}</p>
         <Pick label={say("claims.type")} value={start}
-          options={[{ value: "none", label: say("claims.choose") },
-            { value: "motor", label: say("claims.motor") },
+          options={[{ value: "motor", label: say("claims.motor") },
             { value: "medical", label: say("claims.medical") }]}
           onChange={setStart} />
         {start === "motor" && (p.motorIntake ?? (
@@ -51,7 +52,7 @@ export function PortalClaims(p: { scope: ClientScope;
         {start === "medical" && (
           <MedicalForm sc={sc} onSent={(c) => {
             setSent((x) => [c, ...x]);
-            setStart("none");
+            setStart(null);
           }} {...(p.onAction ? { onAction: p.onAction } : {})} />)}
       </section>
       <section aria-labelledby="pt-my" className={s.stack}>

@@ -8,7 +8,7 @@ import { followUpFor } from "./followup";
 import { claimHref, HEALTH_TONE, HEALTH_WORD, INBOX_HREF, whenMs }
   from "./format";
 import type { DeskRow } from "./rows";
-import { stateWord, stepWord } from "./stage";
+import { stateKey, stepWord } from "./stage";
 import s from "./desk.module.css";
 import { useDesk } from "./useDesk";
 import { useSay } from "./words";
@@ -89,7 +89,7 @@ export function Board() {
           { key: "step", label: say("col.step"), render: (r) => (
             <span className={s.cell}>
               {say(stepWord(r.claim.kind, r.stage.step))}
-              <small>{stateWord(r.stage.state)}</small>
+              <small>{say(stateKey(r.stage.state))}</small>
               {r.health !== "none" && (
                 <small><StatusPill tone={HEALTH_TONE[r.health]}>
                   {say(HEALTH_WORD[r.health])}</StatusPill></small>)}

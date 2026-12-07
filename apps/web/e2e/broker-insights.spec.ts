@@ -79,12 +79,13 @@ for (const seat of ["employee", "it", "hr"]) {
 }
 
 test("a bank company has no such page and no link to it", async ({ page }) => {
-  await openAs(page, "gm", "/#/broker-insights");
+  await openAs(page, "gm",
+    "/?tenant=zarqan#/broker-insights");
   await expect(page.locator("main")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1,
     name: "Book and scores", exact: true })).toHaveCount(0);
   await expect(page.getByText("In-force premium")).toHaveCount(0);
-  await page.goto("/#/home");
+  await page.goto("/?tenant=zarqan#/home");
   await expect(page.getByRole("link", { name: "Book and scores" }))
     .toHaveCount(0);
 });

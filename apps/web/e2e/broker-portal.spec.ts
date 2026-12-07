@@ -77,7 +77,7 @@ test("a medical claim and a payment write the client's audit trail",
   });
 
 test("the bank has no client page", async ({ page }) => {
-  await page.goto("/#/client/cover");
+  await page.goto("/?tenant=zarqan#/client/cover");
   await expect(page.getByText(/is not on for your company/).first())
     .toBeVisible();
 });

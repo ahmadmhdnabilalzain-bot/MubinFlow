@@ -1,6 +1,6 @@
 import type { DemoData } from "../demo/data/types";
 import { groupOf, membersOf } from "./people";
-import { KUDOS } from "./seed-kudos";
+import { kudosFor } from "./seed-kudos";
 import type { Answers, Kudo, Question, Response, SurveyDef }
   from "./types";
 
@@ -116,7 +116,7 @@ export function seedOf(d: DemoData): Seed {
   const done = closedAnswers(d, closed);
   const seed: Seed = { surveys: [closed, open, draft],
     answered: { [closed.id]: done.answered },
-    responses: { [closed.id]: done.responses }, kudos: KUDOS };
+    responses: { [closed.id]: done.responses }, kudos: kudosFor() };
   cache.set(d, seed);
   return seed;
 }

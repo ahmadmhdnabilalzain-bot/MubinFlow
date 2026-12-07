@@ -141,7 +141,7 @@ test.describe("the bank", () => {
   test.use(seat("gm"));
   test("never shows group medical, by link or in the menu", async ({
     page }) => {
-    await page.goto("/#/broker-group-medical");
+    await page.goto("/?tenant=zarqan#/broker-group-medical");
     await expect(h1(page)).toBeVisible();
     await expect(h1(page)).not.toHaveText("Group medical");
     await expect(page.getByText("Harbour Demo Logistics LLC"))
