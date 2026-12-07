@@ -27,6 +27,7 @@ import { useBq } from "./useBq";
 import { DEFAULT_TERMS } from "./docs";
 import { DEMO_PANEL, W } from "./words";
 import s from "./bq.module.css";
+import tp from "../ui/templates/templates.module.css";
 
 const DEFAULT_MOTOR = (year: number): MotorRisk => ({ line: "motor",
   vehicleClass: "sedan", valueFils: fils(7_500_000n), year: year - 2,
@@ -156,7 +157,7 @@ export function Builder(p: { id: string | null; client: string | null;
     .filter((t) => t.line === q.risk.line);
   const risk = q.risk;
   return (
-    <div className={s.stack}>
+    <div className={tp.page}>
       <PageHead title={p.id === null ? W.newQuotation
         : `Quotation ${q.id}, version ${q.version} (draft)`}
         lede={DEMO_PANEL}
