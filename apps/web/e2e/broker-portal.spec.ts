@@ -110,6 +110,7 @@ test("the client starts a motor claim and pays; the broker sees both",
     await expect(page.getByText(/SAMPLE - fictional/).first())
       .toBeVisible();
     const form = page.locator("main");
+    await form.getByRole("button", { name: "Start the claim" }).click();
     await form.getByRole("textbox", { name: "What happened" })
       .fill("Another car hit mine from behind at a junction");
     await form.getByRole("textbox", { name: "Where it happened" })
@@ -160,7 +161,10 @@ test("the client starts a motor claim and pays; the broker sees both",
   });
 
 test("Send app invite is offered only after payment", async ({ page }) => {
+  await page.goto(BROKER);
+  await seatAs(page, "gm");
   await page.goto(`${BROKER}#/broker-access/clients`);
+  await page.reload();
   await expect(page.getByRole("heading", { name: "Client app access" }))
     .toBeVisible();
   const row = page.locator('tr[data-client="cli-044"], '
