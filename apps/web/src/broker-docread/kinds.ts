@@ -39,6 +39,10 @@ export const CLIENT_KINDS: readonly DocKind[] = ["emirates_id", "licence",
   "registration_card", "test_certificate", "passport_visa",
   "salary_certificate"];
 
+/** What the client app offers on its own Documents page. */
+export const PORTAL_KINDS: readonly DocKind[] = CLIENT_KINDS.filter(
+  (k) => k !== "salary_certificate");
+
 /** The papers a company uploads to its file. */
 export const COMPANY_KINDS: readonly DocKind[] = ["trade_licence", "census",
   "vehicle_list", "registration_card", "test_certificate"];

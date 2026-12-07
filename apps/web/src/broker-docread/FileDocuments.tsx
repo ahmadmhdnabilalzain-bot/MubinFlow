@@ -5,7 +5,7 @@ import { viewerOf } from "../desk/ctx";
 import { Card } from "../ui/kit";
 import b from "../ui/button.module.css";
 import { DocumentUpload } from "./DocumentUpload";
-import { plusDays } from "./dates";
+import { plusDays, words } from "./dates";
 import { KIND_TITLE, type DocKind } from "./kinds";
 import { Notes } from "./Notes";
 import { BROKER_TODAY } from "./source";
@@ -96,7 +96,7 @@ export function SavedList(p: { items: readonly SavedReading[];
         {p.items.map((r) => (
           <li key={r.id} className={s.item}>
             <strong>{KIND_TITLE[r.kind]}</strong>
-            <small>{r.fileName}, {r.on}</small>
+            <small>{r.fileName}, {words(r.on)}</small>
             <Notes notes={r.notes} quiet />
           </li>
         ))}
