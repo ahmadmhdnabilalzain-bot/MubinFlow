@@ -31,14 +31,28 @@ export function Items(p: { items: readonly ListItem[]; label: string }) {
   );
 }
 
-/** A fact's value: words, or an amount through Money (Hide amounts). */
-export function Value(p: { v: FactValue }) {
-  return typeof p.v === "string" ? <>{p.v}</>
-    : <Money value={p.v.fils} size="sm" />;
+/** A fact's value: words, an amount through Money (Hide amounts), or a
+ * node the page draws itself (see `Breakable`). */
+export type Cell = FactValue | { node: ReactNode };
+
+export function Value(p: { v: Cell }) {
+  if (typeof p.v === "string") return <>{p.v}</>;
+  if ("node" in p.v) return <>{p.v.node}</>;
+  return <Money value={p.v.fils} size="sm" />;
+}
+
+/** Text that may wrap after each "@" and "." (a break point, drawn with
+ * no visible character), so an e-mail address never splits mid-word. */
+export function Breakable(p: { text: string }) {
+  const parts = p.text.split(/(?<=[@.])/);
+  return (
+    <>{parts.map((x, i) => (
+      <span key={i}>{x}{i < parts.length - 1 ? <wbr /> : null}</span>))}</>
+  );
 }
 
 /** Label and value pairs. */
-export function Facts(p: { rows: readonly [string, FactValue][] }) {
+export function Facts(p: { rows: readonly [string, Cell][] }) {
   return (
     <dl className={s.facts}>
       {p.rows.map(([k, v]) => (

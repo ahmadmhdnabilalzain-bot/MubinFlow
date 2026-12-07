@@ -154,7 +154,7 @@ export const EN = {
   "claims.lede": "Start a claim and follow it here.",
   "claims.start": "Start a claim",
   "claims.type": "Claim type",
-  "claims.choose": "Choose",
+  "claims.choose": "What happened?",
   "claims.motor": "Motor accident",
   "claims.medical": "Medical bill",
   "claims.motorSoon": "The motor claim form (client intake) opens here "

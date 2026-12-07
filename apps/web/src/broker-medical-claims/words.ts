@@ -21,7 +21,7 @@ export const LEDE = same("Reimbursement claims and pre-authorisation " +
   "are simulated.");
 export const BACK = same("All medical claims");
 export const EMPTY = same("No medical claims are on file.");
-export const SEARCH = same("Search claim, client, administrator");
+export const SEARCH = same("Search claims");
 export const CLIENT_LINE = same("Status for the client");
 export const CLIENT_LINE_HINT = same("Read this line to the client. It " +
   "states the status only; it does not promise a payment date.");
