@@ -92,7 +92,7 @@ overview 22 + 8 = 30. After marking a lapsed one lost: lapsed 7.
 | e2e broker-renewals, crm-broker-renewal-story, broker-homes against my server (4531) | exit 0, 65 passed, 1 skipped |
 | `E2E_COMPANY=broker e2e-shard.mjs broker` | exit 0, 163 passed, 1 skipped |
 | `e2e-shard.mjs crm` (bank) | exit 0, 10 passed, 2 skipped |
-| `e2e-shard.mjs golden` (no GOLDEN_WRITE) | GOLDEN_RESULT |
+| `e2e-shard.mjs golden` (no GOLDEN_WRITE) | exit 0, 2 passed, unchanged |
 
 Screenshots (1440x900 and 390x844, scale 1) in `docs/broker/look/rn1/`:
 broker-renewals, crm-renewals, crm-overview. I looked at them: no
