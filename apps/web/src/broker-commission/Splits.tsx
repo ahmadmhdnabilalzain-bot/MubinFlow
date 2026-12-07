@@ -3,6 +3,7 @@ import { Outside } from "../pay/parts";
 import { Money } from "../ui/Money";
 import { FilterList, KeyValues, ReportPage, type Cell }
   from "../ui/templates";
+import s from "./broker-commission.module.css";
 import { payeeWhy } from "./explain";
 import {
   inBookReceived, LINE_WORD, PAYEE_WORD, payeeStatements, rateText,
@@ -40,10 +41,11 @@ export function Splits() {
       chart={(
         <div>
           <h3>{W.tieHead}</h3>
-          {gap.gap === 0n ? <p>{W.noGap}</p> : (
-            <p>{W.gapStart} <Money value={gap.gap} size="sm" />{" "}
+          {gap.gap === 0n ? <p className={s.why}>{W.noGap}</p> : (
+            <p className={s.why}>{W.gapStart}{" "}
+              <Money value={gap.gap} size="sm" />{" "}
               {W.gapBecause} <Money value={gap.held} size="sm" />{" "}
-              {W.gapHeld}{gap.other === 0n ? "." : <>{", and "}
+              {W.gapHeld}{gap.other === 0n ? "." : <>{W.gapAnd}
                 <Money value={gap.other} size="sm" /> {W.gapOther}</>}</p>)}
           <KeyValues items={[
             { label: W.receivedThisMonth, value: <Money

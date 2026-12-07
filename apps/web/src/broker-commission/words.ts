@@ -53,6 +53,7 @@ export const W = {
   gapBecause: "because",
   gapHeld: "was paid on a policy that is not in our book, and nobody is " +
     "paid from it",
+  gapAnd: ", and ",
   gapOther: "is not yet shared",
   tieHead: "How the shares add up to the commission",
   signOff: "Sign off",
