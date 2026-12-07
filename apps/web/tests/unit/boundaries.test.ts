@@ -41,6 +41,7 @@ describe("boundaries", () => {
     // One path per line, sorted on compare, so builders adding a line
     // in parallel merge without conflicts.
     const allowed = [
+      "src/broker-insights/source.ts",
       "src/demo/data/adapter.ts",
       "src/demo/data/board-types.ts",
       "src/demo/data/board.ts",
