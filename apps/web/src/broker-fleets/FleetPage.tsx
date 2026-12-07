@@ -85,11 +85,10 @@ export function FleetPage({ book, fleetKey }: { book: BrokerBook;
             ? <Button variant="primary" onClick={startRenewal}>
               {W.startRenewal}</Button>
             : <span>{W.renewalStarted} {formatDate(started.startedOn, lang)}
-              {started.quoteId !== undefined && <>. Quotation{" "}
+              {started.quoteId !== undefined && <>. {W.quotation}{" "}
                 <a href={hrefOf("broker", "quotes", started.quoteId)}>
-                  {started.quoteId}</a> is a draft with the multi-car
-                discount carried. {renewalNext(lead?.producer ?? "PR-01")}
-              </>}{" "}<Button variant="quiet" onClick={takeBack}>
+                  {started.quoteId}</a> {W.draftCarried}{" "}
+                {renewalNext(lead?.producer ?? "PR-01")}</>}{" "}<Button variant="quiet" onClick={takeBack}>
                 {W.takeBack}</Button></span>}
         </span>}
         rows={view.rows} rowKey={(r) => r.id}

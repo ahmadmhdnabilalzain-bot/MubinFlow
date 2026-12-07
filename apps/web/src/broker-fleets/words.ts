@@ -65,6 +65,12 @@ export const W = {
   creditNote: "A removal is a credit for the days not used.",
   fleetRenewal: "Fleet renewal",
   demoSample: "Demo",
+  sampleMark: "SAMPLE - fictional",
+  quotation: "Quotation",
+  added: "Added",
+  removed: "Removed",
+  from: "From",
+  draftCarried: "is a draft with the multi-car discount carried.",
 } as const;
 
 /** The state words of an endorsement (the shared states). */

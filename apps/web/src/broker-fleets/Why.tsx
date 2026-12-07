@@ -11,7 +11,7 @@ const STEP_WORD: Record<FleetStepKey, string> = {
   annual: "Annual premium for the vehicle",
   discount: "Multi-car discount taken off",
   net: "Annual premium after the discount",
-  left: "Days left in the policy year", term: "Days in the policy year",
+  "left": "Days left in the policy year", term: "Days in the policy year",
   prorata: "Pro-rata premium (annual x days left / days in the year)",
   vat: "VAT", total: "Total" };
 

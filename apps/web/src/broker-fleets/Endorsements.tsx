@@ -48,14 +48,14 @@ export function Endorsements(p: { list: readonly FleetEndorsement[] }) {
           return (
             <li key={e.id} className={s.card} data-testid="fl-endorsement">
               <div className={s.row}>
-                <strong>{e.kind === "add" ? "Added" : "Removed"}:{" "}
+                <strong>{e.kind === "add" ? W.added : W.removed}:{" "}
                   {e.vehicle.plate}</strong>
                 <StatusPill tone={e.undone ? "neutral"
                   : e.status === "applied" ? "ok" : "warn"}>
                   {e.undone ? W.undo : STATE_WORD[e.status]}</StatusPill>
                 <Money value={e.totalFils} size="sm" />
               </div>
-              <span className={s.note}>From {formatDate(e.effectiveOn,
+              <span className={s.note}>{W.from} {formatDate(e.effectiveOn,
                 lang)}. {e.undone ? "" : WAIT_WORD[e.status]}</span>
               <span className={s.note}>{inv === null ? W.invoiceNone
                 : <a href={`#/bkprem/invoice/${inv.id}`}>{inv.no}</a>}

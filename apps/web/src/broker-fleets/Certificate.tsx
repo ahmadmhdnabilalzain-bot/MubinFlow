@@ -41,7 +41,7 @@ export function Certificate(p: { c: CertFacts | null; today: string;
       title={`${W.certificate} (${W.demoSample})`}>
       {c !== null && (
         <>
-          <p className={s.mark} role="note">SAMPLE - fictional</p>
+          <p className={s.mark} role="note">{W.sampleMark}</p>
           <ul className={s.list} aria-label={W.certificate}>
             {([["Certificate", certNo(c)], ["Holder", c.holder],
               ["Insurer", c.insurer], ["Policy", c.policyNo],
