@@ -1,5 +1,4 @@
-import { addDays, isoValid } from "@payroll/engine/crm";
-import { type Fils } from "@payroll/engine";
+import { addDays, isValidIsoDate, type Fils } from "@payroll/engine";
 import { QuoteBuilderError as E } from "./errors";
 import { optionNet, type QuoteOption } from "./options";
 import type { MedicalRisk, MotorRisk } from "./rating-types";
@@ -68,7 +67,7 @@ export interface OptionTotals {
 const day = (s: string): string => s.slice(0, 10);
 const dateOk = (s: string): boolean =>
   /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:\d{2})?)?$/.test(s) &&
-  isoValid(day(s));
+  isValidIsoDate(day(s));
 const needDate = (s: string, what: string): string => {
   if (!dateOk(s)) throw new E("BAD_DATE", `${what} is not a real date`);
   return s;

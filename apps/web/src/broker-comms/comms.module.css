@@ -4,7 +4,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 20px;
-  color: var(--ink-2, #555);
+  color: var(--color-text-muted);
 }
 
 .stack {
@@ -18,7 +18,7 @@
   gap: 12px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--line, #d8d8d8);
+  border: 1px solid var(--color-divider);
   border-radius: 12px;
 }
 
@@ -38,7 +38,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 20px;
-  color: var(--ink-2, #555);
+  color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
 
@@ -56,8 +56,8 @@
   font-size: 15px;
   line-height: 22px;
   color: inherit;
-  background: var(--paper, #fff);
-  border: 1px solid var(--line, #d8d8d8);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
   border-radius: 8px;
   max-width: 100%;
   box-sizing: border-box;
@@ -109,7 +109,7 @@ textarea.control {
   min-width: 0;
   padding: 12px;
   border-radius: 8px;
-  background: var(--tint, #f4f4f4);
+  background: var(--color-canvas);
 }
 
 .meta {
@@ -118,7 +118,7 @@ textarea.control {
   gap: 4px 12px;
   font-size: 13px;
   line-height: 20px;
-  color: var(--ink-2, #555);
+  color: var(--color-text-muted);
 }
 
 .body {
@@ -148,7 +148,7 @@ textarea.control {
   display: grid;
   gap: 8px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--line, #d8d8d8);
+  border-bottom: 1px solid var(--color-divider);
 }
 
 .tpl h2 {

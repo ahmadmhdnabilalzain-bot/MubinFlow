@@ -10,7 +10,7 @@ import { DocumentsTab } from "./DocumentsTab";
 import { MODULE_ID, PAGE_ROLES } from "./model";
 import { SignInTab } from "./SignInTab";
 import s from "./compliance.module.css";
-import { TABS } from "./words";
+import { TABS, useWords, type WordKey } from "./words";
 
 /**
  * `#/broker/compliance/<tab>`: the broker's audit and consent page.
@@ -20,6 +20,7 @@ import { TABS } from "./words";
  */
 export function ComplianceView(p: ViewProps) {
   const { state } = useDemo();
+  const say = useWords();
   const [tab = "activity"] = p.rest;
   if (!enabled(MODULE_ID)) {
     return <NotOn title={moduleTitle(MODULE_ID)} />;
@@ -29,11 +30,12 @@ export function ComplianceView(p: ViewProps) {
   }
   return (
     <div className={s.page}>
-      <nav className={s.tabs} aria-label="Audit and consent">
+      <nav className={s.tabs} aria-label={say("nav")}>
         {TABS.map((x) => (
           <a key={x.id} href={hrefOf("broker", "compliance", x.id)}
             className={s.tab}
-            aria-current={x.id === tab ? "page" : undefined}>{x.label}</a>
+            aria-current={x.id === tab ? "page" : undefined}>
+            {say(`${x.id}.title` as WordKey)}</a>
         ))}
       </nav>
       {tab === "activity" && <ActivityTab />}

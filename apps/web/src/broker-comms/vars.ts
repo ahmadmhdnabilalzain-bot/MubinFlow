@@ -1,6 +1,6 @@
 import { BROKER_TODAY, type BrokerBook, type BrokerClient, type Claim,
   type Policy } from "./source";
-import { diffDays } from "./source";
+import { diffDays, IN_FORCE } from "./source";
 import { EN as W } from "./words";
 
 /**
@@ -22,8 +22,10 @@ export const contactName = (c: BrokerClient): string =>
 
 export function liveOf(book: BrokerBook, clientId: string)
   : Policy | undefined {
-  return book.policies.find((p) => p.clientId === clientId
-    && p.status === "live");
+  const mine = book.policies.filter((p) => p.clientId === clientId);
+  // A live policy first; one live and due for renewal is still cover.
+  return mine.find((p) => p.status === "live")
+    ?? mine.find((p) => IN_FORCE.includes(p.status));
 }
 
 export function latestClaimOf(book: BrokerBook, clientId: string)

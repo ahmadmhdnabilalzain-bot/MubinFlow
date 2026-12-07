@@ -1,5 +1,6 @@
 import { buildBrokerBook, STAFF_SLOTS, type BrokerBook }
   from "@payroll/demo-data/broker-book";
+import { IN_FORCE } from "@payroll/demo-data/broker/types";
 
 /**
  * The only file of this module that imports the broker data set (the
@@ -12,7 +13,7 @@ export type {
   ClientDocument, ConsentPurpose, ConsentRecord, Fleet, GroupMember,
   Household, Insurer, Policy, PolicyKind, PremiumInvoice, Quote, Vehicle,
 } from "@payroll/demo-data/broker-book";
-export { STAFF_SLOTS };
+export { IN_FORCE, STAFF_SLOTS };
 
 let built: BrokerBook | null = null;
 

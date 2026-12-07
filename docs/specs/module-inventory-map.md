@@ -190,6 +190,14 @@ owns a state slice.
 | `commissions` | commissions | - | insurer | commissions | 1 | yes |
 | `broker-insights` | broker-insights | - | broker | broker-insights | - | - |
 | `broker-client` | broker-client | - | broker | client, +2 | - | yes |
+| `broker-shell` | broker-shell | - | broker | broker | - | - |
+| `broker-clients` | broker-clients | - | broker | - | - | - |
+| `broker-comms` | broker-comms | - | broker | broker-comms | - | yes |
+| `broker-compliance` | broker-compliance | - | broker | - | - | yes |
+| `broker-group-medical` | broker-group-medical | - | broker | same | - | yes |
+| `broker-medical-claims` | broker-medical-claims | - | broker | same | - | - |
+| `broker-portal` | broker-portal | - | broker | - | - | yes |
+| `broker-quotes` | broker-quotes | - | broker | same | - | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
 | `regulated-roles` | same | - | insurer | same | 1 | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |
