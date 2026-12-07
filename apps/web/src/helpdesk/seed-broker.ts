@@ -15,7 +15,6 @@ import type { Article, Canned, Message, Queue, SlaPolicy, Ticket,
  * broker's. No Arabic is written (it is parked): the Arabic slot
  * repeats the English, as the project's fallback does.
  *
- * Built when first read (seed.ts `byWorkforce`), never at load.
  */
 const E = (en: string) => L(en, en);
 
@@ -321,12 +320,9 @@ export interface BrokerHelpdesk {
   visits: readonly Visit[];
 }
 
-let built: BrokerHelpdesk | undefined;
+const HELPDESK: BrokerHelpdesk = { policies: POLICIES, queues: QUEUES,
+  tickets: TICKETS, messages: MESSAGES, canned: CANNED,
+  articles: ARTICLES, visits: VISITS };
 
-/** The broker's service desk, built once on first read. */
-export function brokerHelpdesk(): BrokerHelpdesk {
-  built ??= { policies: POLICIES, queues: QUEUES, tickets: TICKETS,
-    messages: MESSAGES, canned: CANNED, articles: ARTICLES,
-    visits: VISITS };
-  return built;
-}
+/** The broker's service desk (plain data, fixed at load). */
+export const brokerHelpdesk = (): BrokerHelpdesk => HELPDESK;
