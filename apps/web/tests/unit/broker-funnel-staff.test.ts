@@ -148,9 +148,9 @@ describe("a payment makes the whole story", () => {
   });
 
   it("the bank's CRM never takes the steps", () => {
-    const bank = { ...GM, crm: { ...crmStart(), sector: undefined } };
-    delete (bank.crm as { sector?: string }).sector;
-    expect(reduceCrm(bank as CrmHost, lead())).toBe(bank);
+    const { sector: _broker, ...plain } = crmStart();
+    const bank: CrmHost = { ...GM, crm: plain };
+    expect(reduceCrm(bank, lead())).toBe(bank);
   });
 });
 
