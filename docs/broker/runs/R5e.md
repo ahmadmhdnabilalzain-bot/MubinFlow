@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: pos shard running
+STATUS: DONE
 
 # R5e test run
 
@@ -7,6 +7,8 @@ Shards (sequential): ledger, payables, einvoice, crm, helpdesk, warnings, contra
 GOLDEN_WRITE: unset
 
 ## Results
+
+Totals: 146 passed, 0 failed, 30 skipped, across 8 shards (all exit code 0).
 
 | Shard | Exit | Passed | Failed | Skipped | Duration | Failures |
 |---|---|---|---|---|---|---|
@@ -17,6 +19,7 @@ GOLDEN_WRITE: unset
 | helpdesk | 0 | 3 | 0 | 1 | 12s | none |
 | warnings | 0 | 7 | 0 | 7 | 33s | none |
 | contracts | 0 | 14 | 0 | 0 | 50s | none |
+| pos | 0 | 10 | 0 | 4 | 38s | none |
 
 ### ledger skipped (all phone project)
 - e2e/demo-books.spec.ts:32 — the books before and after sign-off: opening, ties, VAT, budget
@@ -55,3 +58,15 @@ GOLDEN_WRITE: unset
 - e2e/er-sick-misconduct.spec.ts:26 — sick leave misconduct: raise, evidence, statement, finding, sign-off
 - e2e/warnings.spec.ts:29 — warnings: rules, a suggestion, a case, the letter, the file
 - e2e/warnings.spec.ts:120 — warnings: the employee's own case, statement, grievance, answer
+
+### pos skipped (all phone project)
+- e2e/no-dead-w1b.spec.ts:30 — pos: discounts-waiting says so when none wait, and does not sit dead
+- e2e/no-dead-w1b.spec.ts:45 — intake: a scan from an unknown sender can be filed
+- e2e/no-dead-w1b.spec.ts:58 — my requests: an air ticket row opens its facts, not itself
+- e2e/pos.spec.ts:201 — pos: a manager signs off the cashier's discount (desktop)
+
+## Notes
+- Every shard was run with GOLDEN_WRITE unset, one at a time, from apps/web via `node scripts/e2e-shard.mjs <name>`.
+- No test failed in any shard, on either project. Skips are reported as found; none were diagnosed or fixed.
+- Pos's skip at pos.spec.ts:201 is labelled "(desktop)" in its title but ran as [phone] in the log; reported as the log shows it.
+- Per-shard progress lines are in apps/web/e2e-progress/shards.jsonl (git-ignored).
