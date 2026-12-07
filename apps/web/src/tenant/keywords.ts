@@ -9,8 +9,8 @@ import { tenantConfig } from "./tenant";
  * label and its other words stay). Every other tenant gets the list
  * unchanged.
  */
-const BANK_RULEBOOK =
-  /\b(cbuae|central bank|authorised individual|non-objection|banks insurers)\b/gi;
+const BANK_RULEBOOK = new RegExp("\\b(cbuae|central bank|" +
+  "authorised individual|non-objection|banks insurers)\\b", "gi");
 
 export const searchKeywords = (kw: string | undefined): string => {
   const own = kw ?? "";

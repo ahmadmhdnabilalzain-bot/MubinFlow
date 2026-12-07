@@ -1,6 +1,5 @@
 import { AS_OF } from "./calendar";
 import { askPolicies, policyById, type PolicyHit } from "./wpe-policies";
-import { content } from "./workforce";
 
 /**
  * Idea 7 (spec 7): the handbook law-change watch. A list of official
@@ -52,18 +51,6 @@ export const LAW_SOURCES: readonly LawSource[] = [
     url: "https://rulebook.centralbank.ae/en/rulebook/", partial: true,
     note: "S11 to S15, S24 to S26", readOn: "2026-11-29" },
 ];
-
-/**
- * The sources in the active workforce's list (broker edition): the
- * shipped list holds the bank rulebook, so a broker drops it and adds
- * its own entry, which names no authority. Call where shown.
- */
-export function lawSources(): readonly LawSource[] {
-  const o = content<{ drop: readonly string[]; add: readonly LawSource[] }
-    | undefined>("intel.lawSourceOverlay", undefined);
-  return o === undefined ? LAW_SOURCES
-    : [...LAW_SOURCES.filter((x) => !o.drop.includes(x.id)), ...o.add];
-}
 
 /** The port a real implementation fills (a backend job, not a browser). */
 export interface LawSourceFetcher {
