@@ -36,13 +36,13 @@ export function StatementOfAccount(p: { id: string }) {
           { label: a.insurer.name, href: href("insurer", a.insurer.id) }]}
         actions={<PrintPdf label={W.print}
           className={`${b.btn} ${b.primary}`} doc={() => statementDoc(
-            `${W.statement}: ${a.insurer.name}`, a.history.net,
+            `${W.statement}: ${a.insurer.name}`, a.history.collected,
             open.map((l) => [formatDate(l.date, lang), l.policyNo, l.refNo,
-              { fils: l.collected }, { fils: fils(l.commission + l.vat) },
-              { fils: l.net }]),
+              { fils: l.collected }]),
             released.map((r) => [formatDate(r.releasedOn ?? "", lang),
-              `${W.remittedWord}: ${r.no}`, "", "", "",
-              { fils: fils(-r.net), signed: true }]), a.toRemit)} />} />
+              `${W.remittedWord}: ${r.no}`, "",
+              { fils: fils(-r.collected), signed: true }]), a.toRemit)} />}
+      />
       <Paper company={data.companyName[lang]} label={W.statement}
         title={`${W.statement}: ${a.insurer.name}`}
         reference="Demo statement" date={formatDate(
@@ -80,11 +80,9 @@ export function StatementOfAccount(p: { id: string }) {
 /** The statement as the official PDF: the same rows the page draws. */
 function statementDoc(title: string, earlier: Fils, lines: Cell[][],
   released: Cell[][], balance: Fils): PdfDoc {
-  return reportPdf({ title, note: DEMO_LINE,
+  return reportPdf({ title, note: `${W.fullNote} ${DEMO_LINE}`,
     columns: [{ label: W.date }, { label: W.policyCol },
-      { label: W.reference }, { label: W.collected, money: true },
-      { label: W.kept, money: true }, { label: W.net, money: true }],
-    rows: [[W.earlier, "", "", "", "", { fils: earlier }], ...lines,
-      ...released],
-    total: [W.balance, "", "", "", "", { fils: balance }] });
+      { label: W.reference }, { label: W.collected, money: true }],
+    rows: [[W.earlier, "", "", { fils: earlier }], ...lines, ...released],
+    total: [W.balance, "", "", { fils: balance }] });
 }
