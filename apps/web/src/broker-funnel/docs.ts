@@ -1,3 +1,4 @@
+import { words } from "../broker-docread/dates";
 import { addDays } from "./days";
 import { fils } from "@payroll/engine";
 import type { PdfDoc } from "../pdf";
@@ -16,7 +17,8 @@ export function certificateDoc(j: Journey): PdfDoc {
   const from = j.paidOn ?? "";
   const cover = j.choice?.cover === "third_party" ? "Third party"
     : "Comprehensive";
-  return { kind: "statement", reference: j.certificateNo ?? j.id,
+  return { kind: "statement", label: "Certificate",
+    reference: j.certificateNo ?? j.id,
     title: `Insurance certificate - ${SAMPLE}`,
     subtitle: "A sample document for the demo. It is not a certificate " +
       "of insurance.",
@@ -24,8 +26,9 @@ export function certificateDoc(j: Journey): PdfDoc {
       ["Policy number", j.policyNo ?? "-"], ["Insured", j.about.name],
       ["Car", `${j.car.year} ${j.car.make} ${j.car.model}`],
       ["Cover", cover], ["Insurer", j.insurerName],
-      ["Period from", from],
-      ["Period to", from === "" ? "-" : addDays(addYears(from, 1), -1)]],
+      ["Period from", from === "" ? "-" : words(from)],
+      ["Period to", from === "" ? "-"
+        : words(addDays(addYears(from, 1), -1))]],
     sections: [{ heading: "About this document", paragraphs: [
       `${SAMPLE}. Demo: bought through the sample online quote. No ` +
         "insurer system was called and nothing was charged.",
@@ -33,11 +36,12 @@ export function certificateDoc(j: Journey): PdfDoc {
 }
 
 export function receiptDoc(j: Journey): PdfDoc {
-  return { kind: "statement", reference: j.receiptNo ?? j.id,
-    title: `Receipt - ${SAMPLE}`,
+  return { kind: "statement", label: "Receipt",
+    reference: j.receiptNo ?? j.id, title: `Receipt - ${SAMPLE}`,
     subtitle: "Demo: nothing was charged. This is a sample receipt.",
     meta: [["Receipt", j.receiptNo ?? "-"],
-      ["Invoice", j.invoiceNo ?? "-"], ["Paid on", j.paidOn ?? "-"],
+      ["Invoice", j.invoiceNo ?? "-"],
+      ["Paid on", j.paidOn === null ? "-" : words(j.paidOn)],
       ["Received from", j.about.name], ["Method", "Card (Demo)"]],
     sections: [{ heading: "The payment", table: {
       columns: ["Line", "Amount"], money: [1],

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DayInput } from "../../broker-docread/DayInput";
 import b from "../../ui/button.module.css";
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
@@ -124,8 +125,9 @@ export function Fleet(p: { v: ClientView }) {
                   value={f.value} onChange={set("value")} />)}
                 {field("Plate", <input value={f.plate}
                   onChange={set("plate")} />)}
-                {field("Cover from", <input type="date" value={f.on}
-                  min={today} onChange={set("on")} />)}
+                {field("Cover from", <DayInput value={f.on}
+                  onChange={(v) => set("on")({ target: { value: v } })}
+                />)}
               </div>) : (
               <div className={s["two"]}>
                 {field("Vehicle to remove", <select value={f.remove}
@@ -133,8 +135,9 @@ export function Fleet(p: { v: ClientView }) {
                   <option value="">{say("choose")}</option>
                   {pol.vehicles.map((v) => <option key={v.id} value={v.id}>
                     {v.plate}, {v.label}</option>)}</select>)}
-                {field("Cover ends", <input type="date" value={f.on}
-                  min={today} onChange={set("on")} />)}
+                {field("Cover ends", <DayInput value={f.on}
+                  onChange={(v) => set("on")({ target: { value: v } })}
+                />)}
               </div>)}
             <p className={s["note"]}>{say("fleet.note")}</p>
             {error !== null && <p role="alert" className={s["error"]}>

@@ -126,7 +126,7 @@ export function rateMedical(risk: MedicalRisk, p: MedicalPlan): MedicalRating {
   const premium = sumFils([grossPremium, -groupDiscount as Fils]);
   const vat = vatOf(premium);
   why.push(`VAT at 5% on ${aed(premium)} is ${aed(vat)} ` +
-    "(rounded half up to the fil).");
+    "(rounded half up to the fils).");
   return { eligible: true, line: "medical", insurerId: p.insurerId,
     insurerName: p.insurerName, planId: p.planId, planName: p.planName,
     members, grossPremium, groupDiscount, premium, subtotal: premium, vat,

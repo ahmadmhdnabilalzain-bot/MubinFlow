@@ -45,7 +45,7 @@ export function issuedInvoices(placements: readonly IssuedPlacement[] |
     const id = `inv-iss-${x.id}`;
     out.push({ line: (x.offerType ?? "").startsWith("motor")
       ? "motor" : "medical",
-    inv: { id, invoiceNo: `INV-${x.policyNo.slice(3)}`, clientId,
+    inv: { id, invoiceNo: `INV-${x.policyNo.replace(/^[A-Z]+-/, "")}`, clientId,
       kind: "premium", issuedOn: x.issuedOn,
       dueOn: addDays(x.issuedOn, ISSUED_DUE_DAYS), netFils: fils(net),
       vatFils: fils(vat), totalFils: fils(total), status: "invoiced" },

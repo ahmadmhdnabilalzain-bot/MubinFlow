@@ -183,17 +183,24 @@ export interface ListRow { plate: string; chassis: string }
 const key = (r: CensusRow): string =>
   `${tokens(r.name).sort().join(" ")}|${r.dob.trim()}`;
 
-/** Census checks: a member with no date of birth, a member twice. */
+/** Census checks, each problem named: a member with no date of birth,
+ * a date that is not on the calendar (30 February), a member twice. */
 export function checkCensus(rows: readonly CensusRow[]): Note[] {
   const out: Note[] = [];
-  const noDob = rows.filter((r) => toIso(r.dob) === null);
-  if (noDob.length > 0) {
-    const who = noDob.length === 1 ? (noDob[0]!.name || "One member")
-      : `${noDob.length} members`;
-    out.push(note("census-dob", "check", "client",
-      `${who} ${noDob.length === 1 ? "has" : "have"} no date of birth. ` +
-      "The insurer needs one for every member."));
-  }
+  const who = (r: CensusRow, at: number): string => r.name.trim() === ""
+    ? `Row ${at + 2}` : r.name.trim();
+  rows.forEach((r, i) => {
+    const raw = r.dob.trim();
+    if (raw === "") {
+      out.push(note("census-dob", "check", "client",
+        `${who(r, i)} has no date of birth. The insurer needs one for ` +
+        "every member."));
+    } else if (toIso(raw) === null) {
+      out.push(note("census-dob", "check", "client",
+        `${who(r, i)} has a date of birth that is not a real date ` +
+        `(${raw}). Please correct it.`));
+    }
+  });
   const seen = new Map<string, number>();
   for (const r of rows) {
     if (tokens(r.name).length > 0) seen.set(key(r), (seen.get(key(r)) ?? 0)
@@ -211,7 +218,8 @@ export function checkCensus(rows: readonly CensusRow[]): Note[] {
 }
 
 /** Vehicle list checks: a plate twice, a car with no chassis number. */
-export function checkVehicleList(rows: readonly ListRow[]): Note[] {
+export function checkVehicleList(rows: readonly ListRow[],
+  hasChassisColumn = true): Note[] {
   const out: Note[] = [];
   const count = new Map<string, number>();
   for (const r of rows) count.set(norm(r.plate),
@@ -223,7 +231,9 @@ export function checkVehicleList(rows: readonly ListRow[]): Note[] {
         `${n} times.`));
     }
   }
-  const none = rows.filter((r) => r.chassis.trim() === "").length;
+  // A list with no chassis column at all asks for nothing it never had.
+  const none = hasChassisColumn
+    ? rows.filter((r) => r.chassis.trim() === "").length : 0;
   if (none > 0) out.push(note("list-chassis", "note", "client", none === 1
     ? "One vehicle has no chassis number. The insurer will ask for it."
     : `${none} vehicles have no chassis number. The insurer will ask ` +

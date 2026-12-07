@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import b from "../../ui/button.module.css";
 import { useDemo } from "../../demo/state";
 import type { QuoteRequestIn } from "../../broker-company/state";
@@ -28,13 +28,25 @@ export function CompanyFields(p: { f: CompanyForm;
   set: (k: keyof CompanyForm) => (v: string) => void;
   today: string }) {
   const { f, set } = p;
+  const prefilled = useRef("");
   return (
     <>
       <fieldset className={s["group"]}>
         <legend>{say("company")}</legend>
         <Text label={say("co.name")} value={f.company}
           onChange={set("company")} />
-        <Licence value={f.licenceFile} onChange={set("licenceFile")} />
+        <Licence onRead={(r) => {
+          set("licenceFile")(r.fileName);
+          // The company on the licence fills the company box, unless the
+          // visitor has already typed one of their own.
+          const read = r.fields["company"] ?? "";
+          if (read !== "" && (f.company === "" || f.company === prefilled.
+            current)) {
+            set("company")(read);
+            prefilled.current = read;
+          }
+        }} onRemove={() => set("licenceFile")("")} />
+
         <div className={s["two"]}>
           <Text label={say("co.contact")} value={f.contact}
             onChange={set("contact")} />
@@ -55,7 +67,7 @@ export function CompanyFields(p: { f: CompanyForm;
           <InsurerSelect value={f.currentInsurer}
             onChange={set("currentInsurer")} />
           <Text label={say("renewal")} value={f.renewalOn} type="date"
-            min={p.today} onChange={set("renewalOn")} />
+            onChange={set("renewalOn")} />
         </div>
       </fieldset>
     </>);
@@ -65,7 +77,7 @@ export function CompanyFields(p: { f: CompanyForm;
 export function RequestPage(p: { title: string; lede: string;
   f: CompanyForm; missing: string | null; today: string;
   build: () => QuoteRequestIn | null; children: ReactNode }) {
-  const { dispatch, state, data } = useDemo();
+  const { dispatch, state } = useDemo();
   const [error, setError] = useState<string | null>(null);
   const [ref, setRef] = useState<string | null>(null);
   const send = (): void => {
@@ -85,9 +97,6 @@ export function RequestPage(p: { title: string; lede: string;
   };
   return (
     <div className={s["page"]}>
-      <header className={s["bar"]}>
-        <span className={s["brand"]}>{data.companyName.en}</span>
-      </header>
       <main className={s["main"]}>
         <h1 className={s["title"]}>{p.title}</h1>
         <p className={s["lede"]}>{p.lede}</p>

@@ -44,7 +44,7 @@ export const EN = {
   "invite.short": "Use at least 8 characters.",
   "invite.different": "The two passwords are not the same.",
   "invite.nothingSaved": "Demo: the password is not saved anywhere.",
-  "invite.step2": "Step 2 of 2: second step",
+  "invite.step2": "Step 2 of 2: check your phone",
   "invite.codeHelp": "Enter the code from your phone. Demo: the code is " +
     "{code}.",
   "invite.code": "Code",
