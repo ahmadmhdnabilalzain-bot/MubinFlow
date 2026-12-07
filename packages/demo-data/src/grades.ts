@@ -42,8 +42,8 @@ const LEVELS = (): Record<number, [string, string]> => ({
     "reviews that others rely on."],
   6: ["Senior specialist", `Leads a field for ${theEmployer()} and signs off ` +
     "the specialists' work."],
-  7: ["Manager", "Runs a team, a branch or a client book and answers " +
-    "for its results."],
+  7: ["Manager", content("b2.grade.7", "Runs a team, a branch or a " +
+    "client book and answers for its results.")],
   8: ["Senior manager", "Heads a department and sets how its work is " +
     "done."],
   9: ["Head of division", "Leads a business line and sits on the " +
@@ -224,7 +224,8 @@ export function reportsTo(c: DemoCompany, employeeId: string)
     managerText: boss === undefined ? "Board chair (outside the company)"
       : `${boss.fullName}, ${jobTitleText(boss.jobKey)}`,
     dotted: dot === undefined || d === undefined ? null
-      : { ...viewOf(c, dot), for: d.for },
+      : { ...viewOf(c, dot),
+        for: content(`b2.dotted.${d.job}`, d.for) },
     directReportIds: reports };
 }
 
