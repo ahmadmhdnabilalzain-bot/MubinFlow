@@ -93,6 +93,7 @@ export const EN = {
   "tab.third_party": "Third party",
   "badge.lowest": "Lowest price",
   "badge.most-covers": "Most covers",
+  "badge.cheapest-extras": "Cheapest with your extras",
   "q.price": "Total with VAT",
   "q.excess": "Excess: {amount} on each claim",
   "q.repair.agency": "Repairs at the agency",
@@ -173,10 +174,14 @@ export const EN = {
   "staff.col.who": "Who",
   "staff.col.started": "Started",
   "staff.col.insurer": "Insurer",
+  "staff.col.car": "Car",
+  "staff.col.step": "Step reached",
+  "staff.col.cheapest": "Cheapest price seen",
   "staff.col.total": "Total",
   "staff.col.policy": "Policy",
   "staff.col.follow": "Follow-up",
-  "staff.followHint": "A follow-up task is with the handler, under " +
+  "staff.followHint": "Once a visitor reaches the quotes, a follow-up " +
+    "task is with the handler, due the next working day, under " +
     "Follow-ups and calls.",
   "staff.commission": "Expected commission",
 } as const;

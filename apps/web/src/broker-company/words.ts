@@ -78,6 +78,13 @@ const EN = {
   "gm.network": "Network and benefits",
   "gm.joined": "Joined",
   "gm.card.close": "Close the card",
+  "gm.card.sample": "SAMPLE - fictional",
+  "gm.joining.one": "{n} joiner waiting",
+  "gm.joining.many": "{n} joiners waiting",
+  "ask.sent": "Request sent: {name}. Your account handler checks it " +
+    "today.",
+  "ask.sent.leaver": "Request sent: {name} leaves. Your account handler " +
+    "checks it today.",
   "ov.policies": "Policies in force",
   "ov.due": "Invoices due",
   "ov.requests": "Open requests",

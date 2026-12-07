@@ -29,14 +29,26 @@ export const DESK_OWNER = "emp-017";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** What is missing from the company part of a form, or null. */
-export function formProblem(f: CompanyForm): string | null {
-  if (f.company.trim() === "") return "the company name";
-  if (f.licenceFile === "") return "the trade licence";
-  if (f.contact.trim() === "") return "the contact name";
-  if (!EMAIL.test(f.email.trim())) return "a valid email";
-  if (f.phone.trim() === "") return "the phone";
-  return null;
+/** Everything missing from the company part of a form, in the order
+ * the fields are shown (empty when the form is complete). */
+export function formProblems(f: CompanyForm): string[] {
+  return [
+    ...(f.company.trim() === "" ? ["the company name"] : []),
+    ...(f.licenceFile === "" ? ["the trade licence"] : []),
+    ...(f.contact.trim() === "" ? ["the contact name"] : []),
+    ...(!EMAIL.test(f.email.trim()) ? ["a valid email"] : []),
+    ...(f.phone.trim() === "" ? ["the phone"] : []),
+  ];
+}
+
+/** The first thing missing from the company part of a form, or null. */
+export const formProblem = (f: CompanyForm): string | null =>
+  formProblems(f)[0] ?? null;
+
+/** A list in plain words: "a", "a and b", "a, b and c". */
+export function plainList(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
 /** A yearly premium estimate of 3% of the fleet's value, for the

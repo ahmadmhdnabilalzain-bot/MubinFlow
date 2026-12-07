@@ -6,6 +6,7 @@ import { matchClient } from "./client";
 import { expectedCommission } from "./commission";
 import { linkFor, paid } from "./complete";
 import { BLANK_CAR } from "./samples";
+import { nextWorkingDay } from "./days";
 import { cards, tickKey, type Card } from "./price";
 import { journeyId, journeysOf, type FunnelState } from "./state";
 import { clientIdOfJourney } from "./client";
@@ -66,7 +67,7 @@ export function useJourney(link: string, pre: Prefill | null) {
       name: x.about.name, phone: x.about.mobile, email: x.about.email,
       emirate: x.about.emirate, campaignId: x.campaignId,
       saved: saved ? { insurerName: x.insurerName, premiumFils: premium,
-        followUpOn: FUNNEL_TODAY } : null, by: FUNNEL_BY,
+        followUpOn: nextWorkingDay(FUNNEL_TODAY) } : null, by: FUNNEL_BY,
       on: FUNNEL_TODAY });
   }, [dispatch]);
 
@@ -102,8 +103,15 @@ export function useJourney(link: string, pre: Prefill | null) {
   const patchCar = (x: Journey, car: CarForm): void => put({ ...x, car });
 
   const saveCar = (x: Journey, car: CarForm): void => {
-    put({ ...x, car, step: "quotes" });
+    const next = { ...x, car, step: "quotes" as const };
+    put(next);
     track(x, "quotes");
+    // The quotes are saved here: the handler's follow-up exists from now
+    // (one task per journey, the CRM step keeps it from being doubled).
+    const top = cards(car, x.about, FUNNEL_TODAY, "comprehensive",
+      x.addOns)[0];
+    if (top !== undefined) lead({ ...next, insurerName: top.insurerName },
+      true, Number(top.rated.total));
   };
 
   const setTicks = (x: Journey, cover: CoverKind, insurerId: string,

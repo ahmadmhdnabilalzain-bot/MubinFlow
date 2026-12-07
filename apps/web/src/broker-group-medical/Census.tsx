@@ -12,6 +12,8 @@ import { say } from "./words";
 /** The census table: members, dependants, age band, ID and visa dates. */
 export function Census(p: { c: GroupCompany; rows: CensusRow[];
   today: string;
+  /** Members in cover, as the figures above say it. */
+  inCover: number;
   /** The state of each member's endorsement made in this session. */
   states: ReadonlyMap<string, GmStatus>;
   summary: { label: string; value: React.ReactNode }[] }) {
@@ -31,6 +33,8 @@ export function Census(p: { c: GroupCompany; rows: CensusRow[];
           day(r.joinedOn) }) : say("status.cover")) + word(r);
   return (
     <FilterList title={p.c.client.name} lede={say("demo")}
+      state={{ word: say("census.heading", { n: p.inCover }) }}
+      count={p.inCover}
       back={{ label: say("back"), href: "#/broker-group-medical" }}
       meta={<div className={s.stack0}>
         <p className={s.facts}>{p.summary.map((x) => (

@@ -49,6 +49,7 @@ export const W = {
   "done.text": "Your broker prepares the quotation and shares it with " +
     "your company contact in the client app. You can accept it there.",
   "done.ref": "Reference: {ref}",
+  "done.request": "Request {n}",
   "again": "Send another request",
   "notFound": "This request page is not available.",
   "col.make": "Make", "col.model": "Model", "col.year": "Year",

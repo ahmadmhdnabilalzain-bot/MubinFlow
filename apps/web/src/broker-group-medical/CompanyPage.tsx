@@ -51,6 +51,7 @@ export function CompanyPage(p: { id: string; tab: string | undefined }) {
       const tag = (k: "stat.members" | "stat.annual"): string => waiting === 0
         ? say(k) : say("stat.ifApply", { label: say(k) });
       return <Census c={c} rows={census} today={today} states={states}
+        inCover={t.members}
         summary={[
         { label: tag("stat.members"), value: `${String(t.members)} (${
           String(t.employees)} + ${String(t.dependants)})` },

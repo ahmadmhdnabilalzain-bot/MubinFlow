@@ -145,6 +145,8 @@ export function FilterList<T>(p: {
   actions?: ReactNode;
   /** A line under the lede (a figure, a status, page controls). */
   meta?: ReactNode;
+  /** The count in the card's head; left out, the number of rows. */
+  count?: number;
   /** The head's state word; left out, the list says its size. */
   state?: HeaderState;
   /** The list as a PDF, from the rows in view (search and filter
@@ -220,7 +222,7 @@ export function FilterList<T>(p: {
         labelledBy={titleId}>
       <div className={s.lfHead}>
         <div className={s.lfTitleRow}>
-          <span className={s.lfCount}>{p.rows.length}</span>
+          <span className={s.lfCount}>{p.count ?? p.rows.length}</span>
           {acts !== undefined && <div className={s.lfActs}>{acts}</div>}
         </div>
         {(searching || chipRow || (p.rows.length > 0 &&
