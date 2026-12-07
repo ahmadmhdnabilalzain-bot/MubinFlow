@@ -83,3 +83,10 @@ was resolved so both stories read through one list).
 - The desk's own "Send" still writes only the desk's dispatch; CD1 is
   making it write the claim status, and should write
   `broker-medical-step` so the one store stays the source.
+
+## After the last merge
+
+`claude/broker-int` moved again (26 commits) after the shards ran. It was
+merged cleanly (no conflicts) and re-checked: typecheck exit 0, lines exit
+0, unit batch 727 passed (46 files), the three spec groups 69 passed. The
+broker and golden shards were not re-run on that final merge.
