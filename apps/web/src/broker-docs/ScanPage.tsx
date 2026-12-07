@@ -136,7 +136,7 @@ export function ScanPage() {
       )}
       {note !== "" && <p role="status" className={s.note}>{note}</p>}
 
-      <FilterList title={W.filedHead}
+      {filed.length > 0 && <FilterList title={W.filedHead}
         lede="Taking a reading back marks it undone; the trail keeps it."
         rows={filed} rowKey={(r) => String(r.id)} summary={[]}
         searchText={(r) => `${nameOf(r.clientId)} ${r.kind}`}
@@ -152,7 +152,7 @@ export function ScanPage() {
                 id: r.id })}>{W.takeBack}</button>) },
         ]}
         rowHref={(r) => `#/broker-docs/onboarding/${r.clientId}`}
-        empty="No documents filed yet." />
+        empty="No documents filed yet." />}
       <button type="button" className={s.link}
         onClick={() => navigate("broker-docs", "onboarding")}>
         {W.checklists}</button>

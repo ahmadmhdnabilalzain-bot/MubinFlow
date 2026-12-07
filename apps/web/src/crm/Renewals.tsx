@@ -116,6 +116,7 @@ function BrokerLinks(p: { crm: Crm; oppId: string; open: boolean }) {
       {p.open && <ActionLink to={{ kind: "quotation", id: "new" }}
         query={policy === null ? `?client=${opp.clientId}`
           : `?renew=${policy.id}`}
+        button="secondary"
         label={pick(policy === null ? NEW_FOR_CLIENT : START_RENEWAL,
           p.crm.lang)} />}
     </>

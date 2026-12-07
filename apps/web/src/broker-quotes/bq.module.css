@@ -242,6 +242,45 @@
   block-size: 44px;
 }
 
+/* Included and not offered rows draw the tick box's place too (a
+   filled tick, a dash), so the ticks line up down every card. */
+.addSlot {
+  position: relative;
+}
+
+.slotIn::before,
+.slotNone::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: calc(var(--radius-control) / 2);
+}
+
+.slotIn::before {
+  background: var(--color-accent-soft);
+  border: 1.5px solid var(--color-accent-line);
+}
+
+.slotIn::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-start: 18px;
+  inline-size: 5px;
+  block-size: 10px;
+  border: solid var(--color-accent-text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.slotNone::before {
+  inset-block: 21px;
+  inset-inline: 15px;
+  border: 0;
+  border-block-start: 2px solid var(--color-divider-strong);
+  border-radius: 0;
+}
+
 .addText {
   display: grid;
   gap: 2px;

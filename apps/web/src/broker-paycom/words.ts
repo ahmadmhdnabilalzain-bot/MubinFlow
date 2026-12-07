@@ -30,7 +30,7 @@ export const W = {
   perfTitle: "Producer performance",
   perfPeriod: "October 2026",
   perfFigure: "Premium written this month",
-  perfInk: "Ink bars reached their month target.",
+  perfInk: "Dark bars: month target reached.",
   perfChart: "Premium written this month, by producer and handler",
   colPerson: "Person",
   colMonth: "Premium this month",

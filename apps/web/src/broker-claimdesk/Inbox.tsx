@@ -57,7 +57,7 @@ export function Inbox() {
                     <span className={s.row}>
                       <span>{say(m.how === "filed" ? "inbox.by.filed"
                         : "inbox.by.reference")}: {refOf(m.claimId)}</span>
-                      <a href={claimHref(m.claimId)}>
+                      <a className={s.tap} href={claimHref(m.claimId)}>
                         {say("inbox.open")}</a>
                       {m.how === "filed" && !d.readOnly && (
                         <button type="button"

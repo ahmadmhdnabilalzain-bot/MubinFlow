@@ -3,7 +3,7 @@ import { BROKER_NOW, BROKER_TODAY, type Channel } from "./source";
 import { useDemo } from "../demo/state";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
-import { Empty, PageHead } from "../ui/templates";
+import { Empty, Page, PageHead } from "../ui/templates";
 import { useToast } from "../ui/Toast";
 import { useClientRefusal } from "../broker-clients/live";
 import { W as BOOK_WORDS } from "../broker-book/words";
@@ -126,7 +126,7 @@ export function ClientMessages(p: { clientId: string }) {
   };
 
   return (
-    <div className={s.stack}>
+    <Page>
       <PageHead title={contactName(client)} lede={EN.clientLede}
         back={{ label: EN.backInbox, href: "#/broker-comms/client" }}
         meta={<p className={s.demo}>{EN.demo}</p>} />
@@ -241,6 +241,6 @@ export function ClientMessages(p: { clientId: string }) {
           </ol>
         )}
       </section>
-    </div>
+    </Page>
   );
 }

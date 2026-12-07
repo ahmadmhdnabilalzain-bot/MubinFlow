@@ -17,6 +17,14 @@
   box-shadow: var(--shadow-pop);
   cursor: pointer;
 }
+/* On a phone the bottom bar is docked at the screen's foot: the button
+   * sits above it, so the bar's last item ("More") stays reachable. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .fab {
+    inset-block-end: calc(var(--phone-nav-h, 61px) +
+      env(safe-area-inset-bottom) + var(--space-3));
+  }
+}
 @media (hover: hover) {
   .fab:hover { background: var(--color-accent-hover); }
 }

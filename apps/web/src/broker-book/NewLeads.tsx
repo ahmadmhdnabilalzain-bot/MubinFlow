@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDemo } from "../demo/state";
 import { useToast } from "../ui/Toast";
 import b from "../ui/button.module.css";
@@ -35,8 +35,14 @@ export function NewLeads(p: { leads: readonly NewLead[] }) {
   const { data, state, dispatch } = useDemo();
   const toast = useToast();
   const [pick, setPick] = useState<Record<string, string>>({});
+  // The block shows once there is something to share out, and stays
+  // (at 0, "No new leads are waiting") after the last one is given; a
+  // page that opens with nothing waiting does not draw an empty block.
+  const had = useRef(false);
   if (!canAssign || state.readOnly === true) return null;
   const queue = unassignedLeads(p.leads);
+  if (queue.length > 0) had.current = true;
+  if (!had.current) return null;
   const on = data.payCalendar().asOf;
   const give = (id: string): void => {
     const to = pick[id] ?? "";

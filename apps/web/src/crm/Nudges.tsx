@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isBrokerCompany } from "../broker-client/viewer";
 import b from "../ui/button.module.css";
 import { Card, StatusChip } from "../ui/kit";
 import type { KitTone } from "../ui/kit";
@@ -16,6 +17,8 @@ export function NudgeView(p: { crm: Crm }) {
   const [pick, setPick] = useState<string | null>(null);
   const tasks = crm.w.activities.filter((a) => a.origin === "nudge");
   const log = [...crm.state.crm.messages].reverse();
+  // Broker: two empty blocks read as one line (the bank keeps both).
+  const quiet = isBrokerCompany() && tasks.length === 0 && log.length === 0;
   const picked = rows.find((r) => r.q.id === pick);
   return (
     <Page title={say("nud.title")}>
@@ -39,28 +42,31 @@ export function NudgeView(p: { crm: Crm }) {
       </Panel>
       {picked !== undefined && crm.canWork && (
         <Preview crm={crm} r={picked} onClose={() => setPick(null)} />)}
-      <Panel title={say("nud.tasks")} informational={tasks.length === 0}>
-        {tasks.length === 0 ? <Empty text={say("nud.tasks.none")} />
-          : <ul className={s.tasks}>{tasks.map((a) => (
-            <li key={a.id}>
-              <a className={s.link} href={recordHref(a)}>{a.subject}</a>
-              <span>{a.due === null ? say("nud.tasks.nodue")
-                : say("nud.tasks.due", { day: crm.day(a.due) })}</span>
-              <span>{a.doneOn === null ? say("nud.tasks.open")
-                : say("nud.tasks.done", { day: crm.day(a.doneOn) })}</span>
-            </li>))}</ul>}
-      </Panel>
-      <Panel title={say("nud.log")} informational={log.length === 0}>
-        <p className={s.muted}>{say("nud.demo")}</p>
-        {log.length === 0 ? <Empty text={say("nud.log.none")} />
-          : <ul className={s.tasks}>{log.map((m) => (
-            <li key={m.id}>
-              <a className={s.link} href={`#/crm/quotes/${m.quoteId}`}>
-                {say("nud.log.line", { day: crm.day(m.on), ref:
-                  crm.w.quotes.find((q) => q.id === m.quoteId)?.ref
-                  ?? m.quoteId, who: crm.who(m.by) })}</a>
-              <span>{m.text}</span></li>))}</ul>}
-      </Panel>
+      {quiet ? <p className={s.muted}>{say("nud.quiet")}</p> : (
+        <>
+        <Panel title={say("nud.tasks")} informational={tasks.length === 0}>
+          {tasks.length === 0 ? <Empty text={say("nud.tasks.none")} />
+            : <ul className={s.tasks}>{tasks.map((a) => (
+              <li key={a.id}>
+                <a className={s.link} href={recordHref(a)}>{a.subject}</a>
+                <span>{a.due === null ? say("nud.tasks.nodue")
+                  : say("nud.tasks.due", { day: crm.day(a.due) })}</span>
+                <span>{a.doneOn === null ? say("nud.tasks.open")
+                  : say("nud.tasks.done", { day: crm.day(a.doneOn) })}</span>
+              </li>))}</ul>}
+        </Panel>
+        <Panel title={say("nud.log")} informational={log.length === 0}>
+          <p className={s.muted}>{say("nud.demo")}</p>
+          {log.length === 0 ? <Empty text={say("nud.log.none")} />
+            : <ul className={s.tasks}>{log.map((m) => (
+              <li key={m.id}>
+                <a className={s.link} href={`#/crm/quotes/${m.quoteId}`}>
+                  {say("nud.log.line", { day: crm.day(m.on), ref:
+                    crm.w.quotes.find((q) => q.id === m.quoteId)?.ref
+                    ?? m.quoteId, who: crm.who(m.by) })}</a>
+                <span>{m.text}</span></li>))}</ul>}
+        </Panel>
+        </>)}
     </Page>
   );
 }

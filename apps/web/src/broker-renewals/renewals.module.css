@@ -118,3 +118,10 @@
   font-size: 15px;
   color: var(--color-accent-text);
 }
+
+/* A link in a row is a 44 px target (a finger, not a cursor). */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

@@ -1821,6 +1821,19 @@ li + li > .row::before {
   position: relative;
 }
 
+/* A wide table (roomy): the name column keeps a readable width and a
+ * line break in a cell shows; the figure columns wrap between words
+ * (a money figure stays whole) so the table fits its card. */
+.table[data-roomy="true"] td:first-child,
+.table[data-roomy="true"] th:first-child {
+  min-inline-size: calc(var(--space-8) * 3);
+  white-space: pre-line;
+}
+
+.table[data-roomy="true"] [data-end="true"] {
+  white-space: normal;
+}
+
 /* On a phone the table scrolls sideways inside its own box and the
  * first column stays put, so a row never loses its name. */
 .tableScroll {

@@ -101,6 +101,8 @@ export const EN_REN = {
   "nud.tasks.none": "The rule has made no task yet.",
   "nud.log": "Demo channel messages",
   "nud.log.none": "No message has been logged yet.",
+  "nud.quiet": "No follow-up task or message has been made yet. They " +
+    "appear here when the rule fires.",
   "nud.log.line": "{day}, {ref}, by {who}",
 } as const;
 
@@ -205,5 +207,7 @@ export const AR_REN: Record<keyof typeof EN_REN, string> = {
   "nud.tasks.none": "لم تنشئ القاعدة أي مهمة بعد.",
   "nud.log": "رسائل القناة التجريبية",
   "nud.log.none": "لم تُسجَّل أي رسالة بعد.",
+  "nud.quiet": "لم تُنشأ أي مهمة متابعة أو رسالة بعد. تظهر هنا عندما " +
+    "تعمل القاعدة.",
   "nud.log.line": "{day}، {ref}، بواسطة {who}",
 };
