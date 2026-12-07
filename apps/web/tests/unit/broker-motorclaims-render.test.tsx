@@ -74,8 +74,10 @@ describe("the cash reimbursement screen", () => {
   it("opens with its heading, the claim and the demo line", async () => {
     show(<ReimburseClaim loaded={CLAIM} />);
     const k = kOf(CLAIM);
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })
-      .textContent).toBe(`Cash reimbursement: ${k.claimNo}`));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 2,
+      name: "Cash reimbursement" })).toBeTruthy());
+    expect(text()).toContain(k.claimNo);
+    expect(screen.queryAllByRole("heading", { level: 1 })).toHaveLength(0);
     expect(text()).toContain("Demo: the claims desk");
     expect(text()).toContain(k.policyNo);
     expect(text()).toContain(formatMoney(k.claimed!, "en"));
@@ -154,7 +156,7 @@ describe("the cash reimbursement screen", () => {
     const k = kOf(CLAIM);
     show(<ReimburseClaim loaded={CLAIM} />, "gm", true);
     await waitFor(() => expect(screen.getByRole("heading",
-      { level: 1 })).toBeTruthy());
+      { level: 2, name: "Cash reimbursement" })).toBeTruthy());
     expect(text()).not.toContain(formatMoney(k.claimed!, "en"));
     expect(text()).not.toMatch(/\d,\d{3}\.\d{2}/);
   }, SLOW);
@@ -176,8 +178,9 @@ describe("the total loss screen", () => {
     const k = kOf(CLAIM);
     const f = figures(k, TODAY);
     show(<TotalLossClaim loaded={CLAIM} />);
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })
-      .textContent).toBe(`Total loss: ${k.claimNo}`));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 2,
+      name: "Total loss" })).toBeTruthy());
+    expect(screen.queryAllByRole("heading", { level: 1 })).toHaveLength(0);
     const steps = document.querySelector("[data-tl-steps]")!;
     const rows = within(steps as HTMLElement).getAllByRole("listitem");
     expect(rows.map((r) => r.getAttribute("data-key"))).toEqual([
@@ -293,8 +296,10 @@ describe("mounted by the broker motor claim page (W13a)", () => {
     async (route, heading) => {
       show(<Routed route={route} />);
       const k = kOf(CLAIM);
-      await waitFor(() => expect(screen.getByRole("heading", { level: 1,
-        name: `${heading}: ${k.claimNo}` })).toBeTruthy());
+      await waitFor(() => expect(screen.getByRole("heading", { level: 2,
+        name: heading })).toBeTruthy());
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+      expect(text()).toContain(k.claimNo);
       expect(text()).not.toContain("built in a separate step");
     }, SLOW);
 });

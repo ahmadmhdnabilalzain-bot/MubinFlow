@@ -9,7 +9,6 @@ import { DownloadPdf } from "../../pdf";
 import { Button } from "../../ui/Button";
 import { Money } from "../../ui/Money";
 import { Card, SectionHeader, StatusChip } from "../../ui/kit";
-import { PageHeader } from "../../ui/templates";
 import { motorCase, type LoadedIn } from "./case";
 import { packetDoc } from "./packet";
 import { reimbState, REIMB_NEXT } from "./status";
@@ -23,9 +22,7 @@ import s from "./reimburse.module.css";
  * the claim id. Order on the page: the eligibility check first, then
  * the document list that blocks the submit button, then the packet.
  */
-export function ReimburseClaim(p: { loaded: LoadedIn;
-  /** Where the crumb "Motor claims" goes. */
-  listHref?: string }) {
+export function ReimburseClaim(p: { loaded: LoadedIn }) {
   const say = useSay();
   const { lang } = useLocale();
   const { state, dispatch, data } = useDemo();
@@ -52,9 +49,8 @@ export function ReimburseClaim(p: { loaded: LoadedIn;
     answer: { ...stamp, state: value } });
   return (
     <div className={s.page} data-broker-reimburse={id}>
-      <PageHeader title={`${say("rb.title")}: ${k.claimNo}`}
-        crumbs={[{ label: say("rb.crumb"), ...(p.listHref === undefined
-          ? {} : { href: p.listHref }) }]} />
+      <SectionHeader level={2} title={say("rb.title")}
+        sub={k.claimNo} />
       <p className={s.demo}>{say("demo.line")}</p>
       {!canAct && <p className={s.note}>{say("view.only")}</p>}
 

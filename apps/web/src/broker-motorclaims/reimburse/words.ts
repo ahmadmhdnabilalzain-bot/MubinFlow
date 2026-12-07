@@ -12,7 +12,6 @@ export const EN = {
   "view.only": "This seat can read the claim but not change it.",
 
   "rb.title": "Cash reimbursement",
-  "rb.crumb": "Motor claims",
   "rb.elig.h": "Can the client be paid back in cash?",
   "rb.agreement.q": "Did the insurer agree before the repair started?",
   "rb.agreement.yes": "Yes, the insurer agreed first",
@@ -83,7 +82,6 @@ export const EN = {
   "tl.next.closed": "The claim is closed.",
   "tl.close": "Close the claim",
   "tl.closed": "Closed {date} by {who}",
-  "tl.crumb": "Motor claims",
   "tl.calc.h": "Payout calculator",
   "tl.calc.lede": "Insured value, less depreciation for the vehicle's " +
     "age, less the excess. Every step is shown.",

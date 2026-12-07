@@ -7,7 +7,6 @@ import { totalLossBlockers, totalLossChecklist } from "../../motorclaims";
 import { Button } from "../../ui/Button";
 import { Money } from "../../ui/Money";
 import { Card, SectionHeader, StatusChip } from "../../ui/kit";
-import { PageHeader } from "../../ui/templates";
 import { motorCase, type LoadedIn } from "../reimburse/case";
 import { ROLE_WORD, useSay } from "../reimburse/words";
 import s from "../reimburse/reimburse.module.css";
@@ -22,9 +21,7 @@ import { TL_NEXT } from "./status";
  * settle button; settling creates the replacement vehicle lead and
  * works out the unused premium of the old policy.
  */
-export function TotalLossClaim(p: { loaded: LoadedIn;
-  /** Where the crumb "Motor claims" goes. */
-  listHref?: string }) {
+export function TotalLossClaim(p: { loaded: LoadedIn }) {
   const say = useSay();
   const { lang } = useLocale();
   const { state, dispatch, data } = useDemo();
@@ -48,9 +45,8 @@ export function TotalLossClaim(p: { loaded: LoadedIn;
     : say("tl.blocked", { list: missing.map((m) => m.label).join(", ") });
   return (
     <div className={s.page} data-broker-total-loss={id}>
-      <PageHeader title={`${say("tl.title")}: ${k.claimNo}`}
-        crumbs={[{ label: say("tl.crumb"), ...(p.listHref === undefined
-          ? {} : { href: p.listHref }) }]} />
+      <SectionHeader level={2} title={say("tl.title")}
+        sub={k.claimNo} />
       <p className={s.demo}>{say("demo.line")}</p>
       {state.role === "it" && <p className={s.note}>{say("view.only")}</p>}
 
