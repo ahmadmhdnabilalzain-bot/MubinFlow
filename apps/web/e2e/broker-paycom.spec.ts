@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pastStart } from "./broker-start-helpers";
 import { findMoney } from "../src/ui/moneyScan";
 
 /**
@@ -14,8 +15,9 @@ const signInAs = async (page: Page, who: string): Promise<void> => {
   await page.goto(BROKER);
   await page.evaluate(() => localStorage.removeItem("signedIn"));
   await page.reload();
-  await page.getByRole("button", { name: new RegExp(`Sign in as\\s*${who}`) })
-    .first().click();
+  const seat = new RegExp(`Sign in as\\s*${who}`);
+  await pastStart(page, seat);
+  await page.getByRole("button", { name: seat }).first().click();
   await page.waitForLoadState("domcontentloaded");
 };
 
