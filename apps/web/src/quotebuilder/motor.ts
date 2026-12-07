@@ -120,7 +120,8 @@ function addOnLines(t: MotorInsurerTable, risk: MotorRisk,
 /**
  * One insurer's motor premium. Deterministic: every step is whole
  * fils, `HALF_UP` to the fil after each factor, then the minimum
- * premium floor. VAT is 5% of premium plus chosen add-ons, half up.
+ * premium floor (comprehensive only; a third-party price is flat and
+ * is charged as listed). VAT is 5% of premium plus add-ons, half up.
  */
 export function rateMotor(risk: MotorRisk, t: MotorInsurerTable,
   ctx: MotorContext): MotorRating {
@@ -148,7 +149,7 @@ export function rateMotor(risk: MotorRisk, t: MotorInsurerTable,
     if (!("premium" in rated)) return no(...rated.reasons);
     premium = rated.premium;
   }
-  if (premium < t.minimumPremium) {
+  if (risk.cover === "comprehensive" && premium < t.minimumPremium) {
     why.push(`Below the minimum premium, so ${aed(t.minimumPremium)} ` +
       "applies.");
     premium = t.minimumPremium;

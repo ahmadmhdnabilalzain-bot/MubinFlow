@@ -87,7 +87,8 @@ export function rateMedical(risk: MedicalRisk, p: MedicalPlan): MedicalRating {
       ? "companies" : "individuals and families"}.`);
   }
   if (!p.emirates.includes(risk.emirate)) {
-    return no(`${p.planName} is not sold in ${risk.emirate.replace(/_/g, " ")}.`);
+    const where = risk.emirate.replace(/_/g, " ");
+    return no(`${p.planName} is not sold in ${where}.`);
   }
   if (risk.members.length < p.minMembers) {
     return no(`${p.planName} needs at least ${p.minMembers} members.`);
