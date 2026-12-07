@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useBook } from "../broker-book/hook";
 import { useDemo } from "../demo/state";
 import { dayWords } from "../broker-links/text";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -16,6 +17,7 @@ export function ClientList() {
   const { lang } = useLocale();
   const [producer, setProducer] = useState("all");
   const book = useClientsBook();
+  const own = !useBook().book.all;
   const { state } = useDemo();
   const all = useMemo(() => clientRows(book, state.bkPrem),
     [book, state.bkPrem]);
@@ -23,7 +25,8 @@ export function ClientList() {
     : all.filter((r) => r.client.producer === producer);
   return (
     <FilterList<ClientRow>
-      title={say("title")} lede={say("lede")}
+      title={say("title")}
+      lede={say(own ? "lede.own" : "lede")}
       columns={[
         { key: "who", label: say("col.client"), render: (r) => (
           <span className={s.cell}>{r.client.name}

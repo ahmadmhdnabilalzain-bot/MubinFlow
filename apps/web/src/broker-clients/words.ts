@@ -11,6 +11,9 @@ export const EN = {
   "title": "Clients",
   "lede": "Every client of the agency: people, households and " +
     "companies, with their cover. Demo: all data is fictional.",
+  "lede.own": "Your clients: people, households and companies, with " +
+    "their cover. The sales team manager gives out and moves accounts. " +
+    "Demo: all data is fictional.",
   "search": "Search by name, phone or email",
   "seg.all": "All clients",
   "seg.motor": "Motor",

@@ -2,7 +2,7 @@ import type { CrmActivity, CrmEvent, CrmLead } from "../api/contract";
 import type { DemoState } from "../demo/state";
 import { assignError, deskOwnerOf, giveClient, mayAssign, nextLogId,
   SHARE_ORDER, unassignedLeads, type AssignLine, type BookAction }
-  from "../broker-links/book";
+  from "../broker-links/book-rules";
 import type { EffectDef } from "../kernel/define";
 import { put } from "./state-util";
 import { world } from "./world";

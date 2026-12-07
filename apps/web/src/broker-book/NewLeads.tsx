@@ -12,6 +12,15 @@ import s from "./book.module.css";
 export interface NewLead extends QueueLead {
   name: string;
   source: string;
+  /** The first line says where an online lead came from. */
+  note: string;
+}
+
+/** "Campaign: <name>", "Online, open link" or the lead's source. */
+function fromWhere(l: NewLead): string {
+  const first = l.note.split("\n")[0] ?? "";
+  if (/^(Campaign: .+|Online, open link)$/.test(first)) return first;
+  return l.source === "online-quote" ? W.sourceOnline : l.source;
 }
 
 /**
@@ -54,8 +63,7 @@ export function NewLeads(p: { leads: readonly NewLead[] }) {
           {queue.map((l) => (
             <li key={l.id} className={s.item}>
               <span className={s.who}><strong>{l.name}</strong>
-                <small>{l.source === "online-quote" ? W.sourceOnline
-                  : l.source}</small></span>
+                <small>{fromWhere(l)}</small></span>
               <span className={s.row}>
                 <label className={s.field}>
                   <span className="visually-hidden">{W.person}: {l.name}

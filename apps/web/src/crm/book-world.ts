@@ -1,4 +1,4 @@
-import type { Book } from "../broker-links/book";
+import type { Book } from "../broker-links/book-rules";
 import type { World } from "./model";
 
 /**
