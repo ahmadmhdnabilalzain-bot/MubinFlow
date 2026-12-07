@@ -8,7 +8,7 @@ import type { Area } from "../nav/types";
  * the English text stands in for it.
  */
 export const AREAS: readonly Area[] = [
-  { id: "broker-renewals.list", section: "pay", group: "sales",
+  { id: "broker-renewals.list", section: "people", group: "team",
     label: { en: "Renewals", ar: "Renewals" },
     status: "live", archetype: "LF",
     roles: ["gm", "manager", "employee"],
