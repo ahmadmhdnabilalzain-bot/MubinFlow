@@ -1,5 +1,4 @@
-import type { BrokerGmAction, GmAdded, GmEndorsement, GmStamp }
-  from "./state";
+import type { BrokerGmAction, GmAdded, GmBody, GmStamp } from "./state";
 import {
   additionFigures, kindOfJoiner, leaverFigures, memberOf,
   type NewMemberInput,
@@ -8,7 +7,7 @@ import type { CensusRow } from "./census";
 import type { GroupCompany } from "./source";
 import type { UploadResult } from "./upload";
 
-type Body = Omit<GmEndorsement, "id" | "undone">;
+type Body = GmBody;
 
 const addedId = (n: number): string => `gma-${String(n).padStart(3, "0")}`;
 

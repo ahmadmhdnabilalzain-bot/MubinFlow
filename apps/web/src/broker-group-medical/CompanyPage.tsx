@@ -42,7 +42,10 @@ export function CompanyPage(p: { id: string; tab: string | undefined }) {
       c.policy.end, today)} />;
     case "census": {
       const t = totalsOf(census, today);
-      return <Census c={c} rows={census} today={today} summary={[
+      const states = new Map(state.gmEndorsements.filter((e) => !e.undone)
+        .map((e) => [e.subjectId, e.status] as const));
+      return <Census c={c} rows={census} today={today} states={states}
+        summary={[
         { label: say("stat.members"), value: `${String(t.members)} (${
           String(t.employees)} + ${String(t.dependants)})` },
         { label: say("stat.annual"), value: <Money value={t.annualFils}

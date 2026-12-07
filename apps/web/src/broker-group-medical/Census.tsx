@@ -4,23 +4,30 @@ import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { inCover, type CensusRow } from "./census";
 import s from "./group-medical.module.css";
+import type { GmStatus } from "./state";
 import { Tabs } from "./Tabs";
 import type { GroupCompany } from "./source";
 import { say } from "./words";
 
 /** The census table: members, dependants, age band, ID and visa dates. */
 export function Census(p: { c: GroupCompany; rows: CensusRow[];
-  today: string; summary: { label: string; value: React.ReactNode }[] }) {
+  today: string;
+  /** The state of each member's endorsement made in this session. */
+  states: ReadonlyMap<string, GmStatus>; summary: { label: string; value: React.ReactNode }[] }) {
   const { lang } = useLocale();
   const day = (d: string | null): string =>
     d === null ? "-" : formatDate(d, lang);
+  const word = (r: CensusRow): string => {
+    const st = p.states.get(r.id);
+    return st === undefined ? "" : ` (${say(`state.${st}`)})`;
+  };
   const status = (r: CensusRow): string =>
-    r.leftOn !== null && r.leftOn <= p.today
+    (r.leftOn !== null && r.leftOn <= p.today
       ? say("status.left", { date: day(r.leftOn) })
       : r.joinedOn > p.today ? say("status.waiting", { date:
         day(r.joinedOn) })
         : r.changed === "added" ? say("status.added", { date:
-          day(r.joinedOn) }) : say("status.cover");
+          day(r.joinedOn) }) : say("status.cover")) + word(r);
   return (
     <FilterList title={p.c.client.name} lede={say("demo")}
       back={{ label: say("back"), href: "#/broker-group-medical" }}

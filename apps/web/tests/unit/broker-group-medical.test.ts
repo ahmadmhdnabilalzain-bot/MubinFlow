@@ -14,12 +14,14 @@ import {
   book, companyOf, groupCompanies,
 } from "../../src/broker-group-medical/source";
 import {
-  BROKER_GM_INITIAL, reduceBrokerGm, type BrokerGmSlice, type GmStamp,
+  BROKER_GM_INITIAL, nextStatus, reduceBrokerGm, type BrokerGmSlice,
+  type GmStamp, type GmStatus,
 } from "../../src/broker-group-medical/state";
 import {
   isEmiratesId, readCensusCsv, SAMPLE_CSV,
 } from "../../src/broker-group-medical/upload";
 import { EN } from "../../src/broker-group-medical/words";
+import { waitingFor, waitingOn } from "../../src/broker-group-medical/waiting";
 import module from "../../src/broker-group-medical/module";
 import { AREAS } from "../../src/broker-group-medical/areas";
 import { mayOpen } from "../../src/broker-group-medical/seats";
@@ -237,5 +239,71 @@ describe("who may open it", () => {
     expect(mayOpen("hr")).toBe(false);
     expect(mayOpen("it")).toBe(false);
     expect(AREAS[0]!.roles).toEqual(["gm", "manager", "employee"]);
+  });
+});
+
+describe("the shared states of an endorsement (BROKER-STATES)", () => {
+  const input = { name: "Dana Demo-Karam", relation: "employee" as const,
+    gender: "female" as const, dob: "1992-03-04",
+    emiratesId: "784-1992-1234567-1", emirate: "Dubai" as const,
+    visaExpiry: "2027-06-01", joinedOn: "2026-11-01" };
+  const step = (s: BrokerGmSlice, id: string, to: GmStatus) =>
+    reduceBrokerGm(s, { type: "broker-gm-advance", id, to, step: STAMP });
+
+  it("a joiner goes requested, sent, confirmed, invoiced, applied", () => {
+    let s = reduceBrokerGm(S0, addAction(c1, input, 1, STAMP));
+    const id = s.gmEndorsements[0]!.id;
+    expect(s.gmEndorsements[0]!.status).toBe("requested");
+    for (const to of ["sent-to-insurer", "confirmed", "invoiced",
+      "applied"] as const) s = step(s, id, to);
+    const e = s.gmEndorsements[0]!;
+    expect(e.status).toBe("applied");
+    expect(e.trail.map((t) => t.status)).toEqual(["requested",
+      "sent-to-insurer", "confirmed", "invoiced", "applied"]);
+  });
+
+  it("a leaver ends credited, never invoiced", () => {
+    const row = censusOf("cli-001", S0).find((r) => r.leftOn === null)!;
+    let s = reduceBrokerGm(S0, leaveAction(c1, row, "2026-11-10", STAMP));
+    const id = s.gmEndorsements[0]!.id;
+    s = step(step(step(s, id, "sent-to-insurer"), id, "confirmed"), id,
+      "credited");
+    expect(s.gmEndorsements[0]!.status).toBe("credited");
+    expect(nextStatus("confirmed", 100n as never)).toBe("invoiced");
+  });
+
+  it("a step cannot be skipped, and an applied one cannot be undone", () => {
+    let s = reduceBrokerGm(S0, addAction(c1, input, 1, STAMP));
+    const id = s.gmEndorsements[0]!.id;
+    expect(step(s, id, "confirmed").gmEndorsements[0]!.status)
+      .toBe("requested");
+    for (const to of ["sent-to-insurer", "confirmed", "invoiced",
+      "applied"] as const) s = step(s, id, to);
+    s = reduceBrokerGm(s, { type: "broker-gm-undo", id });
+    expect(s.gmEndorsements[0]!.undone).toBe(false);
+  });
+
+  it("says who acts next; the insurer's wait is never done", () => {
+    let s = reduceBrokerGm(S0, addAction(c1, input, 1, STAMP));
+    const id = s.gmEndorsements[0]!.id;
+    expect(waitingFor(s, "handler")).toHaveLength(1);
+    s = step(s, id, "sent-to-insurer");
+    expect(waitingFor(s, "handler")).toHaveLength(0);
+    expect(waitingFor(s, "insurer")).toHaveLength(1);
+    expect(waitingOn("sent-to-insurer")).toBe("insurer");
+    s = step(step(s, id, "confirmed"), id, "invoiced");
+    s = step(s, id, "applied");
+    expect(waitingOn("applied")).toBeNull();
+    expect(waitingFor(s, "back-office")).toHaveLength(0);
+  });
+
+  it("the data set's statuses are mapped to the shared names", () => {
+    const rows = historyOf("cli-001", S0).filter((r) =>
+      r.source === "data");
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      expect(["requested", "sent-to-insurer", "applied"])
+        .toContain(r.status);
+    }
   });
 });

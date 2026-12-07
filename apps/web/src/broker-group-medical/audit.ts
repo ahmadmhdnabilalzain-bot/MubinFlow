@@ -35,6 +35,13 @@ export function brokerGmAudit(a: BrokerGmAction, c: AuditCtx)
         subject(e?.companyId ?? ""), `${c.who} took back the ` +
         `endorsement for ${e?.subjectName ?? "a member"}.`);
     }
+    case "broker-gm-advance": {
+      const e = c.s.gmEndorsements.find((x) => x.id === a.id);
+      return c.make("people.broker-gm-endorsement-advanced", "people",
+        subject(e?.companyId ?? ""), `${c.who} moved the endorsement ` +
+        `for ${e?.subjectName ?? "a member"} to "${say(`state.${a.to}`)
+        }".`);
+    }
     case "broker-gm-upload":
       return c.make("people.broker-gm-census-uploaded", "people",
         subject(a.upload.companyId), `${c.who} applied a census file ` +

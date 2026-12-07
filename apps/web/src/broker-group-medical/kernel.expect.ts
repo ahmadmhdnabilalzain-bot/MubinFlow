@@ -8,6 +8,7 @@ export default {
   ],
   reducers: [
     "broker-gm-add", "broker-gm-leave", "broker-gm-undo",
+    "broker-gm-advance",
     "broker-gm-upload", "broker-gm-upload-undo",
   ],
   stateKeys: [

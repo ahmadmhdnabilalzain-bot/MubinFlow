@@ -16,6 +16,7 @@ declare module "../demo/state" {
 
 const TYPES = {
   "broker-gm-add": true, "broker-gm-leave": true, "broker-gm-undo": true,
+  "broker-gm-advance": true,
   "broker-gm-upload": true, "broker-gm-upload-undo": true,
 } as const;
 
