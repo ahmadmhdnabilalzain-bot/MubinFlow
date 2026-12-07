@@ -108,6 +108,7 @@ export const EN = {
   "docs.document": "Document",
   "docs.expires": "Expires",
   "docs.status": "Status",
+  "docs.left.one": "{date} (1 day)",
   "docs.left": "{date} ({n} days)",
   "signin.title": "Sign-in",
   "signin.lede": "The second step at sign-in for each seat of the broker.",

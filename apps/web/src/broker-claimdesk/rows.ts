@@ -6,6 +6,8 @@ import type { Fils } from "@payroll/engine";
 import type {
   BrokerBook, Claim, ClaimKind, Insurer, Policy,
 } from "./source";
+import { claimsWithSteps, type MedSlice }
+  from "../broker-medical-claims/state";
 import { instantMs } from "./clock";
 import { recipientOf } from "./dispatch";
 import {
@@ -65,7 +67,8 @@ export function rowOf(book: BrokerBook, c: Claim,
 }
 
 export const rowsOf = (book: BrokerBook, story: Parameters<
-  typeof rowOf>[2], now: number): DeskRow[] => deskClaims(book)
+  typeof rowOf>[2] & Pick<MedSlice, "brokerMedical">, now: number)
+  : DeskRow[] => claimsWithSteps(deskClaims(book), story)
   .map((c) => rowOf(book, c, story, now));
 
 export interface Counts {

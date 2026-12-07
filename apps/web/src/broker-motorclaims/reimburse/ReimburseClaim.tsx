@@ -1,4 +1,6 @@
 import { CircleCheck, CircleX } from "lucide-react";
+import { STAFF_WORD } from "../../broker-claim-words";
+import type { ClaimState } from "../../broker-medical-claims/source";
 import { todayOf } from "../../clock/model";
 import { useDemo } from "../../demo/state";
 import { formatDate } from "../../i18n/format";
@@ -57,6 +59,12 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
     : say("rb.blocked", { list: missing.map((m) => m.label).join(", ") });
   const who = sent === null ? "" : ROLE_WORD[sent.role];
   const st = reimbState(cs);
+  /** A claim nobody has worked on here keeps the word of its own state
+   * (one word per state): "received" is not "documents needed". */
+  const dataState = p.loaded.linked.claim?.status;
+  const stateText = stored === undefined && dataState !== undefined
+    && !(dataState in REIMB_NEXT) && dataState in STAFF_WORD
+    ? STAFF_WORD[dataState as ClaimState] : say(`rb.state.${st}`);
   const answer = (value: ReimbReply): void => act({
     type: "broker-reimb-reply", claimId: id,
     answer: { ...stamp, state: value } });
@@ -72,7 +80,7 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
         <div className={s.stack}>
           <StatusChip tone={st === "paid" ? "positive"
             : st === "declined" ? "critical" : "attention"}>
-            <span data-reimb-state={st}>{say(`rb.state.${st}`)}</span>
+            <span data-reimb-state={st}>{stateText}</span>
           </StatusChip>
           <p data-reimb-next="">{say(REIMB_NEXT[st].key)}</p>
         </div>

@@ -4,6 +4,7 @@ import { personFor } from "../demo/time-off";
 import { deskNow, msToInstant } from "./clock";
 import { BROKER_NOW, deskBook } from "./source";
 import { rowsOf, countsOf } from "./rows";
+import type { MedSlice } from "../broker-medical-claims/state";
 import type { DeskSlice, DeskStamp } from "./state";
 
 /** The roles that work claims: principal broker, sales managers,
@@ -20,7 +21,7 @@ export function useDesk() {
   const book = deskBook();
   const [now] = useState(() => deskNow(BROKER_NOW,
     typeof performance === "undefined" ? 0 : performance.now()));
-  const story: DeskSlice = state;
+  const story: DeskSlice & MedSlice = state;
   const rows = useMemo(() => rowsOf(book, story, now),
     [book, story, now]);
   const counts = useMemo(() => countsOf(rows), [rows]);
