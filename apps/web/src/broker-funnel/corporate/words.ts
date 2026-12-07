@@ -17,6 +17,7 @@ export const W = {
   "co.name": "Company name",
   "co.licence": "Trade licence",
   "co.licenceSample": "Use a sample trade licence",
+  "co.licenceRead": "Or upload your trade licence to read it",
   "co.licenceFile": "Trade licence file (a sample is enough)",
   "co.contact": "Contact name",
   "co.email": "Email",

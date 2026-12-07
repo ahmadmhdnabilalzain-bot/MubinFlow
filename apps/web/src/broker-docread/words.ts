@@ -36,6 +36,7 @@ export const W = {
   packTitle: "Sample documents",
   packLede: "Plain, fictional papers, each marked SAMPLE, to upload and " +
     "see the notes on a real file. Some are made to bring a note out.",
+  stateWord: "Demo files",
   packAll: "Download all (zip)",
   packWhy: "Each file is generated here from fictional data. No real " +
     "person or company is named.",

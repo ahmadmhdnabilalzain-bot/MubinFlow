@@ -97,7 +97,7 @@ export function readFromLines(kind: DocKind, name: string,
 }
 
 const CENSUS = { name: ["name", "member", "member name", "full name"],
-  dob: ["date of birth", "dob", "birth date"],
+  dob: ["date of birth", "date_of_birth", "dob", "birth date"],
   gender: ["gender", "sex"],
   category: ["category", "relationship", "relation", "member type"] };
 const LIST = { plate: ["plate", "plate number", "plate no"],
