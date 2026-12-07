@@ -2,7 +2,9 @@ import { fils, type Fils } from "@payroll/engine";
 import { money, type Explanation } from "../components/explain/types";
 import type { PersonRow, RunDetail } from "../demo/data/run-types";
 import { commissionFile } from "./file";
-import { EARNING_LABEL, MONTH_WORD, totalOf } from "./model";
+import { MONTH_WORD, totalOf } from "./model";
+import { plusCommission } from "./explainplus";
+import { personExplain, WHY } from "./slip";
 import type { PayComLine } from "./state";
 
 /**
@@ -15,8 +17,6 @@ import type { PayComLine } from "./state";
  * pay run, payslips and figures are the ones the package builds. The
  * salary file follows the run (file.ts).
  */
-const WHY = `${EARNING_LABEL} from ${MONTH_WORD} statements`;
-
 const strip = (e: Explanation): Explanation["steps"] =>
   e.steps.map(({ op: _op, ...rest }) => rest);
 
@@ -50,11 +50,8 @@ export function applyCommission(d: RunDetail,
     if (add === undefined) return p;
     const e = explain[p.explainId];
     if (e !== undefined) {
-      explain[p.explainId] = { ...e,
-        result: { ...e.result, value: money(fils(p.net + add)) },
-        steps: [...e.steps, { text: WHY, value: money(fils(add)) },
-          { text: "Net pay with commission",
-            value: money(fils(p.net + add)) }] };
+      explain[p.explainId] = personExplain(e, add,
+        "Net pay with commission");
     }
     return { ...p, gross: fils(p.gross + add), net: fils(p.net + add),
       change: fils(p.change + add), significant: true,
@@ -66,6 +63,21 @@ export function applyCommission(d: RunDetail,
     if (e === undefined) continue;
     explain[id] = withCommission(e, amountOf(e), sum,
       id === "run:gross" ? "Gross pay" : "Net pay");
+  }
+  // The file, the held-out pay and each department's cost say the
+  // same: the commission of the people each covers is a step in them.
+  const mine = (f: (p: PersonRow) => boolean): bigint => d.people
+    .filter(f).reduce((n, p) => n + (by.get(p.id) ?? 0n), 0n);
+  const plus = (id: string, add: bigint): void => {
+    const e = explain[id];
+    if (e !== undefined) explain[id] = plusCommission(e, add);
+  };
+  plus("run:file", mine((p) => p.inFile));
+  plus("run:held", mine((p) => !p.inFile));
+  for (const id of Object.keys(explain)) {
+    if (!id.startsWith("dept-cost:")) continue;
+    const subject = explain[id]!.subject;
+    plus(id, mine((p) => p.department === subject));
   }
   // The salary file carries the same commission on each person's own
   // line (file.ts), so the file and the run say the same thing.

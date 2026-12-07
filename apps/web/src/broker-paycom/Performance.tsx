@@ -7,7 +7,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { Money } from "../ui/Money";
 import { BarChart, ReportPage, type BarDatum, type Cell }
   from "../ui/templates";
-import { attainment, performance, slotWord } from "./model";
+import { attainment, MONTH, performance, slotWord } from "./model";
 import { DEMO_LINE, splitHref, W } from "./words";
 
 /** "6 this month, 12 this year": words keep the two counts apart. */
@@ -28,6 +28,12 @@ export function Performance() {
   const payees = payeeStatements(book, checks);
   const paid = state.brokerPayCom.added?.lines ?? [];
   const rows = performance(book, payees, SLOT_TARGETS, paid);
+  // "Paid" is a fact only once the October salary file is marked paid;
+  // until then the commission is in the pay run, and the column says so.
+  const filePaid = state.ledgerLog.some((e) => e.kind === "paid" &&
+    e.run === MONTH);
+  const paidCell = (r: (typeof rows)[number]): Cell => filePaid
+    ? { fils: r.paid } : r.paid > 0n ? W.inRun : W.notInRun;
   const name = (id: string): string => data.employee(id).name[lang];
   const cells: Cell[][] = rows.map((r) => [
     `${name(r.employeeId)}, ${slotWord(r.slot)}`,
@@ -36,7 +42,7 @@ export function Performance() {
       `AED ${Number(r.target.monthPremium / 100n).toLocaleString("en-GB")}`,
     { fils: r.premiumYtd },
     both(r.soldMonth, r.soldYtd), both(r.keptMonth, r.keptYtd),
-    { fils: r.earned }, { fils: r.paid }]);
+    { fils: r.earned }, paidCell(r)]);
   const sum = (f: (r: (typeof rows)[number]) => bigint): bigint =>
     rows.reduce((n, r) => n + f(r), 0n);
   const month = sum((r) => r.premiumMonth);
@@ -64,7 +70,8 @@ export function Performance() {
         both(rows.reduce((n, r) => n + r.keptMonth, 0),
           rows.reduce((n, r) => n + r.keptYtd, 0)),
         { fils: fils(sum((r) => r.earned)) },
-        { fils: fils(sum((r) => r.paid)) }]}
+        filePaid ? { fils: fils(sum((r) => r.paid)) }
+          : sum((r) => r.paid) > 0n ? W.inRun : W.notInRun]}
       rowHref={state.role === "gm" ? (i) => splitHref(rows[i]!.slot)
         : undefined}
       chart={<BarChart data={bars} height={220}

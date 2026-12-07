@@ -1,4 +1,7 @@
-import { use } from "react";
+import { use, useMemo } from "react";
+import { useOptionalDemo } from "../demo/state";
+import { reportsWithCommission } from "../broker-paycom/reports";
+import { useCommissionAdded } from "../broker-paycom/use";
 import type { ReportsSource } from "./types";
 
 let pending: Promise<ReportsSource> | null = null;
@@ -18,5 +21,12 @@ export function loadReportsSource(): Promise<ReportsSource> {
 
 /** Suspends the first time; wrap the screen in <Suspense>. */
 export function useReportsSource(): ReportsSource {
-  return use(loadReportsSource());
+  const base = use(loadReportsSource());
+  const added = useCommissionAdded();
+  const data = useOptionalDemo()?.data;
+  // The broker's commission on the October run, once HR adds it: the
+  // same object comes back until then (broker-paycom/reports.ts).
+  return useMemo(() => data === undefined ? base
+    : reportsWithCommission(base, added, (id) =>
+      data.employee(id).name.en), [base, added, data]);
 }

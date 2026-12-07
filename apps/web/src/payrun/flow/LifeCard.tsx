@@ -24,6 +24,8 @@ import { closeCtx } from "./close";
 import { CloseCard } from "./CloseCard";
 import { DemoLines, DemoMatched, DemoRead, DemoSendForm, FundsLine }
   from "./DemoChannel";
+import { isBrokerNow } from "../../demo/data/by-workforce";
+import { issuerNote, recordNote } from "../../broker-paycom/runwords";
 import { useRunFlow } from "./useRunFlow";
 import type { WordKey } from "./words";
 import { fils } from "@payroll/engine";
@@ -106,6 +108,9 @@ export function LifeCard() {
         <a className={s.inlineLink} href={hrefOf("pay-run", "recon")}>
           {say("life.openRecon")}</a>)}
 
+      {f.file === null && !hr && isBrokerNow() && (
+        <p className={s.lifeForm} data-testid="issuer-note">
+          {issuerNote(say("why.issuerSigned"))}</p>)}
       {f.file === null && hr && (
         <div className={s.lifeForm}>
           <p>{say("life.noRecall")}</p>
@@ -167,7 +172,10 @@ export function LifeCard() {
                 act({ type: "rf-submit", by: v.me, on: api.stamp(), via,
                   ref });
                 toast.show(say("toast.submitted"));
-              }}>{say("act.submit")}</button></>)}
+              }}>{say("act.submit")}</button>
+            {ref.trim().length < 2 && isBrokerNow() && (
+              <p role="status" data-testid="record-note">
+                {recordNote(say("act.submit"))}</p>)}</>)}
         </div>
       )}
 

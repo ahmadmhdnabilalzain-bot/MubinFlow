@@ -55,6 +55,40 @@
   align-items: center;
 }
 
+.toggle {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lineTable {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.lineTable th,
+.lineTable td {
+  padding: var(--space-1) var(--space-2);
+  text-align: start;
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.lineTable .num {
+  text-align: end;
+}
+
+.lineCaption {
+  padding-block: var(--space-1);
+  text-align: start;
+  color: var(--color-text-muted);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

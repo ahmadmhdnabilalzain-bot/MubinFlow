@@ -1,4 +1,6 @@
-import { use } from "react";
+import { use, useMemo } from "react";
+import { payWithCommission } from "../broker-paycom/runs";
+import { useCommissionAdded } from "../broker-paycom/use";
 import type { PayView } from "./types";
 
 let pending: Promise<PayView> | null = null;
@@ -28,5 +30,9 @@ export function payIfLoaded(): PayView | null {
 
 /** The pay records; suspends on first use while the chunk loads. */
 export function usePay(): PayView {
-  return use(loadPay());
+  const base = use(loadPay());
+  const added = useCommissionAdded();
+  // The October run with the broker's commission once HR adds it
+  // (broker-paycom/runs.ts); the same object until then.
+  return useMemo(() => payWithCommission(base, added), [base, added]);
 }

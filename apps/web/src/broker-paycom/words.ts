@@ -20,6 +20,10 @@ export const W = {
   addedBy: "Added to the October pay run by",
   why: "Why this figure",
   lines: "Their split lines",
+  linesCaption: "Split lines, read only",
+  colPolicy: "Policy",
+  colKind: "Kind",
+  colShare: "Share",
   closed: "The October file is issued, so commission cannot be added " +
     "to this run.",
   notYours: "HR or the principal broker adds commission to the pay run.",
@@ -41,8 +45,12 @@ export const W = {
   colKept: "Renewals kept",
   colEarned: "Commission earned",
   colPaid: "Commission paid",
+  inRun: "In the pay run",
+  notInRun: "Not in a pay run",
   commission: "Commission",
-  perfNote: "Demo: sample policies and sample targets. A producer is " +
+  perfNote: "Demo: sample policies and sample targets. Commission paid " +
+    "fills once the October salary file is marked paid; until then it " +
+    "reads In the pay run. A producer is " +
     "counted on the policies they placed and an account handler on the " +
     "policies they service; premium is net of VAT.",
 } as const;

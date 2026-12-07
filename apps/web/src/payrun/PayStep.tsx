@@ -11,6 +11,7 @@ import { Money } from "../ui/Money";
 import { Card, SectionHeader, StatTile } from "../ui/kit";
 import { Users, Wallet } from "../ui/kit/icons";
 import { useDemo } from "../demo/state";
+import { downloadedUnissued } from "../broker-paycom/runwords";
 import { demoClockIso, nowMs } from "./model";
 import { FILE_DOWNLOADED } from "./RunBar";
 import { DownloadDoc } from "../ui/DownloadDoc";
@@ -79,9 +80,10 @@ export function PayStep() {
               role="status">
               <span className={s.pip} aria-hidden="true" />
               {!ready ? t("payrun.draft")
-                : got !== null ? t("payrun.downloaded", { bank: f.bank,
-                  time: formatTime(demoClockIso(got, f.dated, f.time),
-                    lang) })
+                : got !== null ? downloadedUnissued(t("payrun.downloaded",
+                  { bank: f.bank, time: formatTime(demoClockIso(got,
+                    f.dated, f.time), lang) }), formatTime(demoClockIso(got,
+                    f.dated, f.time), lang), state.runFlow.file !== null)
                   : readyText(t, f.bank)}
             </p>
           </div>

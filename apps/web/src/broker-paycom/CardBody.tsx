@@ -12,7 +12,8 @@ import { useToast } from "../ui/Toast";
 import { mayAdd } from "./access";
 import { lineWhy } from "./explain";
 import { linesOf, MONTH, totalOf } from "./model";
-import { DEMO_LINE, fileNote, peopleWord, splitHref, W } from "./words";
+import { SplitLines } from "./SplitLines";
+import { DEMO_LINE, fileNote, peopleWord, W } from "./words";
 import s from "./broker-paycom.module.css";
 
 /**
@@ -60,7 +61,8 @@ export default function CardBody() {
                 <Money value={totalOf([l])} size="sm" tween={false} />
                 <span className={s.links}>
                   <ExplainLink explanation={why}>{W.why}</ExplainLink>
-                  <a href={splitHref(l.slot)}>{W.lines}</a>
+                  <SplitLines slot={l.slot} mayOpen={state.role === "gm"}
+                    statement={payees.find((p) => p.payee === l.slot)} />
                 </span>
               </li>);
           })}

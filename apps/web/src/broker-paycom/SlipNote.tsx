@@ -4,10 +4,22 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { Card, SectionHeader } from "../ui/kit";
 import { Money } from "../ui/Money";
 import { lineWhy } from "./explain";
-import { fils } from "@payroll/engine";
+import type { Fils } from "@payroll/engine";
 import { totalOf } from "./model";
-import { splitHref, W } from "./words";
+import { payeeStatements } from "../broker-commission/model";
+import { useChecks } from "../broker-commission/use";
+import { SplitLines } from "./SplitLines";
+import { W } from "./words";
 import s from "./broker-paycom.module.css";
+
+/** The split lines of the slip's person (the books are read here only,
+ * so a payslip with no commission reads nothing of them). */
+function SlipSplit(p: { slot: string; mayOpen: boolean }) {
+  const { book, checks } = useChecks();
+  return <SplitLines slot={p.slot} mayOpen={p.mayOpen}
+    statement={payeeStatements(book, checks).find((x) =>
+      x.payee === p.slot)} />;
+}
 
 /**
  * On a person's payslip: the Commission line, only for a person whose
@@ -15,7 +27,7 @@ import s from "./broker-paycom.module.css";
  * every other payslip, in every company, reads as before.
  */
 export function CommissionSlipNote(p: { employeeId: string;
-  netFils: bigint }) {
+  netFils: Fils }) {
   const { state, data } = useDemo();
   const { lang } = useLocale();
   const l = state.brokerPayCom?.added?.lines.find((x) =>
@@ -34,13 +46,12 @@ export function CommissionSlipNote(p: { employeeId: string;
             <Money value={totalOf([l])} size="sm" tween={false} />
             <span className={s.links}>
               <ExplainLink explanation={why}>{W.why}</ExplainLink>
-              <a href={splitHref(l.slot)}>{W.lines}</a>
+              <SlipSplit slot={l.slot} mayOpen={state.role === "gm"} />
             </span>
           </li>
           <li className={s.row}>
             <span className={s.who}>{W.slipNet}</span>
-            <Money value={fils(p.netFils + BigInt(l.amount))} size="sm"
-              tween={false} />
+            <Money value={p.netFils} size="sm" tween={false} />
             <span />
           </li>
         </ul>

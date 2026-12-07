@@ -7,6 +7,9 @@ import { formatNumber } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Card, SectionHeader, StatusChip } from "../ui/kit";
 import { Money } from "../ui/Money";
+import { heldNote, notesSub, notesTitle }
+  from "../broker-paycom/runwords";
+import { useMaskText } from "../ui/mask";
 import { LinkItem } from "../ui/RowLink";
 import { ChangeNote, monthName, SignedMoney } from "./Change";
 import s from "./Sign.module.css";
@@ -45,7 +48,7 @@ export function SignFigures() {
         <div className={s.line}>
           <dt>{t("payrun.signHeld")}</dt>
           <dd className={s.note}>
-            {t("payrun.signHeldNote", { count: held })}
+            {heldNote(t("payrun.signHeldNote", { count: held }), held)}
           </dd>
           <dd className={s.amount}>
             <Money value={fils(-h.heldNetFils)} signed />
@@ -93,10 +96,10 @@ export function SignChecks() {
     { key: "why", title: t("payrun.checkExplained"),
       v: explained ? "passed" : "fix",
       sub: t("payrun.checkExplainedSub", { n: n(moved.length) }) },
-    { key: "rev", title: t("payrun.checkReviewed"),
+    { key: "rev", title: notesTitle(t("payrun.checkReviewed")),
       v: open === 0 ? "passed" : "fix",
-      sub: open === 0 ? t("payrun.allChecked")
-        : t("payrun.openChecks", { count: open }) },
+      sub: notesSub(open === 0 ? t("payrun.allChecked")
+        : t("payrun.openChecks", { count: open }), open) },
     { key: "tie", title: t("payrun.checkTies"),
       v: diff === sum ? "passed" : "fix",
       sub: t("payrun.checkTiesSub", { n: n(moved.length) }) },
@@ -137,6 +140,7 @@ export function SignChecks() {
 export function SignChanges() {
   const { lang, t } = useLocale();
   const d = useRunDetail();
+  const mask = useMaskText();
   const month = monthName(d.prevMonth, lang);
   const moved = d.people.filter((p) => p.significant)
     .sort((a, b) => (b.change < 0n ? -b.change : b.change) >
@@ -164,7 +168,7 @@ export function SignChanges() {
                 <td>
                   <a href={hrefOf("people", p.id)}>{p.name}</a>
                 </td>
-                <td className={s.note}>{p.reasons.join("; ")}</td>
+                <td className={s.note}>{mask(p.reasons.join("; "))}</td>
                 <td className={s.end}><SignedMoney value={p.change} /></td>
               </tr>
             ))}
