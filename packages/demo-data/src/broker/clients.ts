@@ -60,7 +60,7 @@ export const COMPANY_SEEDS: readonly CompanySeed[] = [
     staff: 12, emirate: "Sharjah" },
   { name: "Tidal Demo Marine Supplies", industry: "Marine supplies",
     staff: 9, emirate: "Dubai" },
-  { name: "Aster Demo Bakery LLC", industry: "Food retail", staff: 14,
+  { name: "Asal Demo Bakery LLC", industry: "Food retail", staff: 14,
     emirate: "Sharjah" },
   { name: "Mosaic Demo Printing Press", industry: "Printing", staff: 11,
     emirate: "Sharjah" },
