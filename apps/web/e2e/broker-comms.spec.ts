@@ -46,8 +46,8 @@ for (const size of [{ name: "desktop", width: 1366, height: 768 },
       expect(await noSideScroll(page)).toBe(true);
 
       await page.getByRole("button", { name: "Send (simulated)" }).click();
-      await expect(page.getByText("Sent here, simulated").first())
-        .toBeVisible();
+      await expect(page.getByText("Demo: nothing was sent",
+        { exact: true }).first()).toBeVisible();
       await expect(page.getByText("Recorded as sent").first()).toBeVisible();
     });
 

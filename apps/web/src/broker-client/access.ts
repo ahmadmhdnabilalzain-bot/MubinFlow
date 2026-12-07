@@ -37,6 +37,8 @@ export type ClientButtonId = (typeof CLIENT_BUTTONS)[number]["id"];
  * the handler shared). They are on the route map like the buttons. */
 export const CLIENT_OFF_NAV = [
   { id: "quotes", rest: ["quotes"] },
+  { id: "members", rest: ["members"] },
+  { id: "fleet", rest: ["fleet"] },
 ] as const;
 export type ClientPageId = ClientButtonId |
   (typeof CLIENT_OFF_NAV)[number]["id"];
@@ -60,7 +62,25 @@ const WORDS: Readonly<Record<string, readonly string[]>> = {
   messages: [],
   profile: [],
   quotes: [],
+  members: ["request", "card", "network"],
+  fleet: ["request", "certificate"],
 };
+
+/** Roots only a company contact opens (the corporate side). */
+export const COMPANY_ONLY: readonly string[] = ["members", "fleet"];
+
+/** The buttons of a company contact's app, in order. Overview is
+ * home; claims, payments, documents and messages are the shared pages. */
+export const COMPANY_BUTTONS = [
+  { id: "home", rest: [] },
+  { id: "members", rest: ["members"] },
+  { id: "fleet", rest: ["fleet"] },
+  { id: "claims", rest: ["claims"] },
+  { id: "payments", rest: ["payments"] },
+  { id: "documents", rest: ["documents"] },
+  { id: "messages", rest: ["messages"] },
+] as const;
+export type CompanyButtonId = (typeof COMPANY_BUTTONS)[number]["id"];
 
 /** A segment that looks like a record id ("pol-003", "inv-0012"). */
 const RECORD_ID = /^[a-z]{2,4}-[a-z0-9-]+$/;
@@ -92,7 +112,9 @@ export function clientPathDecision(v: ClientViewer, path: AreaRoute)
   const [root, ...deeper] = rest;
   const words = root === undefined ? undefined :
     Object.hasOwn(WORDS, root) ? WORDS[root] : undefined;
-  if (words === undefined) {
+  if (words === undefined || (root !== undefined &&
+    COMPANY_ONLY.includes(root) && !v.scope.isCompany) ||
+    (root === "profile" && v.scope.isCompany)) {
     return { allowed: false, reason: "ROUTE_NOT_OPEN" };
   }
   if (deeper.length > MAX_DEPTH) {
@@ -124,12 +146,27 @@ export function clientPathDecision(v: ClientViewer, path: AreaRoute)
 export const clientPathOpen = (v: ClientViewer, path: AreaRoute): boolean =>
   clientPathDecision(v, path).allowed;
 
-/** The stored word of a client sign-in: "client:<household head id>". */
+/** The stored word of a client sign-in: "client:<household head id>",
+ * or for a company contact "client:<company id>~<contact id>". */
 export const CLIENT_WORD = "client:";
+
+const WORD = /^cli-\d{3}(~ctc-\d{3}-[a-z]+)?$/;
 
 /** The client id in a stored sign-in word, or null when it is not one. */
 export function clientIdOf(word: string | null): string | null {
   if (word === null || !word.startsWith(CLIENT_WORD)) return null;
   const id = word.slice(CLIENT_WORD.length);
-  return /^cli-\d{3}$/.test(id) ? id : null;
+  return WORD.test(id) ? id.split("~")[0] ?? null : null;
 }
+
+/** The company contact in a stored sign-in word, or null. */
+export function contactIdOf(word: string | null): string | null {
+  if (word === null || !word.startsWith(CLIENT_WORD)) return null;
+  const id = word.slice(CLIENT_WORD.length);
+  return WORD.test(id) ? id.split("~")[1] ?? null : null;
+}
+
+/** The stored word for a client seat (a contact adds theirs). */
+export const clientWord = (clientId: string, contactId: string | null)
+  : string => CLIENT_WORD + clientId +
+    (contactId === null ? "" : `~${contactId}`);

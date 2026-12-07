@@ -33,11 +33,23 @@ export const SECOND_STEP_ROLES: readonly Role[] = [
 
 export type Channel = ConsentRecord["channel"];
 
+/** Consent to be messaged on one channel. The data set holds none; the
+ * page records them, so a withdrawal closes that channel for the client. */
+export const CHANNEL_PURPOSES = ["channel_whatsapp", "channel_sms",
+  "channel_email"] as const;
+export type ChannelPurpose = (typeof CHANNEL_PURPOSES)[number];
+
+/** Every kind of answer the broker's consent store holds. */
+export type StoredPurpose = ConsentPurpose | ChannelPurpose;
+export const STORED_PURPOSES: readonly StoredPurpose[] = [
+  ...PURPOSES, ...CHANNEL_PURPOSES,
+];
+
 /** One consent answer, from the broker data set or recorded here. */
 export interface ConsentNote {
   id: string;
   clientId: string;
-  purpose: ConsentPurpose;
+  purpose: StoredPurpose;
   granted: boolean;
   /** ISO date and time, from the demo's calendar. */
   at: string;
@@ -54,7 +66,7 @@ export const noteFromRecord = (r: ConsentRecord): ConsentNote => ({
 export type ConsentStatus = "given" | "withdrawn" | "none";
 
 export interface PurposeState {
-  purpose: ConsentPurpose;
+  purpose: StoredPurpose;
   status: ConsentStatus;
   /** When the answer in force was recorded. */
   at: string | null;
@@ -64,8 +76,9 @@ export interface PurposeState {
 /** The answer in force for each purpose: the latest by time; when two
  * share a time, the one recorded later (later in the list) wins. */
 export function consentFor(notes: readonly ConsentNote[],
-  clientId: string): PurposeState[] {
-  return PURPOSES.map((purpose) => {
+  clientId: string, purposes: readonly StoredPurpose[] = PURPOSES)
+  : PurposeState[] {
+  return purposes.map((purpose) => {
     let last: ConsentNote | null = null;
     for (const n of notes) {
       if (n.clientId !== clientId || n.purpose !== purpose) continue;

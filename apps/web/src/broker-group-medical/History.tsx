@@ -5,6 +5,7 @@ import { StatusPill, FilterList } from "../ui/templates";
 import { useToast } from "../ui/Toast";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
+import { censusOf } from "./census";
 import { historyOf, type HistoryRow } from "./history";
 import { invoiceAction, invoiceOf } from "./invoice";
 import { nextStatus, type GmStatus } from "./state";
@@ -41,6 +42,12 @@ export function History(p: { c: GroupCompany }) {
     toast.show(say(to === "invoiced" ? "invoice.raised"
       : to === "credited" ? "credit.raised" : `state.${to}`));
   };
+  /** The band the member's premium was priced at, and the day. */
+  const pricing = (r: HistoryRow): { band?: string; pricedOn?: string } => {
+    const m = censusOf(p.c.client.id, state)
+      .find((x) => x.id === r.subjectId);
+    return m === undefined ? {} : { band: m.ageBand, pricedOn: m.pricedOn };
+  };
   const undo = (r: HistoryRow): void => {
     dispatch({ type: "broker-gm-undo", id: r.id });
     toast.show(say("taken"));
@@ -57,15 +64,22 @@ export function History(p: { c: GroupCompany }) {
           { key: "d", label: say("hist.col.date"), render: (r:
             HistoryRow) => formatDate(r.effectiveOn, lang) },
           { key: "w", label: say("hist.col.what"), render: (r) => (
-            <span>{say(`kind.${r.kind}`)}: {r.subjectName}</span>) },
+            <span>{say(`kind.${r.kind}`)}: {r.subjectName}
+              {r.requestedBy !== undefined && (<small data-testid="by-company">
+                {" "}{say("by.company", { name: r.requestedBy })}</small>)}
+            </span>) },
           { key: "s", label: say("hist.col.status"), render: (r) => (
             <StatusPill tone={r.undone ? "neutral"
               : r.status === "applied" ? "ok" : "warn"}>
               {word(r)}</StatusPill>) },
           { key: "i", label: say("hist.col.invoice"), render: (r) => {
             const inv = invoiceOf(state.bkPrem, r.id);
-            return inv === null ? say("invoice.none") : (
-              <a href={`#/bkprem/invoice/${inv.id}`}>{inv.no}</a>);
+            if (inv === null) return say("invoice.none");
+            // Raised in this session: a link to its page; the data
+            // set's own (seed) invoice is shown by number.
+            return state.bkPrem.endorsed.some((x) => x.id === inv.id)
+              ? <a href={`#/bkprem/invoice/${inv.id}`}>{inv.no}</a>
+              : inv.no;
           } },
           { key: "x", label: say("hist.col.next"), render: next },
           { key: "t", label: say("hist.col.total"), end: true,
@@ -87,7 +101,8 @@ export function History(p: { c: GroupCompany }) {
                 onClick={() => undo(r)}>{say("undo")}</button>)}
           </>)}
         empty={say("hist.none")} />
-      <Why e={why} onClose={() => setWhy(null)} />
+      <Why e={why === null ? null : { ...why, ...pricing(why) }}
+        onClose={() => setWhy(null)} />
     </>
   );
 }

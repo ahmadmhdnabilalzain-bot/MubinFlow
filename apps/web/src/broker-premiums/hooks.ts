@@ -1,13 +1,18 @@
 import { useMemo } from "react";
 import { buildBrokerBook } from "./source";
 import { useDemo } from "../demo/state";
+import { withFunnelBase } from "../broker-funnel/overlay";
 import { booksOfState } from "./issued";
 import { premiumStateOf, type Books } from "./world";
 
 /** The premium books for the story as it stands now. */
 export function useBooks(): Books {
   const { state } = useDemo();
-  const base = useMemo(() => buildBrokerBook(), []);
+  const raw = useMemo(() => buildBrokerBook(), []);
+  // A client who bought online has no row in the data set: the book
+  // gets theirs (no invoice: that comes from the issued placement).
+  const base = useMemo(() => withFunnelBase(raw, state.brokerFunnel),
+    [raw, state.brokerFunnel]);
   const placements = state.crm?.placements;
   return useMemo(() => booksOfState(base, { bkPrem: state.bkPrem,
     crm: { placements } }), [base, state.bkPrem, placements]);

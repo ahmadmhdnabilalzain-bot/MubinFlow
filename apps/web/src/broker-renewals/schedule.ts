@@ -32,6 +32,8 @@ export interface Reminder {
   state: ReminderState;
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 /** The list the page shows, in order. */
 export type RenewalGroup = "d45" | "d30" | "d15" | "later" | "lapsed";
 
@@ -56,6 +58,8 @@ export interface RenewalRow {
   group: RenewalGroup;
   totalFils: Fils;
   channel: Channel;
+  /** The producer slot that owns the policy (PR-01 ...). */
+  producer: string;
   reminders: readonly Reminder[];
   /** Motor only: the earliest registration expiry among the vehicles. */
   registrationDue: IsoDate | null;
@@ -104,10 +108,12 @@ const LINE = (p: Policy): RenewalRow["line"] =>
 /**
  * The rows the renewals page lists: policies in force ending within
  * WINDOW_DAYS (live, or renewal-due), and every lapsed policy. Renewed
- * and cancelled terms are left out (history, not a renewal to do).
+ * and cancelled terms are left out (history, not a renewal to do), and
+ * so is any policy in `closed` (an outcome recorded in the renewal
+ * store: see `count.ts`, which every page reads).
  */
-export function renewalRows(book: BrokerBook, today: IsoDate = book.today)
-  : RenewalRow[] {
+export function renewalRows(book: BrokerBook, today: IsoDate = book.today,
+  closed: ReadonlySet<string> = NONE): RenewalRow[] {
   const client = (id: string): BrokerClient | undefined =>
     book.clients.find((c) => c.id === id);
   const insurer = (id: string): Insurer | undefined =>
@@ -121,12 +127,13 @@ export function renewalRows(book: BrokerBook, today: IsoDate = book.today)
     const daysLeft = diffDays(today, p.end);
     const group = groupOf(daysLeft, p.status === "lapsed");
     const c = client(p.clientId);
-    if (group === null || c === undefined) continue;
+    if (group === null || c === undefined || closed.has(p.id)) continue;
+    if (recorded.get(p.id) === "renewed") continue;
     rows.push({ policyId: p.id, policyNo: p.policyNo, clientId: c.id,
       clientName: c.name, line: LINE(p), planName: p.planName,
       insurerName: insurer(p.insurerId)?.name ?? p.insurerId,
       end: p.end, daysLeft, group, totalFils: p.totalFils,
-      channel: c.preferredChannel,
+      channel: c.preferredChannel, producer: p.producer,
       reminders: remindersFor(p, c.preferredChannel, today),
       registrationDue: LINE(p) === "motor"
         ? registrationOf(p, book.vehicles) : null,

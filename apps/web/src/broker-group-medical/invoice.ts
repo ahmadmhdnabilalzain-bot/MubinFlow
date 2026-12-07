@@ -25,13 +25,15 @@ export interface RaisedInvoice {
   totalFils: Fils;
 }
 
-/** The invoice or credit note raised for an endorsement, or null. */
+/**
+ * The invoice or credit note of an endorsement, or null: the one raised
+ * in this session, else the one the data set links to it (the seed
+ * endorsements of a company carry their invoice in the data).
+ */
 export function invoiceOf(own: BkPrem, endorsementId: string)
   : RaisedInvoice | null {
-  const raised = own.endorsed.find((x) => x.endorsementId === endorsementId);
-  if (raised === undefined) return null;
   const v = booksOf(book(), own).invoices.find((x) =>
-    x.inv.id === raised.id);
+    x.inv.endorsementId === endorsementId);
   return v === undefined ? null : { id: v.inv.id, no: v.inv.invoiceNo,
     credit: v.credit, totalFils: v.inv.totalFils };
 }

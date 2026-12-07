@@ -15,17 +15,18 @@ import { PageHead } from "../ui/templates";
 import { Card } from "../ui/kit";
 import b from "../ui/button.module.css";
 import { AedField, SelectField } from "./fields";
-import { nextId, quoteOf } from "./model";
+import { metaOf, nextId, quoteOf } from "./model";
 import { BUILT_IN_TEMPLATES, optionFor, type Chosen } from "./panel";
 import { Picked } from "./Picked";
 import { Results } from "./Results";
 import { MedicalForm, MotorForm, vehicleRisk } from "./RiskForm";
+import { oppLinkOf } from "./opp-link";
 import { medicalRiskOf, membersOf, motorRiskOf, yearOf } from "./risk";
 import { brokerBook, type BrokerClient } from "./source";
 import type { BqMeta, BqTemplate } from "./state";
 import { useBq } from "./useBq";
 import { DEFAULT_TERMS } from "./docs";
-import { DEMO_PANEL, W } from "./words";
+import { DEMO_PANEL, EMIRATE_WORD, W } from "./words";
 import s from "./bq.module.css";
 import tp from "../ui/templates/templates.module.css";
 
@@ -44,7 +45,7 @@ const DEFAULT_MEDICAL: MedicalRisk = { line: "medical", emirate: "dubai",
  * Nothing is saved until "Save draft" or "Issue".
  */
 export function Builder(p: { id: string | null; client: string | null;
-  renew: string | null }) {
+  renew: string | null; opp: string | null; line: string | null }) {
   const bqx = useBq();
   const { lang } = useLocale();
   const book = brokerBook();
@@ -55,10 +56,17 @@ export function Builder(p: { id: string | null; client: string | null;
   // A draft made for a prospect keeps "A new prospect" and the name.
   const storedProspect = stored?.clientRef.startsWith("prospect:") === true
     ? stored.clientRef.slice("prospect:".length) : null;
+  // The sales desk's opportunity this quotation is made for: asked for
+  // in the address, or kept from the draft being edited.
+  const crmOppId = p.opp ?? (stored === null ? null
+    : metaOf(bqx.bq, stored.id).crmOppId ?? null);
+  const link = oppLinkOf(bqx.state, crmOppId, book);
   const startClient = storedProspect !== null ? ""
-    : stored?.clientRef ?? policy?.clientId ?? p.client ?? "";
+    : stored?.clientRef ?? policy?.clientId ?? p.client ??
+      link?.clientId ?? "";
   const [clientRef, setClientRef] = useState(startClient);
-  const [prospect, setProspect] = useState(storedProspect ?? "");
+  const [prospect, setProspect] = useState(storedProspect ??
+    (startClient === "" && stored === null ? link?.prospect ?? "" : ""));
   const clientOf = (ref: string): BrokerClient | undefined =>
     book.clients.find((c) => c.id === ref);
   const riskFor = (c: BrokerClient | undefined, line: "motor" | "medical")
@@ -71,12 +79,23 @@ export function Builder(p: { id: string | null; client: string | null;
     return c === undefined ? DEFAULT_MEDICAL
       : medicalRiskOf(c, membersOf(book, c, bqx.today));
   };
-  const startLine = stored?.risk.line ?? (policy === undefined ? "motor"
+  const startLine = stored?.risk.line ?? (policy === undefined
+    ? link?.line ?? (p.line === "medical" ? "medical" : "motor")
     : policy.kind.startsWith("motor") ? "motor" : "medical");
-  const [q, setQ] = useState<Quotation>(() => stored ?? create({
-    id: nextId(bqx.bq), clientRef: startClient === "" ? "prospect:" :
-      startClient, risk: riskFor(clientOf(startClient), startLine),
-    createdOn: bqx.today }));
+  const [q, setQ] = useState<Quotation>(() => {
+    if (stored !== null) return stored;
+    const x = create({
+      id: nextId(bqx.bq), clientRef: startClient === "" ? "prospect:" :
+        startClient, risk: riskFor(clientOf(startClient), startLine),
+      createdOn: bqx.today });
+    // A renewal starts from the cover it renews: the same plan (or
+    // insurer, for motor) is already on the quotation as an option.
+    const pickId = policy === undefined ? undefined
+      : x.risk.line === "medical" ? policy.medicalPlanId : policy.insurerId;
+    const carried = pickId === undefined ? null
+      : optionFor(x.id, x.risk, pickId, year);
+    return carried === null ? x : addOption(x, carried);
+  });
   const [chosen, setChosen] = useState<Chosen>({});
   const [days, setDays] = useState("30");
   const [error, setError] = useState<string | null>(null);
@@ -109,7 +128,7 @@ export function Builder(p: { id: string | null; client: string | null;
   const withName = (x: Quotation): Quotation => clientRef !== "" ? x
     : { ...x, clientRef: `prospect:${prospect.trim()}` };
   const meta: BqMeta = { oppId: opp?.id ?? null, renewOf: policy?.id ?? null,
-    by: bqx.by };
+    crmOppId, by: bqx.by };
   const inStore = quoteOf(bqx.bq, q.id) !== null;
   const needClient = clientRef === "" && prospect.trim() === "";
   const save = (): void => {
@@ -168,7 +187,9 @@ export function Builder(p: { id: string | null; client: string | null;
       {policy !== undefined && <p className={s.banner}>{W.renewalOf}{" "}
         <RecordLink to={{ kind: "policy", id: policy.id,
           clientId: policy.clientId }}>{policy.policyNo}</RecordLink>
-        {W.renewalRest(policy.end)}</p>}
+        {W.renewalRest(policy.end)}{" "}
+        {W.carried(policy.planName, EMIRATE_WORD[q.risk.emirate]
+          ?? q.risk.emirate)}</p>}
       <Card as="section" container pad="md" ariaLabel="Client and risk">
         <div className={s.stack}>
           <h2 className={s.h2}>{W.clientRisk}</h2>
@@ -193,7 +214,11 @@ export function Builder(p: { id: string | null; client: string | null;
           {client !== undefined && <p className={s.muted}>
             <RecordLink to={{ kind: "client", id: client.id }}>
               {pick(OPEN_CLIENT, lang)}: {client.name}</RecordLink></p>}
-          {opp !== undefined && <p className={s.muted}>{W.onOppLead}{" "}
+          {link !== null && <p className={s.muted}>{W.onOppLead}{" "}
+            <a href={hrefOf("crm", "opportunities", link.id)}>
+              {link.name}</a>{W.stageOf(link.stageLabel)}</p>}
+          {link === null && opp !== undefined && <p className={s.muted}>
+            {W.onOppLead}{" "}
             <RecordLink to={oppRef(opp)}>{opp.id}</RecordLink>
             {W.stageOf(opp.stage.replace(/_/g, " "))}</p>}
           {risk.line === "motor" ? (

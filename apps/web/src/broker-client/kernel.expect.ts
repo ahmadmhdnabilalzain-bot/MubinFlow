@@ -4,6 +4,6 @@ export default {
   sections: ["client", "client-invite", "broker-access"],
   reducers: ["broker-invite-send", "broker-invite-open",
     "broker-invite-ready", "broker-invite-signed-in"],
-  stateKeys: ["brokerInvites", "clientId"],
+  stateKeys: ["brokerInvites", "clientId", "contactId"],
   slices: 1,
 };

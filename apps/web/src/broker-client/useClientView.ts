@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { withReceipts } from "../broker-premiums/overlay";
+import { withFunnel } from "../broker-funnel/overlay";
 import { useDemo } from "../demo/state";
 import { withLiveClaims } from "./live";
 import { clientView, type ClientView } from "./scope";
@@ -14,8 +15,8 @@ import { brokerBook } from "./viewer";
  */
 export function useLiveBook(): BrokerBook {
   const { state } = useDemo();
-  return useMemo(() => withReceipts(brokerBook(), state.bkPrem),
-    [state.bkPrem]);
+  return useMemo(() => withFunnel(withReceipts(brokerBook(), state.bkPrem),
+    state.brokerFunnel), [state.bkPrem, state.brokerFunnel]);
 }
 
 /** The signed-in client's own records, or null for anyone else. The
@@ -23,6 +24,7 @@ export function useLiveBook(): BrokerBook {
 export function useClientView(): ClientView | null {
   const { state } = useDemo();
   const id = state.clientId;
+  const contact = state.contactId;
   const book = useLiveBook();
   const { brokerMedical, brokerMc, brokerReimb, brokerTotalLoss } = state;
   /* Claims are read through the store that owns each state (medical
@@ -31,6 +33,7 @@ export function useClientView(): ClientView | null {
   return useMemo(() => {
     if (id === null) return null;
     return clientView(withLiveClaims(book, { brokerMedical, brokerMc,
-      brokerReimb, brokerTotalLoss }), id);
-  }, [id, book, brokerMedical, brokerMc, brokerReimb, brokerTotalLoss]);
+      brokerReimb, brokerTotalLoss }), id, contact);
+  }, [id, contact, book, brokerMedical, brokerMc, brokerReimb,
+    brokerTotalLoss]);
 }
