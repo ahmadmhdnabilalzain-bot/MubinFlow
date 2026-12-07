@@ -149,6 +149,7 @@ describe("boundaries", () => {
       "src/ux/people/state.ts",
       "src/broker-client/source.ts",
       "src/broker-motorclaims/source.ts",
+      "src/broker-commission/source.ts",
       "src/broker-clients/source.ts",
       "src/commissions/source.ts",
       "src/broker-group-medical/source.ts",
