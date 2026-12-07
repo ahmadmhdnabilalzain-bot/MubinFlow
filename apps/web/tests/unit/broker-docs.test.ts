@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import type { BrokerBook } from "@payroll/demo-data/broker/types";
+import type {
+  BrokerBook, BrokerClient,
+} from "@payroll/demo-data/broker/types";
+import type { AuditAddition } from "../../src/demo/audit-state";
+import type { AuditCtx } from "../../src/kernel/define";
 import { BROKER_TODAY } from "@payroll/demo-data/broker/types";
 import { licenceNumberOf } from "@payroll/demo-data/broker/extra-W4";
 import { AREAS } from "../../src/broker-docs/areas";
@@ -66,7 +70,8 @@ describe("sample reader", () => {
   });
 
   it("marks a missing value empty and unsure, with the reason", () => {
-    const blank = { ...person, emiratesIdMasked: undefined };
+    const { emiratesIdMasked: _masked, ...rest } = person;
+    const blank = rest as BrokerClient;
     const fake = { ...book, clients: book.clients.map((c) =>
       c.id === person.id ? blank : c) };
     const f = readSample(fake, { kind: "emirates_id", clientId: person.id })!
@@ -168,10 +173,12 @@ describe("port, audit and gates", () => {
   });
 
   it("audit lines carry no client name, number or contact", () => {
+    const make = (action: string, area: AuditAddition["area"],
+      subject: AuditAddition["subject"], summary: string): AuditAddition =>
+      ({ action, area, actorId: "x", on: "d", subject, summary });
+    const ctx = { who: "Ali", make } as unknown as AuditCtx;
     const line = brokerDocsAudit({ type: "broker-docs-file-undo", id: 3 },
-      { s: {} as never, d: {} as never, who: "Ali", make: (action, area,
-        subject, summary) => ({ action, area, actorId: "x", on: "d",
-        subject, summary }) } as never);
+      ctx);
     expect(line).not.toBeNull();
     expect(line!.area).toBe("people");
     expect(line!.summary).not.toContain(person.name);
