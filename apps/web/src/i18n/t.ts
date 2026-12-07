@@ -1,5 +1,6 @@
 import { ar } from "./ar";
 import { en, type EnCatalog } from "./en";
+import { officeWords } from "@payroll/demo-data/office-words";
 import { wordVars, wpsShown } from "../tenant/tenant";
 import type { Lang } from "./types";
 
@@ -49,13 +50,22 @@ export function hasMessage(key: string): key is MessageKey {
   return Object.hasOwn(FLAT.en, key);
 }
 
+/** The place-of-work words of the active workforce: a bank's
+ * `{office}` is "branch", a broker's is "office" (DB7). */
+function officeVars(): Record<string, string> {
+  const w = officeWords();
+  return { office: w.office, offices: w.offices, Office: w.Office,
+    Offices: w.Offices, a: w.a };
+}
+
 export function createT(lang: Lang): T {
   return (key, vars = {}) => {
     const value = FLAT[lang][key];
     if (value === undefined) return key;
     // The tenant words fill `{theEmployer}`-style placeholders; a
     // variable the caller passes wins.
-    return fill(pick(value, lang, vars), { ...wordVars(lang), ...vars });
+    return fill(pick(value, lang, vars),
+      { ...officeVars(), ...wordVars(lang), ...vars });
   };
 }
 

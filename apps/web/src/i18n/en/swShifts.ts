@@ -1,28 +1,28 @@
 /** Arabic sweep: texts moved out of components (swShifts). */
 export const swShifts = {
   // ---- BranchPay.tsx ----
-  bpTitle: "Branch pay",
+  bpTitle: "{Office} pay",
   bpLede:
-    "October's pay run seen branch by branch. It is the same run: nothing is " +
+    "October's pay run seen {office} by {office}. It is the same run: nothing is " +
     "recomputed, and the rows add up to the company figures. The {file} " +
     "stays one file.",
   bpCalHead: "Pay calendar",
-  bpCalCaption: "Planned pay dates and each branch's sign off",
+  bpCalCaption: "Planned pay dates and each {office}'s sign off",
   bpColStep: "Step",
   bpColPlanned: "Planned date",
   bpStepCut: "Cut-off for changes",
-  bpStepBranch: "Branch managers sign off",
+  bpStepBranch: "{Office} managers sign off",
   bpStepHr: "HR consolidates",
   bpStepGm: "General manager signs off",
   bpStepFile: "{file} sent",
   bpStepPay: "Payday",
   bpConsolidated: "Consolidated",
   bpCalNote:
-    "Planned dates are samples, not legal deadlines. Branch managers sign " +
+    "Planned dates are samples, not legal deadlines. {Office} managers sign " +
     "off before the General manager.",
-  bpRunHead: "Pay run by branch",
-  bpRunAria: "Pay run by branch, scrolls sideways",
-  bpColBranch: "Branch",
+  bpRunHead: "Pay run by {office}",
+  bpRunAria: "Pay run by {office}, scrolls sideways",
+  bpColBranch: "{Office}",
   bpColPeople: "People",
   bpColGross: "Gross",
   bpColOt: "Overtime and premiums",
@@ -37,20 +37,20 @@ export const swShifts = {
   bpTieHead: "Adds up to the company figures",
   bpTieOk: "adds up to the company figure",
   bpTieNo: "does not add up",
-  bpConHead: "Consolidate the branches",
+  bpConHead: "Consolidate the {offices}",
   bpConDone: "Consolidated by {name} on {date}.",
   bpConDoneWhy:
-    "Consolidated by {name} on {date}. It went ahead with a branch not " +
+    "Consolidated by {name} on {date}. It went ahead with {a} {office} not " +
     "signed off; the reason is in the audit trail.",
   bpConHelp:
-    "HR consolidates when every branch has signed off. If a branch has not, " +
+    "HR consolidates when every {office} has signed off. If {a} {office} has not, " +
     "say why it goes ahead; the reason is kept in the audit trail.",
   bpConWhy: "{name} has not signed off. Why go ahead?",
   bpConBtn: "Consolidate",
   // ---- Coverage.tsx ----
   cvTitle: "Coverage",
   cvLede:
-    "Each hour of each day against the minimum and most people the branch " +
+    "Each hour of each day against the minimum and most people the {office} " +
     "asked for. Gaps and over-cover are written in words and borders, not " +
     "colour.",
   cvCaption: "{role}: people on shift against the minimum",
@@ -131,7 +131,7 @@ export const swShifts = {
     "for it. A swap is checked against rest, hours and pay before it is " +
     "sent. A manager signs off or declines.",
   osOpenHead: "Open shifts",
-  osNoneBranch: "None for this branch.",
+  osNoneBranch: "None for this {office}.",
   osSwapsHead: "Swaps",
   osNoSwaps: "No swap requests.",
   // ---- Patterns.tsx ----
@@ -147,7 +147,7 @@ export const swShifts = {
   ptFri: "Fri",
   ptAssignHead: "Assign a pattern",
   ptAssignHelp:
-    "To one person or a group (everyone with the same role at a branch). The " +
+    "To one person or a group (everyone with the same role at {a} {office}). The " +
     "roster for 8 weeks from {date} is made from it. In a group, each person " +
     "after the first starts a number of weeks on, so they cover each other.",
   ptFPattern: "Pattern",
@@ -183,12 +183,12 @@ export const swShifts = {
     "Fixed, rotating, split and night patterns make the roster for 8 weeks. " +
     "Ramadan dates and the company's own limits are set here.",
   ptNoEdit:
-    "HR and branch managers change patterns, Ramadan dates and settings.",
+    "HR and {office} managers change patterns, Ramadan dates and settings.",
   // ---- PayParts.tsx ----
-  ppSplitHead: "The {file}, by branch",
+  ppSplitHead: "The {file}, by {office}",
   ppSplitHelp:
-    "One file goes to {bank}. Here is who is in it, under the branch they " +
-    "belong to. The branch totals add up to the file total, and the people " +
+    "One file goes to {bank}. Here is who is in it, under the {office} they " +
+    "belong to. The {office} totals add up to the file total, and the people " +
     "held out add up to the held amount.",
   ppSumInFile: ": in the file",
   ppSumHeld: ", held",
@@ -198,10 +198,10 @@ export const swShifts = {
   ppHeldOut: "Held out",
   ppLoansHead: "Loans and transfers of staff",
   ppLoansHelp:
-    "A person lent to another branch is still paid by their home branch; the " +
+    "A person lent to another {office} is still paid by their home {office}; the " +
     "cost is shared by working days in the month. Pay does not change.",
-  ppLoansCaption: "Labour cost by branch, October, with loans split by days",
-  ppColBranch: "Branch",
+  ppLoansCaption: "Labour cost by {office}, October, with loans split by days",
+  ppColBranch: "{Office}",
   ppColOwn: "Own people",
   ppColOut: "Lent out",
   ppColIn: "Lent in",
@@ -215,21 +215,21 @@ export const swShifts = {
   ppFTo: "To",
   ppRecord: "Record the loan",
   // ---- Reports.tsx ----
-  rpTitle: "Branch reports",
+  rpTitle: "{Office} reports",
   rpLede:
-    "Labour cost against budget, overtime by branch, and coverage against " +
+    "Labour cost against budget, overtime by {office}, and coverage against " +
     "cost. Each can be downloaded as PDF, CSV or Excel.",
   rpScrolls: "{title}, scrolls sideways",
   rpBudgetTitle: "Labour cost against budget",
   rpBudgetNote:
     "October, with loans of staff split by days. Budgets are samples set by " +
     "the company.",
-  rpColBranch: "Branch",
+  rpColBranch: "{Office}",
   rpColBudget: "Budget",
   rpColCost: "Labour cost",
   rpColLeft: "Left",
   rpColUsed: "Used",
-  rpOtTitle: "Overtime and premiums by branch",
+  rpOtTitle: "Overtime and premiums by {office}",
   rpOtNote:
     "Paid in October, and planned in the 8-week roster (the engine prices it " +
     "from the day sheet and the payslip).",
@@ -247,7 +247,7 @@ export const swShifts = {
   rpColCovered: "Covered",
   rpColExtra: "Planned extra pay",
   rpChgTitle: "October against September",
-  rpChgNote: "Net pay by branch. The branch changes add up to the company's.",
+  rpChgNote: "Net pay by {office}. The {office} changes add up to the company's.",
   rpColSep: "September",
   rpColOct: "October",
   rpColChange: "Change",
@@ -299,7 +299,7 @@ export const swShifts = {
   rtNoGap: "No gap it can close without extra pay.",
   rtTakes: "{name} takes the {shift} shift ({mode}).",
   rtLoan: "a loan",
-  rtSame: "same branch",
+  rtSame: "same {office}",
   rtUnfilled:
     "It could not close {n} without extra pay or a new gap: {days}. They " +
     "stay in the list below with suggestions.",
@@ -312,7 +312,7 @@ export const swShifts = {
   // ---- ShiftFix.tsx ----
   sfMoveGap: "Move someone to a gap on the coverage page.",
   sfTake: "Take {name} off {day}",
-  sfNoAccess: "The branch manager or HR changes the roster.",
+  sfNoAccess: "The {office} manager or HR changes the roster.",
   // ---- Suggestions.tsx ----
   sgAria: "What this change does",
   sgNone: "No new warning, no extra pay, no new gap.",
@@ -322,8 +322,8 @@ export const swShifts = {
     one: "It leaves {count} coverage gap that day.",
     other: "It leaves {count} coverage gaps that day.",
   },
-  sgModeSame: "Same branch",
-  sgModeLoan: "A loan from another branch",
+  sgModeSame: "Same {office}",
+  sgModeLoan: "A loan from another {office}",
   sgModeRest: "Rest-day work",
   sgModeStay: "Stays longer, overtime",
   sgNoOne:
@@ -340,7 +340,7 @@ export const swShifts = {
   },
   // ---- parts.tsx and tabs ----
   paShiftsAria: "Shifts",
-  paBranchAria: "Branch",
+  paBranchAria: "{Office}",
   paPublished: "Published",
   paDraft: "Draft",
   paPrev: "Previous week",
@@ -357,7 +357,7 @@ export const swShifts = {
   paTabCoverage: "Coverage",
   paTabOpen: "Open shifts and swaps",
   paTabPatterns: "Patterns and rules",
-  paTabPay: "Branch pay",
+  paTabPay: "{Office} pay",
   paTabReports: "Reports",
   // ---- Against.tsx ----
   agTitle: "Attendance against shifts",
