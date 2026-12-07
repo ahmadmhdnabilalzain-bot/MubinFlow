@@ -92,6 +92,7 @@ export const EN = {
   "hist.col.what": "Endorsement",
   "hist.col.status": "Status",
   "hist.col.total": "Total with VAT",
+  "by.company": "Requested by the company ({name})",
   "kind.addition": "New joiner",
   "kind.newborn": "Newborn",
   "kind.deletion": "Leaver",
