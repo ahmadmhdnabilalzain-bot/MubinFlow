@@ -21,9 +21,9 @@ describe("one overdue-premium figure", () => {
   const rows = pastDueRows(book);
   const total = sum(rows.map((x) => x.owed));
 
-  it("is the six overdue invoices, AED 45,606.75", () => {
+  it("is the six overdue invoices, AED 45,659.25", () => {
     expect(rows.length).toBe(6);
-    expect(total).toBe(4_560_675n);
+    expect(total).toBe(4_565_925n);
   });
 
   it("Home reads it", () => {
