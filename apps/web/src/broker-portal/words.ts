@@ -18,11 +18,11 @@ export const PAY_NOTE =
 export const CLAIM_STATUS: Record<ClaimStatus,
   { word: string; tone: KitTone; tell: string }> = {
   reported: { word: "Reported", tone: "info",
-    tell: "We have your claim and are getting it ready." },
+    tell: "Claim submitted. Your handler checks it today." },
   documents_pending: { word: "Documents needed", tone: "attention",
     tell: "We need a few documents from you to send it on." },
   submitted: { word: "Sent to insurer", tone: "info",
-    tell: "Your claim is with the insurer." },
+    tell: "Sent to the insurer. We will tell you when they reply." },
   in_review: { word: "Being reviewed", tone: "info",
     tell: "The insurer is looking at your claim." },
   accepted: { word: "Accepted", tone: "positive",
