@@ -75,7 +75,7 @@ export function Profile(p: { id: string }) {
             href: link({ kind: "invoice", id: i.id })
               ?? here(c.id),
             sub: say("invoice.due", { date: i.dueOn }),
-            right: <span><Money value={i.totalFils} size="sm" />{" "}
+            end: <span><Money value={i.totalFils} size="sm" />{" "}
               <StatusChip tone={i.status === "overdue" ? "attention"
                 : i.status === "paid" ? "positive" : "neutral"}>
                 {i.status.replace("-", " ")}</StatusChip></span> }))} />
@@ -148,7 +148,7 @@ export function Profile(p: { id: string }) {
           items={pr.documents.map((d) => ({ key: d.id,
             href: here(c.id, "document", d.id), title: d.title,
             sub: `${d.fileName}, ${say("sample")}`,
-            right: d.expiresOn ?? "" }))} />}
+            end: d.expiresOn ?? "" }))} />}
       </Panel>
     </Page>
   );
