@@ -1,11 +1,6 @@
 import { defineModule } from "../kernel/define";
 import { AREAS } from "./areas";
-import { RENEWALS_SECTION } from "./routes";
 import { renewalNotes, renewalTasks } from "./work";
-
-declare module "../demo/state" {
-  interface SectionMap { "broker-renewals": true }
-}
 
 /**
  * Broker renewals (W2): policies ending in the next 90 days with their
@@ -18,7 +13,6 @@ export default defineModule({
   id: "broker-renewals",
   title: "Renewals",
   sectors: ["broker"],
-  sections: [RENEWALS_SECTION],
   areas: () => [{ group: "broker-renewals", areas: AREAS }],
   notes: () => [
     { id: "broker-renewals", place: "main",

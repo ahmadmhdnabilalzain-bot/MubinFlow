@@ -1,5 +1,4 @@
 import type { Area } from "../nav/types";
-import { RENEWALS_SECTION } from "./routes";
 
 /**
  * The renewals page in the navigation. Roles: the principal broker (gm),
@@ -13,7 +12,7 @@ export const AREAS: readonly Area[] = [
     label: { en: "Renewals", ar: "Renewals" },
     status: "live", archetype: "LF",
     roles: ["gm", "manager", "employee"],
-    route: { section: RENEWALS_SECTION },
+    route: { section: "broker", rest: ["renewals"] },
     module: "broker-renewals",
     keywords: "renewal renew reminder lapse lapsed policy expiry 45 30 " +
       "15 days registration broker motor medical" },

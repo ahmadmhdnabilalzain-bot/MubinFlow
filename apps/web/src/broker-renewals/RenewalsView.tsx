@@ -16,7 +16,7 @@ import {
 import s from "./renewals.module.css";
 
 /**
- * `#/broker-renewals`: policies ending in the next 90 days, grouped by
+ * `#/broker/renewals`: policies ending in the next 90 days, grouped by
  * 45, 30 and 15 days to go, and the lapse list. Read-only: the
  * reminders are simulated and the page sends nothing. The whole row
  * opens the client; "Start renewal quotation" opens the quotation

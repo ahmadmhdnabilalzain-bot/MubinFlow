@@ -1,8 +1,10 @@
 import { defineUi } from "../kernel/ui";
-import { RenewalsView } from "./RenewalsView";
-import { RENEWALS_SECTION } from "./routes";
 
+/**
+ * No views of its own: the page is added to the broker shell by
+ * `pages.tsx` (the shell owns the `broker` route section).
+ */
 export default defineUi({
   id: "broker-renewals",
-  views: () => ({ [RENEWALS_SECTION]: RenewalsView }),
+  views: () => ({}),
 });

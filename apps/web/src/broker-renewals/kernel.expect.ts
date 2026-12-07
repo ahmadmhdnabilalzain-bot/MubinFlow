@@ -3,7 +3,4 @@ export default {
   areas: [
     "broker-renewals.list",
   ],
-  sections: [
-    "broker-renewals",
-  ],
 };
