@@ -35,12 +35,15 @@ export interface NetworkAsk { emirate?: Emirate | undefined;
   /** The follow-up was answered "any": do not ask again. */
   any?: boolean }
 
-const noun = (p: Place | undefined): string =>
-  p === undefined ? "places" : p === "pharmacy" ? "pharmacies" : `${p}s`;
+const noun = (p: Place | undefined, n: number): string => {
+  const one = p === undefined ? "place" : p === "pharmacy" ? "pharmacy"
+    : p;
+  return n === 1 ? one : p === "pharmacy" ? "pharmacies" : `${one}s`;
+};
 
-const where = (e: Emirate, s: Specialty | undefined, p: Place | undefined)
-  : string => `${s === undefined ? "" : SPECIALTY_LABEL[s].toLowerCase()
-} ${noun(p)} in ${e}`.trim();
+const where = (e: Emirate, s: Specialty | undefined, p: Place | undefined,
+  n = 2): string => `${s === undefined ? "" : SPECIALTY_LABEL[s]
+  .toLowerCase()} ${noun(p, n)} in ${e}`.trim();
 
 export function network(c: Ctx, a: NetworkAsk): Reply {
   const pol = medicalOf(c);
@@ -67,7 +70,8 @@ export function network(c: Ctx, a: NetworkAsk): Reply {
   const head = found.length === 0
     ? `I found no ${where(emirate, a.specialty, a.place)} in your ` +
       `${TIER(tier)} network.`
-    : `${found.length} ${where(emirate, a.specialty, a.place)} in your ` +
+    : `${found.length} ${where(emirate, a.specialty, a.place,
+      found.length)} in your ` +
       `${TIER(tier)} network:`;
   const lines: Line[] = [say(head), ...found.slice(0, 6).map((x) =>
     say(`${x.name}, ${x.emirate}. ${x.kind[0]!.toUpperCase()}${

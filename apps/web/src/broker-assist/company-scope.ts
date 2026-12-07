@@ -80,7 +80,7 @@ export function companyScope(b: BrokerBook, companyId: string)
         opticalFils: plan.opticalLimitFils }];
     });
   const invoices: CompanyInvoice[] = b.invoices
-    .filter((i) => i.clientId === companyId && i.kind === "premium" &&
+    .filter((i) => i.clientId === companyId &&
       ["invoiced", "link-sent", "part-paid", "overdue"].includes(i.status))
     .map((i) => ({ invoiceNo: i.invoiceNo, dueOn: i.dueOn,
       totalFils: i.totalFils, late: i.dueOn < b.today }))

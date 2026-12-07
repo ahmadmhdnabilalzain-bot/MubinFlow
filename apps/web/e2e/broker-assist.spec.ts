@@ -112,6 +112,14 @@ for (const size of [{ name: "desktop", width: 1440, height: 900 },
   });
 }
 
+test("the staff Assistant page answers a broker question", async ({ page }) => {
+  await signIn(page, "gm", "#/assist");
+  await page.locator("#assist-q").fill("Which clients are overdue?");
+  await page.locator("#assist-q").press("Enter");
+  await expect(page.getByText("6 invoices are overdue, from 6 clients:"))
+    .toBeVisible();
+});
+
 test("the bank has no Ask button", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("signedIn", "gm"));
