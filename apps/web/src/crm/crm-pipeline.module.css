@@ -73,6 +73,49 @@
   }
 }
 
+/* The broker's six stages are wider than the frame: the board scrolls
+   inside the page, with an edge shadow that says there is more. */
+.boardHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.boardScroll {
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--space-3);
+  background:
+    linear-gradient(to right, var(--color-bg) 30%, transparent)
+      left center / 32px 100% local no-repeat,
+    linear-gradient(to left, var(--color-bg) 30%, transparent)
+      right center / 32px 100% local no-repeat,
+    radial-gradient(farthest-side at 0 50%,
+      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+      left center / 14px 100% scroll no-repeat,
+    radial-gradient(farthest-side at 100% 50%,
+      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+      right center / 14px 100% scroll no-repeat;
+}
+
+.boardScroll > * {
+  scroll-snap-align: start;
+}
+
+.boardScroll:dir(rtl) {
+  background:
+    linear-gradient(to left, var(--color-bg) 30%, transparent)
+      right center / 32px 100% local no-repeat,
+    linear-gradient(to right, var(--color-bg) 30%, transparent)
+      left center / 32px 100% local no-repeat,
+    radial-gradient(farthest-side at 100% 50%,
+      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+      right center / 14px 100% scroll no-repeat,
+    radial-gradient(farthest-side at 0 50%,
+      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+      left center / 14px 100% scroll no-repeat;
+}
+
 .move {
   display: grid;
   gap: var(--space-1);
