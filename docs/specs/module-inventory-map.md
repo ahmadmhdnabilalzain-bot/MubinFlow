@@ -188,6 +188,7 @@ owns a state slice.
 | Id | Folder | Requires | Sectors | Sections | Kinds | Slice |
 |---|---|---|---|---|---|---|
 | `commissions` | commissions | - | insurer | commissions | 1 | yes |
+| `broker-insights` | broker-insights | - | broker | broker-insights | - | - |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
 | `regulated-roles` | same | - | insurer | same | 1 | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |
