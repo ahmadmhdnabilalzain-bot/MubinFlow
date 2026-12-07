@@ -92,6 +92,13 @@ const pageSwitchOn = (a: Area): boolean =>
 const NEW_FEATURE_SECTIONS: readonly string[] = ["projects", "forecast",
   "feature-switches", "demo-connectors", "broker-insights"];
 
+/** Broker modules whose page lives at a one-part route (#/broker-
+ * insights): judged like the sections above where the module is on, so
+ * the guard names the right seats. Where it is off (the bank), the page
+ * says "not on for your company" itself. */
+const BROKER_ROOT_SECTIONS: readonly string[] = ["broker-insights",
+  "broker-fleets", "broker-medical-claims"];
+
 const UNLISTED: Partial<Record<Section, string>> = {
   "pay-run": "pay.run", reports: "reports.all", setup: "setup.company",
   me: "me.profile", intel: "intel.whatif", readers: "time.readers",
@@ -142,7 +149,8 @@ export function mayOpen(role: Viewer, r: AreaRoute): boolean {
   // refused by URL and not only by the view.
   const root = allAreas().filter((a) => a.status === "live" &&
     typeof a.route !== "function" &&
-    NEW_FEATURE_SECTIONS.includes(a.route.section) &&
+    (NEW_FEATURE_SECTIONS.includes(a.route.section) ||
+      (BROKER_ROOT_SECTIONS.includes(a.route.section) && areaOn(a.id))) &&
     keyOf(a.route).length >= 1 &&
     keyOf(a.route).length <= path.length &&
     keyOf(a.route).every((x, i) => path[i] === x));
