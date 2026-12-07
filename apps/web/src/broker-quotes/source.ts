@@ -1,7 +1,7 @@
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
 import {
   MEDICAL_EXTRAS, MOTOR_EXTRAS,
-} from "@payroll/demo-data/broker/extra-W12b";
+} from "@payroll/demo-data/broker/extra-w12b";
 import type { BrokerBook } from "@payroll/demo-data/broker/types";
 
 /**
@@ -17,7 +17,7 @@ export type {
 } from "@payroll/demo-data/broker/types";
 export { BROKER_TODAY } from "@payroll/demo-data/broker/types";
 export type { MedicalExtras, MotorExtras }
-  from "@payroll/demo-data/broker/extra-W12b";
+  from "@payroll/demo-data/broker/extra-w12b";
 export { MEDICAL_EXTRAS, MOTOR_EXTRAS };
 
 let cache: BrokerBook | null = null;

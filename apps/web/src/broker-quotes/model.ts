@@ -45,9 +45,10 @@ export function allQuotes(s: BqState): QuoteRow[] {
     ids.add(q.id);
     out.push(s.quotes[q.id] ?? q);
   }
+  const mine = (q: Quotation): number => q.id in s.quotes ? 0 : 1;
   return out.sort((a, b) => b.createdOn.localeCompare(a.createdOn) ||
-    b.id.localeCompare(a.id)).map((q) => ({ q, meta: metaOf(s, q.id),
-    clientName: clientName(q.clientRef) }));
+    mine(a) - mine(b) || b.id.localeCompare(a.id)).map((q) => ({ q,
+    meta: metaOf(s, q.id), clientName: clientName(q.clientRef) }));
 }
 
 /** The figure a list shows: the recommended option's total. */

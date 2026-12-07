@@ -4,7 +4,7 @@ import { AmountInput } from "../ui/AmountInput";
 import s from "./bq.module.css";
 
 /** Dirhams text ("12500" or "12500.50") to fils, else null. */
-export function parseAed(t: string): Fils | null {
+export function aedFromText(t: string): Fils | null {
   const m = /^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(t.trim());
   return m === null ? null
     : fils(BigInt(m[1]!) * 100n + BigInt((m[2] ?? "").padEnd(2, "0")));
@@ -26,13 +26,13 @@ export function AedField(p: { label: string; value: Fils;
   const [shown, setShown] = useState(p.value);
   if (shown !== p.value) {
     setShown(p.value);
-    if (parseAed(text) !== p.value) setText(aedText(p.value));
+    if (aedFromText(text) !== p.value) setText(aedText(p.value));
   }
   return (
     <AmountInput className={s.field} label={p.label} value={text}
       onChange={(v) => {
         setText(v);
-        const f = parseAed(v);
+        const f = aedFromText(v);
         if (f !== null && (p.allowZero === true || f > 0n)) p.onCommit(f);
         else if (v.trim() === "" && p.allowZero === true) {
           p.onCommit(fils(0n));
