@@ -30,11 +30,14 @@ export interface Route {
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean)
     .map(decodeURIComponent);
-  const hit = SECTIONS.find((x) => x === parts[0]);
-  if (hit !== undefined) return { section: hit, rest: parts.slice(1) };
+  // `#/broker/<name>/...` names the section `broker-<name>` when a
+  // module owns one; otherwise it is the broker shell's own page
+  // (`#/broker/clients`, see broker-shell/BrokerView.tsx).
   const sub = parts[0] === "broker" && parts[1] !== undefined
     ? SECTIONS.find((x) => x === "broker-" + parts[1]) : undefined;
   if (sub !== undefined) return { section: sub, rest: parts.slice(2) };
+  const hit = SECTIONS.find((x) => x === parts[0]);
+  if (hit !== undefined) return { section: hit, rest: parts.slice(1) };
   return parts.length === 0 ? { section: "home", rest: [] }
     : { section: "home", rest: [], unknown: true };
 }
