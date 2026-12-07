@@ -19,8 +19,9 @@ import { withSteps, type MedStep } from "./state";
  * Pure: every row is worked out from the broker data set (F0b) and the
  * steps recorded so far (`state.ts`), with no clock and no store. The
  * broker tracks a claim with the third-party administrator (TPA); this
- * product does not pay, grant or decide anything. W14 reads `medicalClaimRows` for its follow-up
- * timers, so keep this file free of screen code.
+ * product does not pay, grant or decide anything. W14 reads
+ * `medicalClaimRows` for its follow-up timers, so keep this file free of
+ * screen code.
  */
 
 type ClaimStatus = MedicalClaimState;

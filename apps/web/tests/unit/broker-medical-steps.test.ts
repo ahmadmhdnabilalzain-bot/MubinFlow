@@ -91,7 +91,7 @@ describe("the story reducer", () => {
   it("shows on the rows the screens read", () => {
     const s = step(c.status as MedStatus, "sent-to-tpa",
       "2026-10-27T10:05");
-    const rows = medicalClaimRows(book, { [c.id]: [s] });
+    const rows = medicalClaimRows(book, [], { [c.id]: [s] });
     expect(rows.find((r) => r.id === c.id)!.status).toBe("sent-to-tpa");
   });
 });
