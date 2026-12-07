@@ -123,7 +123,8 @@ describe("the premium books", () => {
   it("owed is total less paid and never below zero", () => {
     for (const v of b.invoices) {
       expect(v.owed).toBeGreaterThanOrEqual(0n);
-      if (!v.credit && v.inv.status !== "cancelled") {
+      if (!v.credit && v.inv.status !== "credited" &&
+        v.inv.status !== "refunded") {
         expect(v.owed).toBe(v.inv.totalFils > v.paid
           ? v.inv.totalFils - v.paid : 0n);
       }

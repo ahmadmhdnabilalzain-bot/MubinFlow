@@ -8,13 +8,16 @@ import { Chip, Day, Empty, PortalPage } from "../parts";
 import {
   openInvoices, type ClientScope, type PortalInvoice,
 } from "../scope";
-import { METHOD_WORD, PAY_NOTE, whenWords } from "../words";
+import {
+  METHOD_WORD, PAY_NOTE, useWords, whenWords, type WordKey,
+} from "../words";
 import s from "../portal.module.css";
 
 type Way = "card" | "wallet" | "instalment";
-const WAYS: readonly { value: Way; label: string }[] = [
-  { value: "card", label: "Card" }, { value: "wallet", label: "Wallet" },
-  { value: "instalment", label: "Instalments" }];
+const WAYS: readonly { value: Way; label: WordKey }[] = [
+  { value: "card", label: "pay.card" },
+  { value: "wallet", label: "pay.wallet" },
+  { value: "instalment", label: "pay.instalments" }];
 
 /**
  * Payments: what is due, pay by link (simulated; "card, wallet or
@@ -26,6 +29,7 @@ const WAYS: readonly { value: Way; label: string }[] = [
 export function PortalPayments(p: { scope: ClientScope;
   onAction?: OnPortalAction }) {
   const sc = p.scope;
+  const say = useWords();
   const [paid, setPaid] = useState<ReadonlySet<string>>(new Set());
   const [open, setOpen] = useState("");
   const due = openInvoices(sc).filter((i) => !paid.has(i.id));
@@ -36,13 +40,12 @@ export function PortalPayments(p: { scope: ClientScope;
     setOpen("");
   };
   return (
-    <PortalPage title="Payments"
-      lede="What is due, and what you have paid.">
+    <PortalPage title={say("pay.title")}
+      lede={say("pay.lede")}>
       <section aria-labelledby="pt-due" className={s.stack}>
-        <SectionHeader id="pt-due" title="Due" count={due.length} />
+        <SectionHeader id="pt-due" title={say("pay.due")} count={due.length} />
         {due.length === 0 && <Empty>
-          {paid.size > 0 ? "Thank you. Your payment is recorded in this "
-            + "demo." : "Nothing is due."}</Empty>}
+          {paid.size > 0 ? say("pay.thanks") : say("pay.nothing")}</Empty>}
         <ul className={s.list}>
           {due.map((i) => (
             <li key={i.id}>
@@ -50,30 +53,32 @@ export function PortalPayments(p: { scope: ClientScope;
                 <div className={s.item}>
                   <div className={s.itemHead}>
                     <span className={s.title}>{i.invoiceNo}</span>
-                    {i.pastDue ? <Chip tone="critical">Past due</Chip>
+                    {i.pastDue ? <Chip tone="critical">
+                      {say("home.pastDue")}</Chip>
                       : <Chip tone="attention">
-                        Due {whenWords(i.daysToDue)}</Chip>}
+                        {say("home.dueWhen", {
+                          when: whenWords(i.daysToDue, say) })}</Chip>}
                   </div>
                   <Money value={i.dueFils} size="lg" />
                   <span className={s.sub}>
-                    {i.kind === "broker_fee" ? "Service fee"
-                      : i.kind === "endorsement" ? "Policy change"
-                        : "Premium"}
-                    {i.policyNo ? `, policy ${i.policyNo}` : ""}. Due{" "}
-                    <Day iso={i.dueOn} /></span>
+                    {say(i.kind === "broker_fee" ? "pay.fee"
+                      : i.kind === "endorsement" ? "pay.change"
+                        : "pay.premium")}
+                    {i.policyNo ? say("pay.policy", { no: i.policyNo })
+                      : ""}{say("pay.dueDot")} <Day iso={i.dueOn} /></span>
                   {i.paidFils > 0n && (
-                    <span className={s.sub}>Already paid{" "}
+                    <span className={s.sub}>{say("pay.already")}{" "}
                       <Money value={i.paidFils} /></span>)}
                   {open === i.id ? (
                     <div className={s.stack}>
                       <p className={s.note}>{PAY_NOTE}</p>
-                      {i.link && <p className={s.note}>Link: {i.link.url}
-                        </p>}
+                      {i.link && <p className={s.note}>
+                        {say("pay.link", { url: i.link.url })}</p>}
                       <div className={s.pick}>
                         {WAYS.map((w) => (
                           <Button key={w.value} variant="secondary"
                             onClick={() => pay(i, w.value)}>
-                            {w.label}</Button>))}
+                            {say(w.label)}</Button>))}
                       </div>
                     </div>
                   ) : (
@@ -81,7 +86,7 @@ export function PortalPayments(p: { scope: ClientScope;
                       setOpen(i.id);
                       p.onAction?.({ type: "portal-pay-link-open",
                         invoiceId: i.id });
-                    }}>Pay by link</Button>)}
+                    }}>{say("pay.byLink")}</Button>)}
                 </div>
               </Card>
             </li>
@@ -90,7 +95,7 @@ export function PortalPayments(p: { scope: ClientScope;
       </section>
       {sc.invoices.some((i) => i.instalments.length > 0) && (
         <section aria-labelledby="pt-inst" className={s.stack}>
-          <SectionHeader id="pt-inst" title="Instalments" />
+          <SectionHeader id="pt-inst" title={say("pay.instalments.title")} />
           {sc.invoices.filter((i) => i.instalments.length > 0).map((i) => (
             <Card key={i.id} informational pad="md">
               <div className={s.item}>
@@ -98,9 +103,10 @@ export function PortalPayments(p: { scope: ClientScope;
                 <dl className={s.facts}>
                   {i.instalments.map((x) => (
                     <div key={x.n} className={s.fact}>
-                      <dt>Instalment {x.n}, <Day iso={x.dueOn} /></dt>
+                      <dt>{say("pay.instalment", { n: x.n })}{" "}
+                        <Day iso={x.dueOn} /></dt>
                       <dd><Money value={x.amountFils} />{" "}
-                        {x.paid ? <Chip tone="positive">Paid</Chip>
+                        {x.paid ? <Chip tone="positive">{say("pay.paid")}</Chip>
                           : null}</dd>
                     </div>
                   ))}
@@ -111,9 +117,9 @@ export function PortalPayments(p: { scope: ClientScope;
         </section>
       )}
       <section aria-labelledby="pt-hist" className={s.stack}>
-        <SectionHeader id="pt-hist" title="Paid"
+        <SectionHeader id="pt-hist" title={say("pay.history")}
           count={sc.payments.length} />
-        {sc.payments.length === 0 && <Empty>No payments yet.</Empty>}
+        {sc.payments.length === 0 && <Empty>{say("pay.noneYet")}</Empty>}
         <ul className={s.list}>
           {sc.payments.map((x) => (
             <li key={x.id}>

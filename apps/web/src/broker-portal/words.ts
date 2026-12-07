@@ -1,7 +1,9 @@
 import type {
   Channel, ClaimKind, ClaimState, PaymentMethod,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 import type { KitTone } from "../ui/kit/tone";
+import { useLocale } from "../i18n/LocaleProvider";
+import { AR } from "./words-ar";
 
 /**
  * The client's words for what the data calls things. English only for
@@ -106,10 +108,158 @@ export const KIND_WORD: Record<string, string> = {
   medical_group: "Medical, group",
 };
 
+/** The words on My cover and My network. Arabic is in `words-ar.ts`. */
+export const EN = {
+  "cover.title": "My cover",
+  "cover.lede": "What each policy covers, in plain words.",
+  "cover.none": "No policies yet.",
+  "cover.policy": "Policy",
+  "cover.to": " to ",
+  "cover.cost": "Yearly cost with VAT:",
+  "cover.benefits": "Benefits and limits",
+  "cover.addons": "Add-ons",
+  "cover.included": "Included",
+  "cover.optional": "Optional, {price} a year",
+  "cover.notoffered": "Not offered",
+  "cover.cards": "Digital insurance cards",
+  "cover.cards.sub": "Show this on your phone.",
+  "cover.valid": "Valid until",
+  "cover.nocards": "No cards for this policy.",
+  "cover.terms": "Terms and conditions",
+  "net.title": "My network",
+  "net.sub": "Where to use your cover. Sample places.",
+  "net.lede": "Where to use your cover. Sample places for the demo.",
+  "net.medical": "Medical network",
+  "net.tier": "{tier} network",
+  "net.plan": "Plan",
+  "net.emirate": "Emirate",
+  "net.allEmirates": "All emirates",
+  "net.specialty": "Specialty",
+  "net.anySpecialty": "Any specialty",
+  "net.count.one": "{n} place. Co-pay and limits are under My cover.",
+  "net.count.many": "{n} places. Co-pay and limits are under My cover.",
+  "net.noplace": "No place matches. Try another emirate or specialty.",
+  "net.hospital": "Hospital",
+  "net.clinic": "Clinic",
+  "net.pharmacy": "Pharmacy",
+  "net.garages": "Garages near me",
+  "net.repairType": "Repair type:",
+  "net.agency": "Agency repair",
+  "net.insurerGarages": "The insurer's network garages",
+  "net.garage": "Network garage",
+  "net.about": "about",
+  "net.nogarage": "No garage in this emirate in the sample list.",
+  "net.noactive": "No active policy, so no network to show.",
+  "claims.title": "Claims",
+  "claims.lede": "Start a claim and follow it here.",
+  "claims.start": "Start a claim",
+  "claims.type": "Claim type",
+  "claims.choose": "Choose",
+  "claims.motor": "Motor accident",
+  "claims.medical": "Medical bill",
+  "claims.motorSoon": "The motor claim form (client intake) opens here "
+    + "once it is connected. Until then, message your account handler.",
+  "claims.mine": "My claims",
+  "claims.none": "You have no claims.",
+  "claims.filed": "Filed",
+  "claims.latest": "Latest: {note}",
+  "claims.claimed": "Claimed",
+  "claims.paid": ". Paid",
+  "claims.needPolicy": "You need an active medical policy to claim a "
+    + "medical bill.",
+  "claims.errAmount": "Enter the bill amount.",
+  "claims.errFuture": "The visit cannot be in the future.",
+  "claims.errBill": "Attach the bill.",
+  "claims.policy": "Policy",
+  "claims.who": "Who was treated",
+  "claims.visit": "Date of visit",
+  "claims.amount": "Amount on the bill (AED)",
+  "claims.attach": "Attach the bill (sample file)",
+  "claims.send": "Send claim",
+  "claims.demo": "Demo: the claim is simulated. Your account handler "
+    + "follows it with the insurer.",
+  "docs.title": "Documents",
+  "docs.lede": "Your certificates and policy papers. Sample files.",
+  "docs.certificates": "Certificates",
+  "docs.schedules": "Policy schedules",
+  "docs.papers": "My papers",
+  "docs.none": "Nothing here yet.",
+  "docs.issued": "Issued",
+  "docs.valid": "Valid until",
+  "home.welcome": "Welcome, {name}",
+  "home.lede": "Your cover, payments and claims in one place.",
+  "home.inForce": "Policies in force",
+  "home.dueCount": "Payments due",
+  "home.openClaims": "Open claims",
+  "home.attention": "Needs your attention",
+  "home.nothing": "Nothing needs you today.",
+  "home.paymentDue": "Payment due",
+  "home.pastDue": "Past due",
+  "home.dueWhen": "Due {when}",
+  "home.dueOn": ", due",
+  "home.renewal": "Renewal due",
+  "home.endsWhen": "Ends {when}",
+  "home.ends": "Ends",
+  "home.handler": "Your account handler will be in touch.",
+  "home.openClaim": "Open claim",
+  "home.policies": "My policies",
+  "home.noPolicies": "No active policies.",
+  "home.until": "Until",
+  "when.today": "today",
+  "when.in.one": "in 1 day",
+  "when.in.many": "in {n} days",
+  "when.ago.one": "1 day ago",
+  "when.ago.many": "{n} days ago",
+  "msg.title": "Messages",
+  "msg.lede": "Your conversation with your account handler.",
+  "msg.chat": "Conversation",
+  "msg.none": "No messages yet.",
+  "msg.call": "Phone call",
+  "msg.you": "You",
+  "msg.handler": "Your handler",
+  "msg.write": "Write to your account handler",
+  "msg.send": "Send",
+  "pay.title": "Payments",
+  "pay.lede": "What is due, and what you have paid.",
+  "pay.card": "Card",
+  "pay.wallet": "Wallet",
+  "pay.instalments": "Instalments",
+  "pay.due": "Due",
+  "pay.thanks": "Thank you. Your payment is recorded in this demo.",
+  "pay.nothing": "Nothing is due.",
+  "pay.fee": "Service fee",
+  "pay.change": "Policy change",
+  "pay.premium": "Premium",
+  "pay.policy": ", policy {no}",
+  "pay.dueDot": ". Due",
+  "pay.already": "Already paid",
+  "pay.link": "Link: {url}",
+  "pay.byLink": "Pay by link",
+  "pay.instalments.title": "Instalments",
+  "pay.instalment": "Instalment {n},",
+  "pay.paid": "Paid",
+  "pay.history": "Paid",
+  "pay.noneYet": "No payments yet.",
+} as const;
+
+export type WordKey = keyof typeof EN;
+type Vars = Record<string, string | number>;
+export type Say = (k: WordKey, v?: Vars) => string;
+
+const fill = (text: string, v: Vars): string =>
+  text.replace(/\{(\w+)\}/g, (all, name: string) =>
+    v[name] === undefined ? all : String(v[name]));
+
+export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
+  fill((lang === "ar" ? AR[k] : undefined) ?? EN[k], v);
+
+/** The page's words in the page's language. */
+export const useWords = (): Say => sayIn(useLocale().lang);
+
 /** "in 12 days", "today", "3 days ago". */
-export function whenWords(days: number): string {
-  if (days === 0) return "today";
+export function whenWords(days: number, say: Say = sayIn("en")): string {
+  if (days === 0) return say("when.today");
   const n = Math.abs(days);
-  const unit = `${n} day${n === 1 ? "" : "s"}`;
-  return days > 0 ? `in ${unit}` : `${unit} ago`;
+  return say(`when.${days > 0 ? "in" : "ago"}.${n === 1 ? "one" : "many"}`,
+    { n });
 }

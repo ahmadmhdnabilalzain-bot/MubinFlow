@@ -190,6 +190,16 @@ owns a state slice.
 | `commissions` | commissions | - | insurer | commissions | 1 | yes |
 | `broker-insights` | broker-insights | - | broker | broker-insights | - | - |
 | `broker-client` | broker-client | - | broker | client, +2 | - | yes |
+| `broker-shell` | broker-shell | - | broker | broker | - | - |
+| `broker-clients` | broker-clients | - | broker | - | - | - |
+| `broker-comms` | broker-comms | - | broker | broker-comms | - | yes |
+| `broker-compliance` | broker-compliance | - | broker | - | - | yes |
+| `broker-group-medical` | broker-group-medical | - | broker | same | - | yes |
+| `broker-medical-claims` | broker-medical-claims | - | broker | same | - | - |
+| `broker-portal` | broker-portal | - | broker | - | - | yes |
+| `broker-quotes` | broker-quotes | - | broker | same | - | yes |
+| `broker-docs` | broker-docs | - | broker | same | - | yes |
+| `broker-motorclaims` | broker-motorclaims | - | broker | same | - | yes |
 | `broker-commission` | same | - | broker | broker-commissions | - | yes |
 | `broker-fleets` | broker-fleets | - | broker | broker-fleets | 0 | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |

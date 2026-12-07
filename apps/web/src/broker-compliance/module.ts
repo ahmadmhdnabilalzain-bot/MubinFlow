@@ -13,7 +13,6 @@ import { MODULE_ID } from "./model";
 declare module "../demo/state" {
   interface DemoState extends BrokerConsentSlice {}
   interface ActionMap { brokerconsent: BrokerConsentAction }
-  interface SectionMap { broker: true }
 }
 
 /**
@@ -27,9 +26,6 @@ export default defineModule({
   id: MODULE_ID,
   title: "Audit and consent",
   sectors: ["broker"],
-  // The one registered owner of the `broker` route section. The broker
-  // shell (src/broker-shell) draws it and hands each page to its module.
-  sections: ["broker"],
   slices: () => [
     slice<BrokerConsentAction>({ id: "broker-consent",
       initial: BROKER_CONSENT_INITIAL, types: BROKER_CONSENT_TYPES,

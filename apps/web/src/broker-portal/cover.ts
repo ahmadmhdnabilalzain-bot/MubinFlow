@@ -1,7 +1,7 @@
 import type { Fils } from "@payroll/engine";
 import type {
   AddOnKind, BrokerBook, MedicalPlan, MotorRating, VehicleClass,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 import type { PortalPolicy } from "./scope";
 
 /**

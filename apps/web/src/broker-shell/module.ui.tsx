@@ -1,5 +1,6 @@
 import { defineUi } from "../kernel/ui";
-import { BrokerRefused, BrokerView } from "./BrokerView";
+import { BrokerView } from "./BrokerView";
+import { BrokerRefused } from "./Refused";
 
 export default defineUi({
   id: "broker-shell",

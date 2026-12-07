@@ -1,4 +1,7 @@
 import { fils, type Fils } from "@payroll/engine";
+export { buildBrokerBook } from "@payroll/demo-data/broker/book";
+export type { ClaimKind, ClaimState, MedicalClaimState }
+  from "@payroll/demo-data/broker/types";
 import type {
   BrokerBook,
   Claim,
