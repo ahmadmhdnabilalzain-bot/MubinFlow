@@ -5,8 +5,7 @@ import { registry } from "../../src/kernel/registry";
 import { PROFILE_DEFAULTS } from "../../src/intel/workforce/types";
 import { defaultFlags, initialSettings, MODULES }
   from "../../src/intel/people/modules";
-import { APP_DEFAULT_TENANT, setDefaultTenant, setTenantConfig, tenantIdOf }
-  from "../../src/tenant/tenant";
+import { setTenantConfig } from "../../src/tenant/tenant";
 
 /**
  * F0c: the insurance broker is the company a page opens when it names
@@ -22,28 +21,9 @@ const config = (id: string): TenantConfig => {
   return r.config;
 };
 
-afterEach(() => { setDefaultTenant("zarqan"); setTenantConfig(null); });
-
-describe("the default company of the app", () => {
-  it("is the insurance broker when the address names none", () => {
-    setDefaultTenant(null);
-    expect(APP_DEFAULT_TENANT).toBe("sahra");
-    expect(tenantIdOf("")).toBe("sahra");
-    expect(tenantIdOf("?tenant=nobody")).toBe("sahra");
-    expect(tenantIdOf("?on=crm")).toBe("sahra");
-  });
-
-  it("keeps every named company, the bank by its own link", () => {
-    setDefaultTenant(null);
-    for (const id of ["zarqan", "najma", "sahra", "mirsal", "elnilein"]) {
-      expect(tenantIdOf(`?tenant=${id}`)).toBe(id);
-    }
-  });
-
-  it("is pinned to the bank for the existing suite", () => {
-    expect(tenantIdOf("")).toBe("zarqan");
-  });
-});
+// The default company itself is covered by tenant-broker.test.tsx
+// (F0a's VITE_DEFAULT_COMPANY implementation).
+afterEach(() => { setTenantConfig(null); });
 
 describe("the sector gate: one reader, `sectors` against the sector", () => {
   const on = (id: string, pack: string): boolean =>
