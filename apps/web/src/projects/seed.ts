@@ -1,3 +1,5 @@
+import { byWorkforce } from "../demo/data/by-workforce";
+import { BROKER_PROJECT_NAMES, BROKER_TASK_TITLES } from "./seed-broker";
 import type { SharedTask } from "../demo/tasks-state";
 import type { Assignment, Phase, Project } from "./types";
 
@@ -8,7 +10,7 @@ import type { Assignment, Phase, Project } from "./types";
  * own, and the dates run to the demo's date (27 October 2026). Nothing
  * here feeds pay.
  */
-export const PROJECTS: readonly Project[] = [
+const BANK_PROJECTS: readonly Project[] = [
   { id: "pj-credit", name: { en: "Credit review pack",
     ar: "حزمة مراجعة الائتمان" }, clientId: "cl-gulf-harbour",
   ownerId: "emp-021", billingProjectId: "prj-credit-review",
@@ -34,6 +36,11 @@ export const PROJECTS: readonly Project[] = [
   ownerId: "emp-024", billingProjectId: "prj-compliance-check",
   status: "on-hold", start: "2026-09-01", end: "2026-11-27" },
 ];
+
+/** The broker's project names (seed-broker.ts): same ids and dates. */
+export const PROJECTS: readonly Project[] = byWorkforce(BANK_PROJECTS,
+  () => BANK_PROJECTS.map((p) => ({ ...p,
+    name: BROKER_PROJECT_NAMES[p.id] ?? p.name })));
 
 const ph = (n: string, projectId: string, en: string, ar: string,
   start: string, end: string): Phase => ({ id: `ph-${n}`, projectId,
@@ -114,7 +121,7 @@ const tk = (n: string, projectId: string, title: string,
 
 /** The project tasks of the demo, in the shape of the shared task list;
  * tasks made in the demo come from the store (`tasksMade`). */
-export const TASKS: readonly SharedTask[] = [
+const BANK_TASKS: readonly SharedTask[] = [
   tk("1", "pj-credit", "Collect the client loan files", "emp-023",
     "2026-09-18", true),
   tk("2", "pj-credit", "Agree the scoring sheet", "emp-022",
@@ -170,3 +177,8 @@ export const TASKS: readonly SharedTask[] = [
   tk("27", "pj-compliance", "Draft the report", "emp-024", "2026-11-20",
     false),
 ];
+
+/** The broker's task titles (seed-broker.ts): same ids, owners, dates. */
+export const TASKS: readonly SharedTask[] = byWorkforce(BANK_TASKS,
+  () => BANK_TASKS.map((t) => ({ ...t,
+    title: BROKER_TASK_TITLES[t.id] ?? t.title })));
