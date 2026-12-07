@@ -9,8 +9,8 @@ import {
 
 export interface PipelineState {
   placements: Placement[];
-  /** One counter for placements, policy, invoice and certificate ids,
-   * made in the reducer so a replay is sound. */
+  /** Counter for placement ids, made in the reducer so a replay is
+   * sound. Policy, invoice and certificate numbers count what exists. */
   next: number;
 }
 
@@ -74,7 +74,8 @@ function issue(s: DemoState, a: Extract<BrokerPipelineAction,
   const w = world(s.crm);
   const opp = w.opps.find((o) => o.id === x.oppId);
   if (opp === undefined) return s;
-  const no = policyNumber(opp.offerType, a.on, p.next);
+  const no = policyNumber(opp.offerType, a.on, 1 +
+    p.placements.filter((y) => y.policyNo !== null).length);
   const c = { by: a.by, on: a.on };
   let next: DemoState = reduceCrm(s, { type: "crm-opp-save", opp: {
     id: opp.id, name: opp.name, companyId: opp.companyId,
@@ -89,7 +90,7 @@ function issue(s: DemoState, a: Extract<BrokerPipelineAction,
     stage: "issued", lostReason: "", ...c });
   if (world(next.crm).opps.find((o) => o.id === opp.id)?.stage !==
     "issued") return s;
-  return { ...next, brokerPipeline: { next: p.next + 1,
+  return { ...next, brokerPipeline: { next: p.next,
     placements: p.placements.map((y) => y.id !== x.id ? y : { ...y,
       policyNo: no, issuedOn: a.on, issuedBy: a.by }) } };
 }
@@ -99,10 +100,12 @@ function paid(s: DemoState, a: Extract<BrokerPipelineAction,
   const p = s.brokerPipeline;
   const x = p.placements.find((y) => y.id === a.id);
   if (x === undefined || stepOf(x) !== "issued") return s;
-  return { ...s, brokerPipeline: { next: p.next + 2,
+  return { ...s, brokerPipeline: { next: p.next,
     placements: p.placements.map((y) => y.id !== x.id ? y : { ...y,
-      paidOn: a.on, invoiceNo: invoiceNumber(p.next),
-      certificateNo: certificateNumber(p.next + 1) }) } };
+      paidOn: a.on, invoiceNo: invoiceNumber(1 + p.placements.filter(
+        (y) => y.invoiceNo !== null).length),
+      certificateNo: certificateNumber(1 + p.placements.filter(
+        (y) => y.certificateNo !== null).length) }) } };
 }
 
 /** The insurer's name is data the screen has; the reducer takes it from
