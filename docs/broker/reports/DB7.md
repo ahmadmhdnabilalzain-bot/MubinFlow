@@ -1,4 +1,4 @@
-STATUS: NOT DONE: the golden shard cannot run on this integrated branch: the app crashes at load (section "broker" is registered by both broker-compliance and broker-shell, on claude/broker-main). The ten swShifts keys are now done (Open item 1 closed); all DB7 checks that can run are green.
+STATUS: DONE: the DB7 list is built and verified; golden passes on the integrated branch. Open item 2 (device label, outside the list) and other fixers' boundary-test failures are listed below.
 
 # DB7: office and operations wording (broker edition)
 
@@ -183,3 +183,22 @@ Checks (this update):
   code. The golden text cannot be checked until that is fixed. Last golden
   run that passed (hr and gm) was on 03d4a5b0f, before the broker-main and
   broker-int merges. The golden files are untouched.
+
+
+## Update: X1 fix merged, golden passes (DONE)
+
+Merged origin/claude/broker-x1 (commit 47ae32405 is an ancestor of this
+branch). The duplicate section "broker" crash is gone.
+
+- Golden shard, desktop, no GOLDEN_WRITE: 2 passed (hr 5.8m, gm 5.3m).
+  The golden files are byte-identical to broker-main.
+- `pnpm -r typecheck`: exit 0.
+- `node scripts/check-line-length.mjs`: exit 0.
+- Demo-data unit tests: 91 files, 922 tests pass.
+- Web unit, touched set (i18n, office-i18n, arabic-parity, tenant-forbidden,
+  kernel-registry, shifts and time): pass, except two boundary tests
+  (`boundaries.test.ts`: demo-data-only-in-adapter; `no-other-workspace-imports`).
+  Their failing files are from other fixers: src/broker-docs/*, src/mailmerge/*.
+  No DB7 file is in those lists.
+- Open item 2 (the device label "Branch reader" in wpd-templates.ts) is still
+  outside DB7's list. It needs the owner of that file.
