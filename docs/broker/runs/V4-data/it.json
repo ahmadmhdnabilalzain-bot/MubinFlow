@@ -1,0 +1,1263 @@
+{
+ "meta": {
+  "pages": 400,
+  "noH1": [],
+  "couldNot": [],
+  "nodoesnt": [
+   "#/setup/more/email-in",
+   "#/setup/erp/teams"
+  ],
+  "leftInQueue": 177,
+  "pagesCount": 400
+ },
+ "hits": [
+  {
+   "page": "#/people",
+   "h1": "People",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for Sep 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for Aug 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for Jul 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for Jun 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for May 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for Apr 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for Mar 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for Feb 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/reports/audit",
+   "h1": "Audit trail",
+   "word": "bank",
+   "sentence": "Salary file for Jan 2026 marked as sent to the payroll bank"
+  },
+  {
+   "page": "#/setup",
+   "h1": "Setup",
+   "word": "bank",
+   "sentence": "Salary file format and bank"
+  },
+  {
+   "page": "#/setup",
+   "h1": "Setup",
+   "word": "certified",
+   "sentence": "In-house security review, not a certificate"
+  },
+  {
+   "page": "#/setup/data/import",
+   "h1": "Data import",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/setup/data/import",
+   "h1": "Data import",
+   "word": "bank",
+   "sentence": "Check: No IBAN in the file, so this person's salary will be held out of the salary file. Add the IBAN from the employee's bank letter."
+  },
+  {
+   "page": "#/setup/data/import",
+   "h1": "Data import",
+   "word": "IBAN",
+   "sentence": "Check: No IBAN in the file, so this person's salary will be held out of the salary file. Add the IBAN from the employee's bank letter."
+  },
+  {
+   "page": "#/setup/data/import",
+   "h1": "Data import",
+   "word": "bank",
+   "sentence": "Fix: The IBAN ending 0072 does not pass the check-digit test, which usually means a typing slip. Re-enter it from the employee's bank letter."
+  },
+  {
+   "page": "#/setup/data/import",
+   "h1": "Data import",
+   "word": "IBAN",
+   "sentence": "Fix: The IBAN ending 0072 does not pass the check-digit test, which usually means a typing slip. Re-enter it from the employee's bank letter."
+  },
+  {
+   "page": "#/setup/data/import",
+   "h1": "Data import",
+   "word": "IBAN",
+   "sentence": "Nothing is imported. Every name, number and IBAN in this file is invented."
+  },
+  {
+   "page": "#/people/requests/access",
+   "h1": "Access requests",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/messages/new",
+   "h1": "Messages",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks"
+  },
+  {
+   "page": "#/messages/new",
+   "h1": "Messages",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/org",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "1 person. Roles at this grade: Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "New joiners start here as Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-030",
+   "h1": "Anand Iyer",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "bank",
+   "sentence": "Bank account number has a typo"
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "bank",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "IBAN",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer. Reports to Yousef Al Hammadi."
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Joined as Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-007",
+   "h1": "Nadia Siddiqui",
+   "word": "loan",
+   "sentence": "Loan deduction capped"
+  },
+  {
+   "page": "#/people/emp-007",
+   "h1": "Nadia Siddiqui",
+   "word": "loan",
+   "sentence": "Nadia Siddiqui's loan instalment is AED ••••••, but only AED •••••• can be deducted this month. Deductions are kept to half of the wage. The remaining AED •••••"
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "bank",
+   "sentence": "Bank details missing"
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "bank",
+   "sentence": "Pooja Sharma has no bank account number on file, so the October pay of AED •••••• is held out of the salary file."
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-001",
+   "h1": "Yousef Al Hammadi",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/table",
+   "h1": "People",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/table",
+   "h1": "People",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/monitor",
+   "h1": "Error monitoring",
+   "word": "bank",
+   "sentence": "c3c3c3c3c3c3c3c3\t26 October 2026\t26 October 2026\t3\thr\t/setup/banks\tHow this is counted"
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "certified",
+   "sentence": "Send a letter or certificate to one address and it lands on the right record. Nothing is connected yet. No message is sent or received."
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "bank",
+   "sentence": "Bank letter"
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "bank",
+   "sentence": "The person's bank details. Checked as an IBAN before it is saved."
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "IBAN",
+   "sentence": "The person's bank details. Checked as an IBAN before it is saved."
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "bank",
+   "sentence": "Bank details"
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "certified",
+   "sentence": "Medical certificate"
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "bank",
+   "sentence": "Bank letter from Pooja Sharma"
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "IBAN",
+   "sentence": "Goes to Pooja Sharma. The IBAN in the letter is checked before it is saved. Pay held for a missing account is released only then."
+  },
+  {
+   "page": "#/setup/more/email-in",
+   "h1": "Email in to records",
+   "word": "certified",
+   "sentence": "Medical certificate from Divya Nair"
+  },
+  {
+   "page": "#/setup/erp/gl",
+   "h1": "Accounting",
+   "word": "loan",
+   "sentence": "1110 Staff loans and advances"
+  },
+  {
+   "page": "#/setup/erp/gl",
+   "h1": "Accounting",
+   "word": "loan",
+   "sentence": "2120\tStaff loans receivable\tCC-000"
+  },
+  {
+   "page": "#/setup/data/location",
+   "h1": "Data location and export",
+   "word": "certified",
+   "sentence": "Nothing here says the product holds a certification, has passed an audit, or meets a data-residency rule. We have not yet assessed UAE data-protection rules."
+  },
+  {
+   "page": "#/setup/privacy/settings",
+   "h1": "Privacy and retention",
+   "word": "bank",
+   "sentence": "Pay and bank"
+  },
+  {
+   "page": "#/setup/privacy/settings",
+   "h1": "Privacy and retention",
+   "word": "bank",
+   "sentence": "Salary, payslips, bank account for the salary file. Sample, to confirm with counsel. Type a number of months."
+  },
+  {
+   "page": "#/setup/privacy/settings",
+   "h1": "Privacy and retention",
+   "word": "certified",
+   "sentence": "Sick-leave certificates and fitness-for-work notes. Sample, to confirm with counsel. Type a number of months."
+  },
+  {
+   "page": "#/setup/privacy/register",
+   "h1": "Personal data kept",
+   "word": "bank",
+   "sentence": "Pay and bank"
+  },
+  {
+   "page": "#/setup/privacy/register",
+   "h1": "Personal data kept",
+   "word": "bank",
+   "sentence": "Salary, payslips, bank account for the salary file."
+  },
+  {
+   "page": "#/setup/privacy/register",
+   "h1": "Personal data kept",
+   "word": "certified",
+   "sentence": "Sick-leave certificates and fitness-for-work notes."
+  },
+  {
+   "page": "#/setup/privacy/run",
+   "h1": "Retention run",
+   "word": "bank",
+   "sentence": "Pay and bank"
+  },
+  {
+   "page": "#/people/requests/access/ar-001",
+   "h1": "Finance, read only",
+   "word": "compliant",
+   "sentence": "Latifa Al Ali, Compliance and conduct officer"
+  },
+  {
+   "page": "#/time-off/today",
+   "h1": "Attendance today",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/esign/profiles",
+   "h1": "Signing profiles",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/desk/ip-leak",
+   "h1": "Leaver checklist for company information",
+   "word": "customer",
+   "sentence": "Close access to Customer records"
+  },
+  {
+   "page": "#/desk/ip-leak",
+   "h1": "Leaver checklist for company information",
+   "word": "customer",
+   "sentence": "Mark done: Close access to Customer records"
+  },
+  {
+   "page": "#/desk/ip-leak",
+   "h1": "Leaver checklist for company information",
+   "word": "customer",
+   "sentence": "Check the access log of Customer records"
+  },
+  {
+   "page": "#/desk/ip-leak",
+   "h1": "Leaver checklist for company information",
+   "word": "customer",
+   "sentence": "Mark Customer records log checked"
+  },
+  {
+   "page": "#/people/files/documents",
+   "h1": "Documents",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/desk/safety",
+   "h1": "Short safety trainings",
+   "word": "certified",
+   "sentence": "The texts are the company's own words, in English only. A confirmation records that you read the text and tapped; it is not a test, a certificate or proof of un"
+  },
+  {
+   "page": "#/time-off/more/wfh",
+   "h1": "Work from home",
+   "word": "compliant",
+   "sentence": "Latifa Al Ali\tCompliance and conduct officer\t4\t2\tOver by 2"
+  },
+  {
+   "page": "#/people/emp-022/timeline",
+   "h1": "Ahmed Al Shamsi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-022",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-022",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-019/timeline",
+   "h1": "Aisha Al Muhairi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-019",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-019",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-030/job",
+   "h1": "Anand Iyer",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-030/timeline",
+   "h1": "Anand Iyer",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-030",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-030",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-029/timeline",
+   "h1": "Beatrice Wanjiru",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-029",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-029",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-021/timeline",
+   "h1": "Carla Haddad",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-021",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-021",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-014/timeline",
+   "h1": "Daniel Whitfield",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-014",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-014",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-009/timeline",
+   "h1": "Divya Nair",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-009",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-009",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-013/timeline",
+   "h1": "Fatima Al Zaabi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-013",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-013",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-026/timeline",
+   "h1": "George Haddad",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-026",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-026",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-005/timeline",
+   "h1": "Grace Mendoza",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-005",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-005",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-011/timeline",
+   "h1": "Hamdan Al Suwaidi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-011",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-011",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-017/timeline",
+   "h1": "Jerome Castillo",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-017",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-017",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-012/timeline",
+   "h1": "Karim Mansour",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-012",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-012",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-027/timeline",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-027",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-027",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-006/timeline",
+   "h1": "Khawla Al Mazrouei",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-006",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-006",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024/job",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024/job",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024/documents",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024/documents",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024/equipment",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024/equipment",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024/leave",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024/leave",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024/requests",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024/requests",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024/kpis",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024/kpis",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024/timeline",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024/timeline",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024/timeline",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Joined as Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-024/timeline",
+   "h1": "Latifa Al Ali",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-024",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-024",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-002/timeline",
+   "h1": "Lina Barakat",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-002",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-002",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-028/timeline",
+   "h1": "Maryam Al Qassimi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-028",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-028",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-010/timeline",
+   "h1": "Mouza Al Dhaheri",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-010",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-010",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-007/timeline",
+   "h1": "Nadia Siddiqui",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-007",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-007",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-003/timeline",
+   "h1": "Noura Al Kaabi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-003",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-003",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-020/timeline",
+   "h1": "Nuwan Perera",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-020",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-020",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-031/timeline",
+   "h1": "Olivia Preston",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-031",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-031",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-023/timeline",
+   "h1": "Pooja Sharma",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-023",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-023",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-018/timeline",
+   "h1": "Rakib Uddin",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-018",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-018",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-004/timeline",
+   "h1": "Rashid Al Dhanhani",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-004",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-004",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-008/timeline",
+   "h1": "Saeed Al Ketbi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-008",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-008",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-015/timeline",
+   "h1": "Sheikha Al Nuaimi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-015",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-015",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025/job",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025/job",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025/job",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025/job",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025/documents",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025/documents",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025/documents",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025/equipment",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025/equipment",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025/equipment",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025/leave",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025/leave",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025/leave",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025/requests",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025/requests",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025/requests",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025/kpis",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025/kpis",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025/kpis",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025/timeline",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025/timeline",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025/timeline",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025/timeline",
+   "h1": "Tarek Abdelrahman",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-025",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-025",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-016/timeline",
+   "h1": "Vikram Menon",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-016",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-016",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-001/job",
+   "h1": "Yousef Al Hammadi",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-001/timeline",
+   "h1": "Yousef Al Hammadi",
+   "word": "bank",
+   "sentence": "Pay and bank values are shown only to the seats that may read them."
+  },
+  {
+   "page": "#/people/team/org/emp-001",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-001",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  }
+ ]
+}
