@@ -10,10 +10,10 @@ export default {
   ],
   reducers: [
     "broker-com-resolve", "broker-com-unresolve", "broker-com-sign",
-    "broker-com-unsign",
+    "broker-com-unsign", "broker-com-receive", "broker-com-unreceive",
   ],
   stateKeys: [
-    "brokerComRes", "brokerComSign",
+    "brokerComRes", "brokerComSign", "brokerComRecv",
   ],
   slices: 1,
 };

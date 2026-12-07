@@ -1,3 +1,4 @@
+import { staffEntries } from "../broker-claim-words";
 import { useLocale } from "../i18n/LocaleProvider";
 
 /**
@@ -29,23 +30,7 @@ export const EN = {
   "step.decision": "Insurer: decision", "step.answer": "Insurer: answer",
   "step.ours": "Broker: papers", "step.done": "Nothing to time",
   "step.other": "Under way, no target",
-  "state.started": "Started", "state.submitted": "Submitted",
-  "state.received": "Received", "state.sent-to-insurer":
-    "Sent to the insurer", "state.registered": "Registered",
-  "state.surveyor-inspection": "Surveyor inspection",
-  "state.repair-order-issued": "Repair order issued",
-  "state.parts-ordered": "Parts ordered", "state.in-repair": "In repair",
-  "state.ready-for-collection": "Ready for collection",
-  "state.documents-needed": "Documents needed",
-  "state.documents-complete": "Documents complete",
-  "state.packet-sent": "Packet sent to the insurer",
-  "state.insurer-reviewing": "Insurer reviewing", "state.paid": "Paid",
-  "state.valuation": "Valuation", "state.checklist": "Checklist",
-  "state.settled": "Settled", "state.declined": "Declined",
-  "state.closed": "Closed", "state.sent-to-tpa": "Sent to the TPA",
-  "state.tpa-reviewing": "TPA reviewing", "state.accepted": "Accepted",
-  "state.more-information-needed": "More information needed",
-  "state.authorised": "Authorised",
+  ...staffEntries("state."),
   "health.red": "Call the insurer", "health.called": "Called, waiting",
   "health.ok": "On time", "health.none": "Not timed",
   "due.none": "None",
@@ -100,6 +85,8 @@ export const EN = {
   "send.to": "To", "send.cc": "Copy", "send.subject": "Subject",
   "send.attached": "Attached", "send.missing": "Missing",
   "send.sent": "Sent to {to} on {at}. Simulated.",
+  "send.missingNote.one": "1 item is not in hand. It is listed in " +
+    "the message as still to follow.",
   "send.missingNote": "{n} items are not in hand. They are listed in " +
     "the message as still to follow.",
   "send.on-file": "On file", "send.intake": "From the claim file",

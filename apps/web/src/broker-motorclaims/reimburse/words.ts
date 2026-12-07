@@ -1,5 +1,6 @@
 import type { Role } from "../../demo/state";
 import { useLocale } from "../../i18n/LocaleProvider";
+import { staffEntries } from "../../broker-claim-words";
 
 /**
  * Words of the cash reimbursement and total loss screens. English
@@ -41,12 +42,7 @@ export const EN = {
   "rb.desk": "Claims desk",
   "rb.facts.h": "The claim",
 
-  "rb.state.documents-needed": "Documents needed",
-  "rb.state.documents-complete": "Documents complete",
-  "rb.state.packet-sent": "Packet sent",
-  "rb.state.insurer-reviewing": "Insurer reviewing",
-  "rb.state.paid": "Paid",
-  "rb.state.declined": "Declined",
+  ...staffEntries("rb.state."),
   "rb.next.h": "Next step",
   "rb.next.documents-needed": "The claims officer collects the missing " +
     "documents.",
@@ -86,13 +82,13 @@ export const EN = {
   "tl.calc.lede": "Insured value, less depreciation for the vehicle's " +
     "age, less the excess. Every step is shown.",
   "tl.age": "Vehicle age",
+  "tl.ageYears.one": "1 year ({year} model)",
   "tl.ageYears": "{n} years ({year} model)",
   "tl.floored": "The deductions are larger than the value, so the " +
     "payout is nil.",
   "tl.why": "Why this figure",
   "tl.why.text": "Payout = insured value − depreciation − excess. " +
-    "Depreciation is the policy's rate for a vehicle this age. Each " +
-    "amount is rounded half up to the nearest fils.",
+    "Depreciation is the policy's rate for a vehicle this age.",
   "tl.fin.q": "Is the vehicle financed?",
   "tl.fin.by": "The policy records a finance company: {company}.",
   "tl.fin.yes": "Financed",

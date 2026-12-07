@@ -8,9 +8,10 @@ import { buttonClass } from "../ui/Button";
 import { Card, SectionHeader, StatusChip } from "../ui/kit";
 import { ReportPage, type Cell } from "../ui/templates";
 import { DraftActions } from "./Decide";
-import { sourceWord, stateWord } from "./bits";
+import { listTotal, sourceWord, stateWord } from "./bits";
 import { beforeJournals } from "./claims-ledger";
 import { OPENING_PARTS, type Journal, type OpeningPart } from "./derive";
+import { tenantConfig } from "../tenant/tenant";
 import { useLedger, type LedgerApi } from "./sources";
 import { waitingJournals } from "./state";
 import { useSay, type Say, type WordKey } from "./words";
@@ -23,6 +24,19 @@ const NEXT: readonly { key: WordKey; event: string }[] = [
   { key: "ev.final-settlement", event: "final-settlement" },
   { key: "ev.expense-claim", event: "expense-claim" },
   { key: "ev.expense-paid", event: "expense-paid" }];
+
+/** A broker posts premiums and commission, not a payroll: its rows. */
+const BROKER_NEXT: readonly { key: WordKey; event: string }[] = [
+  { key: "ev.broker-invoice", event: "broker-invoice" },
+  { key: "ev.broker-receipt", event: "broker-receipt" },
+  { key: "ev.broker-credit", event: "broker-credit" },
+  { key: "ev.broker-commission", event: "broker-commission" },
+  { key: "ev.broker-shares", event: "broker-shares" },
+  { key: "ev.broker-commission-received",
+    event: "broker-commission-received" }];
+
+const isBrokerBooks = (): boolean =>
+  tenantConfig().sector.profile === "broker";
 
 /** One titled block on the page: a kit card with its own header. */
 function Block(p: { title: string; children: ReactNode }) {
@@ -41,9 +55,10 @@ function Panels(p: { api: LedgerApi; say: Say }) {
   const { lang } = useLocale();
   const { api, say } = p;
   const waiting = waitingJournals(api.s.ledgerLog);
+  const broker = isBrokerBooks();
   const stand = (event: string): { text: string; done: boolean } => {
     const x = api.ledger.standing.find((r) => r.event === event);
-    return x === undefined ? { text: "", done: false }
+    return x === undefined ? { text: say("next.none"), done: false }
       : x.waiting === null ? { done: true, text: say("next.posted",
         { n: formatNumber(x.posted, lang) }) }
         : { done: false, text: say(`wait.${x.waiting}` as WordKey) };
@@ -69,10 +84,11 @@ function Panels(p: { api: LedgerApi; say: Say }) {
           </ul>
         </Block>
       )}
-      <Block title={say("next.title")}>
-        <p className={s.note}>{say("next.sub")}</p>
+      <Block title={say(broker ? "next.broker.title" : "next.title")}>
+        <p className={s.note}>{say(broker ? "next.broker.sub"
+          : "next.sub")}</p>
         <ul className={s.list}>
-          {NEXT.map((n) => (
+          {(broker ? BROKER_NEXT : NEXT).map((n) => (
             <li key={n.event} className={s.item}>
               <a className={s.link} href={hrefOf("ledger", "matrix")}>
                 {say(n.key)}</a>
@@ -164,14 +180,18 @@ export function JournalsPage() {
   const say = useSay();
   const { lang } = useLocale();
   const { ledger } = api;
+  // A broker's premium and commission journals lead the list.
+  const lead = (j: Journal): number => isBrokerBooks() &&
+    j.source.startsWith("broker-") ? 0 : 1;
   const rows = [...ledger.journals].sort((a, c) =>
+    lead(a) - lead(c) ||
     c.postingDate.localeCompare(a.postingDate) ||
     c.number.localeCompare(a.number));
   const numberOf = (id: string): string => ledger.byId.get(id)?.number ??
     id;
   const cells: Cell[][] = rows.map((j: Journal) => [j.number,
     formatDate(j.postingDate, lang), say(sourceWord(j.source)),
-    j.detail === "" ? "–" : j.detail, { fils: fils(j.total) },
+    j.detail === "" ? "–" : j.detail, { fils: fils(listTotal(j)) },
     stateWord(j, say, numberOf)]);
   const mayNew = api.s.role === "hr" && api.canAct;
   return (

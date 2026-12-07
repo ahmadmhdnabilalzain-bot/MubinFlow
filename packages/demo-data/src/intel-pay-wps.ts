@@ -9,7 +9,7 @@ import {
 } from "@payroll/wps";
 import { AS_OF } from "./calendar";
 import type { DemoCompany } from "./types";
-import { PayrollBank, payrollBank } from "./workforce";
+import { content, PayrollBank, payrollBank } from "./workforce";
 
 /**
  * File check before the bank (docs/specs/2026-11-29-intel-pay.md,
@@ -41,10 +41,15 @@ export interface BankProfile {
 
 export const BANK_SAMPLE_SOURCE = "Demo sample, not a bank document";
 
+/** The bank's name as the active company shows it: the shipped table's
+ * name, or the broker's fictional one (broker-content/intel.ts). */
+const bankName = (name: string): string =>
+  content<Record<string, string>>("intel.bankNames", {})[name] ?? name;
+
 /** One profile per bank in the (partial, old) routing table. */
 export function bankProfiles(): BankProfile[] {
   return ROUTING_CODES.map((r, i): BankProfile => ({
-    id: `bank-${r.entityId}`, bank: r.name, routingCode: r.code,
+    id: `bank-${r.entityId}`, bank: bankName(r.name), routingCode: r.code,
     notes: i === 0 ? [{ id: "sample-1",
       text: `Sample reminder: ask ${payrollBank()} for its current file ` +
         `guide ` +
@@ -164,7 +169,7 @@ export function proposalsFor(text: string, findings: readonly Finding[])
       const own = fieldAt(rec, 3);
       const fromTable = ROUTING_CODES.filter((r) => r.entityId ===
         iban.slice(4, 7)).map((r) => ({ code: r.code, label: `${r.code} (${
-        r.name}, table is partial and old)` }));
+        bankName(r.name)}, table is partial and old)` }));
       const fromFile = [...new Set(recs.filter((r) => r.type === "EDR")
         .map((r) => fieldAt(r, 3)))].filter((x) => x !== own &&
         x.slice(1, 4) === iban.slice(4, 7) && !fromTable.some((t) =>

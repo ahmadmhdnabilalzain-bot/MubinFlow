@@ -1,3 +1,4 @@
+import { byWorkforce } from "../demo/data/by-workforce";
 import type { Asset, CatId } from "./model";
 
 /**
@@ -19,7 +20,7 @@ const seed = (n: number, tag: string, description: string,
   cost, residual, life, location, supplier, by: MAKER, on: acquired,
   seeded: true, opening, disposal: null });
 
-export const SEED_ASSETS: readonly Asset[] = [
+const BANK_ASSETS: readonly Asset[] = [
   seed(1, "FA-0001", "Laptop, general manager", "computer", "2024-03-15",
     780_000, 78_000, 36, 604_500, "Head office, General manager",
     "Gulf Peak Technology Trading LLC"),
@@ -33,3 +34,9 @@ export const SEED_ASSETS: readonly Asset[] = [
     "2023-09-01", 2_460_000, 123_000, 96, 900_691,
     "Head office, second floor", "Desert Rose Stationery Trading"),
 ];
+
+/** The broker's register: the bank's rows with the pool car's garage
+ * named as a fictional "Demo" company (same name as payables). */
+export const SEED_ASSETS: readonly Asset[] = byWorkforce(BANK_ASSETS,
+  () => BANK_ASSETS.map((a) => a.supplier === "Al Noor Auto Garage LLC"
+    ? { ...a, supplier: "Al Noor Demo Auto Garage LLC" } : a));

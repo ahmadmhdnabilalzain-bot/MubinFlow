@@ -10,7 +10,7 @@ import type { PolicySeed } from "../wpe-policies";
 const CONFLICTS: PolicySeed = {
   id: "conflicts",
   title: "Conflicts of interest and insurer relationships",
-  owner: "Compliance officer",
+  owner: "Risk and conduct officer",
   version: "1.0",
   daysAgo: 30,
   summary: "How gifts, payments and insurer schemes are declared, and " +
@@ -32,10 +32,10 @@ const CONFLICTS: PolicySeed = {
       "client's needs and the insurer's terms, not the scheme."],
     ["3.1", "Declaring an interest", "Declare an interest in the app " +
       "within five working days of it arising. Your manager and the " +
-      "compliance officer review the declaration and record what was " +
+      "risk and conduct officer review the declaration and record what was " +
       "agreed."],
     ["3.2", "Raising a concern", "Speak to your manager or the " +
-      "compliance officer if you think a placement was shaped by an " +
+      "risk and conduct officer if you think a placement was shaped by an " +
       "interest. Nobody is treated unfairly for raising a concern in " +
       "good faith."],
   ],

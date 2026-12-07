@@ -15,10 +15,15 @@ export const STATE_WORD: Record<CommissionState, string> = {
   received: "Received",
 };
 
-/** The state of one line of a checked statement. */
+/**
+ * The state of one line of a checked statement. `received` says the
+ * statement's money was marked received; left out, it follows `signed`
+ * (the earlier reading, kept for callers that have no received step).
+ */
 export function lineState(c: StatementCheck, exceptionId: string | null,
-  res: Resolutions, signed: boolean): CommissionState {
-  if (exceptionId === null) return signed ? "received" : "matched";
+  res: Resolutions, signed: boolean, received: boolean = signed)
+  : CommissionState {
+  if (exceptionId === null) return received ? "received" : "matched";
   return res[exceptionId] !== undefined ? "resolved" : "mismatch";
 }
 

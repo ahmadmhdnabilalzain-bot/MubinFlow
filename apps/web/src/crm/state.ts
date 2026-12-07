@@ -44,7 +44,9 @@ export type { CrmAction } from "./actions";
 
 /** The state plus the seat the signed-in person holds. */
 export type CrmHost = CrmSlice & { role: Seat["role"];
-  seatGrants: readonly GrantId[]; readOnly: boolean };
+  seatGrants: readonly GrantId[]; readOnly: boolean;
+  /** The client id of a client sign-in (broker edition), else null. */
+  clientId?: string | null };
 
 type A<T extends CrmCoreAction["type"]> = Extract<CrmCoreAction, { type: T }>;
 
@@ -652,9 +654,26 @@ function run(c: Cx, a: CrmCoreAction, seat: Seat): boolean {
  * timeline. The reducer never reads a clock: `on` is the demo's day.
  */
 export function reduceCrm<S extends CrmHost>(s: S, a: CrmAction): S {
-  const seat = seatOfState(s);
+  return reduceCrmAs(s, a, seatOfState(s));
+}
+
+/** The seat the sales desk works as when it takes a client's own
+ * acceptance: the desk's step, never the client's access. */
+const DESK_SEAT: Seat = { role: "manager", grants: [], readOnly: false,
+  broker: true };
+
+/** True for a client's acceptance of their OWN quotation, made in their
+ * own app: the one write a client seat may reach the desk with. */
+const clientOwnAccept = (s: CrmHost, a: CrmAction): boolean =>
+  (a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept")
+  && a.viaClient !== undefined && s.clientId === a.viaClient;
+
+function reduceCrmAs<S extends CrmHost>(s: S, a: CrmAction, as: Seat): S {
+  const seat = clientOwnAccept(s, a) ? DESK_SEAT : as;
   const acc = crmAccess(seat);
-  if (isIssue(a)) return reduceIssue(s, a, reduceCrm, mayWork(acc));
+  const reduce = <T extends CrmHost>(x: T, b: CrmAction): T =>
+    reduceCrmAs(x, b, seat);
+  if (isIssue(a)) return reduceIssue(s, a, reduce, mayWork(acc));
   if (!mayWork(acc) || a.by === "" || !isDay(a.on)) return s;
   const p = s.crm;
   const c: Cx = { d: { ...p, next: { ...p.next } }, w: world(p),

@@ -1,6 +1,8 @@
 import { Button } from "../ui/Button";
 import { Card, StatusChip } from "../ui/kit";
-import { chooseGarage, chooseSlot, requestTruck } from "./flow";
+import {
+  chooseGarage, chooseSlot, repairFinished, requestTruck,
+} from "./flow";
 import { useStep, type Loaded } from "./hooks";
 import {
   addDays, GARAGE_SLOTS, garagesNear, type BrokerBook,
@@ -20,6 +22,7 @@ export function GaragePanel(p: { loaded: Loaded; book: BrokerBook;
   const near = garagesNear(p.book, linked);
   const chosen = near.find((g) => g.id === c.garageId);
   const agency = linked.terms.repairType === "agency";
+  const done = repairFinished(c);
   return (
     <Card as="section" labelledBy="mc-garage" container>
       <h2 id="mc-garage" className={s.h}>
@@ -41,12 +44,12 @@ export function GaragePanel(p: { loaded: Loaded; book: BrokerBook;
       ) : (
         <div className={s.stack}>
           <p><strong>{chosen.name}</strong>, {chosen.distanceKm} km</p>
-          {c.truckAt === null ? (
+          {c.truckAt === null && done ? null : c.truckAt === null ? (
             <Button onClick={() => step(requestTruck(c, chosen,
               linked.insurerName), "Asked for a recovery truck")}>
               {W.truck}</Button>
           ) : <StatusChip tone="info">{W.truckAt(c.truckAt)}</StatusChip>}
-          {c.slot === null ? (
+          {c.slot === null && done ? null : c.slot === null ? (
             <div className={s.row}>
               {GARAGE_SLOTS.map((x) => {
                 const on = addDays(p.today, x.dayOffset);

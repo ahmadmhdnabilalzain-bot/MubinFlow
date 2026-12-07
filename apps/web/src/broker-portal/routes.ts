@@ -3,7 +3,7 @@
  * these are the hash routes the pages link to each other with. Change
  * them here only.
  */
-export type PortalPage = "home" | "cover" | "network" | "claims"
+export type PortalPage = "home" | "quotes" | "cover" | "network" | "claims"
   | "payments" | "documents" | "messages";
 
 export const PORTAL_BASE = "#/client";

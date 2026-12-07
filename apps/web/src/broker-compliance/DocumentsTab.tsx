@@ -45,8 +45,8 @@ export function DocumentsTab() {
           <span>{KIND_WORD[d.kind]}<small> {d.title}</small></span>) },
         { key: "exp", label: say("docs.expires"), end: true, render: (d) => {
           const left = daysLeft(d, today);
-          return left === null ? "-" : say("docs.left", {
-            date: d.expiresOn ?? "", n: left });
+          return left === null ? "-" : say(left === 1 ? "docs.left.one"
+            : "docs.left", { date: d.expiresOn ?? "", n: left });
         } },
         { key: "flag", label: say("docs.status"), render: (d) => (
           <StatusPill tone={DOC_TONE[flagOf(d)]}>

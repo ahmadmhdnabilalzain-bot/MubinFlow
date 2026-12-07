@@ -1,6 +1,8 @@
+import { addPostingHook } from "../ledger/sources";
 import { audit, defineModule, slice } from "../kernel/define";
 import { AREAS } from "./areas";
 import { brokerComAudit } from "./audit";
+import { brokerCommissionHook } from "./postings";
 import {
   BROKER_COM_INITIAL,
   type BrokerComAction,
@@ -14,9 +16,13 @@ declare module "../demo/state" {
   interface SectionMap { "broker-commissions": true }
 }
 
+// Registered for every tenant at import; [] unless the tenant is a broker.
+addPostingHook((s) => brokerCommissionHook(s));
+
 const TYPES = {
   "broker-com-resolve": true, "broker-com-unresolve": true,
   "broker-com-sign": true, "broker-com-unsign": true,
+  "broker-com-receive": true, "broker-com-unreceive": true,
 } as const;
 
 /**
