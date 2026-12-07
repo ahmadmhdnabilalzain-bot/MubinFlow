@@ -81,7 +81,7 @@ describe("the broker workforce", () => {
     expect(deptLabel("retail")).toBe("Motor sales");
     expect(deptLabel("corp")).toBe("Medical accounts");
     expect(deptLabel("credit")).toBe("Claims");
-    expect(placeShort("br-khalidiya")).toBe("Deira office");
+    expect(placeShort("br-khalidiya")).toBe("Abu Dhabi office");
     for (const [k, v] of Object.entries(DEMO_LABELS_EN)) {
       if (/^(dept|job|location)\./.test(k)) {
         expect([k, BANK_WORD.test(v)]).toEqual([k, false]);

@@ -3,6 +3,7 @@ import { formatDate, formatMoney } from "../i18n/format";
 import type { Lang } from "../i18n/types";
 import type { Role } from "../demo/state";
 import { maySeePay } from "../asks/model";
+import { Term } from "@payroll/demo-data/workforce";
 
 /**
  * The merge fields: what a template may name, with a label in both
@@ -27,6 +28,11 @@ const f = (key: string, group: FieldGroup, en: string, ar: string,
   pay?: true): FieldDef => ({ key, group, label: { en, ar },
   ...(pay === undefined ? {} : { pay }) });
 
+/** The branch field: the tenant's word for its office, read when the
+ * label is shown (a getter), so the bank still says "Branch". */
+const fieldBranch = (): FieldDef => ({ key: "branch", group: "job",
+  label: { get en() { return Term("office"); }, ar: "الفرع" } });
+
 export const FIELDS: readonly FieldDef[] = [
   f("name", "person", "Full name", "الاسم الكامل"),
   f("first_name", "person", "First name", "الاسم الأول"),
@@ -37,7 +43,7 @@ export const FIELDS: readonly FieldDef[] = [
   f("department", "job", "Department", "الإدارة"),
   f("manager", "job", "Line manager", "المدير المباشر"),
   f("grade", "job", "Grade", "الدرجة"),
-  f("branch", "job", "Branch", "الفرع"),
+  fieldBranch(),
   f("start_date", "dates", "Start date", "تاريخ المباشرة"),
   f("probation_end", "dates", "Probation ends", "نهاية فترة التجربة"),
   f("today", "dates", "Letter date", "تاريخ الخطاب"),

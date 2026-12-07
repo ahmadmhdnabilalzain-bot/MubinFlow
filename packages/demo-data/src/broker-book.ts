@@ -6,4 +6,6 @@
  */
 export { buildBrokerBook } from "./broker/book";
 export { STAFF_SLOTS } from "./broker/reference";
+export { addDays, diffDays } from "./broker/dates";
+export { vatOf } from "./broker/util";
 export * from "./broker/types";

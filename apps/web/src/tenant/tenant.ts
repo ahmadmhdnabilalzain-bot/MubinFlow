@@ -20,10 +20,28 @@ import { activateFor } from "./workforce";
  */
 let current: TenantConfig | null = null;
 
-/** The tenant id the address asks for; the default when unknown. */
+/**
+ * The company a page opens with when the address names none. The
+ * deployed demo is the broker ("sahra"); the bank stays reachable by
+ * its direct link (`?tenant=zarqan`). The build can pin another company
+ * with `VITE_DEFAULT_COMPANY`: the unit tests (vitest.config.ts) and
+ * the browser suite's build (scripts/e2e-shard.mjs, unless
+ * `E2E_COMPANY=broker`) pin the bank, which they were written against.
+ * The data package's own default stays the bank workforce.
+ */
+export const APP_DEFAULT_COMPANY = "sahra";
+function defaultCompany(): string {
+  const env = (import.meta.env as Record<string, string | undefined>)[
+    "VITE_DEFAULT_COMPANY"];
+  const id = env === undefined || env === "" ? APP_DEFAULT_COMPANY : env;
+  return Object.hasOwn(PACKS, id) ? id : DEFAULT_TENANT;
+}
+
+/** The tenant id the address asks for; the app's default when none or
+ * unknown. */
 export function tenantIdOf(search: string): string {
   const id = new URLSearchParams(search).get("tenant");
-  return id !== null && Object.hasOwn(PACKS, id) ? id : DEFAULT_TENANT;
+  return id !== null && Object.hasOwn(PACKS, id) ? id : defaultCompany();
 }
 
 function resolveFromUrl(): TenantConfig {

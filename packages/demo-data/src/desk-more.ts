@@ -7,6 +7,8 @@
  * (`@payroll/demo-data/desk-more`), not by the barrel.
  */
 
+import { Term } from "./workforce";
+
 /** A company system the company owns and a leaver must lose. */
 export interface AccessSystem {
   id: string;
@@ -22,7 +24,8 @@ export const ACCESS_SYSTEMS: readonly AccessSystem[] = [
   { id: "vpn", name: "Remote access (VPN)", owner: "IT" },
   { id: "apps", name: "Business applications, including this one",
     owner: "IT" },
-  { id: "customers", name: "Customer records", owner: "Line manager" },
+  { id: "customers", get name(): string { return `${Term("client")} records`; },
+    owner: "Line manager" },
   { id: "badge", name: "Door badge and car park", owner: "HR" },
   { id: "cards", name: "Company cards and fuel card", owner: "HR" },
 ];

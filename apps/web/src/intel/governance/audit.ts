@@ -3,7 +3,7 @@ import {
   BINDER_REASONS,
   FRAUD_OUTCOMES,
   fraudSettings,
-  LAW_SOURCES,
+  lawSources,
   policyLibrary,
   SITES,
   settingOf,
@@ -118,7 +118,7 @@ function subjectOf(e: GovEvent, s: DemoState, d: DemoData)
     case "setting": return { kind: "setting", id: e.key,
       label: "Governance settings" };
     case "law-check": return { kind: "law-source", id: e.sourceId, label:
-      LAW_SOURCES.find((x) => x.id === e.sourceId)?.title ?? "A source" };
+      lawSources().find((x) => x.id === e.sourceId)?.title ?? "A source" };
     case "law-draft": return { kind: "law-draft", id: `draft-${
       String(e.seq)}`, label: policyLibrary().find((p) => p.id ===
       e.note.policyId)?.title ?? "a policy" };

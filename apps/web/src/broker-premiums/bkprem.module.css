@@ -1,0 +1,8 @@
+.cell { display: grid; gap: 2px; }
+.cell small { font-size: 13px; opacity: 0.7; }
+.url { font-size: 13px; overflow-wrap: anywhere; }
+.stack { display: grid; gap: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.note { font-size: 13px; opacity: 0.75; }
+.inst { display: flex; flex-wrap: wrap; gap: 8px 16px;
+  align-items: center; justify-content: space-between; }

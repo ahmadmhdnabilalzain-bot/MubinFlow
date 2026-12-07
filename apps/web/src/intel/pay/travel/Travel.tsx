@@ -1,5 +1,5 @@
 import {
-  BUSINESS_TRIPS,
+  businessTrips,
   NOT_MODELLED,
   SAMPLE_SOURCE,
   SEED_RATES,
@@ -42,7 +42,7 @@ function Body() {
     ...ofKind(log, "rate").map((e) => ({ destination: e.destination,
       perDay: e.perDay, source: e.source, enteredBy: e.by,
       enteredOn: e.on }))], [log]);
-  const trips = BUSINESS_TRIPS.filter((b) => !own ||
+  const trips = businessTrips().filter((b) => !own ||
     b.employeeId === viewer.me);
   const settled = ofKind(log, "travel-settle");
   const rows = trips.map((b) => settleTrip(b, rates,

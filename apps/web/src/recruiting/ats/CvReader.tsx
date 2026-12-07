@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SAMPLE_CVS, skillsFor } from "../../demo/data/recruiting-cv";
+import { sampleCvs, skillsFor } from "../../demo/data/recruiting-cv";
 import { useDemo } from "../../demo/state";
 import b from "../../ui/button.module.css";
 import { PageHead } from "../../ui/templates";
@@ -39,7 +39,7 @@ export function CvReader() {
           </select></label>
         <h2 className={s.h3}>{say("cv.samples")}</h2>
         <div className={s.row}>
-          {SAMPLE_CVS.map((x) => (
+          {sampleCvs().map((x) => (
             <button key={x.id} type="button"
               className={`${b.btn} ${b.secondary}`}
               onClick={() => setCv(x.text)}>{say("cv.use", { label:

@@ -24,6 +24,8 @@ import { fils, parseAed, type Fils } from "@payroll/engine";
 /** CRM and sales (LEDGER 24dk): the shapes and the four templates as
  * data, shared by the demo store, the engine and the API. */
 export {
+  BROKER_TEMPLATE_ID,
+  CRM_BROKER_TEMPLATES,
   CRM_MAX_FILS,
   CRM_TEMPLATES,
   CrmTemplate,

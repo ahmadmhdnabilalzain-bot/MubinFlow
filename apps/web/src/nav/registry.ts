@@ -16,6 +16,7 @@ import { VIEWS } from "../views";
 import { ALL_AREAS } from "./areas";
 import { GROUPS } from "./groups";
 import { asSeat, grantsOpen, type GrantId, type Viewer } from "./seats";
+import { clientPathOpen } from "../broker-client/access";
 import { supportPathOpen } from "./support-route-guard";
 import type { Area, AreaRoute, Group, NavCtx, SectionId } from "./types";
 
@@ -36,6 +37,8 @@ const BAR: Record<Role, readonly SectionId[]> = {
  */
 export function roleAllows(a: Area, who: Viewer): boolean {
   const seat = asSeat(who);
+  // A client of the broker opens no staff area at all (W15a).
+  if (seat.client !== undefined) return false;
   // A support seat opens only what its route map lists (deny by default).
   if (seat.support !== undefined) {
     return featureOn("support-access") && typeof a.route !== "function" &&
@@ -102,6 +105,9 @@ const UNLISTED: Partial<Record<Section, string>> = {
  * ("my payslip") are left to the view, which checks the person.
  */
 export function mayOpen(role: Viewer, r: AreaRoute): boolean {
+  // A client is judged by the client route map alone (W15a).
+  const client = asSeat(role).client;
+  if (client !== undefined) return clientPathOpen(client, r);
   // A support seat is judged by the support route map alone.
   const support = asSeat(role).support;
   if (support !== undefined) {

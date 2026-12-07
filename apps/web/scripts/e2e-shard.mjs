@@ -32,8 +32,8 @@ import { appendFileSync, createWriteStream, existsSync, mkdirSync,
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkShards, GROUPS, SHARDS } from "./e2e-shards.mjs";
-import { compareStamps, foreignServerMessage, parseStamp, sourceId,
-  STAMP_FILE } from "./build-stamp.mjs";
+import { companyOfEnv, compareStamps, foreignServerMessage, parseStamp,
+  sourceId, STAMP_FILE } from "./build-stamp.mjs";
 
 export { sourceId };
 
@@ -158,8 +158,10 @@ function build(rebuild) {
   if (why !== null) {
     console.log(`server: building the app (vite build): ${why}`);
     const b = spawnSync("pnpm", ["exec", "vite", "build"],
+      // The browser suite's company: the bank unless E2E_COMPANY=broker.
       { cwd: WEB, stdio: "inherit",
-        env: { ...process.env, E2E_BUILD_STAMP: "1" } });
+        env: { ...process.env, E2E_BUILD_STAMP: "1",
+          VITE_DEFAULT_COMPANY: companyOfEnv() } });
     if (b.status !== 0) throw new Error("vite build failed");
     // Pretty-printed so the line-length check (pnpm lines) stays green.
     writeFileSync(STAMP,

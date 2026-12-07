@@ -3,7 +3,8 @@ import { setOppPort } from "../kernel/opp-port";
 import { AREAS } from "./areas";
 import { crmAudit } from "./audit";
 import { oppPortOfPipeline } from "./opp-port";
-import { CRM_INITIAL, type CrmSlice } from "./model";
+import { type CrmSlice } from "./model";
+import { crmStart } from "./start";
 import { CRM_TYPES, reduceCrm, type CrmAction } from "./state";
 import { crmNotes, crmTasks } from "./work";
 import { CRM_SEAT_HOLDERS } from "./seats";
@@ -30,7 +31,7 @@ export default defineModule({
   title: "CRM and sales",
   sections: ["crm"],
   slices: () => [
-    slice<CrmAction>({ id: "crm", initial: { crm: CRM_INITIAL },
+    slice<CrmAction>({ id: "crm", initial: { crm: crmStart() },
       types: TYPES, reduce: reduceCrm }),
   ],
   // The pipeline's port for the other modules: it reads and writes the

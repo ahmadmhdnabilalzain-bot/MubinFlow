@@ -1,4 +1,4 @@
-import { SEEDED_CVS, skillsFor } from "../../demo/data/recruiting-cv";
+import { seededCvOf, skillsFor } from "../../demo/data/recruiting-cv";
 import type { DemoData } from "../../demo/data/types";
 import type { DemoState } from "../../demo/state";
 import { personFor } from "../../demo/time-off";
@@ -32,7 +32,7 @@ export function cvOf(s: Pick<DemoState, "recLog">, c: Pick<CandView, "id">,
     return { from: "saved", cv: { years: saved.op.years,
       skills: [...saved.op.skills], education: eduOf(saved.op.education) } };
   }
-  const text = SEEDED_CVS[c.id];
+  const text = seededCvOf(c.id);
   if (text === undefined) return { cv: null, from: "none" };
   const r = readCv(text, skills);
   return { from: "seeded", cv: { years: r.years.value,

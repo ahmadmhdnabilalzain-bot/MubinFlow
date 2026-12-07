@@ -1,8 +1,8 @@
 import type { Role } from "../demo/state";
-import { diffDays } from "@payroll/demo-data/broker/dates";
+import { diffDays } from "./source";
 import type {
   BrokerClient, ClientDocument, ConsentPurpose, ConsentRecord, IsoDate,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 
 /**
  * Pure rules of the broker's audit and consent page (broker edition,

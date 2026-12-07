@@ -2,6 +2,7 @@ import { fils, formatAed, type ExitKind, type Fils } from "@payroll/engine";
 import { useId, useMemo, useState } from "react";
 import { ExplainLink } from "../../components/explain";
 import { useDemo } from "../../demo/state";
+import { tenantConfig } from "../../tenant/tenant";
 import { useLocale } from "../../i18n/LocaleProvider";
 import type { MessageKey } from "../../i18n/t";
 import b from "../../ui/button.module.css";
@@ -209,8 +210,9 @@ export function WhatIf() {
             </>)}
             <fieldset className={s.form}>
               <legend className={s.muted}>{t("swIntelGov.wiDone")}</legend>
-              {EVIDENCE_WORDS.filter(([k]) => mode === "end" ||
-                k === "agreementWritten").map(([k, w]) => (
+              {EVIDENCE_WORDS.filter(([k]) => (mode === "end" ||
+                k === "agreementWritten") && !(k === "cbuaeNotified" &&
+                tenantConfig().sector.profile === "broker")).map(([k, w]) => (
                 <label key={k} className={s.check}><input type="checkbox"
                   checked={ev[k] as boolean}
                   onChange={(e) => flip(k, e.target.checked)} />

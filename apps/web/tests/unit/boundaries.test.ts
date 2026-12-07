@@ -41,6 +41,14 @@ describe("boundaries", () => {
     // One path per line, sorted on compare, so builders adding a line
     // in parallel merge without conflicts.
     const allowed = [
+      "src/broker-insights/source.ts",
+      "src/broker-comms/source.ts",
+      "src/broker-compliance/source.ts",
+      "src/broker-portal/source.ts",
+      "src/broker-medical-claims/source.ts",
+      "src/demo/data/by-workforce.ts",
+      "src/demo/data/entities-broker.ts",
+      "src/broker-quotes/source.ts",
       "src/demo/data/adapter.ts",
       "src/demo/data/board-types.ts",
       "src/demo/data/board.ts",
@@ -145,9 +153,14 @@ describe("boundaries", () => {
       "src/ux/people/explain.ts",
       "src/ux/people/model.ts",
       "src/ux/people/state.ts",
+      "src/broker-client/source.ts",
       "src/broker-motorclaims/source.ts",
+      "src/broker-commission/source.ts",
       "src/broker-clients/source.ts",
       "src/commissions/source.ts",
+      "src/broker-premiums/source.ts",
+      // Broker claims desk (W14): its one file that reads the data.
+      "src/broker-claimdesk/source.ts",
       "src/broker-group-medical/source.ts",
       "src/regulated-roles/source.ts",
       "src/reports/builder/clock.ts",
