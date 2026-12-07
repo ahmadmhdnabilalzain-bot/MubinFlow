@@ -107,16 +107,22 @@ function makeClaim(n: number, kind: "medical_reimbursement" | "pre_auth",
     ? mulDiv(claimed, BigInt(rng.int(85, 100)), 100n, "HALF_UP")
     : undefined;
   let day = filed;
-  const history: ClaimStatusEntry[] = path.map((status, i) => {
+  const drawn: ClaimStatusEntry[] = path.map((status, i) => {
     if (i > 0) {
       const next = addDays(day, rng.int(1, 5));
       day = next > BROKER_TODAY ? BROKER_TODAY : next;
     }
-    return { status, at: `${day}T${pad(9 + (i % 8), 2)}:${pad(
+    // Steps on today are held before the demo clock (BROKER_NOW, 10:00).
+    const hour = day >= BROKER_TODAY ? 8 + (i % 2) : 9 + (i % 8);
+    return { status, at: `${day}T${pad(hour, 2)}:${pad(
       rng.int(0, 59), 2)}`,
       by: TPA_STEPS.includes(status) ? "tpa" : p.handler,
       note: NOTE[status] };
   });
+  // Steps stay in order: the stamps are sorted, the statuses are kept.
+  const stampsInOrder = drawn.map((e) => e.at).sort();
+  const history: ClaimStatusEntry[] = drawn.map((e, i) => ({
+    ...e, at: stampsInOrder[i]! }));
   const open = !["paid", "declined", "authorised", "closed"]
     .includes(last);
   const followUps: ClaimFollowUp[] = [];

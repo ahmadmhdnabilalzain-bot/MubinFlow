@@ -28,8 +28,12 @@ const METHODS: readonly (readonly [PaymentMethod, number])[] =
 const LINK_CHANNELS: readonly Channel[] = ["whatsapp", "sms", "email"];
 
 const clampDay = (d: string): string => (d > BROKER_TODAY ? BROKER_TODAY : d);
-const stamp = (rng: Rng, d: string): string =>
-  `${clampDay(d)}T${pad(rng.int(8, 19), 2)}:${pad(rng.int(0, 59), 2)}`;
+// Today's stamps are held before the demo clock (BROKER_NOW, 10:00).
+const stamp = (rng: Rng, d: string): string => {
+  const day = clampDay(d);
+  return `${day}T${pad(rng.int(8, day >= BROKER_TODAY ? 9 : 19), 2)}:${pad(
+    rng.int(0, 59), 2)}`;
+};
 
 export function buildPremiums(policies: readonly Policy[],
   endorsements: readonly Endorsement[]): PremiumBlock {

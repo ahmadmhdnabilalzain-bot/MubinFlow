@@ -3,6 +3,7 @@ import { seededRng, type Rng } from "../rng";
 import { FIRST_F, FIRST_M, LAST } from "./clients";
 import { addDays, ageOn } from "./dates";
 import { MOTOR_INSURER_IDS } from "./reference";
+import type { PersonNames } from "./names";
 import {
   medicalPremium, motorComprehensive,
 } from "./rating-calc";
@@ -26,7 +27,15 @@ const SOURCES: readonly (readonly [LeadSource, number])[] = [
   ["walk_in", 8], ["renewal_inbound", 8], ["cold_call", 6]];
 
 type Input = Pick<BrokerBook, "clients" | "vehicles" | "rating"
-  | "policies">;
+  | "policies"> & { names: PersonNames };
+
+/** A prospect with no client record: a name no one else in the book has. */
+function prospectName(inp: Input, rng: Rng): string {
+  const first = pick(rng, [...FIRST_F, ...FIRST_M]);
+  const last = pick(rng, LAST);
+  return inp.names.claim(first, last,
+    FIRST_F.includes(first) ? "female" : "male").name;
+}
 
 function facts(rng: Rng, existing: boolean, company: boolean, risks: number,
   source: LeadSource): LeadFacts {
@@ -102,8 +111,7 @@ export function buildPipeline(inp: Input): PipelineBlock {
     const useCompany = line === "medical" && rng.int(1, 100) <= 30;
     const client = existing
       ? (useCompany ? pick(rng, companies) : pick(rng, people)) : undefined;
-    const prospect = client?.name ?? `${pick(rng, [...FIRST_F, ...FIRST_M])
-      } ${pick(rng, LAST)}`;
+    const prospect = client?.name ?? prospectName(inp, rng);
     const emirate = client?.emirate ?? pick(rng,
       ["Dubai", "Abu Dhabi", "Sharjah"] as const);
     const source = pickWeighted(rng, SOURCES);
@@ -152,8 +160,15 @@ export function buildPipeline(inp: Input): PipelineBlock {
         // Binding quotes are shared and accepted in a WhatsApp chat.
         const via: Channel = stage === "binding" ? "whatsapp"
           : pick(rng, ["whatsapp", "email"] as const);
-        const sharedAt = `${sharedDay > BROKER_TODAY ? BROKER_TODAY
-          : sharedDay}T1${rng.int(0, 7)}:${pad(rng.int(0, 59), 2)}`;
+        const shareDay = sharedDay > BROKER_TODAY ? BROKER_TODAY
+          : sharedDay;
+        const hour = rng.int(0, 7);
+        const minute = pad(rng.int(0, 59), 2);
+        // Today's shares land before the demo clock (10:00).
+        const sharedAt = shareDay === BROKER_TODAY
+          ? `${shareDay}T0${8 + (hour % 2)}:${minute}`
+          : `${shareDay}T1${hour}:${minute}`;
+        const acceptedTime = shareDay === BROKER_TODAY ? "09:59" : "18:05";
         const q: Quote = { id: qid, opportunityId: id, version: v,
           status: accepted ? "accepted"
             : !final || addDays(sharedDay, 14) < BROKER_TODAY ? "expired"
@@ -162,7 +177,7 @@ export function buildPipeline(inp: Input): PipelineBlock {
           validUntil: addDays(sharedDay, 14), options,
           brokerFeeFils: fee, subtotalFils: sub, vatFils: vat,
           totalFils: fils(sub + vat), sharedAt, sharedVia: via,
-          ...(accepted ? { acceptedAt: sharedAt.slice(0, 10) + "T18:05",
+          ...(accepted ? { acceptedAt: `${shareDay}T${acceptedTime}`,
             acceptedVia: via, acceptedInsurerId: rec.insurerId } : {}) };
         quotes.push(q);
       }
