@@ -132,7 +132,7 @@ for (const seat of ["hr", "it"] as const) {
 }
 
 test("the bank never shows the page", async ({ page }) => {
-  await page.goto("/#/broker/quotes");
+  await page.goto("/?tenant=zarqan#/broker/quotes");
   await expect(page.getByRole("heading", { level: 1 }).first())
     .toBeVisible();
   await page.waitForTimeout(400);

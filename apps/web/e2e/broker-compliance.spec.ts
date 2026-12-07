@@ -84,7 +84,7 @@ test("a producer is refused the page", async ({ page }) => {
 
 test("the bank never shows the broker page or its link",
   async ({ page }) => {
-    await signIn(page, "", BANK_HR, "/");
+    await signIn(page, "?tenant=zarqan", BANK_HR, "/");
     await go(page, "#/broker/compliance");
     await expect(page.getByText(/not on for your company/i).first())
       .toBeVisible();
