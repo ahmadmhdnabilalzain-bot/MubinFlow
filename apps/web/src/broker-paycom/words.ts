@@ -48,9 +48,7 @@ export const W = {
   inRun: "In the pay run",
   notInRun: "Not in a pay run",
   commission: "Commission",
-  perfNote: "Demo: sample policies and sample targets. Commission paid " +
-    "fills once the October salary file is marked paid; until then it " +
-    "reads In the pay run. A producer is " +
+  perfNote: "Demo: sample policies and sample targets. A producer is " +
     "counted on the policies they placed and an account handler on the " +
     "policies they service; premium is net of VAT.",
 } as const;
@@ -60,6 +58,12 @@ export function fileNote(): string {
   return `The Demo ${salaryFile()} now carries each person's commission ` +
     "on their own line, and its total moves by the same amount.";
 }
+
+/** Why Commission paid may read In the pay run (the file word per
+ * company, through say.ts). */
+export const paidNote = (): string => `Commission paid fills once the ` +
+  `October ${salaryFile()} is marked paid; until then it reads ` +
+  `${W.inRun}.`;
 
 export const peopleWord = (n: number): string =>
   `${n} ${n === 1 ? "person" : W.people}`;

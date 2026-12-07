@@ -4,7 +4,7 @@ import { ExplainLink, type Explanation, money, count }
   from "../components/explain";
 import { useRunDetail } from "../demo/useRunDetail";
 import { useDemo } from "../demo/state";
-import { beforeCommission, COMMISSION_LEFT_OUT }
+import { beforeCommission, BEFORE_COMMISSION, COMMISSION_LEFT_OUT }
   from "../broker-paycom/server";
 import { serverparity as arWords } from "../i18n/ar/serverparity";
 import { serverparity as enWords } from "../i18n/en/serverparity";
@@ -82,6 +82,8 @@ function Check() {
               size="sm" /></>}
         </span>
         <span>{w.checked.replace("{count}", String(parity.checked))}</span>
+        {added !== null && (
+          <span data-testid="server-check-before">{BEFORE_COMMISSION}</span>)}
         <ExplainLink explanation={explanation}>
           {w.explainLink}
         </ExplainLink>

@@ -8,7 +8,7 @@ import { Money } from "../ui/Money";
 import { BarChart, ReportPage, type BarDatum, type Cell }
   from "../ui/templates";
 import { attainment, MONTH, performance, slotWord } from "./model";
-import { DEMO_LINE, splitHref, W } from "./words";
+import { DEMO_LINE, paidNote, splitHref, W } from "./words";
 
 /** "6 this month, 12 this year": words keep the two counts apart. */
 const both = (month: number, year: number): string =>
@@ -76,7 +76,7 @@ export function Performance() {
         : undefined}
       chart={<BarChart data={bars} height={220}
         label={W.perfChart} />}
-      note={`${W.perfNote} ${DEMO_LINE}`}
+      note={`${W.perfNote} ${paidNote()} ${DEMO_LINE}`}
       csvName="broker-producer-performance-2026-10" crumbs={[]} />
   );
 }

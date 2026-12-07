@@ -1,4 +1,7 @@
-import { use } from "react";
+import { use, useMemo } from "react";
+import { extrasWithCommission } from "../../broker-paycom/extras";
+import { useCommissionAdded } from "../../broker-paycom/use";
+import { useOptionalDemo } from "../state";
 import type { ExtrasSource } from "./payroll-extras-types";
 
 let pending: Promise<ExtrasSource> | null = null;
@@ -20,5 +23,11 @@ export function loadExtras(): Promise<ExtrasSource> {
 
 /** Suspends the first time; wrap the screen in <Suspense>. */
 export function useExtras(): ExtrasSource {
-  return use(loadExtras());
+  const base = use(loadExtras());
+  const added = useCommissionAdded();
+  const data = useOptionalDemo()?.data;
+  // The broker's commission on the October run, once HR adds it
+  // (broker-paycom/extras.ts); the same object until then.
+  return useMemo(() => data === undefined ? base
+    : extrasWithCommission(base, added, data), [base, added, data]);
 }

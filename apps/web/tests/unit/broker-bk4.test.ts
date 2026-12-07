@@ -11,6 +11,13 @@ import { checkAll, payeeStatements } from
 import { brokerBook } from "../../src/broker-commission/source";
 import { withCommission } from "../../src/broker-paycom/headline";
 import { linesOf } from "../../src/broker-paycom/model";
+import { extrasWithCommission } from "../../src/broker-paycom/extras";
+import { buildExtrasSource } from "../../src/demo/data/payroll-extras";
+import { buildCostSource } from "../../src/reports/cost/source";
+import { buildPlanningSource } from "../../src/reports/planning/source";
+import { buildAuditData } from "../../src/reports/inspection/data";
+import { auditWithCommission, costWithCommission, planningWithCommission }
+  from "../../src/broker-paycom/views";
 import { moreWithCommission } from "../../src/broker-paycom/more";
 import { reportsWithCommission } from "../../src/broker-paycom/reports";
 import { applyCommission } from "../../src/broker-paycom/run";
@@ -231,6 +238,76 @@ describe("the bank is the same object with no commission", () => {
     expect(run.totals.gross).toBe(93_868_094n);
     const slip = data.people.payslip("emp-008")!;
     expect(slipWith(slip, undefined)).toBe(slip);
+  });
+});
+
+describe("the payroll tools and the cost views read the same run", () => {
+  const OCTL = "Oct 2026";
+
+  it("elements, journal, analysis and what-if", () => {
+    const { runC, dataC } = broker();
+    const x = buildExtrasSource();
+    const on = extrasWithCommission(x, ADDED, dataC);
+    expect(on.elements.earningsOctober).toBe(runC.totals.gross);
+    const row = on.elements.rows.find((r) => r.code === "commission")!;
+    expect(row.october).toBe(754_744n);
+    expect(contractProblems(on.elementsExplain)).toEqual([]);
+    const j = on.journal({});
+    expect(j.debits).toBe(runC.totals.gross);
+    expect(j.credits).toBe(runC.totals.gross);
+    expect(j.lines.filter((l) => l.side === "debit")
+      .reduce((n, l) => n + l.amount, 0n)).toBe(j.debits);
+    expect(j.lines.filter((l) => l.side === "credit")
+      .reduce((n, l) => n + l.amount, 0n)).toBe(j.credits);
+    const pay = on.analyse("payroll", "month", "gross").rows
+      .find((r) => r.label === OCTL)!;
+    expect(pay.value).toBe(runC.totals.gross);
+    const net = on.analyse("payroll", "month", "net").rows
+      .find((r) => r.label === OCTL)!;
+    expect(net.value).toBe(runC.totals.net);
+    const w = on.whatIf({ employeeId: "emp-001" }, {});
+    expect(w.run.before.gross).toBe(runC.totals.gross);
+    expect(w.run.before.net).toBe(runC.totals.net);
+    expect(w.run.before.inFile).toBe(runC.file.total);
+  });
+
+  it("employer cost, budget and the inspection register", () => {
+    const { runC, dataC } = broker();
+    const cost = costWithCommission(buildCostSource(), ADDED, dataC);
+    expect(cost.cost.gross).toBe(runC.totals.gross);
+    expect(cost.cost.byDepartment.reduce((n, d) => n + d.gross, 0n))
+      .toBe(runC.totals.gross);
+    expect(cost.cost.partialTotal).toBe(cost.cost.gross +
+      cost.cost.employerComputed);
+    expect(contractProblems(cost.costExplain)).toEqual([]);
+    const plan = planningWithCommission(buildPlanningSource(), ADDED,
+      dataC).budget;
+    const oct = plan.total.months.find((m) => m.kind === "actual" &&
+      m.label === OCTL)!;
+    expect(oct.amount).toBe(runC.totals.gross);
+    expect(plan.rows.reduce((n, r) => n + r.months.find((m) =>
+      m.label === OCTL)!.amount, 0n)).toBe(oct.amount);
+    const b = plan.bridge[0]!;
+    expect(b.drivers.reduce((n, d) => n + d.amount, 0n))
+      .toBe(b.toAmount - b.fromAmount);
+    const a = auditWithCommission(buildAuditData(), ADDED, dataC);
+    const reg = a.packs["2026-10"]!.register;
+    expect(reg.gross).toBe(runC.totals.gross);
+    expect(reg.net).toBe(runC.totals.net);
+    expect(reg.lines.reduce((n, l) => n + l.net, 0n)).toBe(reg.net);
+  });
+
+  it("the bank reads the same objects", () => {
+    setTenantConfig(config("zarqan"));
+    const data = buildDemoSource().at({});
+    const x = buildExtrasSource();
+    expect(extrasWithCommission(x, null, data)).toBe(x);
+    const c = buildCostSource();
+    expect(costWithCommission(c, null, data)).toBe(c);
+    const p = buildPlanningSource();
+    expect(planningWithCommission(p, null, data)).toBe(p);
+    const a = buildAuditData();
+    expect(auditWithCommission(a, null, data)).toBe(a);
   });
 });
 
