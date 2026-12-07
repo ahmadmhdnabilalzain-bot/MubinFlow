@@ -1,6 +1,7 @@
 import type {
   BrokerBook, Claim, Policy, Quote,
 } from "../broker-clients/source";
+import { dayWords } from "./text";
 import { KIND_WORD } from "../broker-clients/detail";
 import { EN } from "../broker-clients/words";
 import type { Ref } from "./targets";
@@ -103,7 +104,8 @@ export function relatedOfPolicy(b: BrokerBook, id: string,
     ...group("endorsements", b.endorsements.filter((e) =>
       e.policyId === p.id).map((e) => ({ key: e.id,
       ref: { kind: "endorsement", id: e.id, companyId: p.clientId } as Ref,
-      title: e.description, sub: `${e.effectiveOn}, ${e.status}` }))),
+      title: e.description, sub: `${dayWords(e.effectiveOn)}, ${
+        e.status.replace(/-/g, " ")}` }))),
   ];
 }
 

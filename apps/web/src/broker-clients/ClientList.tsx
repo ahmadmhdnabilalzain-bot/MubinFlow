@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDemo } from "../demo/state";
-import { dayWords } from "../broker-links/text";
+import { dayWords, slotWord } from "../broker-links/text";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Money } from "../ui/Money";
 import { StatusChip } from "../ui/kit";
@@ -65,7 +65,7 @@ export function ClientList() {
             onChange={(e) => setProducer(e.target.value)}>
             <option value="all">{say("producer.all")}</option>
             {producersOf(book).map((p) => (
-              <option key={p} value={p}>{p}</option>))}
+              <option key={p} value={p}>{slotWord(p)}</option>))}
           </select>
         </label>)}
       empty={say("empty")} />

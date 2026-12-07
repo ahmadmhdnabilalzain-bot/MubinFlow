@@ -381,6 +381,8 @@
 }
 
 .searchBox input {
+  min-block-size: 44px;
+  margin-block: -1px;
   flex: 1;
   align-self: stretch;
   min-inline-size: 0;

@@ -1,3 +1,4 @@
+import { dayWords } from "../broker-links/text";
 import { Related } from "../broker-links/Related";
 import { relatedOfIds } from "../broker-links/model";
 import { Card, StatusChip } from "../ui/kit";
@@ -50,7 +51,7 @@ export function ClaimPage(p: { id: string }) {
             <KeyValues items={[
               { label: W.insurer, value: linked.insurerName },
               { label: W.policy, value: linked.policy.policyNo },
-              { label: W.submitted, value: c.submittedOn ?? "" },
+              { label: W.submitted, value: dayWords(c.submittedOn ?? "") },
               ...(linked.claim?.motor?.insurerReference === undefined ? []
                 : [{ label: W.insurerRef,
                   value: linked.claim.motor.insurerReference }]),

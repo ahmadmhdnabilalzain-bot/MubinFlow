@@ -80,7 +80,7 @@ for (const size of [{ name: "desktop", width: 1366, height: 768 },
       await expect(msg).toBeVisible();
       await msg.click();
       await expect(page.getByText(link).first()).toBeVisible();
-      await expect(page.getByText("Sent here, simulated").first())
+      await expect(page.getByText("Demo: nothing was sent").first())
         .toBeVisible();
     });
   });

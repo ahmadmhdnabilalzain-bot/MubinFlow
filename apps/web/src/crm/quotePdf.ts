@@ -58,6 +58,7 @@ export function quotePdf(q: CrmQuote, w: World, tpl: CrmTemplate,
   const draft = ["draft", "waiting", "declined"].includes(q.state);
   const doc: PdfDoc = {
     kind: "statement", lang, reference: q.ref,
+    ...(lang === "en" ? { label: "Quotation" } : {}),
     title: `${say("quo.pdf.title")} ${q.ref}`,
     ...(draft ? { subtitle: say("quo.pdf.draft") } : {}),
     meta: [[say("quo.pdf.ref"), q.ref],

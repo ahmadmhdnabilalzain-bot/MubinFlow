@@ -5,7 +5,10 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { useDemo } from "../demo/state";
 import b from "../ui/button.module.css";
 import { Paper, PageHead } from "../ui/templates";
-import { fils } from "@payroll/engine";
+import { PrintPdf, reportPdf } from "../pdf";
+import type { PdfDoc } from "../pdf/types";
+import type { Cell } from "../lib/csv";
+import { fils, type Fils } from "@payroll/engine";
 import { Amt } from "./Amt";
 import s from "./insurers.module.css";
 import { monthOf } from "./model";
@@ -31,8 +34,15 @@ export function StatementOfAccount(p: { id: string }) {
       <PageHead title={`${W.statement}, ${a.insurer.name}`}
         lede={`${W.fullNote} ${DEMO_LINE}`} crumbs={[HOME_CRUMB,
           { label: a.insurer.name, href: href("insurer", a.insurer.id) }]}
-        actions={<button type="button" className={`${b.btn} ${b.primary}`}
-          onClick={() => window.print()}>{W.print}</button>} />
+        actions={<PrintPdf label={W.print}
+          className={`${b.btn} ${b.primary}`} doc={() => statementDoc(
+            `${W.statement}: ${a.insurer.name}`, a.history.net,
+            open.map((l) => [formatDate(l.date, lang), l.policyNo, l.refNo,
+              { fils: l.collected }, { fils: fils(l.commission + l.vat) },
+              { fils: l.net }]),
+            released.map((r) => [formatDate(r.releasedOn ?? "", lang),
+              `${W.remittedWord}: ${r.no}`, "", "", "",
+              { fils: fils(-r.net), signed: true }]), a.toRemit)} />} />
       <Paper company={data.companyName[lang]} label={W.statement}
         title={`${W.statement}: ${a.insurer.name}`}
         reference="Demo statement" date={formatDate(
@@ -65,4 +75,16 @@ export function StatementOfAccount(p: { id: string }) {
       </Paper>
     </div>
   );
+}
+
+/** The statement as the official PDF: the same rows the page draws. */
+function statementDoc(title: string, earlier: Fils, lines: Cell[][],
+  released: Cell[][], balance: Fils): PdfDoc {
+  return reportPdf({ title, note: DEMO_LINE,
+    columns: [{ label: W.date }, { label: W.policyCol },
+      { label: W.reference }, { label: W.collected, money: true },
+      { label: W.kept, money: true }, { label: W.net, money: true }],
+    rows: [[W.earlier, "", "", "", "", { fils: earlier }], ...lines,
+      ...released],
+    total: [W.balance, "", "", "", "", { fils: balance }] });
 }
