@@ -33,7 +33,8 @@ const BROKER_NEXT: readonly { key: WordKey; event: string }[] = [
   { key: "ev.broker-commission", event: "broker-commission" },
   { key: "ev.broker-shares", event: "broker-shares" },
   { key: "ev.broker-commission-received",
-    event: "broker-commission-received" }];
+    event: "broker-commission-received" },
+  { key: "ev.broker-remittance", event: "broker-remittance" }];
 
 const isBrokerBooks = (): boolean =>
   tenantConfig().sector.profile === "broker";

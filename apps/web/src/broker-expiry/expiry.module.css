@@ -1,0 +1,13 @@
+/* Layout only, tokens only: the look comes from the shared templates. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+  align-items: center;
+}
+
+.note {
+  margin: var(--space-1, 4px) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

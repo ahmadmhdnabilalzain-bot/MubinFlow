@@ -96,6 +96,8 @@ export const GRANTS: readonly Grant[] = [
       "broker-commission.overview", "broker-commission.statements",
       "broker-commission.splits", "broker-commission.expected",
       "broker-commission.vat",
+      // Insurer accounts and premium remittance: back office seats.
+      "broker-insurers.overview", "broker-insurers.prepare",
       // Broker premiums (J1): the back office collects them.
       "bkprem.premiums", "bkprem.pastdue", "bkprem.cash",
       "payables.suppliers", "payables.bills", "payables.payments",
@@ -134,6 +136,8 @@ export const GRANTS: readonly Grant[] = [
       "broker-commission.overview", "broker-commission.statements",
       "broker-commission.splits", "broker-commission.expected",
       "broker-commission.vat",
+      // Insurer accounts and premium remittance: back office seats.
+      "broker-insurers.overview", "broker-insurers.prepare",
       // Broker premiums (J1): the back office collects them.
       "bkprem.premiums", "bkprem.pastdue", "bkprem.cash",
       "payables.suppliers", "payables.bills", "payables.payments",

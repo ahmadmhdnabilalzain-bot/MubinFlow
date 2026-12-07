@@ -54,10 +54,37 @@ export interface BkEndorsed {
   by: string;
 }
 
+/** Why a policy is cancelled, in the client's words. */
+export type CancelReason = "sold-car" | "left-country" | "replaced" |
+  "other";
+
+/**
+ * A policy cancelled in the demo. The unused premium comes back as a
+ * credit note through the premium book (`endorsed`, id
+ * `cancel-<policyId>`); the commission the insurer takes back is the
+ * clawback. The cancellation can be undone until it is sent to the
+ * insurer (a simulated step).
+ */
+export interface BkCancel {
+  policyId: string;
+  clientId: string;
+  reason: CancelReason;
+  /** The day the cover ends. */
+  on: string;
+  refundNet: Fils;
+  refundVat: Fils;
+  clawback: Fils;
+  clawbackVat: Fils;
+  by: string;
+  sentOn: string | null;
+}
+
 export interface BkPrem {
   links: BkLink[];
   plans: BkPlan[];
   endorsed: BkEndorsed[];
+  /** Absent in a story older than cancellations. */
+  cancelled?: BkCancel[];
 }
 
 export interface BkPremSlice {
@@ -76,6 +103,15 @@ export type BkPremAction =
   | { type: "bkprem-endorsement-invoice"; endorsementId: string;
     clientId: string; policyId: string; netFils: Fils; vatFils: Fils;
     stamp: Stamp }
+  /** A policy was cancelled: its unused premium becomes a credit note
+   * and the commission on it a clawback. */
+  | { type: "bkprem-cancel"; policyId: string; clientId: string;
+    reason: CancelReason; on: string; refundNet: Fils; refundVat: Fils;
+    clawback: Fils; clawbackVat: Fils; stamp: Stamp }
+  /** The cancellation was sent to the insurer (simulated): no undo. */
+  | { type: "bkprem-cancel-send"; policyId: string; stamp: Stamp }
+  /** Take the cancellation back: only before it was sent. */
+  | { type: "bkprem-cancel-undo"; policyId: string }
   /** A client paid in the app (simulated): the open link of that
    * invoice and instalment is paid, or a link is made and paid at
    * once. One receipt follows, as for a staff payment. */
@@ -136,6 +172,33 @@ export function reduceBkPrem<S extends BkPremSlice>(s: S,
       endorsementId: a.endorsementId, clientId: a.clientId,
       policyId: a.policyId, issuedOn: a.stamp.on, netFils: a.netFils,
       vatFils: a.vatFils, totalFils: fils(total), by: a.stamp.by }] });
+    }
+    case "bkprem-cancel": {
+      const have = st.cancelled ?? [];
+      if (have.some((c) => c.policyId === a.policyId) ||
+        a.refundNet < 0n || a.refundVat < 0n) return s;
+      const own = a.refundNet + a.refundVat === 0n ? st.endorsed
+        : [...st.endorsed, { id: `inv-own-${String(st.endorsed.length + 1)
+          .padStart(3, "0")}`, endorsementId: `cancel-${a.policyId}`,
+        clientId: a.clientId, policyId: a.policyId, issuedOn: a.on,
+        netFils: fils(-a.refundNet), vatFils: fils(-a.refundVat),
+        totalFils: fils(-(a.refundNet + a.refundVat)), by: a.stamp.by }];
+      return put({ endorsed: own, cancelled: [...have, {
+        policyId: a.policyId, clientId: a.clientId, reason: a.reason,
+        on: a.on, refundNet: a.refundNet, refundVat: a.refundVat,
+        clawback: a.clawback, clawbackVat: a.clawbackVat,
+        by: a.stamp.by, sentOn: null }] });
+    }
+    case "bkprem-cancel-send":
+      return put({ cancelled: (st.cancelled ?? []).map((c) =>
+        c.policyId === a.policyId && c.sentOn === null
+          ? { ...c, sentOn: a.stamp.on } : c) });
+    case "bkprem-cancel-undo": {
+      const c = (st.cancelled ?? []).find((x) => x.policyId === a.policyId);
+      if (c === undefined || c.sentOn !== null) return s;
+      return put({ cancelled: (st.cancelled ?? []).filter((x) =>
+        x !== c), endorsed: st.endorsed.filter((e) =>
+        e.endorsementId !== `cancel-${a.policyId}`) });
     }
     case "bkprem-plan-new": {
       if (st.plans.some((p) => p.invoiceId === a.invoiceId) ||
