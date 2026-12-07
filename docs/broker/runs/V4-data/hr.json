@@ -1,0 +1,1548 @@
+{
+ "meta": {
+  "pages": 400,
+  "noH1": [],
+  "couldNot": [],
+  "nodoesnt": [],
+  "leftInQueue": 1037,
+  "pagesCount": 400
+ },
+ "hits": [
+  {
+   "page": "#/home",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "2 bank details are missing. Pay is held until they are fixed."
+  },
+  {
+   "page": "#/home",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "Enter bank details"
+  },
+  {
+   "page": "#/home",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "2 need bank details"
+  },
+  {
+   "page": "#/home",
+   "h1": "Today",
+   "word": "loan",
+   "sentence": "Loan deduction"
+  },
+  {
+   "page": "#/home",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "Bank details missing"
+  },
+  {
+   "page": "#/home",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "Bank account number has a typo"
+  },
+  {
+   "page": "#/home",
+   "h1": "Today",
+   "word": "loan",
+   "sentence": "Loan deduction capped"
+  },
+  {
+   "page": "#/people",
+   "h1": "People",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/pay-run/review",
+   "h1": "Review October pay",
+   "word": "bank",
+   "sentence": "Held: bank details"
+  },
+  {
+   "page": "#/pay-run/review",
+   "h1": "Review October pay",
+   "word": "IBAN",
+   "sentence": "In the file: IBAN typo"
+  },
+  {
+   "page": "#/pay-run/review",
+   "h1": "Review October pay",
+   "word": "loan",
+   "sentence": "Loan repayments started"
+  },
+  {
+   "page": "#/pay-run/review",
+   "h1": "Review October pay",
+   "word": "loan",
+   "sentence": "Deduction: Loan repayment LN-2041"
+  },
+  {
+   "page": "#/pay-run/review",
+   "h1": "Review October pay",
+   "word": "loan",
+   "sentence": "Nothing yet. A signed-off expense claim, correction, bonus, loan or recovered fine shows here."
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "bank",
+   "sentence": "What stops pay comes first: a payslip without a valid bank account holds the whole run. Checks do not; mark each once looked at."
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "bank",
+   "sentence": "Bank details missing · Pooja Sharma"
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "bank",
+   "sentence": "Pooja Sharma has no bank account number on file, so the October pay of AED 25,400.00 is held out of the salary file."
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "IBAN",
+   "sentence": "Enter IBAN"
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "bank",
+   "sentence": "Bank account number has a typo · Khalfan Al Ghfeli"
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "bank",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "IBAN",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "loan",
+   "sentence": "Loan deduction capped · Nadia Siddiqui"
+  },
+  {
+   "page": "#/pay-run/fix",
+   "h1": "Fix October pay",
+   "word": "loan",
+   "sentence": "Nadia Siddiqui's loan instalment is AED 6,000.00, but only AED 5,000.00 can be deducted this month. Deductions are kept to half of the wage. The remaining AED 1"
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "The salary file to upload to the payroll bank. Whether the Wage Protection System applies to the broker is not confirmed; the broker decides."
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "30 people · the payroll bank · dated 27 October 2026"
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "Once the file is uploaded to the payroll bank, say so here. The clearing entry posts and the reconciliation waits for the statement."
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "Next: bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "Check the payroll bank statement against what the salary file said."
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "Waiting for the payroll bank statement"
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "Bank"
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "The payroll bank"
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "The layout and every account are checked here before the file leaves. The payroll bank checks it again when it is uploaded."
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "Bank account number has a typo"
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "IBAN",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/pay-run/pay",
+   "h1": "File October pay",
+   "word": "bank",
+   "sentence": "Show the file as the payroll bank receives it"
+  },
+  {
+   "page": "#/people/emp-014",
+   "h1": "Daniel Whitfield",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-009",
+   "h1": "Divya Nair",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-007",
+   "h1": "Nadia Siddiqui",
+   "word": "loan",
+   "sentence": "Loan deduction capped"
+  },
+  {
+   "page": "#/people/emp-007",
+   "h1": "Nadia Siddiqui",
+   "word": "loan",
+   "sentence": "Nadia Siddiqui's loan instalment is AED 6,000.00, but only AED 5,000.00 can be deducted this month. Deductions are kept to half of the wage. The remaining AED 1"
+  },
+  {
+   "page": "#/people/emp-007",
+   "h1": "Nadia Siddiqui",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/pay-run/approve",
+   "h1": "Sign off October pay",
+   "word": "loan",
+   "sentence": "Nadia Siddiqui\tLoan repayments started"
+  },
+  {
+   "page": "#/pay-run/approve",
+   "h1": "Sign off October pay",
+   "word": "bank",
+   "sentence": "Bank details still need fixing for Pooja Sharma and Khalfan Al Ghfeli. The whole run waits until they are right."
+  },
+  {
+   "page": "#/people/papers/requests",
+   "h1": "Staff requests",
+   "word": "bank",
+   "sentence": "Update bank details"
+  },
+  {
+   "page": "#/people/papers/requests",
+   "h1": "Staff requests",
+   "word": "certified",
+   "sentence": "Salary certificate for a tenancy"
+  },
+  {
+   "page": "#/item/pay-issue/SIF_HELD_NO_IBAN%3Aps-2026-10-emp-023",
+   "h1": "Bank details missing",
+   "word": "bank",
+   "sentence": "Bank details missing"
+  },
+  {
+   "page": "#/item/pay-issue/SIF_HELD_NO_IBAN%3Aps-2026-10-emp-023",
+   "h1": "Bank details missing",
+   "word": "bank",
+   "sentence": "Pooja Sharma has no bank account number on file, so the October pay of AED 25,400.00 is held out of the salary file."
+  },
+  {
+   "page": "#/item/pay-issue/SIF_HELD_NO_IBAN%3Aps-2026-10-emp-023",
+   "h1": "Bank details missing",
+   "word": "bank",
+   "sentence": "Enter the IBAN from the employee's bank letter. The pay then joins the salary file."
+  },
+  {
+   "page": "#/item/pay-issue/SIF_HELD_NO_IBAN%3Aps-2026-10-emp-023",
+   "h1": "Bank details missing",
+   "word": "IBAN",
+   "sentence": "Enter the IBAN from the employee's bank letter. The pay then joins the salary file."
+  },
+  {
+   "page": "#/item/pay-issue/SIF_HELD_NO_IBAN%3Aps-2026-10-emp-023",
+   "h1": "Bank details missing",
+   "word": "bank",
+   "sentence": "Enter the bank account in the box below."
+  },
+  {
+   "page": "#/item/pay-issue/SIF_HELD_NO_IBAN%3Aps-2026-10-emp-023",
+   "h1": "Bank details missing",
+   "word": "bank",
+   "sentence": "Enter the bank account"
+  },
+  {
+   "page": "#/item/pay-issue/IBAN_CHECKSUM%3A9900000000031261027093000.SIF%3A51",
+   "h1": "Bank account number has a typo",
+   "word": "bank",
+   "sentence": "Bank account number has a typo"
+  },
+  {
+   "page": "#/item/pay-issue/IBAN_CHECKSUM%3A9900000000031261027093000.SIF%3A51",
+   "h1": "Bank account number has a typo",
+   "word": "bank",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/item/pay-issue/IBAN_CHECKSUM%3A9900000000031261027093000.SIF%3A51",
+   "h1": "Bank account number has a typo",
+   "word": "IBAN",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/item/pay-issue/IBAN_CHECKSUM%3A9900000000031261027093000.SIF%3A51",
+   "h1": "Bank account number has a typo",
+   "word": "bank",
+   "sentence": "Ask the employee for a bank letter and correct the IBAN before the file is sent."
+  },
+  {
+   "page": "#/item/pay-issue/IBAN_CHECKSUM%3A9900000000031261027093000.SIF%3A51",
+   "h1": "Bank account number has a typo",
+   "word": "IBAN",
+   "sentence": "Ask the employee for a bank letter and correct the IBAN before the file is sent."
+  },
+  {
+   "page": "#/item/pay-issue/IBAN_CHECKSUM%3A9900000000031261027093000.SIF%3A51",
+   "h1": "Bank account number has a typo",
+   "word": "bank",
+   "sentence": "Enter the bank account in the box below."
+  },
+  {
+   "page": "#/item/pay-issue/IBAN_CHECKSUM%3A9900000000031261027093000.SIF%3A51",
+   "h1": "Bank account number has a typo",
+   "word": "bank",
+   "sentence": "Enter the bank account"
+  },
+  {
+   "page": "#/item/pay-issue/DEDUCTION_DEFERRED%3ALN-2041",
+   "h1": "Loan deduction capped",
+   "word": "loan",
+   "sentence": "Loan deduction capped"
+  },
+  {
+   "page": "#/item/pay-issue/DEDUCTION_DEFERRED%3ALN-2041",
+   "h1": "Loan deduction capped",
+   "word": "loan",
+   "sentence": "Nadia Siddiqui's loan instalment is AED 6,000.00, but only AED 5,000.00 can be deducted this month. Deductions are kept to half of the wage. The remaining AED 1"
+  },
+  {
+   "page": "#/people/emp-026",
+   "h1": "George Haddad",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/papers/letters",
+   "h1": "Letters",
+   "word": "certified",
+   "sentence": "Salary certificate"
+  },
+  {
+   "page": "#/people/papers/compliance",
+   "h1": "Checklist and due dates",
+   "word": "bank",
+   "sentence": "Bank details"
+  },
+  {
+   "page": "#/people/papers/compliance",
+   "h1": "Checklist and due dates",
+   "word": "bank",
+   "sentence": "2 people without a usable bank account."
+  },
+  {
+   "page": "#/people/emp-005",
+   "h1": "Grace Mendoza",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-031",
+   "h1": "Olivia Preston",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-017",
+   "h1": "Jerome Castillo",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-018",
+   "h1": "Rakib Uddin",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/safety/insurance",
+   "h1": "Health insurance",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer, Head office, Dubai"
+  },
+  {
+   "page": "#/people/growth/goals",
+   "h1": "Goals and KPIs",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-012",
+   "h1": "Karim Mansour",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-006",
+   "h1": "Khawla Al Mazrouei",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-011",
+   "h1": "Hamdan Al Suwaidi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-016",
+   "h1": "Vikram Menon",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/papers/pension",
+   "h1": "Pension",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/s/pay",
+   "h1": "Pay",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/s/pay",
+   "h1": "Pay",
+   "word": "loan",
+   "sentence": "Loan requests"
+  },
+  {
+   "page": "#/s/pay",
+   "h1": "Pay",
+   "word": "loan",
+   "sentence": "Loans and advances"
+  },
+  {
+   "page": "#/",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "2 bank details are missing. Pay is held until they are fixed."
+  },
+  {
+   "page": "#/",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "Enter bank details"
+  },
+  {
+   "page": "#/",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "2 need bank details"
+  },
+  {
+   "page": "#/",
+   "h1": "Today",
+   "word": "loan",
+   "sentence": "Loan deduction"
+  },
+  {
+   "page": "#/",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "Bank details missing"
+  },
+  {
+   "page": "#/",
+   "h1": "Today",
+   "word": "bank",
+   "sentence": "Bank account number has a typo"
+  },
+  {
+   "page": "#/",
+   "h1": "Today",
+   "word": "loan",
+   "sentence": "Loan deduction capped"
+  },
+  {
+   "page": "#/messages/new",
+   "h1": "Messages",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks"
+  },
+  {
+   "page": "#/messages/new",
+   "h1": "Messages",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks"
+  },
+  {
+   "page": "#/messages/ch-announcements",
+   "h1": "Messages",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/messages/grp-pay-run",
+   "h1": "Messages",
+   "word": "bank",
+   "sentence": "Two bank details are still open on the run. Pooja has a request in about a new bank."
+  },
+  {
+   "page": "#/messages/grp-pay-run",
+   "h1": "Messages",
+   "word": "bank",
+   "sentence": "My salary did not reach my new bank"
+  },
+  {
+   "page": "#/messages/grp-pay-run",
+   "h1": "Messages",
+   "word": "bank",
+   "sentence": "Bank file checklist.xlsx"
+  },
+  {
+   "page": "#/messages/requests",
+   "h1": "Messages",
+   "word": "bank",
+   "sentence": "My salary did not reach my new bank"
+  },
+  {
+   "page": "#/messages/requests",
+   "h1": "Messages",
+   "word": "bank",
+   "sentence": "Sorry about that. Please send a bank letter with your new IBAN and we will fix it for the next run."
+  },
+  {
+   "page": "#/messages/requests",
+   "h1": "Messages",
+   "word": "IBAN",
+   "sentence": "Sorry about that. Please send a bank letter with your new IBAN and we will fix it for the next run."
+  },
+  {
+   "page": "#/people/team/positions",
+   "h1": "Positions and seats",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/positions",
+   "h1": "Positions and seats",
+   "word": "compliant",
+   "sentence": "Compliance and client checks, Head office"
+  },
+  {
+   "page": "#/people/team/sites",
+   "h1": "Staff across sites",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/cost-centres",
+   "h1": "Cost centres",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/org",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "1 person. Roles at this grade: Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "New joiners start here as Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks"
+  },
+  {
+   "page": "#/people/more",
+   "h1": "New employee",
+   "word": "bank",
+   "sentence": "Bank details, Emirates ID and visa papers are collected before the first pay run."
+  },
+  {
+   "page": "#/people/emp-022",
+   "h1": "Ahmed Al Shamsi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-019",
+   "h1": "Aisha Al Muhairi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-030",
+   "h1": "Anand Iyer",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-029",
+   "h1": "Beatrice Wanjiru",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-021",
+   "h1": "Carla Haddad",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-013",
+   "h1": "Fatima Al Zaabi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "bank",
+   "sentence": "Bank account number has a typo"
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "bank",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "IBAN",
+   "sentence": "Khalfan Al Ghfeli's IBAN does not add up: one digit is probably mistyped, so the payroll bank would return this payment."
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "bank",
+   "sentence": "Ask the employee for a bank letter and correct the IBAN before the file is sent."
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "IBAN",
+   "sentence": "Ask the employee for a bank letter and correct the IBAN before the file is sent."
+  },
+  {
+   "page": "#/people/emp-027",
+   "h1": "Khalfan Al Ghfeli",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer. Reports to Yousef Al Hammadi."
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Joined as Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-002",
+   "h1": "Lina Barakat",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-028",
+   "h1": "Maryam Al Qassimi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-010",
+   "h1": "Mouza Al Dhaheri",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-003",
+   "h1": "Noura Al Kaabi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-020",
+   "h1": "Nuwan Perera",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "bank",
+   "sentence": "Bank details missing"
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "bank",
+   "sentence": "Pooja Sharma has no bank account number on file, so the October pay of AED 25,400.00 is held out of the salary file."
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "bank",
+   "sentence": "Enter the IBAN from the employee's bank letter. The pay then joins the salary file."
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "IBAN",
+   "sentence": "Enter the IBAN from the employee's bank letter. The pay then joins the salary file."
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "bank",
+   "sentence": "Held out of the salary file. No IBAN on file: this salary cannot go in the salary file until the bank details are entered."
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "IBAN",
+   "sentence": "Held out of the salary file. No IBAN on file: this salary cannot go in the salary file until the bank details are entered."
+  },
+  {
+   "page": "#/people/emp-023",
+   "h1": "Pooja Sharma",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-004",
+   "h1": "Rashid Al Dhanhani",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-008",
+   "h1": "Saeed Al Ketbi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-015",
+   "h1": "Sheikha Al Nuaimi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks · Head office"
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": ", Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-025",
+   "h1": "Tarek Abdelrahman",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/emp-001",
+   "h1": "Yousef Al Hammadi",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-001",
+   "h1": "Yousef Al Hammadi",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/table",
+   "h1": "People",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/table",
+   "h1": "People",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/time-off/more/liability",
+   "h1": "Leave liability and tickets",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer\t22.5"
+  },
+  {
+   "page": "#/reports/departments",
+   "h1": "Cost by department",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/files",
+   "h1": "Salary file register",
+   "word": "bank",
+   "sentence": "Every salary file made for the payroll bank: who is in it, the amount, the date and where it stands."
+  },
+  {
+   "page": "#/reports/files",
+   "h1": "Salary file register",
+   "word": "bank",
+   "sentence": "The payroll bank checks each file again when it is uploaded. 1 person is held out of the file; the pay run says why."
+  },
+  {
+   "page": "#/reports/elements",
+   "h1": "Pay elements report",
+   "word": "loan",
+   "sentence": "Loan instalment"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Waiting for the payroll bank statement"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "What the payroll says should have been paid, against the bank statement for October 2026. Nothing posts or pays without sign off."
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "The payroll bank statement for October 2026 has not been loaded. Pick the statement file below; the matching is done for you."
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Less pay held out of the salary file, no bank account yet (people: 1)"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "The statement is not loaded yet. Once it is, the difference to what the payroll bank shows is set out here, line by line."
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Load bank statement"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Pick the statement file the payroll bank sent. This demo has no live bank feed: the files below are demo files, and nothing is uploaded."
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Bank feeds"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Debits that say ACCOUNT MAINTENANCE FEE are bank charges"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Marked as a bank charge. Taught by Maryam Al Qassimi, 30 September. Settled 1 line in October 2026."
+  },
+  {
+   "page": "#/people/emp-014/job",
+   "h1": "Daniel Whitfield",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-014",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-014",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-009/job",
+   "h1": "Divya Nair",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-009",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-009",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-007/payslip",
+   "h1": "October 2026 payslip",
+   "word": "loan",
+   "sentence": "Loan instalment"
+  },
+  {
+   "page": "#/people/emp-007/payslip",
+   "h1": "October 2026 payslip",
+   "word": "loan",
+   "sentence": "How this is worked out: Loan instalment"
+  },
+  {
+   "page": "#/people/emp-007/job",
+   "h1": "Nadia Siddiqui",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-007",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-007",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/pay-run/runs",
+   "h1": "Pay runs",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/off-cycle",
+   "h1": "Off-cycle payments",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/gate",
+   "h1": "Checks before pay",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/gate",
+   "h1": "Checks before pay",
+   "word": "bank",
+   "sentence": "Bank details for everyone paid"
+  },
+  {
+   "page": "#/pay-run/gate",
+   "h1": "Checks before pay",
+   "word": "IBAN",
+   "sentence": "Pooja Sharma and Khalfan Al Ghfeli: IBAN missing or mistyped."
+  },
+  {
+   "page": "#/pay-run/gate/what-if",
+   "h1": "What-if",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/gate/what-if",
+   "h1": "What-if",
+   "word": "compliant",
+   "sentence": "Latifa Al Ali, Compliance and client checks"
+  },
+  {
+   "page": "#/pay-run/gate/what-if",
+   "h1": "What-if",
+   "word": "compliant",
+   "sentence": "Tarek Abdelrahman, Compliance and client checks"
+  },
+  {
+   "page": "#/pay-run/gate/advice",
+   "h1": "Salary file list",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/gate/advice",
+   "h1": "Salary file list",
+   "word": "IBAN",
+   "sentence": "Person\tAccount (IBAN)\tAmount\tValue date\tAdvice"
+  },
+  {
+   "page": "#/pay-run/gate/advice",
+   "h1": "Salary file list",
+   "word": "bank",
+   "sentence": "Each line is the salary file's own line, so the total is the file's. Pooja Sharma is not in the file: no IBAN that passes its check yet. The payroll bank checks"
+  },
+  {
+   "page": "#/pay-run/gate/advice",
+   "h1": "Salary file list",
+   "word": "IBAN",
+   "sentence": "Each line is the salary file's own line, so the total is the file's. Pooja Sharma is not in the file: no IBAN that passes its check yet. The payroll bank checks"
+  },
+  {
+   "page": "#/pay-run/bonus",
+   "h1": "Bonus runs",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/people/files/documents",
+   "h1": "Documents",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/verify/intake",
+   "h1": "Document intake",
+   "word": "certified",
+   "sentence": "Training certificate.png"
+  },
+  {
+   "page": "#/people/verify/intake",
+   "h1": "Document intake",
+   "word": "certified",
+   "sentence": "Certificate, Jerome Castillo"
+  },
+  {
+   "page": "#/people/verify/intake",
+   "h1": "Document intake",
+   "word": "certified",
+   "sentence": "Fitness certificate.jpg"
+  },
+  {
+   "page": "#/people/verify/intake",
+   "h1": "Document intake",
+   "word": "certified",
+   "sentence": "Degree certificate.pdf"
+  },
+  {
+   "page": "#/people/verify/intake",
+   "h1": "Document intake",
+   "word": "certified",
+   "sentence": "Certificate, Carla Haddad"
+  },
+  {
+   "page": "#/doc",
+   "h1": "Documents",
+   "word": "certified",
+   "sentence": "Vehicle insurance certificate"
+  },
+  {
+   "page": "#/doc",
+   "h1": "Documents",
+   "word": "certified",
+   "sentence": "Degree certificate"
+  },
+  {
+   "page": "#/doc",
+   "h1": "Documents",
+   "word": "certified",
+   "sentence": "Letter, salary certificate"
+  },
+  {
+   "page": "#/doc",
+   "h1": "Documents",
+   "word": "certified",
+   "sentence": "Salary certificate"
+  },
+  {
+   "page": "#/doc",
+   "h1": "Documents",
+   "word": "loan",
+   "sentence": "Loan agreement"
+  },
+  {
+   "page": "#/doc",
+   "h1": "Documents",
+   "word": "bank",
+   "sentence": "Bank details form"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-004/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Vehicle insurance certificate"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-004/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Vehicle insurance certificate, number Policy ****46, ends 5 November 2026"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-004/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "vehicle-insurance-certificate-abu-dhabi-5-22046-orbit-cargo-van-sample.png, 1 page"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-004/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Version 1 (current): vehicle-insurance-certificate-abu-dhabi-5-22046-orbit-cargo-van-sample.png"
+  },
+  {
+   "page": "#/item/expiry/doc-002",
+   "h1": "Emirates ID: Ahmed Al Shamsi",
+   "word": "bank",
+   "sentence": "A lapsed Emirates ID slows down bank and medical steps for the person."
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-002/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Vehicle insurance certificate"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-002/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Vehicle insurance certificate, number Policy ****71, ends 26 December 2026"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-002/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "vehicle-insurance-certificate-abu-dhabi-7-30571-vista-terra-sample.png, 1 page"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-002/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Version 1 (current): vehicle-insurance-certificate-abu-dhabi-7-30571-vista-terra-sample.png"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-005/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Vehicle insurance certificate"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-005/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Vehicle insurance certificate, number Policy ****88, ends 10 January 2027"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-005/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "vehicle-insurance-certificate-abu-dhabi-12-70388-vista-terra-sample.png, 1 page"
+  },
+  {
+   "page": "#/doc/vehicle-insurance/veh-ins-005/expiry",
+   "h1": "Vehicle insurance certificate",
+   "word": "certified",
+   "sentence": "Version 1 (current): vehicle-insurance-certificate-abu-dhabi-12-70388-vista-terra-sample.png"
+  },
+  {
+   "page": "#/people/verify/letters",
+   "h1": "Verifiable letters",
+   "word": "bank",
+   "sentence": "Each salary certificate and no-objection letter carries a short code. Another bank or landlord can enter it on the check page. It shows who issued the letter, w"
+  },
+  {
+   "page": "#/people/verify/letters",
+   "h1": "Verifiable letters",
+   "word": "certified",
+   "sentence": "Each salary certificate and no-objection letter carries a short code. Another bank or landlord can enter it on the check page. It shows who issued the letter, w"
+  },
+  {
+   "page": "#/people/verify/letters",
+   "h1": "Verifiable letters",
+   "word": "certified",
+   "sentence": "Salary certificate"
+  },
+  {
+   "page": "#/people/papers/requests/rq-1",
+   "h1": "Update bank details",
+   "word": "bank",
+   "sentence": "Update bank details"
+  },
+  {
+   "page": "#/people/papers/requests/rq-1",
+   "h1": "Update bank details",
+   "word": "bank",
+   "sentence": "Enter the bank details in the pay run"
+  },
+  {
+   "page": "#/people/papers/requests/rq-3",
+   "h1": "Salary certificate for a tenancy",
+   "word": "certified",
+   "sentence": "Salary certificate for a tenancy"
+  },
+  {
+   "page": "#/people/papers/requests/rq-3",
+   "h1": "Salary certificate for a tenancy",
+   "word": "compliant",
+   "sentence": "Latifa Al Ali, Compliance and conduct officer"
+  },
+  {
+   "page": "#/time-off/more/wfh",
+   "h1": "Work from home",
+   "word": "compliant",
+   "sentence": "Latifa Al Ali\tCompliance and conduct officer\t4\t2\tOver by 2"
+  },
+  {
+   "page": "#/people/emp-026/job",
+   "h1": "George Haddad",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-026",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-026",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/me/ask",
+   "h1": "Request something",
+   "word": "certified",
+   "sentence": "Salary certificate"
+  },
+  {
+   "page": "#/me/ask",
+   "h1": "Request something",
+   "word": "bank",
+   "sentence": "Your monthly salary and job, for a bank or landlord."
+  },
+  {
+   "page": "#/me/ask",
+   "h1": "Request something",
+   "word": "bank",
+   "sentence": "Bank letter"
+  },
+  {
+   "page": "#/me/ask",
+   "h1": "Request something",
+   "word": "bank",
+   "sentence": "For a bank: your job, joining date and salary."
+  },
+  {
+   "page": "#/people/papers/letters/lt-2",
+   "h1": "Salary certificate",
+   "word": "certified",
+   "sentence": "Salary certificate"
+  },
+  {
+   "page": "#/people/papers/letters/lt-2",
+   "h1": "Salary certificate",
+   "word": "compliant",
+   "sentence": "Latifa Al Ali, Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/papers/letters/lt-2",
+   "h1": "Salary certificate",
+   "word": "compliant",
+   "sentence": "This confirms that Latifa Al Ali, Compliance and conduct officer, has worked for Sahra Demo Insurance Brokers since 1 June 2018, on a monthly salary of"
+  },
+  {
+   "page": "#/people/safety/iloe",
+   "h1": "ILOE insurance",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/pay-run/deductions",
+   "h1": "Deductions ledger",
+   "word": "loan",
+   "sentence": "Every amount taken from pay in the runs paid since June, and in the October 2026 run being prepared. Today these are loan repayments; fines are not recovered fr"
+  },
+  {
+   "page": "#/pay-run/deductions",
+   "h1": "Deductions ledger",
+   "word": "loan",
+   "sentence": "Loan repayment LN-2041"
+  },
+  {
+   "page": "#/pay-run/deductions",
+   "h1": "Deductions ledger",
+   "word": "loan",
+   "sentence": "Loan repayment LN-1880"
+  },
+  {
+   "page": "#/pay-run/gate/holds",
+   "h1": "Salary hold",
+   "word": "IBAN",
+   "sentence": "No IBAN yet"
+  },
+  {
+   "page": "#/pay-run/gate/holds",
+   "h1": "Salary hold",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-005/job",
+   "h1": "Grace Mendoza",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-005",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-005",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-031/job",
+   "h1": "Olivia Preston",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-031",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-031",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-017/job",
+   "h1": "Jerome Castillo",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-017",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-017",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/growth/performance",
+   "h1": "Department performance",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/talent/skills",
+   "h1": "Skills",
+   "word": "customer",
+   "sentence": "Person\tCustomer service\tCash and counter control\tPayments handling\tReconciliation\tCredit analysis\tClient relationships\tAnti-money-laundering checks\tManagement r"
+  },
+  {
+   "page": "#/people/talent/skills",
+   "h1": "Skills",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/reports/comp-plan",
+   "h1": "Compensation planning",
+   "word": "compliant",
+   "sentence": "Compliance and client checks\t2"
+  },
+  {
+   "page": "#/people/emp-018/job",
+   "h1": "Rakib Uddin",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-018",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-018",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/safety/insurance/emp-024",
+   "h1": "Latifa Al Ali",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/emp-012/job",
+   "h1": "Karim Mansour",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/people/team/org/emp-012",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-012",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/headcount",
+   "h1": "Headcount and turnover",
+   "word": "compliant",
+   "sentence": "Compliance and client checks\t2\t0\t0\t2\tNone"
+  },
+  {
+   "page": "#/reports/leave",
+   "h1": "Leave and absence",
+   "word": "compliant",
+   "sentence": "Tarek Abdelrahman\tCompliance and client checks\t22½\t–\t2\t–\t–"
+  }
+ ]
+}
