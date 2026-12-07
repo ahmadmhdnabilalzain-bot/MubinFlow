@@ -1,4 +1,8 @@
 import { portalHref } from "../broker-portal/routes";
+
+/** The company contact's own pages (broker-client/access.ts). */
+const MEMBERS = "#/client/members";
+const FLEET = "#/client/fleet";
 import { thisMonth, type CategoryRow } from "./company-scope";
 import { say, money, type Ctx, type Line, type Reply } from "./types";
 import { W } from "./words";
@@ -28,8 +32,8 @@ export function headcount(c: Ctx): Reply {
     ...cats.map((x) => say(`Category ${x.category} (${x.tier} network): ${
       x.employees} employees, ${x.dependants} dependants.`)),
     say(W.terms)],
-  buttons: [{ label: "Add a joiner", href: portalHref("cover") },
-    { label: "Open cover", href: portalHref("cover") }] };
+  buttons: [{ label: "Add a joiner", href: MEMBERS },
+    { label: "Open group medical", href: MEMBERS }] };
 }
 
 const detail = (x: CategoryRow): Line[] => [
@@ -50,11 +54,11 @@ export function category(c: Ctx, letter: string | undefined): Reply {
       want === "" ? "Your company's categories:" : `Your company has no ` +
         `Category ${want}. Its categories:`),
     ...cats.flatMap(detail), say(W.terms)],
-    buttons: [{ label: "Open cover", href: portalHref("cover") }] };
+    buttons: [{ label: "Open group medical", href: MEMBERS }] };
   }
   return { intent: "category", used: used(c),
     lines: [...detail(hit), say(W.terms)],
-    buttons: [{ label: "Open cover", href: portalHref("cover") }] };
+    buttons: [{ label: "Open group medical", href: MEMBERS }] };
 }
 
 export const joiner = (leaver: boolean): Reply => ({
@@ -65,7 +69,7 @@ export const joiner = (leaver: boolean): Reply => ({
     "employee's details. Your handler confirms it with the insurer, and " +
     "a charge may follow."), say(W.terms)],
   buttons: [{ label: leaver ? "Request a removal" : "Request an addition",
-    href: portalHref("messages") }] });
+    href: MEMBERS }] });
 
 export function invoices(c: Ctx): Reply {
   const list = c.company?.invoices ?? [];
@@ -94,7 +98,7 @@ export function expiring(c: Ctx): Reply {
   if (lines.length === 0) lines.push(say("No vehicle registration or " +
     "policy ends this month."));
   return { intent: "vehicles-expiring", lines, used: "Your fleet",
-    buttons: [{ label: "Open cover", href: portalHref("cover") }] };
+    buttons: [{ label: "Open fleet", href: FLEET }] };
 }
 
 export const medicalClaims = (c: Ctx): Reply => ({
