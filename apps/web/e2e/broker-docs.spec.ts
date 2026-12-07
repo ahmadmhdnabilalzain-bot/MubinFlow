@@ -77,12 +77,12 @@ test("a producer sends the intake questionnaire from a checklist",
   });
 
 test("a bank seat never sees the broker pages", async ({ page }) => {
-  await go(page, "#/", "/");
-  await roleAs(page, /Principal broker/);
+  await go(page, "#/", "/?tenant=zarqan");
+  await roleAs(page, /General manager/);
   await expect(page.getByRole("button", { name: /Scan a document/ }))
     .toHaveCount(0);
   await expect(page.getByText("New client onboarding")).toHaveCount(0);
-  await go(page, "#/broker-docs/scan", "/");
+  await go(page, "#/broker-docs/scan", "/?tenant=zarqan");
   await expect(page.getByRole("heading", { level: 2,
     name: "Scan a document" })).toHaveCount(0);
 });

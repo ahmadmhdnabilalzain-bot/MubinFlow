@@ -84,7 +84,7 @@ test.describe("broker fleets", () => {
     // The bank: no broker link and no fleet page in its navigation.
     await signInAs(page, "hr");
     // The bank has its own fleet page; the broker's words never show.
-    await page.goto("/#/broker-fleets");
+    await page.goto("/?tenant=zarqan#/broker-fleets");
     await expect(page.getByText(/grouped under one company or family/))
       .toHaveCount(0);
     await expect(page.locator('a[href^="#/broker-fleets"]')).toHaveCount(0);
