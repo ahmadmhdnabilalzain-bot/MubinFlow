@@ -32,11 +32,11 @@ export function ComplianceRefused() {
  */
 export function ComplianceView(p: ViewProps) {
   const { state } = useDemo();
-  const [page, tab = "activity"] = p.rest;
+  const [tab = "activity"] = p.rest;
   if (!enabled(MODULE_ID)) {
     return <NotOn title={moduleTitle(MODULE_ID)} />;
   }
-  if (page !== "compliance" || !PAGE_ROLES.includes(state.role)) {
+  if (!PAGE_ROLES.includes(state.role)) {
     return <Outside />;
   }
   return (
