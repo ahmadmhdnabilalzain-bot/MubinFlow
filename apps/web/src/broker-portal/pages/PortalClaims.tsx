@@ -22,6 +22,13 @@ export function dirhamsToFils(text: string) {
   return fils(BigInt(d) * 100n + BigInt(c.padEnd(2, "0") || "0"));
 }
 
+/** The kinds of claim this client can start: a medical bill only with
+ * live medical cover (a motor-only client never sees that button). */
+export function claimOptions(sc: ClientScope): readonly Start[] {
+  return sc.policies.some((p) => isLive(p) && p.line === "medical")
+    ? ["motor", "medical"] : ["motor"];
+}
+
 /**
  * Claims: my claims and where each stands, and a way to start one. A
  * motor claim opens the intake form (W13a's component, passed as
@@ -45,8 +52,9 @@ export function PortalClaims(p: { scope: ClientScope;
         <SectionHeader id="pt-new" title={say("claims.start")} />
         <p className={s.prompt} id="pt-what">{say("claims.choose")}</p>
         <Pick label={say("claims.type")} value={start}
-          options={[{ value: "motor", label: say("claims.motor") },
-            { value: "medical", label: say("claims.medical") }]}
+          options={claimOptions(sc).map((o) => ({ value: o,
+            label: say(o === "motor" ? "claims.motor"
+              : "claims.medical") }))}
           onChange={setStart} />
         {start === "motor" && (p.motorIntake ?? (
           <Card informational pad="md">
@@ -83,8 +91,9 @@ export function PortalClaims(p: { scope: ClientScope;
                       <span className={s.sub}>
                         {say("claims.latest", { note: c.lastNote })}
                       </span>)}
-                    <span className={s.sub}>{say("claims.claimed")}{" "}
-                      <Money value={c.claimedFils} />
+                    <span className={s.sub}>{c.claimedFils === 0n
+                      ? say("claims.noAmount") : <>{say("claims.claimed")}{" "}
+                        <Money value={c.claimedFils} /></>}
                       {c.settledFils !== undefined && <>
                         {say("claims.paid")}{" "}
                         <Money value={c.settledFils} /></>}</span>

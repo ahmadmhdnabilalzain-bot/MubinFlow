@@ -35,7 +35,7 @@ import {
 export type ExceptionKind =
   "missing_policy" | "wrong_rate" | "clawback" | "not_in_book" | "duplicate";
 export type ResolutionKind = "chase" | "dispute" | "accept" | "hold" |
-  "refund";
+  "refund" | "own";
 
 export const LINE_WORD: Record<StatementLineKind, string> = {
   new_business: "New business", renewal: "Renewal",
@@ -52,6 +52,7 @@ export const RESOLUTION_WORD: Record<ResolutionKind, string> = {
   chase: "Asked the insurer to pay", dispute: "Disputed with the insurer",
   accept: "Accepted the insurer's figure", hold: "Held for a closer look",
   refund: "Overpayment to refund or carry forward",
+  own: "Policy found: marked as ours after checking",
 };
 
 /** The button that takes each step. */
@@ -59,28 +60,15 @@ export const RESOLUTION_ACTION: Record<ResolutionKind, string> = {
   chase: "Ask the insurer to pay", dispute: "Dispute with the insurer",
   accept: "Accept their figure", hold: "Hold for a look",
   refund: "Refund or carry forward the overpayment",
+  own: "Find the policy (mark as ours after checking)",
 };
 
-/** True when the insurer paid more than we expected on the line. */
-export const overpaid = (e: { difference: Fils }): boolean =>
-  e.difference < 0n;
+export { overpaid, stepPlan, stepsFor } from "./steps";
 
-const ALL_STEPS: readonly ResolutionKind[] = ["chase", "dispute", "accept",
-  "hold"];
-
-/**
- * The steps offered on a line, the proposed one first. Asking the
- * insurer to pay makes no sense when it paid too much: that line offers
- * to refund or carry forward the overpayment instead.
- */
-export function stepsFor(e: { difference: Fils; proposed: ResolutionKind })
-  : ResolutionKind[] {
-  const all = ALL_STEPS.map((k): ResolutionKind =>
-    k === "chase" && overpaid(e) ? "refund" : k);
-  const first = e.proposed === "chase" && overpaid(e) ? "refund"
-    : e.proposed;
-  return [first, ...all.filter((k) => k !== first)];
-}
+/** Lines of one statement as every page counts them: what the insurer
+ * listed plus the lines we expected and it left off. */
+export const lineCount = (c: { lines: readonly unknown[] }): number =>
+  c.lines.length;
 
 export const rateText = (bps: bigint): string =>
   `${(Number(bps) / 100).toFixed(2)}%`;
@@ -429,6 +417,21 @@ export function splitTie(cs: readonly StatementCheck[],
     .reduce((n, p) => n + p.total, 0n));
   return { received, held: fils(received - inBook), inBook, people, house };
 }
+
+export interface SplitGap {
+  /** Commission received less what the shares add up to. */
+  gap: Fils;
+  /** Of the gap, paid on a policy not in our book (nobody is paid). */
+  held: Fils;
+  /** Anything else in the gap; nil while every line has a share. */
+  other: Fils;
+}
+
+/** Why the shares are lower than the commission received, from data. */
+export const splitGap = (tie: SplitTie): SplitGap => {
+  const gap = fils(tie.received - tie.people - tie.house);
+  return { gap, held: tie.held, other: fils(gap - tie.held) };
+};
 
 /** What the insurers paid on policies in the book: the shares add to it. */
 export function inBookReceived(cs: readonly StatementCheck[]): Fils {

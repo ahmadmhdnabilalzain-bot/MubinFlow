@@ -145,7 +145,8 @@ function Profile(p: { v: ClientView }) {
     <ul className={s["list"]}>
       {p.v.people.map((x) => (
         <li key={x.id} className={s["item"]}>{x.name}
-          <small>{x.relation ?? "client"} · {x.emirate} · {x.phone}</small>
+          <small>{[x.relation, x.emirate, x.phone]
+            .filter((w) => w !== undefined && w !== "").join(" · ")}</small>
         </li>))}
     </ul>
     <Demo />
