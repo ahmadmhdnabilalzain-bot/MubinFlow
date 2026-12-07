@@ -32,8 +32,8 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
-  "brokerComSign" | "brokerQuotes" | "gmEndorsements" | "bkExp"> &
-  DeskSlice;
+  "brokerComSign" | "brokerQuotes" | "gmEndorsements" | "bkExp" |
+  "brokerRenewal"> & DeskSlice;
 
 /**
  * Everything the four Homes (and the broker inbox) read, worked out
@@ -67,8 +67,8 @@ function work(state: FactState) {
     expiry: expiry(false),
     expiryMine: expiry(true),
     glance: bookGlance(book),
-    windows: renewalWindows(book),
-    windowsMine: renewalWindows(book, MY_SLOT),
+    windows: renewalWindows(book, undefined, state.brokerRenewal),
+    windowsMine: renewalWindows(book, MY_SLOT, state.brokerRenewal),
     owed: overdueOwed(books),
     owedMine: overdueOwed(books, mine),
     due: premiumsDue(books),
@@ -81,7 +81,7 @@ function work(state: FactState) {
     stages: pipelineByStage(book),
     quotes: quoteWait(state.brokerQuotes, book.today),
     quotesMine: quoteWait(state.brokerQuotes, book.today, MY_SLOT, book),
-    atRisk: renewalsAtRisk(book).length,
+    atRisk: renewalsAtRisk(book, undefined, state.brokerRenewal).length,
     messagesMine: messagesWaiting(book, mine),
     // The sample book's own group medical changes, by who acts next:
     // the live queue below starts empty until someone adds one.
@@ -103,7 +103,7 @@ export function useFacts(): Facts {
   const { state } = useDemo();
   return useMemo(() => factsOf(state), [state.bkPrem, state.brokerComRes,
     state.brokerComSign, state.brokerQuotes, state.gmEndorsements,
-    state.bkExp,
+    state.bkExp, state.brokerRenewal,
     state.bcdDispatches, state.bcdFollowUps, state.bcdCalls,
     state.bcdTargets]);
 }

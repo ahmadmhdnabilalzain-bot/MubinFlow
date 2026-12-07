@@ -51,3 +51,15 @@ export function templateVars(book: BrokerBook, c: BrokerClient): Record<
     status: claim === undefined ? "" : STATUS_WORD(claim.status),
   };
 }
+
+/**
+ * The values of a renewal reminder, built from the DUE policy (not the
+ * client's first live one): its number, its line and its end date as
+ * words ("26 December 2026", through `fmt`, the app's date formatter).
+ */
+export function reminderVars(book: BrokerBook, c: BrokerClient,
+  due: Policy, fmt: (iso: string) => string): Record<string, string> {
+  return { ...templateVars(book, c), line: LINE_WORD(due),
+    policyNo: due.policyNo, endDate: fmt(due.end),
+    daysLeft: String(Math.max(0, diffDays(BROKER_TODAY, due.end))) };
+}

@@ -1,31 +1,38 @@
 import { useMemo } from "react";
+import { useDemo } from "../demo/state";
 import { buildBrokerBook } from "./source";
 import { Card } from "../ui/kit";
 import { RowLink } from "../ui/RowLink";
 import { Money } from "../ui/Money";
 import { PageHead, StatusPill } from "../ui/templates";
-import { clientHref, renewQuoteHref } from "./routes";
+import { clientHref } from "./routes";
+import { openRenewals, countRows } from "./count";
+import { policyHref, RenewalActions } from "./RenewalActions";
+import { ReminderLog } from "./ReminderLog";
 import {
   CHANNEL_WORD, dayText, GROUP_LEDE, GROUP_WORD, NEXT_WORD, PAGE_LEDE,
   RENEWAL_STATE_WORD, STATE_TONE, STATE_WORD, W, whenText,
 } from "./words";
 import {
-  groupTotals, GROUP_ORDER, renewalRows,
-  type RenewalGroup, type RenewalRow,
+  groupTotals, GROUP_ORDER, type RenewalGroup, type RenewalRow,
 } from "./schedule";
 import s from "./renewals.module.css";
 
 /**
  * `#/broker/renewals`: policies ending in the next 90 days, grouped by
  * 45, 30 and 15 days to go, and the lapse list. Read-only: the
- * reminders are simulated and the page sends nothing. The whole row
- * opens the client; "Start renewal quotation" opens the quotation
- * builder with the policy. Demo data only.
+ * reminders are simulated and nothing is sent. The row opens the
+ * client; its buttons open the client and policy, log a reminder, start
+ * the renewal quotation, or close the renewal as renewed or lost (the
+ * one renewal store, so every count moves). Demo data only.
  */
 export function RenewalsView() {
   const book = useMemo(() => buildBrokerBook(), []);
-  const rows = useMemo(() => renewalRows(book), [book]);
+  const { state } = useDemo();
+  const store = state.brokerRenewal;
+  const rows = useMemo(() => openRenewals(book, store), [book, store]);
   const totals = groupTotals(rows);
+  const done = countRows(rows, store.outcomes);
   return (
     <div className={s.page}>
       <PageHead title={W.title}
@@ -39,15 +46,19 @@ export function RenewalsView() {
           </Card>
         ))}
       </section>
+      {done.renewed + done.lost === 0 ? null : (
+        <p className={s.none}>{W.closedLine(done.renewed, done.lost)}</p>
+      )}
       {GROUP_ORDER.map((g) => (
-        <Group key={g} group={g}
+        <Group key={g} group={g} canAct={state.readOnly !== true}
           rows={rows.filter((r) => r.group === g)} />
       ))}
     </div>
   );
 }
 
-function Group(p: { group: RenewalGroup; rows: readonly RenewalRow[] }) {
+function Group(p: { group: RenewalGroup; canAct: boolean;
+  rows: readonly RenewalRow[] }) {
   const id = `renewals-${p.group}`;
   return (
     <section className={s.group} aria-labelledby={id}>
@@ -57,14 +68,15 @@ function Group(p: { group: RenewalGroup; rows: readonly RenewalRow[] }) {
         <p className={s.none}>{W.noneInGroup}</p>
       ) : (
         <ul className={s.list}>
-          {p.rows.map((r) => <li key={r.policyId}><Renewal r={r} /></li>)}
+          {p.rows.map((r) => <li key={r.policyId}>
+            <Renewal r={r} canAct={p.canAct} /></li>)}
         </ul>
       )}
     </section>
   );
 }
 
-function Renewal({ r }: { r: RenewalRow }) {
+function Renewal({ r, canAct }: { r: RenewalRow; canAct: boolean }) {
   return (
     <RowLink href={clientHref(r.clientId)} nested className={s.row}
       label={`${r.clientName}, ${r.policyNo}`}>
@@ -73,7 +85,8 @@ function Renewal({ r }: { r: RenewalRow }) {
         <Money value={r.totalFils} size="sm" />
       </div>
       <p className={s.meta}>
-        {r.policyNo} · {r.planName} · {r.insurerName}
+        <a href={policyHref(r.clientId, r.policyId)}>{r.policyNo}</a>
+        {" · "}{r.planName} · {r.insurerName}
       </p>
       <p className={s.when}>{whenText(r)}</p>
       <p className={s.meta}>
@@ -101,9 +114,8 @@ function Renewal({ r }: { r: RenewalRow }) {
           </li>
         ))}
       </ol>
-      <a className={s.action} href={renewQuoteHref(r.policyId)}>
-        {W.startRenewal}
-      </a>
+      <ReminderLog policyId={r.policyId} />
+      <RenewalActions row={r} canAct={canAct} />
     </RowLink>
   );
 }
