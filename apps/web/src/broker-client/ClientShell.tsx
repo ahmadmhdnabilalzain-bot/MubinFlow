@@ -5,23 +5,25 @@ import { useDemo } from "../demo/state";
 import { mayOpen } from "../nav/registry";
 import { seatOf } from "../nav/seats";
 import b from "../ui/button.module.css";
-import { CLIENT_BUTTONS, CLIENT_SECTION, type ClientButtonId }
-  from "./access";
+import {
+  CLIENT_BUTTONS, CLIENT_OFF_NAV, CLIENT_SECTION, type ClientButtonId,
+  type ClientPageId,
+} from "./access";
 import { ClientPage } from "./ClientPages";
 import { useSay, type WordKey } from "./words";
 import s from "./client.module.css";
 
 const LABEL: Record<ClientButtonId, WordKey> = {
-  home: "nav.home", quotes: "nav.quotes", cover: "nav.cover",
-  claims: "nav.claims",
+  home: "nav.home", cover: "nav.cover", claims: "nav.claims",
   payments: "nav.payments", documents: "nav.documents",
   messages: "nav.messages", profile: "nav.profile",
 };
 
-/** The button a client path belongs to (Home for the bare route). */
-const buttonOf = (route: Route): ClientButtonId => {
+/** The page a client path names (Home for the bare route). */
+const pageOf = (route: Route): ClientPageId => {
   const first = route.rest[0];
-  return CLIENT_BUTTONS.find((x) => x.rest[0] === first)?.id ?? "home";
+  return [...CLIENT_BUTTONS, ...CLIENT_OFF_NAV]
+    .find((x) => x.rest[0] === first)?.id ?? "home";
 };
 
 /**
@@ -50,7 +52,7 @@ export function ClientShell(p: { route: Route }) {
       dispatch({ type: "broker-invite-signed-in", clientId });
     }
   }, [clientId, dispatch]);
-  const here = allowed ? buttonOf(route) : null;
+  const here = allowed ? pageOf(route) : null;
   return (
     <div className={s["shell"]}>
       <header className={s["bar"]}>
@@ -76,7 +78,7 @@ export function ClientShell(p: { route: Route }) {
         </ul>
       </nav>
       <main className={s["main"]} tabIndex={-1}>
-        {allowed ? <ClientPage id={buttonOf(route)} /> : (<>
+        {allowed ? <ClientPage id={pageOf(route)} /> : (<>
           <h1 className={s["title"]}>{say("refused.title")}</h1>
           <p className={s["lede"]}>{say("refused.text")}</p>
           <a className={`${b["btn"]} ${b["primary"]}`}

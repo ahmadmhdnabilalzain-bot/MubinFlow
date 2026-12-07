@@ -20,11 +20,10 @@ export const CLIENT_SECTION = "client";
 /** The invite page opens outside the shell (the link is the access). */
 export const CLIENT_INVITE_SECTION = "client-invite";
 
-/** The client buttons, in order. `rest` is the route after
+/** The seven client buttons, in order. `rest` is the route after
  * `#/client`; the label key is in broker-client/words.ts. */
 export const CLIENT_BUTTONS = [
   { id: "home", rest: [] },
-  { id: "quotes", rest: ["quotes"] },
   { id: "cover", rest: ["cover"] },
   { id: "claims", rest: ["claims"] },
   { id: "payments", rest: ["payments"] },
@@ -33,6 +32,14 @@ export const CLIENT_BUTTONS = [
   { id: "profile", rest: ["profile"] },
 ] as const;
 export type ClientButtonId = (typeof CLIENT_BUTTONS)[number]["id"];
+
+/** Pages with no button of their own: Home opens them (the quotation
+ * the handler shared). They are on the route map like the buttons. */
+export const CLIENT_OFF_NAV = [
+  { id: "quotes", rest: ["quotes"] },
+] as const;
+export type ClientPageId = ClientButtonId |
+  (typeof CLIENT_OFF_NAV)[number]["id"];
 
 /** Where each page may go deeper; the kind of record its id names. */
 const RECORD_KIND: Readonly<Record<string, ClientRecordKind>> = {

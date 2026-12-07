@@ -111,7 +111,7 @@ test("the handler shares, the client accepts, the producer binds",
     await page.reload();
     await expect(page.getByText(/Your quotation: 3 options, valid until/))
       .toBeVisible({ timeout: 10_000 });
-    await page.getByRole("link", { name: "Quotation" }).first().click();
+    await page.getByText(/Your quotation: 3 options/).click();
     await expect(page.locator("main h1")).toHaveText("Your quotation");
     await expect(page.getByRole("heading", { name: /^Option [ABC]$/ }))
       .toHaveCount(3);

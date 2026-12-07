@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import type { ClientButtonId } from "../broker-client/access";
+import type { ClientPageId } from "../broker-client/access";
 import type { ClientView } from "../broker-client/scope";
 import { brokerBook } from "../broker-client/viewer";
 import { useRoute } from "../demo/route";
@@ -96,7 +96,7 @@ const Quotes: Page = ({ v }) => {
     onAccept={accept} />;
 };
 
-export const PORTAL_PAGES: Partial<Record<ClientButtonId, Page>> = {
+export const PORTAL_PAGES: Partial<Record<ClientPageId, Page>> = {
   home: Home, quotes: Quotes, cover: Cover, claims: Claims, payments: Payments,
   documents: Documents, messages: Messages,
 };
