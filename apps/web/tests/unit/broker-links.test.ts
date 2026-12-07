@@ -122,7 +122,8 @@ describe("who gets a link", () => {
         for (const readOnly of [false, true]) {
           const x = seat(role, { grants: g, ...(readOnly
             ? { readOnly: true } : {}) });
-          const want = crmAccess({ role, grants: g, readOnly, broker: true }) !== "none";
+          const want = crmAccess({ role, grants: g, readOnly,
+            broker: true }) !== "none";
           const opp = linkFor(x, true, { kind: "opportunity", id: "o",
             lead: false });
           expect(opp !== null, `${role} ${g} ${readOnly}`).toBe(want);
