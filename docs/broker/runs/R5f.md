@@ -16,6 +16,12 @@ R5f test run against 7c0ddf5f9. Shards pending.
 - duration: 3s
 - failures:
 ```
+
+first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2359/pw_run.sh
+2 [desktop] › e2e/devices.spec.ts:104:1 › a bar with the safe-area padding passes
+first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2359/pw_run.sh
+3 [desktop] › e2e/devices.spec.ts:109:1 › a right-to-left page cut off on the left is flagged
+first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2359/pw_run.sh
 4 [desktop] › e2e/devices.spec.ts:115:1 › the phone walk measures Home and the palette
 first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2359/pw_run.sh
 ```
