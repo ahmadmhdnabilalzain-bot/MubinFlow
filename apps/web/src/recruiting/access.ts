@@ -1,4 +1,5 @@
 import type { DemoData } from "../demo/data/types";
+import { hiringWord } from "../demo/data/hiring";
 import type { DemoState } from "../demo/state";
 import { personFor } from "../demo/time-off";
 import { intViews, type CandView } from "./log";
@@ -37,7 +38,8 @@ export function rightsFor(d: DemoData, s: DemoState, c: CandView): Rights {
   }
   if (s.role === "gm") {
     return { open: true, edit: false, nationality: true,
-      expectation: true, contact: true, offers: true, why: "General manager" };
+      expectation: true, contact: true, offers: true,
+      why: hiringWord("access.why.gm", "General manager") };
   }
   if (s.role !== "manager") return NONE;
   const me = personFor(d, s.role);

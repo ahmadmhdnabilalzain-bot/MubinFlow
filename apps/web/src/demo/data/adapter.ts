@@ -265,3 +265,13 @@ export function seatIdsOf(c: DemoCompany): Map<string, string> {
 export function seatLabelOf(id: string): string {
   return ACCESS_ROLES.find((r) => r.id === id)?.label ?? id;
 }
+
+/** The broker data set (broker edition): the one door into it, so the
+ * app reads broker figures only through this adapter. */
+export {
+  buildBrokerBook,
+  BROKER_TODAY,
+  type Household,
+  type Policy,
+  type Vehicle,
+} from "@payroll/demo-data/broker";

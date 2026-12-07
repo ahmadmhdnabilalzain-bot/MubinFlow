@@ -1,11 +1,11 @@
 import type { Fils } from "@payroll/engine";
-import { addDays, diffDays } from "@payroll/demo-data/broker/dates";
+import { addDays, diffDays } from "./source";
 import type {
   BrokerBook, BrokerLine, Channel, ClaimKind, ClaimState, DocumentKind,
   Emirate, InvoiceKind, PaymentMethod,
   PolicyKind, PolicyStatus, Vehicle,
-} from "@payroll/demo-data/broker/types";
-import { IN_FORCE } from "@payroll/demo-data/broker/types";
+} from "./source";
+import { IN_FORCE } from "./source";
 import {
   clientView, type ClientPerson, type ClientView,
 } from "../broker-client/scope";

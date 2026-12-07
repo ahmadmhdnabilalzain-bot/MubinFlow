@@ -5,7 +5,7 @@ import { SectionHeader } from "../../ui/kit/SectionHeader";
 import type { OnPortalAction } from "../actions";
 import { Day, Empty, PortalPage } from "../parts";
 import type { ClientScope, PortalMessage } from "../scope";
-import { CHANNEL_WORD, SIMULATED_NOTE } from "../words";
+import { CHANNEL_WORD, SIMULATED_NOTE, useWords } from "../words";
 import s from "../portal.module.css";
 
 /** Messages: my conversation with my account handler. The handler is
@@ -14,6 +14,7 @@ import s from "../portal.module.css";
 export function PortalMessages(p: { scope: ClientScope;
   onAction?: OnPortalAction }) {
   const sc = p.scope;
+  const say = useWords();
   const [mine, setMine] = useState<PortalMessage[]>([]);
   const [draft, setDraft] = useState("");
   const all = [...sc.messages, ...mine];
@@ -26,21 +27,22 @@ export function PortalMessages(p: { scope: ClientScope;
     setDraft("");
   };
   return (
-    <PortalPage title="Messages"
-      lede="Your conversation with your account handler.">
+    <PortalPage title={say("msg.title")}
+      lede={say("msg.lede")}>
       <p className={s.note}>{SIMULATED_NOTE}</p>
       <section aria-labelledby="pt-chat" className={s.stack}>
-        <SectionHeader id="pt-chat" title="Conversation"
+        <SectionHeader id="pt-chat" title={say("msg.chat")}
           count={all.length} />
-        {all.length === 0 && <Empty>No messages yet.</Empty>}
+        {all.length === 0 && <Empty>{say("msg.none")}</Empty>}
         <div className={s.chat}>
           {all.map((m) => (
             <div key={m.id}
               className={`${s.bubble} ${m.direction === "in"
                 ? s.bubbleOut : ""}`}>
               {m.subject && <strong>{m.subject}<br /></strong>}
-              {m.channel === "call" ? "Phone call" : m.body}
-              <small>{m.direction === "in" ? "You" : "Your handler"},{" "}
+              {m.channel === "call" ? say("msg.call") : m.body}
+              <small>{m.direction === "in" ? say("msg.you")
+                : say("msg.handler")},{" "}
                 {CHANNEL_WORD[m.channel]}, <Day iso={m.at.slice(0, 10)} />
               </small>
             </div>
@@ -49,10 +51,10 @@ export function PortalMessages(p: { scope: ClientScope;
       </section>
       <Card container pad="md">
         <div className={s.stack}>
-          <label className={s.field}>Write to your account handler
+          <label className={s.field}>{say("msg.write")}
             <textarea value={draft}
               onChange={(e) => setDraft(e.target.value)} /></label>
-          <Button variant="primary" onClick={send}>Send</Button>
+          <Button variant="primary" onClick={send}>{say("msg.send")}</Button>
         </div>
       </Card>
     </PortalPage>
