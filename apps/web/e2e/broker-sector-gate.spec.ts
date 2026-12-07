@@ -74,7 +74,7 @@ const GATES: readonly Gate[] = [
     query: "client messages", hit: /^Client messages/,
     onFor: BROKER, offFor: BANK },
   { name: "bank-only module (sales commission)", seat: "hr",
-    hash: "/pay/commission", on: /Sales commission/,
+    hash: "/pay-run/commission", on: /Sales commission/,
     query: "sales commission", hit: /^Sales commission/,
     onFor: BANK, offFor: BROKER },
   { name: "bank-only module (bank channel)", seat: "hr",
