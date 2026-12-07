@@ -29,6 +29,7 @@ import { loadStory, usePersistStory } from "./persist";
 import { lazyRecord } from "../kernel/lazy";
 import { withHolds } from "../payfx/hold";
 import { withSplits } from "../payfx/selpay";
+import { withCommission } from "../broker-paycom/headline";
 import { registry } from "../kernel/registry";
 import { seedHistory } from "./history-seed";
 import { seedTime } from "./time-seed";
@@ -270,14 +271,16 @@ export function DemoProvider(p: { source: DemoSource;
   mirrorFin(state.finOn);
   const { newHires, decided, reqSteps, reqMade, salaryHolds, selPay,
     resignations, resignMarks, resignChanges, newEndings } = state;
-  const data = useMemo(() => withSplits(withHolds(withMe(
+  const commission = state.brokerPayCom?.added ?? null;
+  const data = useMemo(() => withCommission(withSplits(withHolds(withMe(
     withSessionPeople(p.source.at(state.ibans),
       { newHires, decided, reqSteps, reqMade, resignations, resignMarks,
         resignChanges, newEndings }),
     state.meId, state.role === "manager"), { salaryHolds }), { selPay }),
+  commission),
   [p.source, state.ibans, state.meId, state.role, newHires, decided,
     reqSteps, reqMade, salaryHolds, selPay, resignations, resignMarks,
-    resignChanges, newEndings]);
+    resignChanges, newEndings, commission]);
   const latest = useRef({ state, data });
   latest.current = { state, data };
   /** Every action that matters also adds one entry to the audit trail
