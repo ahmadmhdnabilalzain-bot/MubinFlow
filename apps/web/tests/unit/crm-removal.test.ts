@@ -209,6 +209,8 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "the desk's task \"New lead\" given to a salesperson (OB2)",
   "apps/web/tests/unit/broker-ob2-book.test.ts": "builds a desk task and " +
     "leads to check Home, the bell and Lead intake (OB2)",
+  "apps/web/e2e/broker-ob2.spec.ts": "walks the sales overview and the " +
+    "desk's online buyers as each seat (OB2)",
   "apps/web/e2e/broker-book.spec.ts": "opens the crm leads page as the " +
     "manager and as a salesperson to check the book rule",
   "apps/web/tests/unit/broker-book.test.ts": "checks the crm desk follows " +
