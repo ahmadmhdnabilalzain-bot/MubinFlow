@@ -40,11 +40,12 @@ export function Journey(p: ViewProps) {
   const { state } = useDemo();
   const key = p.rest[0] ?? "";
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const people = useMemo(() => knownPeople(state), [state.crm]);
+  const people = useMemo(() => knownPeople(state),
+    [state.crm, state.brokerCampaigns]);
   const open = (QUOTE_LINES as readonly string[]).includes(key)
     ? key as QuoteLine : null;
   const pre = open === null ? prefillOf(key, people) : null;
-  const line: QuoteLine | null = open ?? (pre === null ? null : "motor");
+  const line: QuoteLine | null = open ?? pre?.line ?? null;
   if (line === null) {
     return <Page><Panel title={say("nolink.title")}
       text={say("nolink.text")} /></Page>;

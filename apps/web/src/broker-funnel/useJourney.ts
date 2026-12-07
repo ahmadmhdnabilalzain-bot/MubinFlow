@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { BROKER_TODAY } from "../broker-quotes/source";
 import { useDemo } from "../demo/state";
 import { useToast } from "../ui/Toast";
+import { allCampaigns } from "../broker-campaigns/links";
 import { matchClient } from "./client";
 import { linkFor, paid } from "./complete";
 import { BLANK_CAR } from "./samples";
@@ -51,6 +52,11 @@ export function useJourney(link: string, pre: Prefill | null) {
   const { state, dispatch } = useDemo();
   const toast = useToast();
   const f = state.brokerFunnel;
+  // The campaign's name goes to the desk, so the lead says where it
+  // came from ("Campaign: <name>").
+  const nameOf = (id: string | null): string | undefined =>
+    id === null ? undefined
+      : allCampaigns(state).find((c) => c.id === id)?.name;
   const j = journeyOfLink(f, link);
   const all = useMemo(() => journeysOf(f), [f]);
   const put = useCallback((next: Journey): void => {
@@ -64,6 +70,7 @@ export function useJourney(link: string, pre: Prefill | null) {
     dispatch({ type: "broker-funnel-lead", key: x.id,
       name: x.about.name, phone: x.about.mobile, email: x.about.email,
       emirate: x.about.emirate, campaignId: x.campaignId,
+      campaignName: nameOf(x.campaignId),
       saved: saved ? { insurerName: x.insurerName, premiumFils: premium,
         followUpOn: FUNNEL_TODAY } : null, by: FUNNEL_BY,
       on: FUNNEL_TODAY });
@@ -106,6 +113,7 @@ export function useJourney(link: string, pre: Prefill | null) {
     dispatch({ type: "broker-funnel-paid", key: x.id, clientId,
       name: x.about.name, phone: x.about.mobile, email: x.about.email,
       emirate: x.about.emirate, campaignId: x.campaignId,
+      campaignName: nameOf(x.campaignId),
       insurerId: c.insurerId, insurerName: c.insurerName,
       planName: c.cover === "comprehensive" ? "Comprehensive"
         : "Third party", netFils: done.netFils, vatFils: done.vatFils,

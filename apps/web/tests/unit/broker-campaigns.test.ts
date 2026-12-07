@@ -6,6 +6,8 @@ import { INITIAL, type DemoState } from "../../src/demo/state";
 import { setTenantConfig } from "../../src/tenant/tenant";
 import { AREAS } from "../../src/broker-campaigns/areas";
 import { audienceOf, filterPeople } from "../../src/broker-campaigns/audience";
+import { knownPeople, prefillOf } from "../../src/broker-funnel/known";
+import { eventsOfJourneys } from "../../src/broker-campaigns/results";
 import { campaignsAudit } from "../../src/broker-campaigns/audit";
 import { allCampaigns, campaignLinks }
   from "../../src/broker-campaigns/links";
@@ -367,4 +369,59 @@ describe("the module and its places", () => {
         expect(all).not.toContain(bad);
       }
     });
+});
+
+describe("the quote journey and campaigns", () => {
+  const st = (): DemoState => {
+    const who = people.find((p) => p.kind === "client"
+      && p.consent !== "withdrawn")!;
+    const id = "cmp-0001";
+    return reduceCampaigns(base(), { type: "broker-campaign-send",
+      campaign: { name: "Winter", goal: "new-motor", line: "motor",
+        channel: "sms", body: "{link}", sentOn: BROKER_TODAY, by: "gm",
+        filter: ANY_AUDIENCE, withdrawn: 0, recipients: [{ key: who.key,
+          id: who.id, kind: who.kind, name: who.name,
+          token: quoteToken({ leadId: who.id, campaignId: id,
+            line: "motor" }) }] }, messages: ["x"] });
+  };
+
+  it("a personal link from a campaign prefills the person and keeps " +
+    "the campaign", () => {
+    const s = st();
+    const r = s.brokerCampaigns[0]!.recipients[0]!;
+    const got = prefillOf(r.token, knownPeople(s));
+    expect(got).not.toBeNull();
+    expect(got!.campaignId).toBe("cmp-0001");
+    expect(got!.leadId).toBe(r.id);
+    expect(got!.about.name).toBe(r.name);
+    expect(got!.about.email).toContain("@");
+  });
+
+  it("a past campaign's link still opens", () => {
+    const c = allCampaigns(base())[0]!;
+    const r = c.recipients[0]!;
+    expect(prefillOf(r.token, knownPeople(base()))?.campaignId)
+      .toBe(c.id);
+  });
+
+  it("counts the steps journeys reached from a campaign link", () => {
+    const s = st();
+    const r = s.brokerCampaigns[0]!.recipients[0]!;
+    const j = (step: string, status: string) => ({ id: "j1",
+      campaignId: "cmp-0001", leadId: r.id, step, status, netFils: 50000,
+      paidOn: null, startedOn: BROKER_TODAY });
+    const f = (step: string, status: string) => funnelOf(
+      s.brokerCampaigns[0]!, eventsOfJourneys([j(step, status)],
+        () => 5000, "motor"));
+    expect(f("about", "open").counts.opened).toBe(1);
+    expect(f("about", "open").counts.started).toBe(0);
+    expect(f("car", "open").counts.started).toBe(1);
+    expect(f("quotes", "open").counts.quotes).toBe(1);
+    const won = f("done", "paid");
+    expect(won.counts.bought).toBe(1);
+    expect(won.premium).toBe(50000n);
+    expect(won.commission).toBe(5000n);
+    expect(eventsOfJourneys([{ ...j("about", "open"), campaignId: null }],
+      () => 0, "motor")).toEqual([]);
+  });
 });

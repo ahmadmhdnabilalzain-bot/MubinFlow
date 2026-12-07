@@ -30,7 +30,7 @@ export function Unfinished(_p: ViewProps) {
   const rows = journeysOf(state.brokerFunnel).filter((j) =>
     j.status !== "open" || j.step !== "about").reverse();
   const people = knownPeople(state).filter((p) =>
-    !p.leadId.startsWith("b-lead-fn-")).slice(0, 4);
+    !p.leadId.startsWith("b-lead-fn-") && p.campaignId === null).slice(0, 4);
   const book = brokerBook();
   const seg = (id: string, label: string,
     match: (j: Journey) => boolean) => ({ id, label, match });

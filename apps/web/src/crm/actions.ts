@@ -166,6 +166,8 @@ export interface FunnelLeadAction {
   email: string;
   emirate: string;
   campaignId: string | null;
+  /** The campaign's name, for the lead's source line. */
+  campaignName?: string | undefined;
   /** The saved quote, when the visitor left without paying. */
   saved: { insurerName: string; premiumFils: number;
     followUpOn: string } | null;
@@ -185,6 +187,8 @@ export interface FunnelPaidAction {
   email: string;
   emirate: string;
   campaignId: string | null;
+  /** The campaign's name, for the lead's source line. */
+  campaignName?: string | undefined;
   insurerId: string;
   insurerName: string;
   planName: string;

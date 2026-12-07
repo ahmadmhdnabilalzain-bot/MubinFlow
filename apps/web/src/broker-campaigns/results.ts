@@ -1,6 +1,7 @@
 import { fils, type Fils } from "@payroll/engine";
 import type { CampaignEvent, CampaignRecord, Recipient, Step } from "./model";
 import { STEPS } from "./model";
+import type { QuoteLine } from "../broker-funnel/link";
 import type { SeedReach } from "./seeded";
 
 /**
@@ -74,3 +75,38 @@ export const startedNotBought = (f: Funnel): Recipient[] => {
 /** Percent of `part` in `whole`, whole number, 0 when there is none. */
 export const pct = (part: number, whole: number): number =>
   whole === 0 ? 0 : Math.round((part * 100) / whole);
+
+/** The steps a quote journey reached, as campaign events: a journey
+ * that began from a campaign link opened it; past the first form it
+ * started; at the quotes it saw them; paid, it bought. Nothing else is
+ * counted, so a campaign shows only what the journey really did. */
+export interface JourneyLike {
+  id: string; campaignId: string | null; leadId: string | null;
+  step: string; status: string; netFils: number;
+  paidOn: string | null; startedOn: string;
+}
+
+const AFTER_FORM = ["car", "quotes", "pay", "done"];
+
+export function eventsOfJourneys(js: readonly JourneyLike[],
+  commissionOf: (j: JourneyLike) => number, line: QuoteLine)
+  : CampaignEvent[] {
+  const out: CampaignEvent[] = [];
+  for (const j of js) {
+    if (j.campaignId === null || j.leadId === null) continue;
+    const base = { campaignId: j.campaignId, leadId: j.leadId, line,
+      at: `${j.paidOn ?? j.startedOn}T10:00`, premiumFils: 0,
+      commissionFils: 0 };
+    const add = (step: CampaignEvent["step"], more = {}): void => {
+      out.push({ ...base, id: `jr-${j.id}-${step}`, step, ...more });
+    };
+    add("opened");
+    if (AFTER_FORM.includes(j.step) || j.status === "paid") add("started");
+    if (["quotes", "pay", "done"].includes(j.step)) add("quotes");
+    if (j.status === "paid") {
+      add("bought", { premiumFils: j.netFils,
+        commissionFils: commissionOf(j) });
+    }
+  }
+  return out;
+}

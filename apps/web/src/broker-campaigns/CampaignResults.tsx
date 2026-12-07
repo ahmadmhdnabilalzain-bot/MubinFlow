@@ -8,7 +8,7 @@ import { StatTile } from "../ui/kit";
 import { Money } from "../ui/Money";
 import { Empty, PageHead } from "../ui/templates";
 import { useToast } from "../ui/Toast";
-import { useBook, useCampaigns } from "./hooks";
+import { useBook, useCampaigns, useEvents } from "./hooks";
 import { STEPS, type Step } from "./model";
 import { funnelOf, pct, startedNotBought } from "./results";
 import { slotOwner } from "./people";
@@ -33,11 +33,12 @@ export function CampaignResults(p: { id: string }) {
   const toast = useToast();
   const book = useBook();
   const all = useCampaigns(book);
+  const events = useEvents(book);
   const c = all.find((x) => x.record.id === p.id);
   const [step, setStep] = useState<Step>("sent");
   const f = useMemo(() => c === undefined ? undefined
-    : funnelOf(c.record, state.brokerCampaignEvents, c.seed),
-  [c, state.brokerCampaignEvents]);
+    : funnelOf(c.record, events, c.seed),
+  [c, events]);
   if (c === undefined || f === undefined) {
     return <Empty title={EN.notFound} action={<a
       className={buttonClass("secondary")}

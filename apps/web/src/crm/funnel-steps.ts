@@ -50,7 +50,10 @@ export function funnelLead<S extends CrmHost>(s: S, a: FunnelLeadAction):
       : "working", owner: HANDLER, on: was?.on ?? a.on,
     values: { emirate: a.emirate.replace("_", "-") },
     note: a.campaignId === null ? "Online quote, motor."
-      : `Online quote, motor. Campaign ${a.campaignId}.`, reason: "",
+      : a.campaignName === undefined
+        ? `Online quote, motor. Campaign ${a.campaignId}.`
+        : `Campaign: ${a.campaignName}\nOnline quote, motor.`,
+    reason: "",
     companyId: null, contactId: null, oppId: null };
   let events = s.crm.events;
   if (was === undefined) {

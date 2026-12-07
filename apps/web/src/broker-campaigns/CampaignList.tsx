@@ -1,12 +1,11 @@
 import { useMemo } from "react";
-import { useDemo } from "../demo/state";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { buttonClass } from "../ui/Button";
 import { Money } from "../ui/Money";
 import { FilterList, type ListColumn } from "../ui/templates";
 import { funnelOf, type Funnel } from "./results";
-import { useBook, useCampaigns } from "./hooks";
+import { useBook, useCampaigns, useEvents } from "./hooks";
 import s from "./campaigns.module.css";
 import { CHANNEL_WORD, EN, GOAL_WORD } from "./words";
 
@@ -20,17 +19,17 @@ interface Row { id: string; name: string; goal: string; channel: string;
  */
 export function CampaignList() {
   const { lang } = useLocale();
-  const { state } = useDemo();
   const book = useBook();
   const all = useCampaigns(book);
+  const events = useEvents(book);
   const rows = useMemo((): Row[] => all.map((c) => ({
     id: c.record.id, name: c.record.name,
     goal: GOAL_WORD[c.record.goal], channel: CHANNEL_WORD[c.record.channel],
     sentOn: c.record.sentOn,
-    f: funnelOf(c.record, state.brokerCampaignEvents, c.seed) }))
+    f: funnelOf(c.record, events, c.seed) }))
     .sort((a, b) => (a.sentOn < b.sentOn ? 1 : a.sentOn > b.sentOn ? -1
       : a.id < b.id ? 1 : -1)),
-  [all, state.brokerCampaignEvents]);
+  [all, events]);
   const n = (v: number): string => String(v);
   const columns: ListColumn<Row>[] = [
     { key: "n", label: EN.colName, render: (r) => (
