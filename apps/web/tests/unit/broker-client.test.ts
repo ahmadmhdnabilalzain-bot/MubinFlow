@@ -1,6 +1,6 @@
 import { PACKS, resolvePack } from "@payroll/tenant";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import {
   CLIENT_BUTTONS, clientIdOf, clientPathDecision, clientPathOpen,
   type ClientViewer,
@@ -10,7 +10,8 @@ import {
   clientOwns, clientScope, clientView, hasPaid,
 } from "../../src/broker-client/scope";
 import {
-  BROKER_CLIENT_INITIAL, inviteByToken, reduceBrokerClient,
+  BROKER_CLIENT_INITIAL, INVITE_DAYS, canSend, inviteByToken,
+  reduceBrokerClient, stateToday,
 } from "../../src/broker-client/state";
 import {
   DEMO_CLIENT_ID, clientSeatOffered, clientViewerOf, isBrokerCompany,
@@ -59,7 +60,7 @@ describe("the demo client", () => {
   it("has paid one premium (the invite can go) and owes another", () => {
     expect(hasPaid(book, DEMO_CLIENT_ID)).toBe(true);
     const v = clientView(book, DEMO_CLIENT_ID);
-    expect(v.invoices.some((i) => i.status === "open")).toBe(true);
+    expect(v.invoices.some((i) => i.status === "overdue")).toBe(true);
   });
 
   it("is a known client of the broker's book", () => {
@@ -304,35 +305,74 @@ describe("the client seat exists only for the broker", () => {
   });
 });
 
-describe("the app invite", () => {
-  const send = (s: DemoState, id: string): DemoState =>
-    reduceBrokerClient(s, { type: "broker-invite-send", clientId: id,
-      token: inviteToken(id, book.today), on: book.today, by: "gm" });
+describe("the app invite (BROKER-STATES names)", () => {
+  const send = (s: DemoState, id: string, on = book.today,
+    n = 1): DemoState => reduceBrokerClient(s, { type: "broker-invite-send",
+    clientId: id, token: inviteToken(id, on, n), on, by: "gm" });
 
   it("the link is the same every time and carries no name", () => {
     const t = inviteToken(DEMO_CLIENT_ID, book.today);
     expect(t).toBe(inviteToken(DEMO_CLIENT_ID, book.today));
     expect(t).toMatch(/^inv_[0-9a-f]{32}$/);
     expect(t).not.toBe(inviteToken("cli-016", book.today));
+    expect(inviteToken("cli-016", book.today, 2))
+      .not.toBe(inviteToken("cli-016", book.today, 1));
   });
 
-  it("goes sent, opened, set up, and never back", () => {
-    let s = send({ ...INITIAL }, DEMO_CLIENT_ID);
-    const token = inviteToken(DEMO_CLIENT_ID, book.today);
-    expect(s.brokerInvites[DEMO_CLIENT_ID]?.status).toBe("sent");
-    s = reduceBrokerClient(s, { type: "broker-invite-setup", token });
+  it("goes sent, opened, account-ready, signed-in, and never back", () => {
+    const id = "cli-016";
+    let s = send({ ...INITIAL }, id);
+    const token = inviteToken(id, book.today);
+    expect(s.brokerInvites[id]?.state).toBe("sent");
+    s = reduceBrokerClient(s, { type: "broker-invite-ready", token });
     s = reduceBrokerClient(s, { type: "broker-invite-open", token });
-    expect(s.brokerInvites[DEMO_CLIENT_ID]?.status).toBe("set-up");
-    expect(inviteByToken(s, token)?.clientId).toBe(DEMO_CLIENT_ID);
+    expect(s.brokerInvites[id]?.state).toBe("account-ready");
+    s = reduceBrokerClient(s, { type: "broker-invite-signed-in",
+      clientId: id });
+    expect(s.brokerInvites[id]?.state).toBe("signed-in");
+    expect(inviteByToken(s, token)?.clientId).toBe(id);
   });
 
-  it("an unknown link changes nothing, and a second send is ignored", () => {
+  it("a sign-in with no invite changes nothing", () => {
     const s0 = { ...INITIAL, ...BROKER_CLIENT_INITIAL };
-    const bad = reduceBrokerClient(s0, { type: "broker-invite-open",
-      token: "inv_" + "a".repeat(32) });
-    expect(bad).toBe(s0);
-    const once = send(s0, DEMO_CLIENT_ID);
-    expect(send(once, DEMO_CLIENT_ID)).toBe(once);
+    expect(reduceBrokerClient(s0, { type: "broker-invite-signed-in",
+      clientId: DEMO_CLIENT_ID })).toBe(s0);
+    expect(reduceBrokerClient(s0, { type: "broker-invite-open",
+      token: "inv_" + "a".repeat(32) })).toBe(s0);
+  });
+
+  it("a second send is ignored while the invite is open", () => {
+    const once = send({ ...INITIAL }, "cli-016");
+    expect(send(once, "cli-016", book.today, 2)).toBe(once);
+  });
+
+  it("an invite expires after its days, and then may be sent again", () => {
+    const id = "cli-016";
+    const once = send({ ...INITIAL }, id);
+    const inv = once.brokerInvites[id]!;
+    expect(stateToday(inv, book.today)).toBe("sent");
+    const late = "2026-11-30";
+    expect(INVITE_DAYS).toBe(14);
+    expect(stateToday(inv, late)).toBe("expired");
+    expect(canSend("not-sent", inv, late)).toBe(true);
+    expect(canSend("not-sent", inv, book.today)).toBe(false);
+    const again = send(once, id, late, 2);
+    expect(again.brokerInvites[id]?.sends).toBe(2);
+    expect(again.brokerInvites[id]?.state).toBe("sent");
+    // An account already made never expires.
+    const done = reduceBrokerClient(once, { type: "broker-invite-ready",
+      token: inviteToken(id, book.today) });
+    expect(stateToday(done.brokerInvites[id]!, late)).toBe("account-ready");
+  });
+
+  it("the data set seeds every step, and the demo client has signed in", () => {
+    const by = new Map(book.appInvites.map((i) => [i.clientId, i.state]));
+    expect(by.get(DEMO_CLIENT_ID)).toBe("signed-in");
+    expect(new Set(by.values())).toEqual(new Set(["not-sent", "sent",
+      "opened", "account-ready", "signed-in", "expired"]));
+    expect(canSend(by.get("cli-016")!, undefined, book.today)).toBe(true);
+    expect(canSend(by.get(DEMO_CLIENT_ID)!, undefined, book.today))
+      .toBe(false);
   });
 
   it("the password rules say what is wrong", () => {

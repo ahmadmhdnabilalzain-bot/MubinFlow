@@ -18,7 +18,7 @@ declare module "../demo/state" {
 
 const TYPES = {
   "broker-invite-send": true, "broker-invite-open": true,
-  "broker-invite-setup": true,
+  "broker-invite-ready": true, "broker-invite-signed-in": true,
 } as const;
 
 /**

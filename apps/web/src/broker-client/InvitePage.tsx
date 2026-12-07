@@ -5,7 +5,7 @@ import { useSignInGate } from "../shell/sign-in-gate";
 import b from "../ui/button.module.css";
 import { CLIENT_SECTION } from "./access";
 import { DEMO_CODE, passwordProblem } from "./invite";
-import { inviteByToken } from "./state";
+import { inviteByToken, stateToday } from "./state";
 import { brokerBook } from "./viewer";
 import { useSay } from "./words";
 import s from "./client.module.css";
@@ -30,7 +30,8 @@ export function InvitePage(p: { rest: string[] }) {
   useEffect(() => {
     if (invite !== null) dispatch({ type: "broker-invite-open", token });
   }, [invite === null, token]); // eslint-disable-line
-  if (invite === null) {
+  if (invite === null || stateToday(invite, brokerBook().today) ===
+    "expired") {
     return (
       <main className={s["main"]}>
         <h1 className={s["title"]}>{say("invite.unknown")}</h1>
@@ -53,7 +54,7 @@ export function InvitePage(p: { rest: string[] }) {
     e.preventDefault();
     setTried(true);
     if (code.trim() !== DEMO_CODE) return;
-    dispatch({ type: "broker-invite-setup", token });
+    dispatch({ type: "broker-invite-ready", token });
     setStep(3);
   };
   const signIn = (): void => {

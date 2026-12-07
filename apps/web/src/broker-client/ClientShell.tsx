@@ -41,6 +41,14 @@ export function ClientShell(p: { route: Route }) {
   useEffect(() => {
     if (bare) navigate(CLIENT_SECTION);
   }, [bare]);
+  const clientId = state.clientId;
+  useEffect(() => {
+    // The invite's last step: the client reached the app (no-op when
+    // there is no invite or it already went that far).
+    if (clientId !== null) {
+      dispatch({ type: "broker-invite-signed-in", clientId });
+    }
+  }, [clientId, dispatch]);
   const here = allowed ? buttonOf(route) : null;
   return (
     <div className={s["shell"]}>
@@ -50,7 +58,7 @@ export function ClientShell(p: { route: Route }) {
           <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
             aria-pressed={state.hideAmounts}
             onClick={() => dispatch({ type: "toggle-amounts" })}>
-            Hide amounts</button>
+            {say("nav.hide")}</button>
           <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
             onClick={signOut}>{say("nav.signOut")}</button>
         </div>

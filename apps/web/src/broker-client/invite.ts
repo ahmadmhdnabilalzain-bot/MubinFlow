@@ -15,8 +15,9 @@ const hex8 = (text: string, seed: number): string => {
   return h.toString(16).padStart(8, "0");
 };
 
-export function inviteToken(clientId: string, on: string): string {
-  const key = `${clientId}|${on}`;
+export function inviteToken(clientId: string, on: string, send = 1)
+  : string {
+  const key = `${clientId}|${on}|${send}`;
   const token = "inv_" + [1, 2, 3, 4].map((n) => hex8(key, n * 977)).join("");
   return LINK_TOKEN.test(token) ? token : "inv_" + "0".repeat(32);
 }

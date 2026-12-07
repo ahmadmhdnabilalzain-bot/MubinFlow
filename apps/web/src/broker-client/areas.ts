@@ -6,7 +6,7 @@ import type { Area } from "../nav/types";
  * module is on for the broker sector only.
  */
 export const AREAS: readonly Area[] = [
-  { id: "broker-client.access", section: "pay", group: "service",
+  { id: "broker-client.access", section: "requests", group: "mine",
     label: { en: "Client app access", ar: "Client app access" },
     status: "live", archetype: "LF", roles: ["gm", "manager", "employee"],
     route: { section: "broker-access", rest: ["clients"] },

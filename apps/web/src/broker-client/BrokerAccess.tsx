@@ -4,16 +4,19 @@ import { useLocale } from "../i18n/LocaleProvider";
 import b from "../ui/button.module.css";
 import { inviteHref, inviteToken } from "./invite";
 import { hasPaid } from "./scope";
+import { canSend, stateToday, type InviteState } from "./state";
 import { brokerBook, clientSignInHeads } from "./viewer";
 import { useSay } from "./words";
 import s from "./client.module.css";
 
 /**
  * Client app access (broker staff, W15a): each household head with
- * whether a premium is paid and the state of their app invite. The
- * "Send app invite" button is offered once a premium is paid; the
- * client's own page (W1) embeds the same button. Staff only: the route
- * guard refuses the client seat every path outside `#/client`.
+ * whether a premium is paid and the step their app invite has reached
+ * (BROKER-STATES: not-sent, sent, opened, account-ready, signed-in,
+ * expired). "Send app invite" is offered once a premium is paid, and
+ * "Send again" once an invite has expired. The client's own page (W1)
+ * can embed the same button. Staff only: the route guard refuses the
+ * client seat every path outside `#/client`.
  */
 export function BrokerAccess() {
   const say = useSay();
@@ -36,27 +39,40 @@ export function BrokerAccess() {
             const c = book.clients.find((x) => x.id === id);
             if (c === undefined) return null;
             const paid = hasPaid(book, id);
-            const inv = state.brokerInvites[id];
+            const mine = state.brokerInvites[id];
+            const seed = book.appInvites.find((a) => a.clientId === id);
+            const baseline: InviteState = seed?.state ?? "not-sent";
+            const now: InviteState = mine === undefined
+              ? (baseline === "sent" || baseline === "opened") &&
+                seed?.sentOn !== undefined && stateToday({ clientId: id,
+                  token: "", sentOn: seed.sentOn, sentBy: "gm", sends: 1,
+                  state: baseline }, book.today) === "expired"
+                ? "expired" : baseline
+              : stateToday(mine, book.today);
+            const resend = now === "expired";
+            const sentOn = mine?.sentOn ?? seed?.sentOn ?? book.today;
             return (
               <tr key={id} data-client={id}>
                 <td>{c.name}</td>
                 <td>{say(paid ? "access.paid" : "access.notPaid")}</td>
                 <td>
-                  {inv === undefined ? (
+                  <span>{say(`access.status.${now}` as const,
+                    { date: formatDate(sentOn, lang) })}</span>{" "}
+                  {canSend(baseline, mine, book.today) && (
                     <button type="button" disabled={!paid}
                       className={`${b["btn"]} ${b["secondary"]}`}
-                      aria-label={say("access.sendFor", { name: c.name })}
+                      aria-label={say(resend ? "access.sendAgainFor"
+                        : "access.sendFor", { name: c.name })}
                       title={paid ? undefined : say("access.needPay")}
                       onClick={() => dispatch({ type: "broker-invite-send",
                         clientId: id, by: state.role, on: book.today,
-                        token: inviteToken(id, book.today) })}>
-                      {say("access.send")}</button>
-                  ) : (<>
-                    <span>{say(`access.status.${inv.status}` as const,
-                      { date: formatDate(inv.sentOn, lang) })}</span>{" "}
-                    <a href={inviteHref(inv.token)}>
-                      {say("access.openLink")}</a>
-                  </>)}
+                        token: inviteToken(id, book.today,
+                          (mine?.sends ?? 0) + 1) })}>
+                      {say(resend ? "access.sendAgain" : "access.send")}
+                    </button>)}
+                  {mine !== undefined && now !== "expired" && (
+                    <a href={inviteHref(mine.token)}>
+                      {say("access.openLink")}</a>)}
                 </td>
               </tr>);
           })}

@@ -1,4 +1,4 @@
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import { expect, test, type Page } from "@playwright/test";
 import { clientScope, hasPaid } from "../src/broker-client/scope";
 import { findMoney } from "../src/ui/moneyScan";
@@ -128,6 +128,11 @@ test("every staff route refuses the client", async ({ page }) => {
   for (const r of routes) {
     if (r.startsWith("#/client")) continue;
     await page.evaluate((h) => { location.hash = h; }, r);
+    if (/^#\/(home)?$/.test(r)) {
+      // The bare front is the client's own Home, never a staff Home.
+      await expect(page).toHaveURL(/#\/client$/);
+      continue;
+    }
     const refused = page.getByRole("heading", { name: REFUSED });
     if (!(await refused.isVisible())) bad.push(r);
   }
@@ -138,22 +143,32 @@ test("every staff route refuses the client", async ({ page }) => {
 
 test("the broker sends an invite after payment; the client signs up",
   async ({ page }) => {
+    const NEW = "cli-016";
+    const newName = book.clients.find((c) => c.id === NEW)!.name;
     const unpaid = book.households.map((h) => h.headId)
       .find((id) => !hasPaid(book, id))!;
-    const unpaidName = book.clients.find((c) => c.id === unpaid)!.name;
     await page.addInitScript(() => localStorage.setItem("signedIn", "gm"));
     await page.goto(`${BROKER}#/broker-access/clients`);
     await expect(page.getByRole("heading", { name: "Client app access" }))
       .toBeVisible();
     const row = (id: string) => page.locator(`tr[data-client="${id}"]`);
+    // The steps the data set seeds are shown, in the shared names.
+    await expect(row(CLIENT)).toContainText("Signed in to the app");
+    await expect(row(CLIENT).getByRole("button")).toHaveCount(0);
+    await expect(row("cli-057")).toContainText("Account ready");
+    await expect(row("cli-042")).toContainText("Invite expired");
+    // No invite before the first premium is paid.
+    const unpaidName = book.clients.find((c) => c.id === unpaid)!.name;
+    await expect(row(unpaid)).toContainText("Not paid yet");
     await expect(row(unpaid).getByRole("button",
       { name: `Send app invite to ${unpaidName}` })).toBeDisabled();
-    await row(CLIENT).getByRole("button",
-      { name: `Send app invite to ${name}` }).click();
-    await page.getByRole("link", { name: "Open the invite link (demo)" })
-      .first().click();
-    await expect(page.getByRole("heading", { name: "Set up your app account" }))
-      .toBeVisible();
+    await row(NEW).getByRole("button",
+      { name: `Send app invite to ${newName}` }).click();
+    await expect(row(NEW)).toContainText("Waiting for the client to open");
+    await row(NEW).getByRole("link", { name: "Open the invite link (demo)" })
+      .click();
+    await expect(page.getByRole("heading",
+      { name: "Set up your app account" })).toBeVisible();
     // A weak password is refused, a good one goes on.
     await page.getByLabel("Password", { exact: true }).fill("short");
     await page.getByLabel("Type it again").fill("short");
@@ -168,8 +183,14 @@ test("the broker sends an invite after payment; the client signs up",
     await page.getByLabel("Code").fill("482913");
     await page.getByRole("button", { name: "Finish set-up" }).click();
     await page.getByRole("button", { name: "Sign in to the app" }).click();
-    await expect(page.getByRole("heading", { name: `Welcome, ${name}` }))
+    await expect(page.getByRole("heading", { name: `Welcome, ${newName}` }))
       .toBeVisible();
+    // Signed out and back as the broker: the step reached is shown.
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.evaluate(() => localStorage.setItem("signedIn", "gm"));
+    await page.goto(`${BROKER}#/broker-access/clients`);
+    await page.reload();
+    await expect(row(NEW)).toContainText("Signed in to the app");
   });
 
 test("an unknown invite link is refused", async ({ page }) => {

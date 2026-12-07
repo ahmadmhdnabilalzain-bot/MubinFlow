@@ -61,15 +61,31 @@ export const EN = {
   "access.send": "Send app invite",
   "access.sendFor": "Send app invite to {name}",
   "access.needPay": "Invite after the first premium is paid.",
-  "access.status.none": "Not invited",
-  "access.status.sent": "Invite sent on {date}",
-  "access.status.opened": "Invite opened",
-  "access.status.set-up": "Signed up",
+  "access.status.not-sent": "Not invited",
+  "access.status.sent": "Invite sent on {date}. Waiting for the client " +
+    "to open it.",
+  "access.status.opened": "Opened. Waiting for the client to set up " +
+    "sign-in.",
+  "access.status.account-ready": "Account ready. Waiting for the " +
+    "client's first sign-in.",
+  "access.status.signed-in": "Signed in to the app",
+  "access.status.expired": "Invite expired. Send it again.",
+  "access.sendAgain": "Send again",
+  "access.sendAgainFor": "Send app invite again to {name}",
   "access.openLink": "Open the invite link (demo)",
   "access.empty": "No clients yet.",
   "signin.head": "Clients",
   "signin.lede": "A client of the broker, signed in to the client app.",
   "signin.role": "Client",
+  "signin.job": "Household head, motor and family medical cover",
+  "nav.hide": "Hide amounts",
+  "fig.policies": "Policies in force",
+  "fig.due": "Payments due",
+  "fig.claims": "Open claims",
+  "row.due": "due {date}",
+  "row.sample": "SAMPLE - fictional",
+  "row.fromYou": "from you",
+  "row.fromHandler": "from your account handler",
 } as const;
 
 export type WordKey = keyof typeof EN;

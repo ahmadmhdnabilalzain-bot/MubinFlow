@@ -3,7 +3,7 @@ export default {
   areas: ["broker-client.access"],
   sections: ["client", "client-invite", "broker-access"],
   reducers: ["broker-invite-send", "broker-invite-open",
-    "broker-invite-setup"],
+    "broker-invite-ready", "broker-invite-signed-in"],
   stateKeys: ["brokerInvites", "clientId"],
   slices: 1,
 };

@@ -3,7 +3,8 @@ import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Money } from "../ui/Money";
 import type { ClientButtonId } from "./access";
-import type { ClientView } from "./scope";
+import { OWING, type ClientView } from "./scope";
+import { IN_FORCE } from "./source";
 import { useClientView } from "./useClientView";
 import { useSay } from "./words";
 import s from "./client.module.css";
@@ -28,24 +29,28 @@ function Head(p: { title: string }) {
 }
 
 const dueOf = (v: ClientView) => v.invoices.filter((i) =>
-  i.status === "open" || i.status === "part_paid");
+  OWING.includes(i.status));
+
+/** A state name as a plain phrase: "sent-to-insurer" reads "sent to
+ * insurer" (the client never sees an internal code). */
+const phrase = (state: string): string => state.replace(/-/g, " ");
 
 function Home(p: { v: ClientView }) {
   const say = useSay();
   const { v } = p;
   const me = v.people.find((x) => x.id === v.scope.clientId);
-  const live = v.policies.filter((x) => x.status === "live");
+  const live = v.policies.filter((x) => IN_FORCE.includes(x.status));
   const due = dueOf(v);
-  const open = v.claims.filter((c) => !["settled", "closed", "declined"]
-    .includes(c.status));
+  const open = v.claims.filter((c) => !["closed", "paid", "declined",
+    "settled"].includes(c.status));
   return (<>
     <Head title={say("home.title", { name: me?.name ?? "" })} />
     <dl className={s["figures"]}>
-      <div className={s["figure"]}><dt>Policies in force</dt>
+      <div className={s["figure"]}><dt>{say("fig.policies")}</dt>
         <dd>{live.length}</dd></div>
-      <div className={s["figure"]}><dt>Payments due</dt>
+      <div className={s["figure"]}><dt>{say("fig.due")}</dt>
         <dd>{due.length}</dd></div>
-      <div className={s["figure"]}><dt>Open claims</dt>
+      <div className={s["figure"]}><dt>{say("fig.claims")}</dt>
         <dd>{open.length}</dd></div>
     </dl>
     <Demo />
@@ -61,7 +66,7 @@ function Cover(p: { v: ClientView }) {
       {p.v.policies.map((x) => (
         <li key={x.id} className={s["item"]}>
           {KIND[x.kind] ?? x.kind}, {x.planName}
-          <small>{x.policyNo} · {x.status} · {formatDate(x.start, lang)}
+          <small>{x.policyNo} · {phrase(x.status)} · {formatDate(x.start, lang)}
             {" to "}{formatDate(x.end, lang)}</small>
         </li>))}
     </ul>
@@ -76,7 +81,7 @@ function Claims(p: { v: ClientView }) {
     <ul className={s["list"]}>
       {p.v.claims.map((c) => (
         <li key={c.id} className={s["item"]}>{c.claimNo}
-          <small>{c.status.replace("_", " ")} · {c.summary}</small>
+          <small>{phrase(c.status)} · {c.summary}</small>
         </li>))}
     </ul>
     <Demo />
@@ -92,8 +97,8 @@ function Payments(p: { v: ClientView }) {
       {p.v.invoices.map((i) => (
         <li key={i.id} className={s["item"]}>{i.invoiceNo}
           {" "}<Money value={i.totalFils} size="sm" />
-          <small>{i.status.replace("_", " ")} · due{" "}
-            {formatDate(i.dueOn, lang)}</small>
+          <small>{phrase(i.status)} ·{" "}
+            {say("row.due", { date: formatDate(i.dueOn, lang) })}</small>
         </li>))}
     </ul>
     <Demo />
@@ -107,7 +112,7 @@ function Documents(p: { v: ClientView }) {
     <ul className={s["list"]}>
       {p.v.documents.map((d) => (
         <li key={d.id} className={s["item"]}>{d.title}
-          <small>{d.fileName} · SAMPLE - fictional</small>
+          <small>{d.fileName} · {say("row.sample")}</small>
         </li>))}
     </ul>
     <Demo />
@@ -122,8 +127,8 @@ function Messages(p: { v: ClientView }) {
     <ul className={s["list"]}>
       {p.v.messages.map((m) => (
         <li key={m.id} className={s["item"]}>{m.subject ?? m.body}
-          <small>{m.channel} · {m.direction === "in" ? "from you"
-            : "from your account handler"} · {formatDate(m.at.slice(0, 10),
+          <small>{m.channel} · {say(m.direction === "in" ? "row.fromYou"
+            : "row.fromHandler")} · {formatDate(m.at.slice(0, 10),
             lang)}</small>
         </li>))}
     </ul>

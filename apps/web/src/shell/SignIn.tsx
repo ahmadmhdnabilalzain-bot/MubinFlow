@@ -14,6 +14,7 @@ import { Icon } from "../ui/Icon";
 import { Card, SectionHeader } from "../ui/kit";
 import { DEMO_CLIENT_ID, brokerBook, isBrokerCompany }
   from "../broker-client/viewer";
+import { sayIn } from "../broker-client/words";
 import { ROLE_KEY, ROLES } from "./RoleMenu";
 import { SmsCodeStep } from "./SmsCodeStep";
 import { useSignInGate } from "./sign-in-gate";
@@ -167,13 +168,12 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
         </ul>
         {isBrokerCompany() && (<>
           <SectionHeader level={2} className={s.head}
-            title="Clients" />
-          <p className={s.lede}>
-            A client of the broker, signed in to the client app.</p>
+            title={sayIn(lang)("signin.head")} />
+          <p className={s.lede}>{sayIn(lang)("signin.lede")}</p>
           <ul className={s.list}>
             {face({ id: DEMO_CLIENT_ID, nameEn: clientName, name: clientName,
-              job: "Household head, motor and family medical cover",
-              grade: null, role: "Client" },
+              job: sayIn(lang)("signin.job"), grade: null,
+              role: sayIn(lang)("signin.role") },
             { role: "employee", meId: null, clientId: DEMO_CLIENT_ID },
             ROLES.length + staff.length + seats.length)}
           </ul>

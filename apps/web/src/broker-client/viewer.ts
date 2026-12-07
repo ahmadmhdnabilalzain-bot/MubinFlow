@@ -1,5 +1,4 @@
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import type { BrokerBook } from "@payroll/demo-data/broker/types";
+import { buildBrokerBook, type BrokerBook } from "./source";
 import { tenantConfig } from "../tenant/tenant";
 import type { ClientViewer } from "./access";
 import { clientScope, type ClientScope } from "./scope";

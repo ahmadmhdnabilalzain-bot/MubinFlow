@@ -1,7 +1,7 @@
 import type {
   BrokerBook, BrokerClient, BrokerMessage, Claim, ClientDocument,
   ConsentRecord, Payment, PaymentLink, Policy, PremiumInvoice, Vehicle,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 
 /**
  * WHAT THE CLIENT SEAT MAY READ (W15a). One place decides which broker
@@ -151,11 +151,19 @@ export function clientView(book: BrokerBook, clientId: string)
 }
 
 /**
- * True when the household has paid at least one premium invoice: the
- * condition for the broker to send the app invite (W15a).
+ * True when the household has paid a premium: an invoice `paid` in
+ * full, or `part-paid` on an instalment plan whose first instalment is
+ * in (BROKER-STATES: "paid" enables "Send app invite"). The condition
+ * for the broker to send the app invite (W15a).
  */
 export const hasPaid = (book: BrokerBook, clientId: string): boolean => {
   const own = clientScope(book, clientId);
   return book.invoices.some((i) => own.invoiceIds.has(i.id) &&
-    i.kind === "premium" && i.status === "paid");
+    i.kind === "premium" && (i.status === "paid" ||
+    (i.status === "part-paid" && book.instalmentPlans.some((p) =>
+      p.invoiceId === i.id && p.instalments[0]?.paymentId !== undefined))));
 };
+
+/** Invoices still owing: invoiced, link sent, part paid or overdue. */
+export const OWING: readonly string[] = ["invoiced", "link-sent",
+  "part-paid", "overdue"];
