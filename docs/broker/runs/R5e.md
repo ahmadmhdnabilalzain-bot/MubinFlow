@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: warnings shard running
+STATUS: INCOMPLETE: contracts shard running
 
 # R5e test run
 
@@ -15,6 +15,7 @@ GOLDEN_WRITE: unset
 | einvoice | 0 | 9 | 0 | 1 | 21s | none |
 | crm | 0 | 22 | 0 | 2 | 55s | none |
 | helpdesk | 0 | 3 | 0 | 1 | 12s | none |
+| warnings | 0 | 7 | 0 | 7 | 33s | none |
 
 ### ledger skipped (all phone project)
 - e2e/demo-books.spec.ts:32 — the books before and after sign-off: opening, ties, VAT, budget
@@ -44,3 +45,12 @@ GOLDEN_WRITE: unset
 
 ### helpdesk skipped (phone project)
 - e2e/helpdesk.spec.ts:43 — answer, move the clock, e-mail in, task, staff request
+
+### warnings skipped (all phone project)
+- e2e/demo-entities.spec.ts:69 — entities demo: seeded group and intercompany example
+- e2e/demo-settlement.spec.ts:26 — HR opens the seeded settlement document with its lines
+- e2e/demo-settlement.spec.ts:79 — the leaver's own page shows the same signed document
+- e2e/demo-warnings.spec.ts:29 — demo warnings: two seeded cases, the sanction, the justified day
+- e2e/er-sick-misconduct.spec.ts:26 — sick leave misconduct: raise, evidence, statement, finding, sign-off
+- e2e/warnings.spec.ts:29 — warnings: rules, a suggestion, a case, the letter, the file
+- e2e/warnings.spec.ts:120 — warnings: the employee's own case, statement, grievance, answer
