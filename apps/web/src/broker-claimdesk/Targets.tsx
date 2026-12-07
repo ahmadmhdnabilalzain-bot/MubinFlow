@@ -26,7 +26,8 @@ export function Targets() {
   const toast = useToast();
   const book = deskBook();
   const groups: SettingsGroup[] = book.insurers.map((i) => {
-    const t = targetsFor(i.id, d.story.bcdTargets);
+    const t = targetsFor(i.id, d.story.bcdTargets,
+      book.claimSettings);
     return { title: i.name, items: TARGET_KEYS.map((k) => ({
       key: `${i.id}|${k}`, label: say(`settings.${k}`),
       value: say("settings.value", { hours: t[k] }),
@@ -40,7 +41,8 @@ export function Targets() {
     const [insurerId, k] = key.split("|") as [string, TargetKey];
     const hours = Number(text.trim().split(/\s+/)[0]);
     if (!validHours(hours)) return say("settings.bad");
-    const now = targetsFor(insurerId, d.story.bcdTargets)[k];
+    const now = targetsFor(insurerId, d.story.bcdTargets,
+      book.claimSettings)[k];
     if (hours === now) return say("settings.same");
     const insurer = book.insurers.find((i) => i.id === insurerId);
     const what = say("settings.what", { insurer: insurer?.name ?? insurerId,
