@@ -17,7 +17,9 @@ import { clientName, metaOf, pastDay, quoteOf } from "./model";
 import { Picked } from "./Picked";
 import type { BqBinding } from "./state";
 import { useBq, type Desk } from "./useBq";
-import { CHANNEL_WORD, DEMO_SEND, STATUS_WORD, W } from "./words";
+import {
+  CHANNEL_WORD, DEMO_SEND, RELATION_WORD, STATUS_WORD, W,
+} from "./words";
 import s from "./bq.module.css";
 import tp from "../ui/templates/templates.module.css";
 
@@ -80,13 +82,20 @@ export function Detail(p: { id: string }) {
   const taken = cur.acceptance === null ? null
     : cur.options.find((o) => o.id === cur.acceptance!.optionId) ?? null;
   const versions = [cur, ...[...cur.history].reverse()];
+  // An older version never keeps the newer version's answer: once v2
+  // is accepted (or declined), v1 reads "Replaced by version 2".
+  const shownStatus = q.version === cur.version ? cur.status : "replaced";
+  const statusText = shownStatus === "replaced"
+    ? W.replacedBy(cur.version) : STATUS_WORD[cur.status];
+  const lastShare = q.shares.length === 0 ? null
+    : q.shares[q.shares.length - 1]!;
   return (
     <div className={tp.page}>
       <PageHead title={`Quotation ${cur.id}, version ${q.version}`}
         lede={`For ${clientName(cur.clientRef)}. ${cur.risk.line ===
           "motor" ? "Motor" : "Medical"} cover. ${DEMO_SEND}`}
-        badge={<StatusPill tone={cur.status === "accepted" ? "done"
-          : "warn"} pill>{STATUS_WORD[cur.status]}</StatusPill>}
+        badge={<StatusPill tone={shownStatus === "accepted" ? "done"
+          : "warn"} pill>{statusText}</StatusPill>}
         back={{ label: W.quotations, href: hrefOf("broker", "quotes") }}
         actions={<span className={s.downloads}><DownloadDoc
           menu={false} doc={() => quotationDoc(q, bqx.today)} /></span>}
@@ -129,6 +138,15 @@ export function Detail(p: { id: string }) {
             <div><dt>{W.declined}</dt><dd>{q.declined.at.slice(0, 10)}:{" "}
               {q.declined.reason}</dd></div>)}
         </dl>
+        {!old && cur.status === "shared" && lastShare !== null && (
+          <p className={s.banner} role="status">
+            {W.shareWaiting(lastShare.on)}</p>)}
+        {q.risk.line === "medical" && (
+          <div><h3 className={s.h2}>{W.peopleCovered}</h3>
+            <ul className={s.terms} role="list">
+              {q.risk.members.map((m, i) => (
+                <li key={i}>{`${i + 1}. ${RELATION_WORD[m.relation] ??
+                  m.relation}, ${W.age(m.ageBand)}`}</li>))}</ul></div>)}
         {cur.status === "accepted" && meta.oppId !== null &&
           bqx.bq.binding[meta.oppId] !== undefined && (
           <p className={s.banner} role="status">{W.atBinding(meta.oppId,

@@ -3,6 +3,7 @@ import { PRODUCT_NAME } from "../brand";
 import { seatHolders, seatRole } from "../demo/seats";
 import { CHAIRMAN, leaversToSignIn, otherStaff, personaOf, type SignedIn }
   from "../demo/sign-in";
+import { hrefOf } from "../demo/route";
 import { seatWords } from "../nav/seats";
 import { useDemo, type Role } from "../demo/state";
 import { DemoIdp } from "../sso/DemoIdp";
@@ -55,6 +56,11 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
       setPending({ method, who });
     } else {
       setPending(null);
+      if (out.kind === "signed-in" && who.clientId === undefined &&
+        /^#\/client(\/|$)/.test(location.hash)) {
+        // A staff seat never lands on the last client's address.
+        location.hash = hrefOf("home");
+      }
       if (out.kind === "signed-in" && who.readOnly !== true) {
         p.onSignedIn(who.role);
       }

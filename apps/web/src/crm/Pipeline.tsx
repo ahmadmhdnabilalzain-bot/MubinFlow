@@ -8,6 +8,7 @@ import { useToast } from "../ui/Toast";
 import { Amt, Figures, Page, StagePill, Tabs } from "./bits";
 import { Card, SectionHeader } from "../ui/kit";
 import { companyName, crmHref, forecastExplain } from "./pipe-util";
+import { mayEdit } from "./access";
 import { moveCheck } from "./state";
 import type { Crm } from "./useCrm";
 import s from "./crm-pipeline.module.css";
@@ -30,6 +31,13 @@ function useMover(crm: Crm) {
   const [blocked, setBlocked] = useState<Blocked | null>(null);
   const [reason, setReason] = useState("");
   const send = (o: CrmOpportunity, stage: string, why: string): void => {
+    // The CRM refuses a move by someone who is not the owner or a
+    // manager; say so instead of a toast that claims it moved.
+    if (!mayEdit(crm.access, crm.me, o.owner)) {
+      toast.show(say("pipe.notOwner", { name: o.name,
+        owner: crm.who(o.owner) }));
+      return;
+    }
     crm.act({ type: "crm-opp-move", id: o.id, stage, lostReason: why,
       by: crm.me, on: crm.today });
     toast.show(say("pipe.moved", { name: o.name,

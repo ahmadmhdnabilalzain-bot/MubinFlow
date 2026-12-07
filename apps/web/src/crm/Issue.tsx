@@ -71,7 +71,11 @@ function ReadyRow(p: { crm: Crm; oppId: string }) {
   const { say } = crm;
   const opp = crm.w.opps.find((o) => o.id === p.oppId)!;
   const q = acceptedQuote(crm.w, p.oppId)!;
-  const [insurer, setInsurer] = useState(insurerOfQuote(q, INSURERS) ??
+  // Only insurers that write this line (motor or medical) are offered.
+  const line = opp.offerType.startsWith("medical") ? "medical" : "motor";
+  const writers = INSURERS.filter((i) => i.lines.includes(line));
+  const named = insurerOfQuote(q, writers);
+  const [insurer, setInsurer] = useState(named ?? writers[0]?.id ??
     INSURERS[0]!.id);
   const total = q.current.lines.reduce((a, l) => a + l.unit, 0);
   return (
@@ -90,7 +94,7 @@ function ReadyRow(p: { crm: Crm; oppId: string }) {
         <label className={s.pick}>{say("brk.with")}
           <select value={insurer}
             onChange={(e) => setInsurer(e.target.value)}>
-            {INSURERS.map((i) => <option key={i.id} value={i.id}>
+            {writers.map((i) => <option key={i.id} value={i.id}>
               {i.name}</option>)}</select></label>
         {crm.canWork && <button type="button"
           className={`${b.btn} ${b.primary}`}
@@ -108,6 +112,9 @@ function PlacementRow(p: { crm: Crm; x: Placement }) {
   const opp = crm.w.opps.find((o) => o.id === x.oppId);
   const q = crm.w.quotes.find((y) => y.id === x.quoteId);
   const step = stepOf(x);
+  // The CRM lets a manager, or the owner of the opportunity, change it.
+  const mayIssue = crm.canManage || (opp !== undefined &&
+    opp.owner === crm.me);
   const insurer = insurerName(x.insurerId);
   const cover = crm.tpl.offerTypes.find((o) => o.id === opp?.offerType)
     ?.label.en ?? "";
@@ -134,9 +141,15 @@ function PlacementRow(p: { crm: Crm; x: Placement }) {
             by: crm.me, on: crm.today })}>{say("brk.confirm")}</button>}
         {crm.canWork && step === "cover-confirmed" && <button
           type="button" className={`${b.btn} ${b.primary}`}
+          disabled={!mayIssue}
+          aria-describedby={mayIssue ? undefined : `${x.id}-why`}
           onClick={() => crm.act({ type: "crm-broker-issue", id: x.id,
             insurer, by: crm.me, on: crm.today })}>
           {say("brk.issue")}</button>}
+        {crm.canWork && step === "cover-confirmed" && !mayIssue && (
+          <p id={`${x.id}-why`} className={s.muted} role="status">
+            {say("brk.issueNotYours", { owner: crm.who(opp?.owner ??
+              null) })}</p>)}
         {crm.canWork && step === "issued" && x.paidOn === null && <button
           type="button"
           className={`${b.btn} ${b.primary}`}
