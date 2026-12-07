@@ -5,10 +5,12 @@ import {
 import { addAction, leaveAction } from
   "../../src/broker-group-medical/build";
 import { invoiceOf } from "../../src/broker-group-medical/invoice";
-import { medicalPremium, ageBandOf, ageOn, companyOf } from
-  "../../src/broker-group-medical/source";
 import {
-  BROKER_GM_INITIAL, nextStatus, reduceBrokerGm, type BrokerGmSlice, type GmStamp,
+  ageBandOf, ageOn, companyOf, medicalPremium,
+} from "../../src/broker-group-medical/source";
+import {
+  BROKER_GM_INITIAL, nextStatus, reduceBrokerGm, type BrokerGmSlice,
+  type GmStamp,
 } from "../../src/broker-group-medical/state";
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
 import { relatedOfInvoice } from "../../src/broker-links/model";
@@ -48,7 +50,7 @@ describe("AW7 #5: a premium is the band table at the priced age", () => {
     const seen = new Map<string, bigint>();
     for (const id of ["cli-001", "cli-002", "cli-004"]) {
       const c = companyOf(id);
-      if (c === undefined) continue;
+      if (c === null) continue;
       for (const r of censusOf(id, S0)) {
         expect(ageBandOf(ageOn(r.dob, r.pricedOn))).toBe(r.ageBand);
         expect(r.annualPremiumFils).toBe(

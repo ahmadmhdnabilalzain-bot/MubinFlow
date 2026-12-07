@@ -71,8 +71,12 @@ export function History(p: { c: GroupCompany }) {
               {word(r)}</StatusPill>) },
           { key: "i", label: say("hist.col.invoice"), render: (r) => {
             const inv = invoiceOf(state.bkPrem, r.id);
-            return inv === null ? say("invoice.none") : (
-              <a href={`#/bkprem/invoice/${inv.id}`}>{inv.no}</a>);
+            if (inv === null) return say("invoice.none");
+            // Raised in this session: a link to its page; the data
+            // set's own (seed) invoice is shown by number.
+            return state.bkPrem.endorsed.some((x) => x.id === inv.id)
+              ? <a href={`#/bkprem/invoice/${inv.id}`}>{inv.no}</a>
+              : inv.no;
           } },
           { key: "x", label: say("hist.col.next"), render: next },
           { key: "t", label: say("hist.col.total"), end: true,
