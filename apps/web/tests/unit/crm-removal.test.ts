@@ -188,6 +188,10 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
   "apps/web/src/broker-links/targets.ts": "link targets in the crm " +
     "pages and the crm access rule",
   "apps/web/tests/unit/broker-links.test.ts": "checks the crm access rule",
+  "apps/web/tests/unit/broker-book.test.ts": "checks the crm desk follows " +
+    "an assignment (leads, tasks, a client's opportunities and renewals)",
+  "apps/web/tests/unit/broker-book-consistency.test.ts": "checks the crm " +
+    "pipeline totals equal the rows a salesperson sees",
   "apps/web/e2e/broker-links.spec.ts": "opens crm pages from broker pages",
   "apps/web/e2e/broker-client.spec.ts": "checks a client is refused the " +
     "crm pages",
