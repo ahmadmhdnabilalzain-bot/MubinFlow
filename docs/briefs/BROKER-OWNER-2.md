@@ -82,3 +82,11 @@ and documents expiring, BK2 producer commission into the pay run.
 - Controller ruling 20:52: insurers pay commission on their statements,
   so premium remittance pays the insurer the full premium collected and
   keeps nothing back (commission is earned and settled once; BK1F).
+
+## Owner direction, about 23:25 UTC: handover to another account
+- "Once the current running sub sessions are done don't open new ones.
+  Update the handover fully as I will continue from another Claude
+  account. Make sure the handover is done perfectly and nothing is
+  missed. I don't want to repeat myself there for any reason."
+- The full handover: docs/briefs/HANDOVER-NOW.md here, and
+  docs/broker/HANDOVER.md on claude/broker-int.
