@@ -60,8 +60,8 @@ in a sample line).
    "Certificate" or "Document").
 4. Phone (390): measured with `small-targets.mjs` on Home, Client 360,
    CRM overview, pipeline and leads, fleets, group medical, premiums:
-   **before 26 controls under 44 px (pipeline alone 22 links and 6 totals
-   in 48), after 0.** Fixes: the top-bar brand link, the shared search
+   **before 75 controls under 44 px (48 of them on the pipeline page),
+   after 0.** Fixes: the top-bar brand link, the shared search
    box input, Home row links, tile label links, the "How this figure is
    worked out" trigger (phones only), pipeline cards, and the policy
    links on Client 360.
@@ -93,7 +93,7 @@ copied). Nothing in `apps/web/e2e/golden` was touched.
 | Unit: pdf, explain, shell, kit (16 files) | exit 0, 137 passed |
 | Specs of touched pages against my server (14 broker specs, desktop and phone, 324 tests) | 313 passed, 8 failed; the 4 distinct failures (client-app invite sign-up, "the bank has no client seat", invite link, CRM renewal opens client) **fail the same on a clean `claude/broker-int`** (checked in a separate worktree), so they are not from this branch |
 | `E2E_COMPANY=broker node scripts/e2e-shard.mjs broker` | exit 0, 207 passed, 1 skipped |
-| `node scripts/e2e-shard.mjs golden` (no GOLDEN_WRITE) | see the last line of this report |
+| `node scripts/e2e-shard.mjs golden` (no GOLDEN_WRITE) | exit 0, 2 passed (after the fix below) |
 
 During the arabic-audit run my first "Open" and "Download" were hard
 coded; they are now catalogue words. `crm-removal` flagged a CRM route in
