@@ -12,7 +12,7 @@ import {
  * Whose people the demo data describes (tenant-configuration spec,
  * steps 4 and 5). The workforce follows the tenant's sector: the
  * shipped demo company for the first sector, the insurer's own people
- * for an insurer, the contractor's for a small or medium company (the
+ * for an insurer, the broker's for a broker, the contractor's for a small or medium company (the
  * one field-heavy seed built so far; the other sub-profiles use it
  * until their own seeds exist). The company's name and emirate come
  * from the tenant's identity, never from the data package.
@@ -20,6 +20,7 @@ import {
 export function workforceOf(c: TenantConfig): WorkforceId {
   const sector = c.sector.profile;
   if (sector === "insurer") return "insurer";
+  if (sector === "broker") return "broker";
   if (sector === "sme") return "construction";
   // The shipped company is the data package's own; a second bank has
   // the same people on sites named by position.

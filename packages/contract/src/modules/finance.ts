@@ -82,7 +82,7 @@ export const FinanceSettings = z.strictObject({
 });
 export type FinanceSettings = z.infer<typeof FinanceSettings>;
 
-export type FinanceSector = "bank" | "insurer" | "sme";
+export type FinanceSector = "bank" | "insurer" | "broker" | "sme";
 
 const BASE: FinanceSettings = {
   chartTemplate: null, entities: [], postingRuleSet: null,
@@ -97,12 +97,16 @@ export const FINANCE_DEFAULTS: Record<"base" | FinanceSector,
   base: BASE,
   bank: { ...BASE, chartTemplate: "bank" },
   insurer: { ...BASE, chartTemplate: "insurer" },
+  // A broker books brokerage income and carries no insured risk: the
+  // company chart, in books mode, not the insurer chart.
+  broker: { ...BASE, chartTemplate: "sme" },
   sme: { ...BASE, chartTemplate: "sme" },
 };
 
-/** A new entity's mode follows the sector: sub-ledger, or books (SME). */
+/** A new entity's mode follows the sector: sub-ledger, or books (SME
+ * and broker). */
 export function defaultEntityMode(sector: FinanceSector): LedgerMode {
-  return sector === "sme" ? "books" : "sub-ledger";
+  return sector === "sme" || sector === "broker" ? "books" : "sub-ledger";
 }
 
 /** The permissions the module declares (the nine grants, spec 3.11). */
