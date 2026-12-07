@@ -73,7 +73,9 @@ export function buildCommissions(policies: readonly Policy[],
   const lineFrom = (x: ExpectedCommission, n: number,
     over: Partial<StatementLine> = {}): StatementLine => ({
     id: `stl-${pad(n, 4)}`, policyNo: x.policyNo, policyId: x.policyId,
-    kind: x.kind, basisFils: x.basisFils, rateBps: x.rateBps,
+    kind: x.kind, ...(x.endorsementId
+      ? { endorsementId: x.endorsementId } : {}),
+    basisFils: x.basisFils, rateBps: x.rateBps,
     commissionFils: x.expectedFils, ...over });
   const byInsurer = new Map<string, ExpectedCommission[]>();
   for (const x of oct) {
