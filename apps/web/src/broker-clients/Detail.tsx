@@ -1,7 +1,7 @@
 import { StatusChip } from "../ui/kit";
 import { ActionLink } from "../broker-links/RecordLink";
 import { Related } from "../broker-links/Related";
-import { FULL_CLAIM, pick } from "../broker-links/words";
+import { FULL_CLAIM, START_RENEWAL, pick } from "../broker-links/words";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
   claimRef, relatedOfClaim, relatedOfDocument, relatedOfPolicy,
@@ -35,6 +35,10 @@ export function Detail(p: { clientId: string; kind: DetailKind;
   const book = brokerBook();
   const full = p.kind === "claim"
     ? book.claims.find((x) => x.id === p.id) : undefined;
+  const policy = p.kind === "policy"
+    ? book.policies.find((x) => x.id === p.id) : undefined;
+  const renewable = policy !== undefined &&
+    (policy.status === "live" || policy.status === "renewal-due");
   const client = book.clients.find((c) => c.id === p.clientId);
   if (client === undefined) return <Missing />;
   const d = detailOf(book, p.clientId, p.kind, p.id);
@@ -54,7 +58,11 @@ export function Detail(p: { clientId: string; kind: DetailKind;
         <a className={s.link} href={back}>
           {say("detail.back", { name: client.name })}</a>
         {full === undefined ? null : <ActionLink to={claimRef(full)}
-          label={pick(FULL_CLAIM, lang)} />}</>}>
+          label={pick(FULL_CLAIM, lang)} />}
+        {!renewable ? null : <ActionLink
+          to={{ kind: "quotation", id: "new" }}
+          query={`?renew=${policy.id}`}
+          label={pick(START_RENEWAL, lang)} />}</>}>
       <p className={s.muted}><StatusChip tone="neutral">{d.sub}
       </StatusChip></p>
       <Panel title={d.title} informational>

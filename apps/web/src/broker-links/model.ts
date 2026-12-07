@@ -121,6 +121,17 @@ export function relatedOfClaim(b: BrokerBook, id: string): Group[] {
     policyId: c.policyId, vehicleId: c.motor?.vehicleId });
 }
 
+export function relatedOfInvoice(b: BrokerBook, id: string): Group[] {
+  const i = b.invoices.find((x) => x.id === id);
+  if (i === undefined) return [];
+  const p = i.policyId === undefined ? undefined
+    : b.policies.find((x) => x.id === i.policyId);
+  return [
+    ...group("client", clientItem(b, i.clientId)),
+    ...group("policy", p === undefined ? [] : [policyItem(p)]),
+  ];
+}
+
 export function relatedOfVehicle(b: BrokerBook, id: string): Group[] {
   const v = b.vehicles.find((x) => x.id === id);
   if (v === undefined) return [];

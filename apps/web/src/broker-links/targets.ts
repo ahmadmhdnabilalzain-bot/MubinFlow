@@ -29,13 +29,31 @@ export const STAFF = ["gm", "manager", "employee"] as const;
 /** Staff and HR: the client pages and the premium pages. */
 export const STAFF_HR = ["gm", "manager", "employee", "hr"] as const;
 
+/**
+ * Who a page's own gate lets in: these roles, or a seat holding one of
+ * these grants. `noIt` and `noReadOnly` refuse the IT seat and the
+ * read-only board whatever else they hold (as the CRM does).
+ */
+export interface Gate {
+  roles: readonly string[];
+  grants?: readonly string[];
+  noIt?: boolean;
+  noReadOnly?: boolean;
+}
+
+const BACK_OFFICE = ["finance_officer", "accountant"];
+const ONLY_GM: Gate = { roles: ["gm"], grants: BACK_OFFICE };
+/** The CRM's own rule (crm/access.ts `crmAccess`), written as a gate. */
+const CRM: Gate = { roles: ["gm", "hr"], noIt: true, noReadOnly: true,
+  grants: ["sales_manager", "sales_rep", ...BACK_OFFICE] };
+
 export interface KindInfo {
   /** The module that owns the page. */
   owner: string;
   /** The route, as a person reads it (hash form). */
   route: string;
-  /** Seats named by the page's own gate; null: the nav registry alone. */
-  roles: readonly string[] | null;
+  /** The page's own gate (the shell's route guard is checked as well). */
+  gate: Gate;
   /** False: the record is a part of a parent page (see `note`). */
   ownPage: boolean;
   note: string;
@@ -43,44 +61,44 @@ export interface KindInfo {
 
 export const KINDS: Readonly<Record<RecordKind, KindInfo>> = {
   client: { owner: "broker-clients", route: "#/broker/clients/<id>",
-    roles: STAFF_HR, ownPage: true, note: "Client 360." },
+    gate: { roles: STAFF_HR }, ownPage: true, note: "Client 360." },
   policy: { owner: "broker-clients",
-    route: "#/broker/clients/<client>/policy/<id>", roles: STAFF_HR,
+    route: "#/broker/clients/<client>/policy/<id>", gate: { roles: STAFF_HR },
     ownPage: true, note: "Facts, client, claims, invoices, quotations." },
   vehicle: { owner: "broker-clients",
-    route: "#/broker/clients/<client>/vehicle/<id>", roles: STAFF_HR,
+    route: "#/broker/clients/<client>/vehicle/<id>", gate: { roles: STAFF_HR },
     ownPage: true, note: "Facts, owner, policies, claims." },
   document: { owner: "broker-clients",
-    route: "#/broker/clients/<client>/document/<id>", roles: STAFF_HR,
+    route: "#/broker/clients/<client>/document/<id>", gate: { roles: STAFF_HR },
     ownPage: true, note: "A sample paper on the client's file." },
   quotation: { owner: "broker-quotes", route: "#/broker/quotes/<id>",
-    roles: STAFF, ownPage: true,
+    gate: { roles: STAFF }, ownPage: true,
     note: "A draft opens the builder; any other state the read page." },
-  opportunity: { owner: "crm",
-    route: "#/crm/opportunities/<b-id> or #/crm/leads/<b-lead-id>",
-    roles: null, ownPage: true,
-    note: "The broker CRM pipeline; ids carry b- (crm/broker-seed.ts)." },
+  opportunity: { owner: "crm", route: "#/crm/opportunities/<b-id>",
+    gate: CRM, ownPage: true,
+    note: "The broker CRM pipeline; ids carry b- (crm/broker-seed.ts). " +
+      "A lead-intake opportunity is `#/crm/leads/<b-lead-id>`." },
   "motor-claim": { owner: "broker-motorclaims",
-    route: "#/broker/motorclaims/claims/<id>", roles: STAFF,
+    route: "#/broker/motorclaims/claims/<id>", gate: { roles: STAFF },
     ownPage: true, note: "Motor claim, routing, repair tracker." },
   "medical-claim": { owner: "broker-medical-claims",
-    route: "#/broker/medical-claims/<id>", roles: STAFF, ownPage: true,
+    route: "#/broker/medical-claims/<id>", gate: { roles: STAFF }, ownPage: true,
     note: "Reimbursement or pre-authorisation, with the administrator." },
   endorsement: { owner: "broker-group-medical",
     route: "#/broker/group-medical/<company>/endorsements",
-    roles: STAFF, ownPage: false,
+    gate: { roles: STAFF }, ownPage: false,
     note: "A row of the company's endorsement history." },
   invoice: { owner: "broker-premiums", route: "#/bkprem/invoice/<id>",
-    roles: STAFF_HR, ownPage: true,
+    gate: { roles: STAFF_HR }, ownPage: true,
     note: "Premium invoice, instalments, receipts." },
   "payment-link": { owner: "broker-premiums",
-    route: "#/bkprem/invoice/<invoice>", roles: STAFF_HR,
+    route: "#/bkprem/invoice/<invoice>", gate: { roles: STAFF_HR },
     ownPage: false, note: "Made and paid on its invoice page (Demo)." },
   statement: { owner: "broker-commission",
-    route: "#/broker/commissions/statements/<id>", roles: null,
+    route: "#/broker/commissions/statements/<id>", gate: ONLY_GM,
     ownPage: true, note: "An insurer's monthly statement; gm and back office." },
   thread: { owner: "broker-comms", route: "#/broker/comms/client/<client>",
-    roles: STAFF, ownPage: true,
+    gate: { roles: STAFF }, ownPage: true,
     note: "One client's conversation; the client id is the thread id." },
 };
 
@@ -114,20 +132,33 @@ export type ListId =
 
 export interface ListInfo {
   where: Where;
-  roles: readonly string[] | null;
+  gate: Gate;
 }
 
+const HR: Gate = { roles: STAFF_HR };
+const SALES: Gate = { roles: STAFF };
+
 export const LISTS: Readonly<Record<ListId, ListInfo>> = {
-  clients: { where: at("broker", "clients"), roles: STAFF_HR },
-  premiums: { where: at("bkprem", "premiums"), roles: STAFF_HR },
-  "past-due": { where: at("bkprem", "past-due"), roles: STAFF_HR },
-  quotations: { where: at("broker-quotes"), roles: STAFF },
+  clients: { where: at("broker", "clients"), gate: HR },
+  premiums: { where: at("bkprem", "premiums"), gate: HR },
+  "past-due": { where: at("bkprem", "past-due"), gate: HR },
+  quotations: { where: at("broker-quotes"), gate: SALES },
   "motor-claims": { where: at("broker-motorclaims", "claims"),
-    roles: STAFF },
-  "medical-claims": { where: at("broker-medical-claims"), roles: STAFF },
+    gate: SALES },
+  "medical-claims": { where: at("broker-medical-claims"), gate: SALES },
   statements: { where: at("broker-commissions", "statements"),
-    roles: null },
-  expected: { where: at("broker-commissions", "expected"), roles: null },
-  renewals: { where: at("crm", "renewals"), roles: null },
-  messages: { where: at("broker-comms", "client"), roles: STAFF },
+    gate: ONLY_GM },
+  expected: { where: at("broker-commissions", "expected"),
+    gate: ONLY_GM },
+  renewals: { where: at("crm", "renewals"), gate: CRM },
+  messages: { where: at("broker-comms", "client"), gate: SALES },
 };
+
+/** True when the seat passes a page's own gate. */
+export function passes(g: Gate, seat: { role: string;
+  grants: readonly string[]; readOnly?: boolean | undefined }): boolean {
+  if (g.noIt === true && seat.role === "it") return false;
+  if (g.noReadOnly === true && seat.readOnly === true) return false;
+  return g.roles.includes(seat.role) ||
+    (g.grants ?? []).some((x) => seat.grants.includes(x));
+}

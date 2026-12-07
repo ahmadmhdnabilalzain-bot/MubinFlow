@@ -4,7 +4,8 @@ import { mayOpen } from "../nav/registry";
 import { seatOf, type Seat } from "../nav/seats";
 import { tenantConfig } from "../tenant/tenant";
 import {
-  KINDS, LISTS, whereOf, type ListId, type Ref, type Where,
+  KINDS, LISTS, passes, whereOf, type Gate, type ListId, type Ref,
+  type Where,
 } from "./targets";
 
 /**
@@ -15,20 +16,20 @@ import {
  * route guard (`mayOpen`) does. A screen draws a link only for a
  * non-null href, so a seat is never sent to a page that refuses it.
  */
-function gate(seat: Seat, broker: boolean, roles: readonly string[] | null,
-  w: Where): string | null {
+function gate(seat: Seat, broker: boolean, g: Gate, w: Where)
+  : string | null {
   if (!broker || seat.client !== undefined ||
     seat.support !== undefined) return null;
-  if (roles !== null && !roles.includes(seat.role)) return null;
+  if (!passes(g, seat)) return null;
   return mayOpen(seat, w) ? hrefOf(w.section, ...w.rest) : null;
 }
 
 export const linkFor = (seat: Seat, broker: boolean, r: Ref)
-  : string | null => gate(seat, broker, KINDS[r.kind].roles, whereOf(r));
+  : string | null => gate(seat, broker, KINDS[r.kind].gate, whereOf(r));
 
 /** The same rule for a list page (a figure's "open the list"). */
 export const listLinkFor = (seat: Seat, broker: boolean, id: ListId)
-  : string | null => gate(seat, broker, LISTS[id].roles, LISTS[id].where);
+  : string | null => gate(seat, broker, LISTS[id].gate, LISTS[id].where);
 
 /** `linkFor` for the signed-in seat of this company. */
 export function useLinks(): (r: Ref) => string | null {
