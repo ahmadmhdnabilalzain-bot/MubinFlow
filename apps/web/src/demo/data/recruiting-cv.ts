@@ -10,7 +10,7 @@
  * screens.
  */
 
-import { hiringTable } from "@payroll/demo-data/hiring-words";
+import { hiringTable } from "./hiring";
 
 /** The skills a role is read against, by the role's job key. */
 export const REQ_SKILLS: Readonly<Record<string, readonly string[]>> = {

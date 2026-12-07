@@ -25,6 +25,7 @@ const WORDS: Readonly<Record<string, string>> = {
   "seat.pos-new-3": "Waiting for the principal broker to confirm the " +
     "2027 budget.",
   "title.gm": "Principal broker",
+  "access.why.gm": "Principal broker",
   "request.hreq-002.e2": "The medical accounts need cover from " +
     "December. Can we use the agency we used last year?",
   "request.hreq-005.e2": "Year-end volumes are up and the team covers " +

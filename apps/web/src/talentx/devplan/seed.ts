@@ -1,4 +1,4 @@
-import { hiringTable } from "@payroll/demo-data/hiring-words";
+import { hiringTable } from "../../demo/data/hiring";
 import type { DevEvent } from "./model";
 
 /**

@@ -1,4 +1,4 @@
-import { hiringWord } from "@payroll/demo-data/hiring-words";
+import { hiringWord } from "../../demo/data/hiring";
 
 /**
  * Every word of the applicant tracking screens (CV reader, ranking,
