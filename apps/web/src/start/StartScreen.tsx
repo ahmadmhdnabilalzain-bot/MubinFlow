@@ -13,10 +13,10 @@ import { useSignInGate } from "../shell/sign-in-gate";
 import type { SignInMethod } from "../shell/sign-in-policy";
 import { Wordmark } from "../shell/Wordmark";
 import { useLocale } from "../i18n/LocaleProvider";
+import { brokerBook, companyContactsOffered } from "../broker-client/viewer";
 import { SignIn } from "../shell/SignIn";
 import {
-  COMPANY_CONTACTS, COMPANY_NAME, CUSTOMERS, DOORS, JOURNEYS,
-  customerSignIn, journeyReady, staffSeats, type DoorId,
+  CUSTOMERS, DOORS, JOURNEYS, contactSignIn, customerSignIn, journeyReady, staffSeats, type DoorId,
 } from "./start";
 import { useStart, type StartKey } from "./words";
 import s from "./start.module.css";
@@ -118,15 +118,14 @@ export function StartScreen(p: { onSignedIn(role: Role): void }) {
       </ul>);
   }
   if (view === "company") {
+    const company = (id: string): string => brokerBook().clients.find((c) =>
+      c.id === id)?.name ?? id;
     return frame(say("company.title"), say("company.lede"),
-      COMPANY_CONTACTS.length === 0
-        ? <p className={s.soonBox} role="status">
-          {say("company.soon", { company: COMPANY_NAME })}</p>
-        : <ul className={s.list}>
-          {COMPANY_CONTACTS.filter((c) => c.clientId !== null)
-            .map((c) => person(c.id, customerSignIn(c.clientId ?? ""),
-              c.name, c.clientId ?? c.id, c.company, c.line))}
-        </ul>);
+      <ul className={s.list}>
+        {companyContactsOffered().map((c) => person(c.id,
+          contactSignIn(c.companyId, c.id), c.name, c.id, c.job,
+          company(c.companyId)))}
+      </ul>);
   }
   if (view === "brokerage") {
     return frame(say("brokerage.title"), say("brokerage.lede"),

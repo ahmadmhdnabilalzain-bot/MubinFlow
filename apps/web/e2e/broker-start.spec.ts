@@ -50,13 +50,28 @@ test("the customer door opens the customer dashboard", async ({ page }) => {
   expect(await noSideways(page)).toBe(true);
 });
 
-test("the company door says what is there", async ({ page }) => {
+test("the company door opens the company dashboard", async ({ page }) => {
   await fresh(page);
   await page.getByRole("button", { name: /I am a company/ }).click();
   await expect(page.getByRole("heading", { name: "Which company?" }))
     .toBeVisible();
-  await expect(page.getByText(/Harbour Demo Logistics LLC/)).toBeVisible();
+  await expect(page.getByText(/Harbour Demo Logistics LLC/).first())
+    .toBeVisible();
   expect(await noSideways(page)).toBe(true);
+  await page.getByRole("button", { name: /Sign in as\s*Noura Al Ketbi/ })
+    .click();
+  await expect(page.getByRole("heading", { name: "Welcome, Noura Al Ketbi" }))
+    .toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quick actions" }))
+    .toBeVisible();
+  for (const n of ["Add a joiner", "Add a vehicle", "Pay",
+    "Quote a new fleet", "Quote group medical"]) {
+    await expect(page.getByText(n, { exact: true })).toBeVisible();
+  }
+  expect(await noSideways(page)).toBe(true);
+  await page.getByRole("button", { name: "Switch view" }).click();
+  await expect(page.getByRole("button", { name: /I am a company/ }))
+    .toBeVisible();
 });
 
 test("the brokerage door opens the staff home", async ({ page }) => {
@@ -120,4 +135,17 @@ test("the bank never shows the start screen", async ({ page }) => {
     .toHaveCount(0);
   await expect(page.getByRole("button", { name: /Sign in as/ }).first())
     .toBeVisible();
+});
+
+test("a new visitor goes to the online quote journey", async ({ page }) => {
+  await fresh(page);
+  await page.getByRole("button", { name: /I am a customer/ }).click();
+  const motor = page.getByRole("link", { name: "Get a motor quote" });
+  await expect(motor).toHaveAttribute("href", "#/get-quote/motor");
+  await motor.click();
+  await expect(page.getByRole("button", { name: /Sign in as/ }))
+    .toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 }).first())
+    .toBeVisible();
+  expect(await noSideways(page)).toBe(true);
 });

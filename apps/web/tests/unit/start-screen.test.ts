@@ -1,14 +1,15 @@
 import { PACKS, resolvePack } from "@payroll/tenant";
 import { afterEach, describe, expect, it } from "vitest";
 import { clientScope } from "../../src/broker-client/scope";
-import { brokerBook, clientSeatOffered, isBrokerCompany }
+import { brokerBook, clientSeatOffered, companyContactsOffered,
+  isBrokerCompany }
   from "../../src/broker-client/viewer";
 import { buildDemoData } from "../../src/demo/data/adapter";
 import { mayOpen } from "../../src/nav/registry";
 import { seatOf } from "../../src/nav/seats";
 import { INITIAL } from "../../src/demo/state";
 import {
-  COMPANY_CONTACTS, CUSTOMERS, DOORS, customerSignIn, journeyReady, noPage,
+  CUSTOMERS, DOORS, contactSignIn, customerSignIn, journeyReady, noPage,
   staffSeats, startScreenShows,
 } from "../../src/start/start";
 import { setTenantConfig } from "../../src/tenant/tenant";
@@ -107,13 +108,25 @@ describe("the customer door", () => {
 });
 
 describe("the company door", () => {
-  it("lists only contacts that can sign in as a company client", () => {
+  it("lists the showcase company's two contacts, nobody for the bank", () => {
     useTenant("sahra");
-    for (const c of COMPANY_CONTACTS) {
-      expect(c.company).toMatch(/Demo/);
-      if (c.clientId !== null) {
-        expect(clientSeatOffered(c.clientId)).toBe(true);
-      }
+    const mine = companyContactsOffered()
+      .filter((c) => c.companyId === "cli-001");
+    expect(mine.map((c) => c.job)).toEqual([
+      "HR and Administration Manager", "Fleet and Operations Manager"]);
+    useTenant("zarqan");
+    expect(companyContactsOffered()).toEqual([]);
+  });
+
+  it("each contact signs in as the company, saying who is asking", () => {
+    useTenant("sahra");
+    for (const c of companyContactsOffered()) {
+      const who = contactSignIn(c.companyId, c.id);
+      expect(who).toEqual({ role: "employee", meId: null,
+        clientId: c.companyId, contactId: c.id });
+      expect(clientSeatOffered(c.companyId, c.id), c.name).toBe(true);
+      expect(brokerBook().clients.find((x) => x.id === c.companyId)?.name)
+        .toMatch(/Demo/);
     }
   });
 });

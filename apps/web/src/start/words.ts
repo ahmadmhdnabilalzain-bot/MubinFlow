@@ -22,8 +22,6 @@ export const EN = {
   "soon": "Coming next",
   "company.title": "Which company?",
   "company.lede": "Pick a company contact to open the company dashboard.",
-  "company.soon": "Company contacts are coming next. The showcase " +
-    "company is {company}: its policies, members, vehicles and invoices.",
   "brokerage.title": "Who works at the brokerage?",
   "brokerage.lede": "Pick a seat. Each one sees a different dashboard.",
   "brokerage.more": "More sign-in options",

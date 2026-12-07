@@ -63,19 +63,12 @@ export const JOURNEYS = [
 export const journeyReady = (hash: string): boolean =>
   !parseHash(hash).unknown;
 
-/** A company contact of the company door. `clientId` null: not built
- * yet (company contacts arrive with the company client app). */
-export interface CompanyContact {
-  id: string;
-  clientId: string | null;
-  name: string;
-  company: string;
-  line: string;
-}
-
-/** The showcase company and its two contacts. Until a contact can
- * sign in, `clientId` stays null and the card says "coming next". */
-export const COMPANY_CONTACTS: readonly CompanyContact[] = [];
+/** What a company-contact card signs in as: the company's client
+ * seat, with the contact saying who is asking (broker-client/
+ * contacts.ts). */
+export const contactSignIn = (companyId: string, contactId: string)
+  : SignedIn => ({ role: "employee", meId: null, clientId: companyId,
+  contactId });
 
 export const COMPANY_NAME = "Harbour Demo Logistics LLC";
 
