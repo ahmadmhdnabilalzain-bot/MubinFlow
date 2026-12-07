@@ -172,6 +172,7 @@ export const EN = {
   "claims.filed": "Filed",
   "claims.latest": "Latest: {note}",
   "claims.claimed": "Claimed",
+  "claims.noAmount": "Amount not known yet",
   "claims.paid": ". Paid",
   "claims.needPolicy": "You need an active medical policy to claim a "
     + "medical bill.",

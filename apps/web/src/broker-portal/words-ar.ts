@@ -67,6 +67,7 @@ export const AR: Record<WordKey, string> = {
   "claims.filed": "قُدّمت في",
   "claims.latest": "الأحدث: {note}",
   "claims.claimed": "المبلغ المطالب به",
+  "claims.noAmount": "المبلغ غير معروف بعد",
   "claims.paid": ". المدفوع",
   "claims.needPolicy": "تحتاج إلى وثيقة طبية سارية لتقديم مطالبة "
     + "بفاتورة طبية.",

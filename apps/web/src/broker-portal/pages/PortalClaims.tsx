@@ -83,8 +83,9 @@ export function PortalClaims(p: { scope: ClientScope;
                       <span className={s.sub}>
                         {say("claims.latest", { note: c.lastNote })}
                       </span>)}
-                    <span className={s.sub}>{say("claims.claimed")}{" "}
-                      <Money value={c.claimedFils} />
+                    <span className={s.sub}>{c.claimedFils === 0n
+                      ? say("claims.noAmount") : <>{say("claims.claimed")}{" "}
+                        <Money value={c.claimedFils} /></>}
                       {c.settledFils !== undefined && <>
                         {say("claims.paid")}{" "}
                         <Money value={c.settledFils} /></>}</span>

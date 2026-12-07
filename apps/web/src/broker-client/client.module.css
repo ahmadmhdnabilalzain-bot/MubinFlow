@@ -29,22 +29,6 @@
   padding: 0 var(--space-4) var(--space-3);
   list-style: none;
 }
-/* Phone: one row that scrolls sideways; the fade on the right edge is the
- * cue that more sections sit past it. */
-@media (max-width: 600px) {
-  .nav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    -webkit-mask-image: linear-gradient(to right,
-      var(--color-text) 86%, transparent);
-    mask-image: linear-gradient(to right,
-      var(--color-text) 86%, transparent);
-  }
-  .nav > li {
-    flex: none;
-  }
-}
 .link {
   display: inline-flex;
   align-items: center;
