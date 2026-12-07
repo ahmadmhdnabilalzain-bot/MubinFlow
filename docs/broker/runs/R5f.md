@@ -1,4 +1,4 @@
-STATUS: DONE
+STATUS: INCOMPLETE: security-controls shard running (was skipped in first pass)
 
 R5f test run against 7c0ddf5f9. Shards pending.
 
