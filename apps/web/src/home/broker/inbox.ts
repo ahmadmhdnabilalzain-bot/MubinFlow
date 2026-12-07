@@ -77,6 +77,17 @@ function overdue(f: Facts, mine = false): Item[] {
     area: "bkprem.pastdue", urgency: "overdue", bell: "warning" }];
 }
 
+function expiring(f: Facts, mine: boolean): Item[] {
+  const e = mine ? f.expiryMine : f.expiry;
+  const n = e.soon + e.expired;
+  return n === 0 ? [] : [{ key: mine ? "expiry-mine" : "expiry",
+    title: `${N(n, "document", "documents")} expiring or expired`,
+    detail: `${e.soon} within 30 days, ${e.expired} expired. Open ` +
+      "Client documents expiring.",
+    area: "broker-expiry.list", urgency: e.expired > 0 ? "overdue"
+      : "soon" }];
+}
+
 function claimsLate(f: Facts): Item[] {
   const n = f.motorLate + f.medicalLate;
   return n === 0 ? [] : [{ key: "claims-late",
@@ -182,12 +193,14 @@ const joiner = (on: string, detail: string, area: string): Item => ({
 function itemsFor(seat: InboxSeat, f: Facts): Item[] {
   const sun = nextSunday(f.today);
   switch (seat) {
-    case "gm": return [...overdue(f), ...claimsLate(f), ...commission(f,
+    case "gm": return [...overdue(f), ...expiring(f, false),
+      ...claimsLate(f), ...commission(f,
       "Sign off"), ...renewals(f), joiner(sun, "Joins the motor " +
       "team. Check the joining checklist", "people.joiners")];
     case "manager": return [...place(f, false), ...atRisk(f), ...pastDay(f),
       ...claimsLate(f), leave()];
-    case "handler": return [...place(f, true), ...replies(f),
+    case "handler": return [...place(f, true), ...expiring(f, true),
+      ...replies(f),
       ...endorse(f, "handler"), ...openClaimsMine(f)];
     case "back-office": return [...endorse(f, "back-office"),
       ...commission(f, "Resolve"), ...overdue(f), ...links(f)];

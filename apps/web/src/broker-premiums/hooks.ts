@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { buildBrokerBook } from "./source";
+import { buildBrokerBook, type BrokerBook } from "./source";
+import { withCancelled } from "./cancel";
 import { useDemo } from "../demo/state";
 import { withFunnelBase } from "../broker-funnel/overlay";
 import { withOnlineSales } from "../broker-funnel/health/book";
@@ -29,4 +30,13 @@ export function usePremiumStates(): ReadonlyMap<string, string> {
   return useMemo(() => new Map(b.invoices.map((v) =>
     [v.inv.id, premiumStateOf(b, v, state.bkPrem)])),
   [b, state.bkPrem]);
+}
+
+/** The broker data set with the story's policy cancellations, for the
+ * pages that show a policy's status (Client 360, Home). */
+export function useLiveBook(): BrokerBook {
+  const { state } = useDemo();
+  const base = useMemo(() => buildBrokerBook(), []);
+  return useMemo(() => withCancelled(base, state.bkPrem),
+    [base, state.bkPrem]);
 }

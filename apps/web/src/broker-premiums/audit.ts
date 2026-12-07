@@ -30,6 +30,20 @@ export function bkPremAudit(a: BkPremAction, c: AuditCtx):
         subject(a.endorsementId, "Premium invoice"),
         `${c.who} raised ${a.netFils < 0n ? "a credit note" : "an invoice"
         } for a group medical endorsement (Demo).`);
+    case "bkprem-cancel":
+      return c.make("pay.broker-policy-cancelled", "pay",
+        subject(a.policyId, "Policy"),
+        `${c.who} cancelled a policy (Demo): the unused premium is a ` +
+        "credit note, the commission on it a clawback.");
+    case "bkprem-cancel-send":
+      return c.make("pay.broker-cancel-sent", "pay",
+        subject(a.policyId, "Policy"),
+        `${c.who} sent a policy cancellation to the insurer (Demo, ` +
+        "nothing was sent).");
+    case "bkprem-cancel-undo":
+      return c.make("pay.broker-cancel-undone", "pay",
+        subject(a.policyId, "Policy"),
+        `${c.who} took back a policy cancellation before it was sent.`);
     case "bkprem-plan-new":
       return c.make("pay.broker-plan-created", "pay",
         subject(a.invoiceId, "Premium invoice"),

@@ -41,6 +41,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-docread.samples": { group: "clients" },
   "broker-comms.inbox": { group: "clients" },
   "broker-comms.templates": { group: "clients" },
+  "broker-expiry.list": { group: "clients" },
   "broker-client.access": { group: "clients" },
   // Sales: pipeline, quotations, renewals, binding.
   "crm.overview": crm("sales", "Sales overview"),
@@ -56,6 +57,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "crm.activities": crm("sales", "Follow-ups and calls"),
   "crm.nudges": crm("sales"),
   "crm.reports": crm("sales"),
+  "broker-campaigns.list": { group: "sales", roles: ["gm", "manager"] },
   // Claims.
   "broker-motorclaims.list": { group: "claims", label: "Motor claims" },
   "broker-motorclaims.intake": { group: "claims" },
@@ -75,6 +77,8 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-commission.splits": { group: "back-office" },
   "broker-commission.expected": { group: "back-office" },
   "broker-commission.vat": { group: "back-office" },
+  "broker-insurers.overview": { group: "back-office" },
+  "broker-insurers.prepare": { group: "back-office" },
   // The sales ledger (invoices to clients, receipts, aged balances) is
   // a back-office job; it keeps its own seats and leaves the payroll
   // finance links (journal, gratuity, cost, assets) behind.
@@ -84,6 +88,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "sales.receipts": { group: "back-office" },
   "sales.aging": { group: "back-office" },
   "broker-insights.book": { group: "insights" },
+  "broker-paycom.performance": { group: "insights" },
   "broker-compliance.audit": { group: "compliance" },
 };
 

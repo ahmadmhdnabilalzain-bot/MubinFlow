@@ -212,6 +212,14 @@ owns a state slice.
 | `broker-premiums` | broker-premiums | - | broker | bkprem | - | yes |
 | `commissions` | commissions | - | insurer, broker | commissions | 1 | yes |
 | `broker-comms` | broker-comms | - | broker | same | - | yes |
+| `broker-campaigns` | broker-campaigns | - | broker | same | - | yes |
+| `broker-company` | broker-company | - | broker | - | - | yes |
+| `broker-docread` | broker-docread | - | broker | same | - | yes |
+| `broker-expiry` | broker-expiry | - | broker | same | - | yes |
+| `broker-funnel` | broker-funnel | - | broker | get-quote | - | yes |
+| `broker-health-funnel` | broker-health-funnel | - | broker | - | - | yes |
+| `broker-insurers` | broker-insurers | - | broker | same | - | yes |
+| `broker-paycom` | broker-paycom | - | broker | broker-performance | - | yes |
 | `regulated-roles` | same | - | insurer, broker | same | 1 | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |
 | `okr` | okr | - | all | okr | 1 | yes |
