@@ -4,6 +4,8 @@ import { relatedOfIds } from "../broker-links/model";
 import { Card, StatusChip } from "../ui/kit";
 import { Money } from "../ui/Money";
 import { KeyValues, PageFoot, PageHead } from "../ui/templates";
+import { BookRefusal } from "../broker-book/Refusal";
+import { buildBrokerBook } from "./source";
 import { RulesBanner } from "./Banner";
 import { GaragePanel } from "./GaragePanel";
 import { useLoaded } from "./hooks";
@@ -20,9 +22,13 @@ import { W } from "./words";
 export function ClaimPage(p: { id: string }) {
   const book = useBook();
   const loaded = useLoaded(book, p.id);
+  const back = { label: W.listTitle, href: "#/broker-motorclaims/claims" };
   if (loaded === null) {
-    return <PageHead title={W.notFound} lede={W.notFoundLede}
-      back={{ label: W.listTitle, href: "#/broker-motorclaims/claims" }} />;
+    // In another salesperson's book: the one refusal page (OB2).
+    const other = buildBrokerBook().claims.find((x) => x.id === p.id);
+    return other !== undefined
+      ? <BookRefusal thing="claim" clientId={other.clientId} back={back} />
+      : <PageHead title={W.notFound} lede={W.notFoundLede} back={back} />;
   }
   const { linked, c } = loaded;
   const fault = c.report !== null && c.confirmed.fault === true

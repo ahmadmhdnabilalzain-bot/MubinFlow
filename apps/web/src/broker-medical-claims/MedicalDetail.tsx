@@ -3,6 +3,7 @@ import type { Lang } from "../i18n/types";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Related } from "../broker-links/Related";
 import { relatedOfClaim } from "../broker-links/model";
+import { BookRefusal } from "../broker-book/Refusal";
 import { Outside } from "../pay/parts";
 import { brokerBook } from "../broker-clients/source";
 import { Clock } from "../ui/kit/icons";
@@ -18,7 +19,7 @@ import {
 import { toneOf } from "./MedicalList";
 import { Steps } from "./Steps";
 import type { MedicalClaimRow, MedicalFollowUp } from "./source";
-import { useMedicalRows } from "./hook";
+import { useMedicalOwner, useMedicalRows } from "./hook";
 import * as W from "./words";
 import { handlerWord, pick } from "./words";
 
@@ -29,7 +30,12 @@ export function MedicalDetail({ id }: { id: string }) {
   const L = (p: W.Pair): string => pick(p, lang);
   const r = rows.find((x) => x.id === id);
   const back = { label: L(W.BACK), href: "#/broker-medical-claims" };
-  if (r === undefined) return <Outside />;
+  const owner = useMedicalOwner(id);
+  if (r === undefined) {
+    // In another salesperson's book: the one refusal page (OB2).
+    return owner === null ? <Outside /> : <BookRefusal thing="claim"
+      clientId={owner} back={back} />;
+  }
   const clientLine = r.kind === "pre_auth" && r.status === "submitted"
     ? L(W.CLIENT_PRE_AUTH_SENT) : L(W.CLIENT_WORDS[r.status]);
   const history: TimelineItem[] = r.history.map((h, i) => ({

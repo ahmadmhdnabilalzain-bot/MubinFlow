@@ -1,5 +1,6 @@
 import { formatAed, type Fils } from "@payroll/engine";
 import { brokerBook } from "../broker-quotes/source";
+import { useBook } from "../broker-book/hook";
 import { useDemo } from "../demo/state";
 import type { ViewProps } from "../kernel/ui";
 import { formatDate } from "../i18n/format";
@@ -10,6 +11,7 @@ import { expectedCommission } from "./commission";
 import { knownPeople, personalLink } from "./known";
 import { quoteHref } from "./link";
 import { seenOf } from "./seen";
+import { inBook } from "./mine";
 import { journeysOf } from "./state";
 import type { Journey } from "./types";
 import { useSay } from "./words";
@@ -30,12 +32,18 @@ export function Unfinished(_p: ViewProps) {
   const say = useSay();
   const { lang } = useLocale();
   const { state } = useDemo();
+  const { book: mine } = useBook();
   if (!SEATS.includes(state.role) || state.clientId !== null ||
     state.readOnly) return <Outside />;
+  // A salesperson reads only the buyers given to them; one nobody has
+  // been given is the manager's (broker-book, OB2).
   const rows = journeysOf(state.brokerFunnel).filter((j) =>
-    j.status !== "open" || j.step !== "about").reverse();
+    (j.status !== "open" || j.step !== "about") &&
+    inBook(mine, state.crm.leads, j)).reverse();
   const people = knownPeople(state).filter((p) =>
-    !p.leadId.startsWith("b-lead-fn-")).slice(0, 4);
+    !p.leadId.startsWith("b-lead-fn-") && (mine.all ||
+      mine.owns(state.crm.leads.find((l) => l.id === p.leadId)?.owner)))
+    .slice(0, 4);
   const book = brokerBook();
   const seg = (id: string, label: string,
     match: (j: Journey) => boolean) => ({ id, label, match });

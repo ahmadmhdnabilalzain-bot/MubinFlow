@@ -9,6 +9,8 @@ import { FilterList, StatusPill } from "../ui/templates";
 import { useToast } from "../ui/Toast";
 import type { ViewProps } from "../views";
 import { brokerBook } from "../broker-commission/source";
+import { useBook } from "../broker-book/hook";
+import { SLOT_EMP } from "../broker-book/staff";
 import { expiryItems, KIND_WORD, listsOf, reminderText, taskText,
   whenWords, type ExpiryItem } from "./model";
 import s from "./expiry.module.css";
@@ -18,14 +20,16 @@ import { DEMO_LINE, W } from "./words";
 export const mayUse = (role: string): boolean =>
   role === "gm" || role === "manager" || role === "employee";
 
-/** The items a seat works on: a handler's own clients, others all. */
+/** The items a seat works on: the documents of the clients in its book
+ * (a salesperson's own, everyone's for the manager and the principal
+ * broker), each naming the person who holds the client now. */
 export function useItems(): ExpiryItem[] {
-  const { state } = useDemo();
-  return useMemo(() => {
-    const all = expiryItems(brokerBook());
-    // The principal broker and the sales manager see every client.
-    return state.role === "employee" ? all.filter((i) => i.mine) : all;
-  }, [state.role]);
+  const { mine, staffing, nameOf } = useBook();
+  return useMemo(() => mine(expiryItems(brokerBook())).map((i) => {
+    const slot = staffing.clientStaff(i.clientId).handler;
+    return slot === null ? i
+      : { ...i, handler: nameOf(SLOT_EMP[slot]) };
+  }), [mine, staffing, nameOf]);
 }
 
 /** `#/broker-expiry/list`: expiring in 30 days, and expired. */

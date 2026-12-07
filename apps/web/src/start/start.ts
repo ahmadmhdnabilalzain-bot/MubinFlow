@@ -1,6 +1,7 @@
 import type { DemoData } from "../demo/data/types";
 import { seatHolders, seatRole } from "../demo/seats";
 import { personaOf, type SignedIn } from "../demo/sign-in";
+import { titleOf } from "../broker-book/staff";
 import type { GrantId } from "../nav/seats";
 import { parseHash } from "../demo/route";
 
@@ -107,13 +108,15 @@ export function staffSeats(d: DemoData): StaffSeat[] {
     "The whole brokerage: sales, claims, money and the team.");
   persona("manager", "manager", "Sales team manager",
     "Sees the whole book and assigns leads.");
-  persona("employee", "employee", "Account handler",
+  persona("employee", "employee",
+    titleOf(personaOf(d, "employee")) ?? "Account handler",
     "Sees only their own leads and clients.");
   const second = d.people.people().find((e) =>
     e.name.en === "Aisha Al Muhairi");
   if (second !== undefined) {
     out.push({ key: "salesperson", personId: second.id, who: {
-      role: "employee", meId: second.id }, seat: "Salesperson",
+      role: "employee", meId: second.id },
+    seat: titleOf(second.id) ?? "Account handler",
     sees: "Sees only their own leads and clients." });
   }
   held("finance", "finance_officer", "Finance officer",

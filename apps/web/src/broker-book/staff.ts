@@ -65,3 +65,15 @@ export const isSalesperson = (emp: string): boolean =>
  * the main sign-in list. Empty outside the broker company. */
 export const SIGN_IN_SALESPEOPLE: readonly Salesperson[] =
   SALESPEOPLE.filter((x) => x.emp !== "emp-017");
+
+/**
+ * The title a person goes by in the sales team, one per person, read by
+ * the start screen, the sign-in list and the Assign list (OB2): a
+ * salesperson's job from the table above, and the two sales leaders'.
+ * Null for anyone else (their roster title stands).
+ */
+const LEADER_TITLE: Readonly<Record<string, string>> = {
+  "emp-001": "Principal broker", "emp-016": "Sales team manager" };
+
+export const titleOf = (emp: string): string | null =>
+  salespersonOf(emp)?.job ?? LEADER_TITLE[emp] ?? null;

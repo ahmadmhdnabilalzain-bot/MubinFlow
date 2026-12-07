@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { PRODUCT_NAME } from "../brand";
 import { seatHolders, seatRole } from "../demo/seats";
-import { SIGN_IN_SALESPEOPLE } from "../broker-book/staff";
+import { SIGN_IN_SALESPEOPLE, titleOf } from "../broker-book/staff";
 import { W as BOOK_WORDS } from "../broker-book/words";
 import { CHAIRMAN, leaversToSignIn, otherStaff, personaOf, type SignedIn }
   from "../demo/sign-in";
@@ -80,7 +80,8 @@ export function SignIn(p: { onSignedIn(role: Role): void;
     const e = data.people.person(id);
     if (e === null || locked(id)) return null;
     return face({ id: e.id, name: e.name[lang], nameEn: e.name.en,
-      job: e.role[lang], grade: t("shell.grade", { grade: String(e.grade) }),
+      job: (isBrokerCompany() ? titleOf(id) : null) ?? e.role[lang],
+      grade: t("shell.grade", { grade: String(e.grade) }),
       role: word ?? t(roleKeyFor(role, ROLE_KEY[role])) }, who, i);
   };
   const face = (f: { id: string; name: string; nameEn: string;
@@ -109,7 +110,9 @@ export function SignIn(p: { onSignedIn(role: Role): void;
   const team = isBrokerCompany() ? SIGN_IN_SALESPEOPLE : [];
   const staff = otherStaff(data).filter((id) => !(id in seatHolders(data))
     && !team.some((x) => x.emp === id));
-  const leaving = leaversToSignIn(data);
+  // Each person once: a leaver already on the sales team is listed there.
+  const leaving = leaversToSignIn(data).filter((id) =>
+    !team.some((x) => x.emp === id));
   const seats = Object.entries(seatHolders(data));
   const clientName = isBrokerCompany() ? brokerBook().clients.find((c) =>
     c.id === DEMO_CLIENT_ID)?.name ?? DEMO_CLIENT_ID : "";

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { navigate } from "../demo/route";
 import { useLocale } from "../i18n/LocaleProvider";
+import { BookRefusal } from "../broker-book/Refusal";
 import { Outside } from "../pay/parts";
 import b from "../ui/button.module.css";
 import { Money } from "../ui/Money";
@@ -40,7 +41,12 @@ export function ClaimPage(p: { id: string; tab: string | undefined }) {
   const { lang } = useLocale();
   const [why, setWhy] = useState<"due" | "amount" | null>(null);
   const row = d.rows.find((r) => r.claim.id === p.id);
-  if (row === undefined) return <Outside />;
+  if (row === undefined) {
+    // In another salesperson's book: the one refusal page (OB2).
+    const owner = d.ownerOf(p.id);
+    return owner === null ? <Outside /> : <BookRefusal thing="claim"
+      clientId={owner} back={{ label: say("claim.back"), href: DESK_HOME }} />;
+  }
   const tab: Tab = (TABS as readonly string[]).includes(p.tab ?? "")
     ? p.tab as Tab : "timeline";
   const c = row.claim;

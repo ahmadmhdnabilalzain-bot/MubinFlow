@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { FleetPage } from "./FleetPage";
 import { useDemo } from "../demo/state";
+import { BookRefusal } from "../broker-book/Refusal";
+import { useBook } from "../broker-book/hook";
 import { PhoneLabel } from "../broker-shell/PhoneLabel";
 import { Outside } from "../pay/parts";
 import { Money } from "../ui/Money";
@@ -13,6 +15,7 @@ import {
 import { FLEET_ROLES } from "./areas";
 import {
   buildFleetGroups,
+  fleetClientId,
   multiCarWords,
   type FleetGroup,
 } from "./rules";
@@ -29,11 +32,18 @@ import { FleetRequests } from "../broker-company/FleetRequests";
 export function FleetsView(p: ViewProps) {
   const { state } = useDemo();
   const [key] = p.rest;
+  const { book: mine } = useBook();
   const book = useMemo(() => brokerBookIfBroker(), []);
   if (book === null || !FLEET_ROLES.includes(state.role)) {
     return <Outside />;
   }
   if (key === undefined) return <FleetList book={book} />;
+  // Another salesperson's fleet: the one refusal page (OB2).
+  const owner = fleetClientId(book, key);
+  if (owner !== null && !mine.client(owner)) {
+    return <BookRefusal thing="fleet" clientId={owner}
+      back={{ label: W.title, href: hrefOf("broker-fleets") }} />;
+  }
   return <FleetPage book={book} fleetKey={key} />;
 }
 
@@ -45,7 +55,13 @@ const fleetHref = (...rest: string[]): string =>
   hrefOf("broker-fleets", ...rest);
 
 function FleetList({ book }: { book: BrokerBook }) {
-  const groups = buildFleetGroups(book);
+  // A fleet is in the book of the holder of its company or household
+  // head: a salesperson lists their own fleets only (OB2).
+  const { book: mine } = useBook();
+  const groups = buildFleetGroups(book).filter((g) => {
+    const owner = fleetClientId(book, g.key);
+    return owner === null || mine.client(owner);
+  });
   return (
     <FilterList title={W.title} lede={W.lede} rows={groups}
       rowKey={(g) => g.key}

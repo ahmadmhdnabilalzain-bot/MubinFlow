@@ -32,6 +32,4 @@ export const W = {
   teamLede: "Each salesperson sees only their own leads and clients. " +
     "The sales team manager and the principal broker see everything.",
   notInBook: "Not in your book",
-  quoteNotInBook: "This quotation is in another salesperson's book. Ask " +
-    "the sales team manager to reassign it.",
 } as const;

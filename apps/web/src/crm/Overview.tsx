@@ -9,6 +9,7 @@ import type { WordKey } from "./words";
 import { forecastOf, nudgeQueue, quotesWaiting, renewalsDue } from "./world";
 import { brokerBookIfBroker } from "../demo/data/adapter";
 import { renewalCounts } from "../broker-links/renewals";
+import { useBook } from "../broker-links/book";
 import { BROKER_ROLE_KEY } from "../nav/broker-places";
 import { useLocale } from "../i18n/LocaleProvider";
 import s from "./crm.module.css";
@@ -28,10 +29,13 @@ export function Overview(p: { crm: Crm }) {
     l.state === "working").length;
   const waiting = quotesWaiting(w, crm.me, crm.seat).length;
   const { t } = useLocale();
+  const { scoped } = useBook();
   // The broker's renewals are the policy renewals every page reads
   // (Home, the Renewals page, the CRM list): one count, one store.
-  const book = crm.state.crm.sector === "broker"
+  // A salesperson's figure counts their own book only (OB2).
+  const whole = crm.state.crm.sector === "broker"
     ? brokerBookIfBroker() : null;
+  const book = whole === null ? null : scoped(whole);
   const rc = book === null ? null
     : renewalCounts(book, crm.state.brokerRenewal);
   const due = rc === null ? renewalsDue(w, today).length : rc.open;

@@ -1,3 +1,4 @@
+import { useBook } from "../broker-book/hook";
 import { useDemo } from "../demo/state";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -24,7 +25,11 @@ export function BrokerAccess() {
   const { lang } = useLocale();
   const { state, dispatch } = useDemo();
   const book = useLiveBook();
+  const { mine } = useBook();
   if (state.clientId !== null) return null;
+  // A salesperson reads the app access of their own clients only (OB2).
+  const heads = mine(clientSignInHeads().map((id) => ({ id,
+    clientId: id }))).map((h) => h.id);
   return (
     <main className={s["main"]}>
       <h1 className={s["title"]}>{say("access.title")}</h1>
@@ -36,7 +41,7 @@ export function BrokerAccess() {
           <th>{say("access.col.invite")}</th>
         </tr></thead>
         <tbody>
-          {clientSignInHeads().map((id) => {
+          {heads.map((id) => {
             const c = book.clients.find((x) => x.id === id);
             if (c === undefined) return null;
             const paid = inviteReady(book, id);
