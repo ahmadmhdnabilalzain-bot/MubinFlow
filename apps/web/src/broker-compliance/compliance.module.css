@@ -1,0 +1,56 @@
+/* Audit and consent (broker edition, W11). Uses the shared tokens only. */
+.page {
+  display: grid;
+  gap: var(--space-3, 12px);
+  min-width: 0;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+}
+
+.tab {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3, 12px);
+  border-radius: var(--radius-pill, 999px);
+  font-size: 15px;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid currentColor;
+}
+
+.tab[aria-current="page"] {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2, 8px);
+  min-width: 0;
+}
+
+.form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.form select {
+  min-height: 44px;
+  max-width: 100%;
+  font-size: 15px;
+}
+
+.note {
+  margin: 0;
+  font-size: 13px;
+  flex-basis: 100%;
+}

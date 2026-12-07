@@ -1,4 +1,8 @@
 import { buildClaims } from "./claims";
+import { buildAppInvites, buildRenewals } from "./extras";
+import {
+  buildGarages, buildMotorClaims, buildMotorTerms, CLAIM_SETTINGS,
+} from "./motor-claims";
 import { buildClients } from "./clients";
 import { buildCommissions } from "./commissions";
 import { buildDocuments } from "./documents";
@@ -28,7 +32,12 @@ export function buildBrokerBook(): BrokerBook {
     clients, households, vehicles, members, rating });
   const { opportunities, quotes } = buildPipeline({
     clients, vehicles, rating, policies });
-  const claims = buildClaims({ clients, policies, members });
+  const motorTerms = buildMotorTerms(policies, rating.motor);
+  const garages = buildGarages();
+  const motor = buildMotorClaims(clients, vehicles, policies, motorTerms,
+    garages);
+  const claims = [...motor.claims, ...buildClaims({ clients, policies,
+    members, firstNumber: motor.claims.length + 1 })];
   const premiums = buildPremiums(policies, endorsements);
   const commissions = buildCommissions(policies, endorsements);
   const messages = buildMessages({ clients, consents, policies,
@@ -37,5 +46,8 @@ export function buildBrokerBook(): BrokerBook {
   return { today: BROKER_TODAY, insurers: INSURERS, tpas: TPAS,
     networks: NETWORKS, clients, households, consents, vehicles, fleets,
     policies, endorsements, members, opportunities, quotes, claims,
-    ...premiums, ...commissions, messages, documents, rating };
+    motorTerms, garages, claimSettings: CLAIM_SETTINGS,
+    insurerMessages: motor.messages, renewals: buildRenewals(policies),
+    appInvites: buildAppInvites(clients, premiums.invoices), ...premiums,
+    ...commissions, messages, documents, rating };
 }
