@@ -88,7 +88,8 @@ export function FleetPage({ book, fleetKey }: { book: BrokerBook;
               {started.quoteId !== undefined && <>. {W.quotation}{" "}
                 <a href={hrefOf("broker", "quotes", started.quoteId)}>
                   {started.quoteId}</a> {W.draftCarried}{" "}
-                {renewalNext(lead?.producer ?? "PR-01")}</>}{" "}<Button variant="quiet" onClick={takeBack}>
+                {renewalNext(lead?.producer ?? "PR-01")}</>}{" "}
+              <Button variant="quiet" onClick={takeBack}>
                 {W.takeBack}</Button></span>}
         </span>}
         rows={view.rows} rowKey={(r) => r.id}
