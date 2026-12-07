@@ -13,6 +13,8 @@ import {
   type CrossRow,
   type LeadRow,
 } from "./model";
+import { RecordLink } from "../broker-links/RecordLink";
+import { Lists } from "./Lists";
 import { DataTable } from "./Table";
 
 const TONE: Record<Band, KitTone> = { high: "attention", medium: "info",
@@ -38,7 +40,9 @@ export function LeadsPanel({ c }: { c: Ctx }) {
         rowKey={(r: LeadRow) => r.opportunityId}
         cols={[
           { key: "p", label: c.say("bi.lead.col.prospect"), render: (r) => (
-            <span className={s.name}>{r.prospect}
+            <span className={s.name}>
+              <RecordLink to={{ kind: "opportunity", id: r.opportunityId,
+                lead: r.stage === "lead_intake" }}>{r.prospect}</RecordLink>
               <span className={s.sub}>{c.lineName(r.line)}</span></span>) },
           { key: "g", label: c.say("bi.lead.col.stage"),
             render: (r) => c.stageName(r.stage) },
@@ -56,6 +60,7 @@ export function LeadsPanel({ c }: { c: Ctx }) {
                       : "medical") })}>{c.say("bi.why")}</ExplainLink>
               </span>) },
         ]} />
+      <Lists say={c.say} ids={["quotations"]} />
     </div>
   );
 }
@@ -69,11 +74,15 @@ export function ChurnPanel({ c }: { c: Ctx }) {
         rowKey={(r: ChurnRow) => r.policyId}
         cols={[
           { key: "p", label: c.say("bi.churn.col.policy"), render: (r) => (
-            <span className={s.name}>{r.policyNo}
+            <span className={s.name}>
+              <RecordLink to={{ kind: "policy", id: r.policyId,
+                clientId: r.clientId }}>{r.policyNo}</RecordLink>
               <span className={s.sub}>{c.lineName(r.line)}, {
                 c.insurerName(r.insurerId)}</span></span>) },
           { key: "c", label: c.say("bi.churn.col.client"),
-            render: (r) => c.clientName(r.clientId) },
+            render: (r) => (
+              <RecordLink to={{ kind: "client", id: r.clientId }}>
+                {c.clientName(r.clientId)}</RecordLink>) },
           { key: "d", label: c.say("bi.churn.col.ends"),
             render: (r) => c.say("bi.churn.ends", { n: r.daysLeft }) },
           { key: "m", label: c.say("bi.col.premium"), end: true,
@@ -88,6 +97,7 @@ export function ChurnPanel({ c }: { c: Ctx }) {
                   {c.say("bi.why")}</ExplainLink>
               </span>) },
         ]} />
+      <Lists say={c.say} ids={["renewals"]} />
     </div>
   );
 }
@@ -112,7 +122,9 @@ export function CrossPanel({ c }: { c: Ctx }) {
         empty={c.say("bi.cross.empty")}
         cols={[
           { key: "c", label: c.say("bi.cross.col.client"), render: (r) => (
-            <span className={s.name}>{c.clientName(r.clientId)}</span>) },
+            <span className={s.name}>
+              <RecordLink to={{ kind: "client", id: r.clientId }}>
+                {c.clientName(r.clientId)}</RecordLink></span>) },
           { key: "d", label: c.say("bi.cross.col.direction"),
             render: (r) => c.say(`bi.cross.${r.direction}`) },
           { key: "p", label: c.say("bi.cross.col.cover"), end: true,

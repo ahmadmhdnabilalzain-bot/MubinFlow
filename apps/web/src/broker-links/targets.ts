@@ -106,3 +106,28 @@ export function whereOf(r: Ref): Where {
     case "thread": return at("broker-comms", "client", r.id);
   }
 }
+
+/** The lists the figures and tiles open (a list is not a record). */
+export type ListId =
+  | "clients" | "premiums" | "past-due" | "quotations" | "motor-claims"
+  | "medical-claims" | "statements" | "expected" | "renewals" | "messages";
+
+export interface ListInfo {
+  where: Where;
+  roles: readonly string[] | null;
+}
+
+export const LISTS: Readonly<Record<ListId, ListInfo>> = {
+  clients: { where: at("broker", "clients"), roles: STAFF_HR },
+  premiums: { where: at("bkprem", "premiums"), roles: STAFF_HR },
+  "past-due": { where: at("bkprem", "past-due"), roles: STAFF_HR },
+  quotations: { where: at("broker-quotes"), roles: STAFF },
+  "motor-claims": { where: at("broker-motorclaims", "claims"),
+    roles: STAFF },
+  "medical-claims": { where: at("broker-medical-claims"), roles: STAFF },
+  statements: { where: at("broker-commissions", "statements"),
+    roles: null },
+  expected: { where: at("broker-commissions", "expected"), roles: null },
+  renewals: { where: at("crm", "renewals"), roles: null },
+  messages: { where: at("broker-comms", "client"), roles: STAFF },
+};

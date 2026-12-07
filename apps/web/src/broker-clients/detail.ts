@@ -1,17 +1,20 @@
 import type { Fils } from "@payroll/engine";
 import { insurerName, scopeOf } from "./model";
-import type { BrokerBook, Claim, Policy, Quote, Vehicle } from "./source";
+import type {
+  BrokerBook, Claim, ClientDocument, Policy, Quote, Vehicle,
+} from "./source";
 
 /**
  * The read-only detail pages that open from a client's rows
- * (`#/broker/clients/<id>/<kind>/<record>`): a policy, a claim, a vehicle
- * or a quotation, as plain facts. A record outside the client's own scope
+ * (`#/broker/clients/<id>/<kind>/<record>`): a policy, a claim, a vehicle,
+ * a quotation or a document, as plain facts. A record outside the client's own scope
  * (its household for a person) is not found, so a typed link never shows
  * another client's record.
  */
-export type DetailKind = "policy" | "claim" | "vehicle" | "quote";
+export type DetailKind =
+  "policy" | "claim" | "vehicle" | "quote" | "document";
 export const DETAIL_KINDS: readonly DetailKind[] =
-  ["policy", "claim", "vehicle", "quote"];
+  ["policy", "claim", "vehicle", "quote", "document"];
 
 export const isDetailKind = (s: string | undefined): s is DetailKind =>
   DETAIL_KINDS.includes(s as DetailKind);
@@ -117,6 +120,15 @@ function quote(b: BrokerBook, q: Quote): Detail {
     sub: q.status, facts };
 }
 
+function document(d: ClientDocument): Detail {
+  const facts: Fact[] = [
+    f("Title", d.title), f("File", d.fileName), f("Kind", d.kind),
+    f("Uploaded on", d.uploadedOn), f("Sample", "SAMPLE - fictional")];
+  if (d.issuedOn !== undefined) facts.push(f("Issued on", d.issuedOn));
+  if (d.expiresOn !== undefined) facts.push(f("Expires on", d.expiresOn));
+  return { kind: "document", title: d.title, sub: d.fileName, facts };
+}
+
 /** The detail of one record of the client's scope, or null. */
 export function detailOf(b: BrokerBook, clientId: string, kind: DetailKind,
   id: string): Detail | null {
@@ -136,6 +148,10 @@ export function detailOf(b: BrokerBook, clientId: string, kind: DetailKind,
     case "vehicle": {
       const v = b.vehicles.find((x) => x.id === id);
       return v !== undefined && scope.has(v.ownerId) ? vehicle(v) : null;
+    }
+    case "document": {
+      const d = b.documents.find((x) => x.id === id);
+      return d !== undefined && scope.has(d.clientId) ? document(d) : null;
     }
     case "quote": {
       const q = b.quotes.find((x) => x.id === id);

@@ -1,11 +1,16 @@
 import { fils } from "@payroll/engine";
 import type { ReactNode } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
+import { claimRef } from "../broker-links/model";
+import { ActionLink } from "../broker-links/RecordLink";
+import { useLinks } from "../broker-links/useLinks";
+import { OPEN_CONVERSATION, pick } from "../broker-links/words";
 import { Money } from "../ui/Money";
 import { Card, StatusChip } from "../ui/kit";
 import { KIND_WORD } from "./detail";
 import { MessageList } from "./MessageList";
 import {
-  insurerName, profileOf, type Profile as P,
+  insurerName, profileOf, scopeOf, type Profile as P,
 } from "./model";
 import { brokerBook, STAFF_SLOTS } from "./source";
 import type { BrokerClient, Policy } from "./source";
@@ -28,10 +33,14 @@ const staff = (slot: string): string => {
 /** `#/broker/clients/<id>`: one profile for the whole client. */
 export function Profile(p: { id: string }) {
   const say = useWords();
+  const { lang } = useLocale();
+  const link = useLinks();
   const book = brokerBook();
   const pr = profileOf(book, p.id);
   if (pr === null) return <Missing />;
   const c = pr.client;
+  const scope = new Set(scopeOf(book, c).map((x) => x.id));
+  const invoices = book.invoices.filter((i) => scope.has(i.clientId));
   const live = pr.policies.filter((x) => x.status === "live");
   const premium = live.reduce((t, x) => t + x.totalFils, 0n);
   const openClaims = pr.claims.filter((x) => !OPEN.has(x.status));
@@ -59,12 +68,25 @@ export function Profile(p: { id: string }) {
           {say("no.policies")}</p> : <Items label={say("sec.policies")}
           items={pr.policies.map((x) => policyItem(c.id, x, say))} />}
       </Panel>
+      {invoices.length === 0 ? null : (
+        <Panel title={say("sec.invoices")} count={invoices.length}>
+          <Items label={say("sec.invoices")} items={invoices.map((i) => ({
+            key: i.id, title: i.invoiceNo,
+            href: link({ kind: "invoice", id: i.id })
+              ?? here(c.id),
+            sub: say("invoice.due", { date: i.dueOn }),
+            right: <span><Money value={i.totalFils} size="sm" />{" "}
+              <StatusChip tone={i.status === "overdue" ? "attention"
+                : i.status === "paid" ? "positive" : "neutral"}>
+                {i.status.replace("-", " ")}</StatusChip></span> }))} />
+        </Panel>)}
       <div className={s.cols}>
         <Panel title={say("sec.claims")} count={pr.claims.length}>
           {pr.claims.length === 0 ? <p className={s.muted}>
             {say("no.claims")}</p> : <Items label={say("sec.claims")}
             items={pr.claims.map((x) => ({ key: x.id,
-              href: here(c.id, "claim", x.id), title: x.claimNo,
+              href: link(claimRef(x)) ?? here(c.id, "claim", x.id),
+              title: x.claimNo,
               sub: `${x.claimantName}, ${x.filedOn}`,
               right: <StatusChip tone={OPEN.has(x.status) ? "neutral"
                 : "attention"}>{x.status.replace("_", " ")}</StatusChip> }))}
@@ -84,7 +106,8 @@ export function Profile(p: { id: string }) {
         {pr.quotes.length === 0 ? <p className={s.muted}>
           {say("no.quotes")}</p> : <Items label={say("sec.quotes")}
           items={pr.quotes.map((q) => ({ key: q.id,
-            href: here(c.id, "quote", q.id),
+            href: link({ kind: "quotation", id: q.id })
+              ?? here(c.id, "quote", q.id),
             title: `${q.id}, version ${q.version}`,
             sub: `Valid until ${q.validUntil}`,
             right: <StatusChip tone="info">{q.status}</StatusChip> }))} />}
@@ -96,7 +119,9 @@ export function Profile(p: { id: string }) {
             {say("no.messages")}</p> : <>
             <MessageList messages={pr.messages} />
             <a className={s.link} href={here(c.id, "messages")}>
-              {say("all.messages", { n: pr.messageCount })}</a></>}
+              {say("all.messages", { n: pr.messageCount })}</a>
+            <ActionLink to={{ kind: "thread", id: c.id }}
+              label={pick(OPEN_CONVERSATION, lang)} /></>}
         </Panel>
         <Panel title={say("sec.consent")} informational>
           <ul className={s.list} aria-label={say("sec.consent")}>
@@ -117,17 +142,13 @@ export function Profile(p: { id: string }) {
           </ul>
         </Panel>
       </div>
-      <Panel title={say("sec.docs")} count={pr.documents.length}
-        informational>
+      <Panel title={say("sec.docs")} count={pr.documents.length}>
         {pr.documents.length === 0 ? <p className={s.muted}>
-          {say("no.docs")}</p> : <ul className={s.list}
-          aria-label={say("sec.docs")}>
-          {pr.documents.map((d) => (
-            <li key={d.id} className={s.item}>
-              <span className={s.itemMain}>{d.title}
-                <small>{d.fileName}, {say("sample")}</small></span>
-              <span>{d.expiresOn ?? ""}</span></li>))}
-        </ul>}
+          {say("no.docs")}</p> : <Items label={say("sec.docs")}
+          items={pr.documents.map((d) => ({ key: d.id,
+            href: here(c.id, "document", d.id), title: d.title,
+            sub: `${d.fileName}, ${say("sample")}`,
+            right: d.expiresOn ?? "" }))} />}
       </Panel>
     </Page>
   );

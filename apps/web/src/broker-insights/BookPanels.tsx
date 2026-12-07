@@ -18,6 +18,7 @@ import {
 } from "./explain";
 import { pctText } from "./fmt";
 import { LINES, type CashLine, type InsurerRow, type Slice } from "./model";
+import { Lists } from "./Lists";
 import { DataTable } from "./Table";
 import type { WordKey } from "./words";
 
@@ -94,6 +95,7 @@ export function BookPanel({ c }: { c: Ctx }) {
           rows={book.byInsurer} name={c.insurerName} whole={book.nowFils}
           first={c.say("bi.col.insurer")} />
       </div>
+      <Lists say={c.say} ids={["clients"]} />
     </div>
   );
 }
@@ -136,6 +138,8 @@ export function InsurersPanel({ c }: { c: Ctx }) {
                 <Why c={c} ex={perEffortExplain(c.say, c.insurerName(
                   r.insurerId), r, total)} /></span>) },
         ]} />
+      <Lists say={c.say} ids={["statements", "motor-claims",
+        "medical-claims"]} />
     </div>
   );
 }
@@ -166,6 +170,7 @@ export function RetentionPanel({ c }: { c: Ctx }) {
         ]} />
       <p className={s.quiet}>{c.say("bi.ret.dueSoon",
         { n: r.dueSoon })}</p>
+      <Lists say={c.say} ids={["renewals", "clients"]} />
     </div>
   );
 }
@@ -204,6 +209,8 @@ export function CashPanel({ c }: { c: Ctx }) {
           foot={[c.say("bi.cash.total"), ...KINDS.map((k) => (
             <Money key={k} value={cash.totals[KEY[k]]} size="sm" />))]} />
         <p className={s.quiet}>{c.say("bi.cash.demo")}</p>
+        <Lists say={c.say} ids={["premiums", "past-due", "expected",
+          "statements"]} />
       </div>
       <div className={s.block}>
         <SectionHeader level={3} title={c.say("bi.cash.monthsTitle")} />

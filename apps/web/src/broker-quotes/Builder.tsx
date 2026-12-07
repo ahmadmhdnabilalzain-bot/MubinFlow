@@ -1,3 +1,5 @@
+import { oppRef } from "../broker-links/model";
+import { RecordLink } from "../broker-links/RecordLink";
 import { useState } from "react";
 import { hrefOf, navigate } from "../demo/route";
 import {
@@ -157,7 +159,9 @@ export function Builder(p: { id: string | null; client: string | null;
         lede={DEMO_PANEL}
         back={{ label: "Quotations", href: hrefOf("broker-quotes") }} />
       {policy !== undefined && <p className={s.banner}>Renewal of policy{" "}
-        {policy.policyNo}, ending {policy.end}. The risk below starts from
+        <RecordLink to={{ kind: "policy", id: policy.id,
+          clientId: policy.clientId }}>{policy.policyNo}</RecordLink>,
+        ending {policy.end}. The risk below starts from
         the current cover.</p>}
       <Card as="section" container pad="md" ariaLabel="Client and risk">
         <div className={s.stack}>
@@ -174,8 +178,12 @@ export function Builder(p: { id: string | null; client: string | null;
               options={[["motor", "Motor"], ["medical", "Medical"]]}
               onChange={pickLine} />
           </div>
+          {client !== undefined && <p className={s.muted}>
+            <RecordLink to={{ kind: "client", id: client.id }}>
+              Open {client.name}</RecordLink></p>}
           {opp !== undefined && <p className={s.muted}>On opportunity{" "}
-            {opp.id}, stage {opp.stage.replace(/_/g, " ")}.</p>}
+            <RecordLink to={oppRef(opp)}>{opp.id}</RecordLink>, stage{" "}
+            {opp.stage.replace(/_/g, " ")}.</p>}
           {risk.line === "motor" ? (
             <MotorForm risk={risk} thisYear={year}
               vehicles={book.vehicles.filter((v) =>
