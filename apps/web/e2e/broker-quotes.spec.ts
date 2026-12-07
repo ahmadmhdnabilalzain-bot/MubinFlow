@@ -103,7 +103,7 @@ test("a producer builds, issues, shares and records the choice",
     await expect(page.getByText("Test Prospect (prospect)").first())
       .toBeVisible({ timeout: 10_000 });
     // Acceptance reaches the producer's Bind and issue list.
-    await page.evaluate(() => { location.hash = BIND; });
+    await page.evaluate((h) => { location.hash = h; }, BIND);
     await expect(page.getByRole("link", { name: /Test Prospect/ }).first())
       .toBeVisible({ timeout: 10_000 });
   });
@@ -116,7 +116,7 @@ test("accepting qt-002 puts it on Bind and issue with its insurer",
     await page.evaluate(() => { location.hash = "#/broker/quotes/qt-002"; });
     await page.getByRole("button", { name: "Record acceptance" }).click();
     await expect(page.getByText(/is now at binding/)).toBeVisible();
-    await page.evaluate(() => { location.hash = BIND; });
+    await page.evaluate((h) => { location.hash = h; }, BIND);
     await expect(page.getByRole("button", { name: "Place with insurer" }))
       .toHaveCount(before + 1, { timeout: 10_000 });
   });
