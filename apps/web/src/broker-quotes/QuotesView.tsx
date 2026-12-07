@@ -24,7 +24,9 @@ export function QuotesView(p: ViewProps) {
   const params = new URLSearchParams(query);
   if (first === "new") {
     return <Builder id={null} client={params.get("client")}
-      renew={params.get("renew")} key={`new-${query}`} />;
+      renew={params.get("renew")} opp={params.get("opp")}
+      line={params.get("line")}
+      key={`new-${query}`} />;
   }
   const q = quoteOf(bq, first);
   if (q === null) {
@@ -36,5 +38,5 @@ export function QuotesView(p: ViewProps) {
       </div>);
   }
   return q.status === "draft" ? <Builder id={q.id} client={null}
-    renew={null} key={q.id} /> : <Detail id={q.id} />;
+    renew={null} opp={null} line={null} key={q.id} /> : <Detail id={q.id} />;
 }

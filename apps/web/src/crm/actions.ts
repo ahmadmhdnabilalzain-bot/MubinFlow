@@ -98,6 +98,10 @@ export interface AcceptAction {
   type: "broker-desk-accept";
   /** The data set's opportunity id (opp-025), or null for a prospect. */
   oppId: string | null;
+  /** The sales desk's own opportunity the quotation was made for (an
+   * id such as opp-0001), when it is linked to one. It wins over
+   * `oppId`. */
+  crmOppId?: string | null | undefined;
   quoteId: string;
   clientName: string;
   offerType: string;
@@ -117,10 +121,37 @@ export interface AcceptAction {
 export interface UnacceptAction {
   type: "broker-desk-unaccept";
   oppId: string | null;
+  crmOppId?: string | null | undefined;
   quoteId: string;
   by: string;
   on: string;
   viaClient?: string | undefined;
+}
+
+/** A panel quotation was made for an opportunity: it is linked, and
+ * that is what lets the opportunity enter "Quote comparison". */
+export interface LinkAction {
+  type: "broker-desk-link";
+  oppId: string;
+  quoteId: string;
+  by: string;
+  on: string;
+}
+
+/** A follow-up task for a client's handler, from a cross-sell
+ * suggestion. The client has a contact on the desk after it. */
+export interface FollowUpAction {
+  type: "broker-desk-follow-up";
+  clientId: string;
+  clientName: string;
+  email: string;
+  phone: string;
+  /** The handler's staff slot (AH-01); the task goes to that person. */
+  handler: string;
+  subject: string;
+  due: string;
+  by: string;
+  on: string;
 }
 
 /** Binding and issue (broker edition): steps that compose the CRM's. */
@@ -133,7 +164,7 @@ export type IssueAction =
     on: string }
   /** The premium is paid: W9b's paid-link event dispatches this too. */
   | { type: "crm-broker-paid"; id: string; by: string; on: string }
-  | AcceptAction | UnacceptAction;
+  | AcceptAction | UnacceptAction | LinkAction | FollowUpAction;
 
 
 export type CrmAction = CrmCoreAction | IssueAction;
@@ -148,4 +179,5 @@ export const CRM_TYPES = ["crm-template-set", "crm-template-edit",
   "crm-quote-revise", "crm-quote-convert", "crm-nudge-send",
   "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
   "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid",
-  "broker-desk-accept", "broker-desk-unaccept"] as const;
+  "broker-desk-accept", "broker-desk-unaccept", "broker-desk-link",
+  "broker-desk-follow-up"] as const;

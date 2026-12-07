@@ -91,6 +91,18 @@ const att = (n: number, kind: string, name: string, oppId: string,
   by: string, on: string): CrmAttachment => ({ id: `b-att-${n}`, kind,
   name, recordKind: "opportunity", recordId: oppId, by, on });
 
+/** Days from the demo's day for refreshed tasks: mostly due soon, some
+ * a few days late. */
+const SPREAD = [-4, -2, -1, 0, 1, 2, 3, 5] as const;
+
+/** A due date from the data set, brought near the demo's day: a date
+ * within a week of it (either side) stays; an older or later one is
+ * spread over the days around it, by the row's place. */
+export function refreshed(due: string, today: string, n: number): string {
+  return due >= addDays(today, -7) && due <= addDays(today, 7) ? due
+    : addDays(today, SPREAD[n % SPREAD.length]!);
+}
+
 /** The seed for the book given (tests pass their own). */
 export function brokerSeedOf(b: BrokerBook): CrmSeed {
   const s: { [K in keyof CrmSeed]: CrmSeed[K] extends readonly (infer R)[]
@@ -160,6 +172,12 @@ export function brokerSeedOf(b: BrokerBook): CrmSeed {
       s.attachments.push(att(++a, "proposal-form", `Proposal form, ${
         o.prospectName}.pdf`, id, owner, day));
     }
+    if (qs.length > 0 && ["quote_comparison", "binding", "issued"]
+      .includes(o.stage)) {
+      s.attachments.push({ ...att(0, "panel-quotation", `Quotation ${
+        qs[qs.length - 1]!.id}.pdf`, id, owner, day),
+      id: `b-pq-${o.id}` });
+    }
     if (o.stage === "binding" || issued) {
       s.attachments.push(att(++a, "client-acceptance", `Client ` +
         `acceptance, ${o.prospectName}.pdf`, id, owner, day));
@@ -174,11 +192,14 @@ export function brokerSeedOf(b: BrokerBook): CrmSeed {
       ev("opportunity", id, day, owner, "won", "issued");
       ev("renewal", `b-ren-${o.id}`, day, owner, "created", due);
     } else {
-      const due = addDays(o.lastActivityOn, 2);
+      // A task falls due soon or a few days late, never months ago:
+      // the data set's own dates are older than the demo clock.
+      const due = refreshed(addDays(o.lastActivityOn, 2), b.today,
+        s.activities.length);
       s.activities.push({ id: `b-act-${o.id}`, type: "follow-up",
         kind: "task", subject: `Follow up with ${o.prospectName}`,
         note: "", recordKind: "opportunity", recordId: id, owner,
-        due: due > addDays(b.today, 14) ? b.today : due,
+        due,
         doneOn: null, doneBy: null, by: owner, on: o.lastActivityOn,
         origin: "hand" } satisfies CrmActivity);
     }
