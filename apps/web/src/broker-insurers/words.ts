@@ -20,13 +20,18 @@ export const monthWords = (m: string): string =>
 
 export const W = {
   title: "Insurer accounts",
-  lede: "Premium the broker collected for each insurer, the commission " +
-    "it keeps, and what is still to remit.",
+  lede: "Premium the broker collected for each insurer, and what is " +
+    "still to remit. " + "The premium is remitted in full. The insurer " +
+    "pays our commission on its statement.",
+  fullNote: "The premium is remitted in full. The insurer pays our " +
+    "commission on its statement.",
   insurer: "Insurer",
   collected: "Collected",
-  kept: "Commission kept",
-  keptNote: "Commission and the 5% VAT on it",
-  net: "Net due",
+  ref: "Commission the insurer pays on its statement",
+  refNote: "Reference only, with the 5% VAT on it. It is not deducted " +
+    "from what is remitted.",
+  statementsLink: "Insurer statements",
+  statementsHref: "#/broker-commissions/statements",
   remitted: "Remitted",
   toRemit: "Still to remit",
   waiting: "Prepared, waiting for release",

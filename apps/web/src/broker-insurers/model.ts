@@ -8,14 +8,16 @@ import type { Books } from "../broker-premiums/world";
  * clock (the day is the data set's today), no module state. Every
  * figure is whole fils, from the engine.
  *
- * A broker collects the premium from its client and passes it to the
- * insurer, keeping the commission (and the 5% VAT on that commission).
- * One RemitLine is one event on a policy: a client payment (the share
- * of it that is net premium) or a credit note (a cancellation or a
- * deleted member), signed. For every line
- *     net = collected - commission - vat
- * and so for every insurer
- *     still to remit = collected - commission kept - remitted.
+ * A broker collects the premium from its client and remits it to the
+ * insurer IN FULL: the insurer pays the broker's commission on its own
+ * statement (CM1/BO1), so nothing is kept back at remittance. One
+ * RemitLine is one event on a policy: a client payment (the share of it
+ * that is net premium) or a credit note (a cancellation or a deleted
+ * member), signed. For every insurer
+ *     still to remit = collected - remitted.
+ * `commission` and `vat` on a line are a REFERENCE only: what the
+ * insurer pays on its statement for that line. They are never deducted
+ * and never posted by a remittance.
  */
 export interface RemitLine {
   /** Stable: `<kind>:<payment, receipt or invoice id>`. */
@@ -31,11 +33,10 @@ export interface RemitLine {
   refNo: string;
   /** Net premium collected (negative for a credit). */
   collected: Fils;
+  /** Reference: commission the insurer pays on its statement. */
   commission: Fils;
-  /** 5% VAT on the commission. */
+  /** Reference: 5% VAT on that commission. */
   vat: Fils;
-  /** collected - commission - vat. */
-  net: Fils;
   rateBps: bigint;
 }
 
@@ -61,8 +62,7 @@ function line(b: Books, x: Pick<RemitLine, "id" | "policyId" | "date" |
   const rateBps = insurerOf(p.insurerId)?.commissionBps[lineOf(p)] ?? 0n;
   const { commission, vat } = commissionOn(collected, rateBps);
   return { ...x, insurerId: p.insurerId, policyNo: p.policyNo,
-    collected, commission, vat, rateBps,
-    net: fils(collected - commission - vat) };
+    collected, commission, vat, rateBps };
 }
 
 /**
@@ -125,10 +125,11 @@ export interface Remittance {
   /** YYYY-MM. */
   month: string;
   lineIds: readonly string[];
+  /** The premium remitted in full: also the amount paid. */
   collected: Fils;
+  /** Reference only (paid by the insurer on its statement). */
   commission: Fils;
   vat: Fils;
-  net: Fils;
   preparedBy: string;
   preparedOn: string;
   releasedBy: string | null;
@@ -143,11 +144,9 @@ export const openFrom = (): string => monthOf(BROKER_TODAY);
 
 export interface Totals {
   collected: Fils;
+  /** Reference only: never deducted from what is remitted. */
   commission: Fils;
   vat: Fils;
-  /** commission + vat: what the broker keeps. */
-  kept: Fils;
-  net: Fils;
 }
 
 export function totalsOf(ls: readonly RemitLine[]): Totals {
@@ -155,8 +154,7 @@ export function totalsOf(ls: readonly RemitLine[]): Totals {
     fils(ls.reduce((n, l) => n + f(l), 0n));
   const commission = sum((l) => l.commission);
   const vat = sum((l) => l.vat);
-  return { collected: sum((l) => l.collected), commission, vat,
-    kept: fils(commission + vat), net: sum((l) => l.net) };
+  return { collected: sum((l) => l.collected), commission, vat };
 }
 
 export interface InsurerAccount extends Totals {
@@ -168,7 +166,7 @@ export interface InsurerAccount extends Totals {
   remitted: Fils;
   /** Prepared and waiting for the principal broker's release. */
   waiting: Fils;
-  /** net - remitted (the prepared ones are still to be released). */
+  /** collected - remitted (the prepared ones are still to be released). */
   toRemit: Fils;
   remittances: readonly Remittance[];
   /** Open months with lines not in any remittance yet. */
@@ -186,16 +184,16 @@ export function accountOf(insurer: Insurer, all: readonly RemitLine[],
   const history = totalsOf(old);
   const released = mine.filter((r) => r.releasedBy !== null);
   const t = totalsOf(lines);
-  const remitted = fils(history.net +
-    released.reduce((n, r) => n + r.net, 0n));
+  const remitted = fils(history.collected +
+    released.reduce((n, r) => n + r.collected, 0n));
   const waiting = fils(mine.filter((r) => r.releasedBy === null)
-    .reduce((n, r) => n + r.net, 0n));
+    .reduce((n, r) => n + r.collected, 0n));
   const used = taken(mine);
   const months = [...new Set(lines.filter((l) =>
     monthOf(l.date) >= openFrom() && !used.has(l.id))
     .map((l) => monthOf(l.date)))].sort();
   return { ...t, insurer, lines, history, remitted, waiting,
-    toRemit: fils(t.net - remitted), remittances: mine, months };
+    toRemit: fils(t.collected - remitted), remittances: mine, months };
 }
 
 export function accountsOf(all: readonly RemitLine[],
@@ -216,8 +214,8 @@ export function openLinesOf(all: readonly RemitLine[],
 
 /** The figures a prepared remittance fixes (it stores them). */
 export function remittanceFrom(ls: readonly RemitLine[]): Pick<Remittance,
-  "lineIds" | "collected" | "commission" | "vat" | "net"> {
+  "lineIds" | "collected" | "commission" | "vat"> {
   const t = totalsOf(ls);
   return { lineIds: ls.map((l) => l.id), collected: t.collected,
-    commission: t.commission, vat: t.vat, net: t.net };
+    commission: t.commission, vat: t.vat };
 }

@@ -28,9 +28,7 @@ function PolicyRows(p: { a: InsurerAccount }) {
             <h3>{no}</h3>
             <div className={s.figures}>
               <span>{W.collected} <Amt v={fils(c)} /></span>
-              <span>{W.kept} <Amt v={fils(k)} />
-              </span>
-              <span>{W.net} <Amt v={fils(c - k)} /></span>
+              <span>{W.ref} <Amt v={fils(k)} /></span>
             </div>
           </li>);
       })}
@@ -49,7 +47,7 @@ function ReceiptRows(p: { a: InsurerAccount }) {
             {W.policyWord} {l.policyNo}, {formatDate(l.date, lang)}</p>
           <div className={s.figures}>
             <span>{W.collected} <Amt v={l.collected} /></span>
-            <span>{W.kept} <Amt v={fils(l.commission + l.vat)} /></span>
+            <span>{W.ref} <Amt v={fils(l.commission + l.vat)} /></span>
           </div>
         </li>))}
     </ul>
@@ -64,7 +62,7 @@ export function InsurerPage(p: { id: string }) {
   if (a === undefined) return <Outside />;
   return (
     <RecordTabs title={a.insurer.name}
-      lede={`Premium account. ${DEMO_LINE}`}
+      lede={`Premium account. ${W.fullNote} ${DEMO_LINE}`}
       crumbs={[HOME_CRUMB]}
       status={{ word: a.toRemit > 0n ? "To remit" : "Settled",
         tone: a.toRemit > 0n ? "warn" : "done" }}
@@ -74,7 +72,6 @@ export function InsurerPage(p: { id: string }) {
       stats={[
         { label: W.collected, value: <Money value={a.collected}
           size="md" /> },
-        { label: W.kept, value: <Money value={a.kept} size="md" /> },
         { label: W.remitted, value: <Money value={a.remitted}
           size="md" /> },
         { label: W.toRemit, value: <Explainable
@@ -98,7 +95,7 @@ export function InsurerPage(p: { id: string }) {
                   <h3><a href={href("remittance", r.id)}>{r.no}</a></h3>
                   <div className={s.figures}>
                     <span>{monthWords(r.month)}</span>
-                    <span><Money value={r.net} size="sm" /></span>
+                    <span><Money value={r.collected} size="sm" /></span>
                     <StatusPill tone={r.releasedBy === null ? "warn"
                       : "done"}>{r.releasedBy === null
                         ? W.waitingRelease : `Released ${
@@ -108,6 +105,8 @@ export function InsurerPage(p: { id: string }) {
                 </li>))}</ul>)) },
         { id: "about", label: W.about, render: () => (
           <KeyValues items={[
+            { label: W.ref, value: <a href={W.statementsHref}>{
+              W.statementsLink}</a> },
             { label: W.insurer, value: a.insurer.name },
             { label: W.terms, value: a.insurer.paymentTerms
               .note }]} />) }]} />

@@ -33,7 +33,7 @@ const noSideways = async (page: Page): Promise<void> => {
   expect(over).toBeLessThanOrEqual(1);
 };
 
-test("insurer accounts show collected, kept, net and to remit",
+test("insurer accounts show collected, remitted and to remit",
   async ({ page }) => {
     await signInAs(page, GM);
     await go(page, "#/broker-insurers/overview");
@@ -80,8 +80,11 @@ test("the back office prepares a remittance, the principal broker " +
     "Release (principal broker only)" }).click();
   await expect(page.getByText("Released").first()).toBeVisible();
   await page.getByRole("tab", { name: /Journal/ }).click();
-  await expect(page.getByText("Cr 4010, Commission income kept"))
+  // BK1F: the premium is remitted in full, nothing to income or VAT.
+  await expect(page.getByText("Dr 2010, Premium payable to the insurer"))
     .toBeVisible();
+  await expect(page.getByText("Cr 1010, Bank")).toBeVisible();
+  await expect(page.getByText(/4010|Commission income kept/)).toHaveCount(0);
   await go(page, "#/broker-insurers/statement/ins-najma");
   await expect(page.getByRole("button", { name: /Print or save as PDF/ }))
     .toBeVisible();

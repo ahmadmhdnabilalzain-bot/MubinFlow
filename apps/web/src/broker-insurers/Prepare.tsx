@@ -56,10 +56,11 @@ export function Prepare(p: { insurerId?: string | undefined }) {
           <div className={s.figures}>
             <span>{W.collected} <Money value={t.collected} size="sm" />
             </span>
-            <span>{W.kept} <Money value={t.kept} size="sm" /></span>
-            <span>{W.net} <Money value={fils(t.net)} size="sm" /></span>
+            <span>{W.ref} <Money value={fils(t.commission + t.vat)}
+              size="sm" /></span>
           </div>
-          <p className={s.hint}>{ls.length} {W.prepareNote}</p>
+          <p className={s.hint}>{ls.length} {W.prepareNote}{" "}
+            {W.fullNote}</p>
           <div className={s.actions}>
             <button type="submit" className={`${b.btn} ${b.primary}`}
               disabled={!st.can || ls.length === 0}>{W.prepareBtn}</button>
