@@ -50,6 +50,8 @@ export const EN_PIPE = {
   "pipe.renewalNote": "A renewal reminder will be set for {date}.",
   "pipe.cancel": "Cancel",
   "pipe.moved": "{name} moved to {stage}.",
+  "pipe.notOwner": "{name} was not moved. Only {owner}, who owns it, " +
+    "or a manager can move it.",
   // The list.
   "pipe.filters": "Filters",
   "pipe.search": "Search",
@@ -283,6 +285,8 @@ export const AR_PIPE: Record<keyof typeof EN_PIPE, string> = {
   "pipe.renewalNote": "سيُضبط تذكير بالتجديد في {date}.",
   "pipe.cancel": "إلغاء",
   "pipe.moved": "نُقل {name} إلى {stage}.",
+  "pipe.notOwner": "لم يُنقل {name}. يمكن للمسؤول عنه {owner} أو للمدير " +
+    "فقط نقله.",
   "pipe.filters": "عوامل التصفية",
   "pipe.search": "بحث",
   "pipe.searchHint": "الاسم أو الشركة",

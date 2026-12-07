@@ -101,6 +101,13 @@ export type ClientClaim = Omit<Claim, "followUps" | "history"> & {
   history: readonly { status: Claim["status"]; at: string }[];
 };
 
+/** A document without who uploaded it: that is staff. */
+export type ClientDocumentView = Omit<ClientDocument, "uploadedBy">;
+/** A message without the staff slot that wrote or took it. */
+export type ClientMessage = Omit<BrokerMessage, "staff">;
+/** A consent answer without the staff slot that recorded it. */
+export type ClientConsent = Omit<ConsentRecord, "recordedBy">;
+
 export interface ClientView {
   scope: ClientScope;
   people: readonly ClientPerson[];
@@ -110,9 +117,9 @@ export interface ClientView {
   invoices: readonly PremiumInvoice[];
   payments: readonly Payment[];
   paymentLinks: readonly PaymentLink[];
-  documents: readonly ClientDocument[];
-  messages: readonly BrokerMessage[];
-  consents: readonly ConsentRecord[];
+  documents: readonly ClientDocumentView[];
+  messages: readonly ClientMessage[];
+  consents: readonly ClientConsent[];
 }
 
 const PERSON_KEYS = ["id", "name", "relation", "dob", "nationality",
@@ -145,9 +152,12 @@ export function clientView(book: BrokerBook, clientId: string)
     payments: book.payments.filter((p) => myInvoice.has(p.invoiceId)),
     paymentLinks: book.paymentLinks.filter((l) =>
       myInvoice.has(l.invoiceId)),
-    documents: book.documents.filter((d) => scope.documentIds.has(d.id)),
-    messages: book.messages.filter((m) => mine.has(m.clientId)),
-    consents: book.consents.filter((c) => mine.has(c.clientId)) };
+    documents: book.documents.filter((d) => scope.documentIds.has(d.id))
+      .map(({ uploadedBy: _u, ...rest }) => rest),
+    messages: book.messages.filter((m) => mine.has(m.clientId))
+      .map(({ staff: _s, ...rest }) => rest),
+    consents: book.consents.filter((c) => mine.has(c.clientId))
+      .map(({ recordedBy: _r, ...rest }) => rest) };
 }
 
 const premiumsOf = (book: BrokerBook, clientId: string) => {

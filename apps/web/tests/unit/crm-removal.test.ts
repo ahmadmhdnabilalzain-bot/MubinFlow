@@ -161,6 +161,8 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "pages and the crm access rule",
   "apps/web/tests/unit/broker-links.test.ts": "checks the crm access rule",
   "apps/web/e2e/broker-links.spec.ts": "opens crm pages from broker pages",
+  "apps/web/e2e/broker-client.spec.ts": "checks a client is refused the " +
+    "crm pages",
   "apps/web/tests/unit/boundaries.test.ts": "allows @payroll/engine/crm",
   "apps/web/tests/unit/helpers/optional-ids.ts": "id list the boundary " +
     "test scans; a missing folder is skipped, so harmless to leave",

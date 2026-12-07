@@ -4,6 +4,7 @@ import {
   around, COMPANY_SEEDS, FIRST_F, FIRST_M, LAST, visaExpiry,
 } from "./clients";
 import { addDays, addYears, ageOn } from "./dates";
+import type { PersonNames } from "./names";
 import { ageBandOf, medicalPremium } from "./rating-calc";
 import type { GroupMember, MedicalPlan } from "./types";
 import { BROKER_TODAY } from "./types";
@@ -41,10 +42,13 @@ export const groupStart = (g: GroupPlan): string =>
 
 const OCT_START = "2026-10-01";
 
-export function buildMembers(plans: readonly MedicalPlan[])
-  : GroupMember[] {
+/** `names` is the book's shared name registry (see names.ts). */
+export function buildMembers(plans: readonly MedicalPlan[],
+  names: PersonNames): GroupMember[] {
   const rng = seededRng(SEED.members);
   const out: GroupMember[] = [];
+  const claim = (given: string, surname: string, female: boolean): string =>
+    names.claim(given, surname, female ? "female" : "male").name;
   let eidN = 5000;
   GROUP_PLANS.forEach((g, gi) => {
     const plan = plans.find((p) => p.id === g.planId)!;
@@ -85,25 +89,25 @@ export function buildMembers(plans: readonly MedicalPlan[])
         : start;
       const left = leavers.has(e) ? addDays(OCT_START, rng.int(4, 24))
         : undefined;
-      const emp = make(`${pick(rng, female ? FIRST_F : FIRST_M)} ${last}`,
-        "employee", female, year, join, undefined, left);
+      const emp = make(claim(pick(rng, female ? FIRST_F : FIRST_M), last,
+        female), "employee", female, year, join, undefined, left);
       if (rng.int(1, 100) <= 24) {
-        make(`${pick(rng, female ? FIRST_M : FIRST_F)} ${last}`, "spouse",
-          !female, year + rng.int(-4, 5), join, emp, left);
+        make(claim(pick(rng, female ? FIRST_M : FIRST_F), last, !female),
+          "spouse", !female, year + rng.int(-4, 5), join, emp, left);
       }
       const kids = pickWeighted(rng,
         [[0, 64], [1, 21], [2, 12], [3, 3]] as const);
       for (let k = 0; k < kids; k++) {
         const kf = rng.int(0, 1) === 1;
-        make(`${pick(rng, kf ? FIRST_F : FIRST_M)} ${last}`, "child", kf,
-          rng.int(2006, 2024), join, emp, left);
+        make(claim(pick(rng, kf ? FIRST_F : FIRST_M), last, kf), "child",
+          kf, rng.int(2006, 2024), join, emp, left);
       }
     }
     // A newborn added this month to a long-serving employee.
     if (gi === 0 || gi === 3) {
       const parent = out.find((m) => m.policyId === g.policyId
         && m.relation === "employee" && !m.movement)!;
-      make(`Baby ${parent.name.split(" ")[1]!}`, "child",
+      make(claim("Baby", parent.name.split(" ")[1]!, gi === 0), "child",
         gi === 0, 2026, addDays(OCT_START, 12 + gi), parent, undefined,
         addDays(OCT_START, 12 + gi));
     }
