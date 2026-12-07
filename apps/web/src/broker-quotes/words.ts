@@ -87,8 +87,11 @@ export const W = {
   noneLinked: "None linked", renewsPolicy: "Renews policy",
   shared: "Shared", clientsChoice: "Client's choice",
   declined: "Declined", theInsurer: "the insurer", anOption: "an option",
+  downloadPdf: "Download quotation (PDF)",
+  openQuotes: "Open quotations", allQuotes: "All quotations",
+  waiting: "Waiting for the client", drafts: "Drafts", accepted: "Accepted",
   atBinding: (opp: string, ins: string, pick: string, on: string)
-    : string => `Opportunity ${opp} is now at binding. Next: the ` +
+    : string => `This opportunity (${opp}) is now at binding. Next: the ` +
     `producer places the cover with ${ins}. The client sees: "You ` +
     `chose ${pick} on ${on}. We are arranging your cover with the ` +
     "insurer.\"",

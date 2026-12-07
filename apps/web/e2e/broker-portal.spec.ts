@@ -72,8 +72,27 @@ test("a medical claim and a payment write the client's audit trail",
     await page.getByRole("button", { name: "Pay by link" }).first().click();
     await expect(page.getByText(/card, wallet or instalments/i)).toBeVisible();
     await page.getByRole("button", { name: "Card", exact: true }).click();
+    // A review comes first; the payment is recorded only on confirm.
+    await expect(page.getByText("Demo: nothing is charged.")).toBeVisible();
+    await page.getByRole("button", { name: "Confirm payment" }).click();
     await expect(page.getByText(/Thank you|Pay by link/).first())
       .toBeVisible();
+  });
+
+test("instalments show the plan first; one step pays one instalment",
+  async ({ page }) => {
+    await asClient(page, "/payments");
+    await page.getByRole("button", { name: "Pay by link" }).first().click();
+    await page.getByRole("button", { name: "Instalments" }).click();
+    await expect(page.getByText(/Nothing is paid yet/)).toBeVisible();
+    await expect(page.getByText("Not paid yet")).toHaveCount(3);
+    await expect(page.getByText(/Thank you/)).toHaveCount(0);
+    await page.getByRole("button", { name: "Pay instalment 1" }).click();
+    await expect(page.getByText("Demo: nothing is charged.")).toBeVisible();
+    await page.getByRole("button", { name: "Confirm payment" }).click();
+    await expect(page.getByText(/Thank you/).first()).toBeVisible();
+    await expect(page.getByText("Receipt RC-L-0001")).toBeVisible();
+    await expect(page.getByText("Past due")).toHaveCount(0);
   });
 
 /**
@@ -211,6 +230,7 @@ test("the client starts a motor claim and pays; the broker sees both",
     await page.goto(`${BROKER}#/client/payments`);
     await page.getByRole("button", { name: "Pay by link" }).first().click();
     await page.getByRole("button", { name: "Card", exact: true }).click();
+    await page.getByRole("button", { name: "Confirm payment" }).click();
     await expect(page.getByText(/Thank you/).first()).toBeVisible();
     await page.reload();
     await expect(page.locator("main h1")).toHaveText("Payments");

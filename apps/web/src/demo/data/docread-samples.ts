@@ -7,6 +7,7 @@ import {
   SAMPLE_INVOICES,
   type SampleInvoice,
 } from "@payroll/demo-data";
+import { supplierName } from "../../payables/names-broker";
 import type { DemoData } from "./types";
 
 /**
@@ -38,7 +39,8 @@ const TARGET_OF: Record<string, SampleFile["target"]> = {
 export function sampleFiles(d: DemoData, viewerId = ""): SampleFile[] {
   const inv = SAMPLE_INVOICES.map((s): SampleFile => ({ id: s.id,
     title: s.title, fileName: s.fileName, target: TARGET_OF[s.id] ??
-      "payable", bytes: () => invoicePdf(s) }));
+      "payable", bytes: () => invoicePdf({ ...s,
+      supplier: supplierName(s.supplier) }) }));
   const out = [...inv];
   const fine = d.fleet.fines.find((x) => x.id === "fine-004");
   const veh = fine === undefined ? undefined : d.fleet.vehicles.find((v) =>

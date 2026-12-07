@@ -184,6 +184,12 @@ export function Builder(p: { id: string | null; client: string | null;
       <Card as="section" container pad="md" ariaLabel="Client and risk">
         <div className={s.stack}>
           <h2 className={s.h2}>{W.clientRisk}</h2>
+          <div className={s.bar}>
+            {templates.map((t) => (
+              <button key={t.id} type="button" className={s.chip}
+                onClick={() => addTemplate(t)}>
+                {W.startFrom(t.name)}</button>))}
+          </div>
           <div className={s.grid}>
             <SelectField label={W.client} value={clientRef}
               options={[["", "A new prospect"], ...book.clients.map((c) =>
@@ -215,12 +221,6 @@ export function Builder(p: { id: string | null; client: string | null;
                   bqx.today)) })}
               loadLabel={client?.kind === "company"
                 ? "Use the company census" : "Use the household"} />)}
-          <div className={s.bar}>
-            {templates.map((t) => (
-              <button key={t.id} type="button" className={s.chip}
-                onClick={() => addTemplate(t)}>
-                {W.startFrom(t.name)}</button>))}
-          </div>
           {note !== null && <p className={s.banner} role="status">{note}</p>}
         </div>
       </Card>
