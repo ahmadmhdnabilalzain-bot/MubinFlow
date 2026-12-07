@@ -211,12 +211,19 @@ export function portalScope(view: ClientView, book: BrokerBook)
     const link = view.paymentLinks.find((l) => l.invoiceId === i.id
       && l.status !== "paid");
     const plan = book.instalmentPlans.find((x) => x.invoiceId === i.id);
+    // With a plan, what is due and what is late follow the instalments
+    // (the books' own rule): only a missed, unpaid instalment is late.
+    const open = plan?.instalments.filter((x) => x.paymentId === undefined)
+      ?? [];
+    const dueOn = plan === undefined ? i.dueOn
+      : open.find((x) => x.dueOn < today)?.dueOn ?? open[0]?.dueOn
+        ?? i.dueOn;
     return { id: i.id, invoiceNo: i.invoiceNo, policyId: i.policyId,
       policyNo: i.policyId ? policyNo.get(i.policyId) : undefined,
-      kind: i.kind, issuedOn: i.issuedOn, dueOn: i.dueOn,
+      kind: i.kind, issuedOn: i.issuedOn, dueOn,
       totalFils: i.totalFils, paidFils: paid, dueFils: due,
-      pastDue: due > 0n && i.dueOn < today,
-      daysToDue: diffDays(today, i.dueOn), paid: due === 0n,
+      pastDue: due > 0n && dueOn < today,
+      daysToDue: diffDays(today, dueOn), paid: due === 0n,
       link: link ? { url: link.url, expiresOn: link.expiresOn,
         status: link.status } : undefined,
       instalments: (plan?.instalments ?? []).map((x) => ({ n: x.n,
