@@ -1,3 +1,4 @@
+import { buildBrokerBook } from "@payroll/demo-data/broker/book";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -13,8 +14,18 @@ import { expect, test, type Page } from "@playwright/test";
 const BROKER = "/?tenant=sahra";
 const SEATS = ["gm", "manager", "employee"] as const;
 
-async function seat(page: Page, role: string): Promise<void> {
-  await page.addInitScript((r) => localStorage.setItem("signedIn", r), role);
+const HANDLER = new Map(buildBrokerBook().clients.map((c) =>
+  [c.id, c.handler]));
+
+/** The employee seat is a salesperson (OB1) and sees only their own
+ * clients, so for a page about one client the employee is the account
+ * handler who holds it: Jerome Castillo ("employee") or Aisha Al Muhairi
+ * ("emp-019"). Every other seat is itself. */
+async function seat(page: Page, role: string, clientId?: string)
+  : Promise<void> {
+  const word = role === "employee" && clientId !== undefined &&
+    HANDLER.get(clientId) === "AH-02" ? "emp-019" : role;
+  await page.addInitScript((r) => localStorage.setItem("signedIn", r), word);
 }
 
 const heading = (page: Page, name: string | RegExp) =>
@@ -33,7 +44,7 @@ const link = (page: Page, name: string | RegExp) =>
 for (const role of SEATS) {
   test.describe(`${role}`, () => {
     test("client, policy, claim and back", async ({ page }) => {
-      await seat(page, role);
+      await seat(page, role, "cli-105");
       await page.goto(`${BROKER}#/broker/clients/cli-105`);
       await heading(page, "Saif Aziz");
       await link(page, /MZN-2026-00057M/).click();
@@ -57,7 +68,7 @@ for (const role of SEATS) {
 
     test("a medical claim row opens its page, then the client",
       async ({ page }) => {
-        await seat(page, role);
+        await seat(page, role, "cli-042");
         await page.goto(`${BROKER}#/broker/clients/cli-042`);
         await link(page, /CLM-2026-0026/).click();
         await expect(page).toHaveURL(/medical-claims\/clm-026/);
@@ -73,7 +84,7 @@ for (const role of SEATS) {
 
     test("client to quotation, then back to the client",
       async ({ page }) => {
-        await seat(page, role);
+        await seat(page, role, "cli-081");
         await page.goto(`${BROKER}#/broker/clients/cli-081`);
         await heading(page, "Dalia Mansoor");
         await link(page, /qt-001/).click();
@@ -94,7 +105,7 @@ for (const role of SEATS) {
       });
 
     test("a policy starts a renewal quotation", async ({ page }) => {
-      await seat(page, role);
+      await seat(page, role, "cli-081");
       await page.goto(`${BROKER}#/broker/clients/cli-081/policy/pol-056`);
       await heading(page, "SDF-2026-00064M");
       await link(page, "Start a renewal quotation").click();
@@ -106,7 +117,7 @@ for (const role of SEATS) {
 
     test("an invoice row opens the invoice, which names its client",
       async ({ page }) => {
-        await seat(page, role);
+        await seat(page, role, "cli-105");
         await page.goto(`${BROKER}#/broker/clients/cli-105`);
         await link(page, /INV-2026-00057/).click();
         await expect(page).toHaveURL(/bkprem\/invoice\//);

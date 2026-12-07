@@ -5,6 +5,8 @@ import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Empty, PageHead } from "../ui/templates";
 import { useToast } from "../ui/Toast";
+import { useClientRefusal } from "../broker-clients/live";
+import { W as BOOK_WORDS } from "../broker-book/words";
 import { useBrokerBook } from "./book";
 import s from "./comms.module.css";
 import { allRows, threadOf, CHANNEL_WORD, type TimelineRow }
@@ -33,6 +35,7 @@ export function ClientMessages(p: { clientId: string }) {
   const { state, dispatch } = useDemo();
   const toast = useToast();
   const book = useBrokerBook();
+  const refused = useClientRefusal(p.clientId);
   const client = book.clients.find((c) => c.id === p.clientId);
   const rows = useMemo(() => allRows(book.messages, state.brokerSent),
     [book, state.brokerSent]);
@@ -75,6 +78,9 @@ export function ClientMessages(p: { clientId: string }) {
     setBody(r.ok ? r.text : "");
   }, [pick, vars]);
 
+  if (refused !== null) {
+    return <Empty title={BOOK_WORDS.notInBook} why={refused} />;
+  }
   if (client === undefined) {
     return <Empty title={EN.notFound} />;
   }

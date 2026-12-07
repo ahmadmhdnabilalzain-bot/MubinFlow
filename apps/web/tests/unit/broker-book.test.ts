@@ -148,7 +148,8 @@ describe("the refusal", () => {
       emp === "emp-018" ? "Rakib" : emp;
     const text = refusalFor(s, c.id, name);
     expect(text).toContain("Aisha");
-    expect(text).toMatch(/^This client is in .*'s book\. Ask the sales team manager to reassign it\.$/);
+    expect(text).toMatch(new RegExp("^This client is in .*'s book\\. " +
+      "Ask the sales team manager to reassign it\\.$"));
   });
 
   it("says so plainly when nobody holds the client yet", () => {
@@ -187,7 +188,8 @@ describe("assigning a lead", () => {
     const other = restrictWorld(world(s.crm),
       view(as(seat("employee"), JEROME)).book);
     expect(other.leads.map((l) => l.id)).not.toContain(leadId("a2"));
-    const task = s.crm.activities.find((a) => a.subject === "New lead: Hind Demo");
+    const task = s.crm.activities.find((a) =>
+      a.subject === "New lead: Hind Demo");
     expect(task?.owner).toBe(AISHA);
     expect(task?.doneOn).toBeNull();
     expect(s.brokerBook.log).toHaveLength(1);
