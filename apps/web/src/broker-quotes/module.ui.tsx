@@ -1,7 +1,10 @@
 import { defineUi } from "../kernel/ui";
-import { QuotesView } from "./QuotesView";
 
+/**
+ * No views of its own: the page is added to the broker shell by
+ * `pages.tsx` (the shell owns the `broker` route section).
+ */
 export default defineUi({
   id: "broker-quotes",
-  views: () => ({ "broker-quotes": QuotesView }),
+  views: () => ({}),
 });

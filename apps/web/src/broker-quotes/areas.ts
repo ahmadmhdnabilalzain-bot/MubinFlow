@@ -10,7 +10,7 @@ import type { Area, AreaRoute } from "../nav/types";
  */
 const SALES = ["gm", "manager", "employee"] as const;
 const at = (...rest: string[]): AreaRoute =>
-  ({ section: "broker-quotes", rest });
+  ({ section: "broker", rest: ["quotes", ...rest] });
 const both = (s: string): { en: string; ar: string } =>
   ({ en: s, ar: s });
 

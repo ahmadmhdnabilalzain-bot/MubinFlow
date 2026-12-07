@@ -109,7 +109,7 @@ export function Builder(p: { id: string | null; client: string | null;
     const x = withName(q);
     bqx.put(inStore ? "save" : "create", x, `Saved a draft of ${x.id}.`,
       { meta });
-    navigate("broker-quotes", x.id);
+    navigate("broker", "quotes", x.id);
   };
   const go = (): void => {
     if (needClient) { setError("Name the client or the prospect first.");
@@ -120,7 +120,7 @@ export function Builder(p: { id: string | null; client: string | null;
         validUntil: validityFrom(on, Number(days)) });
       bqx.put("issue", x, `Issued ${x.id}, version ${x.version}.`,
         { meta });
-      navigate("broker-quotes", x.id);
+      navigate("broker", "quotes", x.id);
     } catch (e) {
       if (!(e instanceof QuoteBuilderError)) throw e;
       setError(e.message);
@@ -155,7 +155,7 @@ export function Builder(p: { id: string | null; client: string | null;
       <PageHead title={p.id === null ? "New quotation"
         : `Quotation ${q.id}, version ${q.version} (draft)`}
         lede={DEMO_PANEL}
-        back={{ label: "Quotations", href: hrefOf("broker-quotes") }} />
+        back={{ label: "Quotations", href: hrefOf("broker", "quotes") }} />
       {policy !== undefined && <p className={s.banner}>Renewal of policy{" "}
         {policy.policyNo}, ending {policy.end}. The risk below starts from
         the current cover.</p>}

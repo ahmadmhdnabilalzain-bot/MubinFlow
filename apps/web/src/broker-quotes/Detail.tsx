@@ -49,7 +49,7 @@ export function Detail(p: { id: string }) {
       bqx.put(step, next, say, { meta, ...(detail === undefined ? {}
         : { detail }), ...(bind === undefined ? {} : { bind }) });
       setError(null);
-      if (step === "revise") navigate("broker-quotes", next.id);
+      if (step === "revise") navigate("broker", "quotes", next.id);
     } catch (e) {
       if (!(e instanceof QuoteBuilderError)) throw e;
       setError(e.message);
@@ -65,7 +65,7 @@ export function Detail(p: { id: string }) {
           "motor" ? "Motor" : "Medical"} cover. ${DEMO_SEND}`}
         badge={<StatusPill tone={cur.status === "accepted" ? "done"
           : "warn"} pill>{STATUS_WORD[cur.status]}</StatusPill>}
-        back={{ label: "Quotations", href: hrefOf("broker-quotes") }}
+        back={{ label: "Quotations", href: hrefOf("broker", "quotes") }}
         actions={<DownloadDoc menu={false}
           doc={() => quotationDoc(q, bqx.today)} />} />
       {old && (
