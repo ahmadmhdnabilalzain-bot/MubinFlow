@@ -161,6 +161,22 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "the crm placements issued in Bind and issue",
   "apps/web/src/broker-premiums/issued.ts": "issued crm placements " +
     "become premium invoices",
+  // Broker quotations made for a sales opportunity (CR1): the quotation
+  // keeps the desk's opportunity id and asks the desk to link it. A
+  // client copy without the crm module removes the link steps; an id
+  // with no opportunity reads "None linked".
+  "apps/web/src/broker-quotes/Builder.tsx": "starts a quotation from a " +
+    "crm opportunity (?opp=) and keeps its id on the quotation",
+  "apps/web/src/broker-quotes/Detail.tsx": "shows the crm opportunity " +
+    "the quotation is on",
+  "apps/web/src/broker-quotes/desk.ts": "passes the crm opportunity id " +
+    "to the acceptance step",
+  "apps/web/src/broker-quotes/opp-link.ts": "reads a crm opportunity's " +
+    "name and stage through the pipeline port",
+  "apps/web/src/broker-quotes/state.ts": "the quotation's meta keeps " +
+    "the crm opportunity id",
+  "apps/web/src/broker-quotes/useBq.tsx": "asks the crm desk to link a " +
+    "saved quotation to its opportunity",
   "apps/web/src/home/broker/facts.ts": "broker Home facts read the " +
     "crm slice for issued placements",
   "apps/web/src/broker-links/targets.ts": "link targets in the crm " +
