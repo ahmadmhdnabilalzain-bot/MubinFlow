@@ -114,6 +114,8 @@ export interface PortalDocument {
   kind: DocumentKind;
   title: string;
   fileName: string;
+  /** Whose paper it is (the client or a household member). */
+  holder: string;
   policyId?: string | undefined;
   issuedOn?: string | undefined;
   expiresOn?: string | undefined;
@@ -121,6 +123,8 @@ export interface PortalDocument {
 
 export interface PortalMessage {
   id: string;
+  /** Written in this app (Demo: nothing is sent anywhere). */
+  app?: boolean | undefined;
   channel: Channel;
   direction: "in" | "out";
   at: string;
@@ -238,7 +242,8 @@ export function portalScope(view: ClientView, book: BrokerBook)
     .sort((a, b) => (a.at < b.at ? 1 : -1));
   const documents: PortalDocument[] = view.documents.map((d) =>
     ({ id: d.id, kind: d.kind, title: d.title, fileName: d.fileName,
-      policyId: d.policyId, issuedOn: d.issuedOn,
+      holder: view.people.find((x) => x.id === d.clientId)?.name
+        ?? head.name, policyId: d.policyId, issuedOn: d.issuedOn,
       expiresOn: d.expiresOn }));
   const messages: PortalMessage[] = view.messages
     .map((m) => ({ id: m.id, channel: m.channel, direction: m.direction,

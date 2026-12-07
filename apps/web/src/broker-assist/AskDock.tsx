@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAssistantAsked } from "../broker-portal/askOpen";
 import { setNetworkPreset } from "../broker-portal/preset";
 import { holdDraft } from "../broker-comms/draft";
 import { useDemo } from "../demo/state";
@@ -41,6 +42,10 @@ export function AskDock() {
   const end = useRef<HTMLLIElement>(null);
   const who = ctx?.viewer.kind ?? "individual";
 
+  const asked = useAssistantAsked();
+  useEffect(() => {
+    if (asked > 0) setOpen(true);
+  }, [asked]);
   useEffect(() => {
     if (open) input.current?.focus();
   }, [open]);

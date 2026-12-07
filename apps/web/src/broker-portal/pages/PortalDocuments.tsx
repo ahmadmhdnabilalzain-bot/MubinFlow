@@ -4,7 +4,7 @@ import { FileDocuments } from "../../broker-docread/FileDocuments";
 import { PORTAL_KINDS } from "../../broker-docread/kinds";
 import { DownloadPdf } from "../../pdf";
 import type { OnPortalAction } from "../actions";
-import { sampleDoc } from "../docs";
+import { docFileName, sampleDoc } from "../docs";
 import { Day, Empty, PortalPage } from "../parts";
 import { certificateReady, type ClientScope, type PortalDocument }
   from "../scope";
@@ -46,6 +46,8 @@ export function PortalDocuments(p: { scope: ClientScope;
                   <Card container pad="md">
                     <div className={s.item}>
                       <span className={s.title}>{d.title}</span>
+                      <span className={s.sub}>{say("docs.holder")}{" "}
+                        {d.holder}</span>
                       {d.issuedOn && <span className={s.sub}>
                         {say("docs.issued")} <Day iso={d.issuedOn} />
                       </span>}
@@ -57,7 +59,7 @@ export function PortalDocuments(p: { scope: ClientScope;
                           <span className={s.note}>
                             {say("docs.certWait")}</span>) : (
                       <DownloadPdf doc={() => sampleDoc(d, sc)}
-                        filename={d.fileName}
+                        filename={docFileName(d, sc)}
                         onRun={() => p.onAction?.({
                           type: "portal-document-download",
                           documentId: d.id })} />)}

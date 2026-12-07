@@ -5,21 +5,55 @@ import type {
   Opportunity,
 } from "./types";
 import { BROKER_TODAY, IN_FORCE } from "./types";
-import { pad, pick, pickWeighted, SEED } from "./util";
+import { pad, pickWeighted, SEED } from "./util";
 
 /** Calls, SMS, email and WhatsApp chats per client. */
 
-const TOPICS: readonly (readonly [string, string])[] = [
-  ["Policy documents", "Your policy documents are ready; I have sent them."],
-  ["Payment reminder", "A reminder that your premium is due soon."],
-  ["Claim update", "There is an update on your claim; please call me."],
-  ["Quote request", "Thank you for your request; I am preparing options."],
-  ["Welcome", "Welcome; I am your account handler for any question."],
-  ["Details check", "Could you confirm your phone number and email?"],
-  ["Renewal chat", "Your cover renews soon; shall we review the options?"],
+/**
+ * One believable story per client, told in order: the welcome (once),
+ * the client asks for the policy papers, the handler sends them, the
+ * client thanks, the premium reminder, the client says when they will
+ * pay, the details check. Each step says who speaks, the email subject,
+ * the text for a chat or email and the summary of a call. The random
+ * draws below still choose WHEN and HOW (channel); the story chooses
+ * WHAT is said, so a reply always answers what came before it.
+ */
+interface Step { dir: "in" | "out"; subject: string; text: string;
+  call: string }
+/** After the story: a long thread only ends in thanks, never repeats. */
+const AFTER: readonly Step[] = [
+  { dir: "in", subject: "Thank you", text: "Thank you, that is all I "
+    + "need.", call: "You thanked your handler." },
+  { dir: "out", subject: "Any time", text: "You are welcome. Message me "
+    + "here whenever you need me.", call: "Your handler said to get in "
+    + "touch any time." },
 ];
-const REPLIES = ["Thank you.", "Okay, please send it.", "I will pay today.",
-  "Can you call me tomorrow?", "Received, thanks."];
+const story = (policyNo: string | undefined): readonly Step[] => [
+  { dir: "out", subject: "Welcome",
+    text: "Welcome to Sahra Demo Insurance Brokers. I am your account "
+      + "handler. Message me here for any question about your cover.",
+    call: "Welcome call: introduced your account handler." },
+  { dir: "in", subject: "Policy documents",
+    text: "Thank you. Could you send me my policy documents?",
+    call: "You asked for your policy documents." },
+  { dir: "out", subject: "Policy documents",
+    text: "Your policy documents are ready. I have sent them to you.",
+    call: "Told you your policy documents were sent." },
+  { dir: "in", subject: "Thank you",
+    text: "Received, thank you.", call: "You confirmed the documents "
+      + "arrived." },
+  { dir: "out", subject: "Payment reminder",
+    text: `A reminder that the premium for ${policyNo === undefined
+      ? "your policy" : `policy ${policyNo}`} is due soon.`,
+    call: "Reminded you that your premium is due soon." },
+  { dir: "in", subject: "Payment",
+    text: "I will pay this week.", call: "You said you will pay this "
+      + "week." },
+  { dir: "out", subject: "Details check",
+    text: "Could you confirm your phone number and email so your file "
+      + "stays up to date?", call: "Asked you to confirm your contact "
+      + "details." },
+];
 
 const consentAt = (cs: readonly ConsentRecord[], clientId: string,
   at: string): boolean => {
@@ -60,19 +94,19 @@ export function buildMessages(inp: MessageInput): BrokerMessage[] {
       const span = Math.max(0, diffDays(floor, BROKER_TODAY));
       const day = addDays(floor, rng.int(0, span));
       const at = clock(rng, day);
-      const [subject, body] = pick(rng, TOPICS);
+      rng.int(0, 6); // a draw kept so the dates and channels stay put
       const outbound = rng.int(1, 100) <= 70;
       if (channel === "call") {
         const consent = consentAt(inp.consents, c.id, at);
         add({ clientId: c.id, channel, direction: outbound ? "out" : "in",
-          at, staff: c.handler, body: `Call: ${subject.toLowerCase()}`,
+          at, staff: c.handler, body: "",
           durationSec: rng.int(30, 900), recordingConsent: consent,
           recorded: consent && rng.int(1, 100) <= 85 });
       } else {
+        if (!outbound) rng.int(0, 4);
         add({ clientId: c.id, channel,
           direction: outbound ? "out" : "in", at, staff: c.handler,
-          ...(channel === "email" ? { subject } : {}),
-          body: outbound ? body : pick(rng, REPLIES) });
+          body: "" });
       }
     }
   }
@@ -113,5 +147,33 @@ export function buildMessages(inp: MessageInput): BrokerMessage[] {
     }
   }
   out.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
-  return out.map((m, i) => ({ ...m, id: `msg-${pad(i + 1, 4)}` }));
+  return tell(out, inp.clients, inp.policies).map((m, i) =>
+    ({ ...m, id: `msg-${pad(i + 1, 4)}` }));
+}
+
+/** Gives each client's chat messages (not the quotation or renewal
+ * ones, which already say something exact) their place in the story.
+ * Direction, subject and text follow the step; the time, the channel
+ * and a call's length and consent stay as drawn. */
+function tell(msgs: readonly Omit<BrokerMessage, "id">[],
+  clients: readonly BrokerClient[], policies: readonly Policy[])
+  : Omit<BrokerMessage, "id">[] {
+  const seen = new Map<string, number>();
+  // A household reads one thread, so it tells one story.
+  const homeOf = (id: string): string =>
+    clients.find((c) => c.id === id)?.householdId ?? id;
+  return msgs.map((m) => {
+    if (m.event !== undefined) return m;
+    const home = homeOf(m.clientId);
+    const k = seen.get(home) ?? 0;
+    seen.set(home, k + 1);
+    const pol = policies.find((x) => homeOf(x.clientId) === home
+      && IN_FORCE.includes(x.status));
+    const steps = story(pol?.policyNo);
+    const step = steps[k] ?? AFTER[(k - steps.length) % 2]!;
+    const { subject: _drop, ...rest } = m;
+    return { ...rest, direction: step.dir,
+      ...(m.channel === "email" ? { subject: step.subject } : {}),
+      body: m.channel === "call" ? step.call : step.text };
+  });
 }

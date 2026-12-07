@@ -5,6 +5,7 @@ export const W = {
   demo: "Demo reader: the live product uses a document-AI service.",
   sim: "Demo: reading is simulated. Nothing leaves your device.",
   drop: "Drop a file here, or choose one",
+  dropHeading: "Upload the file",
   choose: "Choose a file",
   photo: "Take a photo",
   samples: "Sample documents",
