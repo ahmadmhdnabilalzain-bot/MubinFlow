@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: nodead-dashboards running
+STATUS: INCOMPLETE: blank-bank running
 
 # R5g test run report
 
@@ -10,5 +10,6 @@ Base commit: 7c0ddf5f9 (detached from origin/claude/broker-int). GOLDEN_WRITE un
 |---|---|---|---|---|---|---|
 | nodead-bell | 0 | 7 | 0 | 7 | 104 s | none |
 | nodead-home | 0 | 7 | 0 | 7 | 88 s | none |
+| nodead-dashboards | 0 | 8 | 0 | 8 | 149 s | none |
 
-Skipped: all 7 `[phone]` tests in each shard (desktop project 7/7 passing in both).
+Skipped: all `[phone]` tests in each shard (desktop project fully passing in all three).
