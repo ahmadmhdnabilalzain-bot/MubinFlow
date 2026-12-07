@@ -1,0 +1,52 @@
+import type { AuditAddition } from "../demo/audit-state";
+import type { ClientDocument } from "@payroll/demo-data/broker/types";
+import type { BrokerBook } from "@payroll/demo-data/broker/types";
+import {
+  type ActivityRow, type ConsentNote, noteFromRecord, nameIndex,
+  newestFirst,
+} from "./model";
+import { CHANNEL_WORD, KIND_WORD, PURPOSE_WORD } from "./words";
+
+/** How many activity lines the page lists (newest first). */
+export const ACTIVITY_LIMIT = 200;
+
+/** Every consent answer: the data set's, then the ones kept here. */
+export function allNotes(book: BrokerBook,
+  added: readonly ConsentNote[]): ConsentNote[] {
+  return [...book.consents.map(noteFromRecord), ...added];
+}
+
+const consentLine = (n: ConsentNote): string =>
+  `${PURPOSE_WORD[n.purpose]} ${n.granted ? "given" : "withdrawn"}, ` +
+  `taken by ${CHANNEL_WORD[n.channel]}`;
+
+const documentLine = (d: ClientDocument): string =>
+  `${KIND_WORD[d.kind] ?? d.kind} on file: ${d.title}`;
+
+/** The broker's activity: consent answers, documents on file, and the
+ * audit lines this session wrote for broker records. */
+export function activityRows(book: BrokerBook,
+  added: readonly ConsentNote[],
+  audits: readonly AuditAddition[]): ActivityRow[] {
+  const rows: ActivityRow[] = [];
+  for (const n of allNotes(book, added)) {
+    rows.push({ id: `consent-${n.id}`, at: n.at, clientId: n.clientId,
+      kind: "consent", what: consentLine(n), who: n.who });
+  }
+  for (const d of book.documents) {
+    rows.push({ id: `doc-${d.id}`, at: d.uploadedOn,
+      clientId: d.clientId, kind: "document", what: documentLine(d),
+      who: d.uploadedBy });
+  }
+  audits.forEach((a, i) => {
+    if (!a.subject.kind.startsWith("broker-")) return;
+    rows.push({ id: `audit-${i}`, at: a.on,
+      clientId: a.subject.id, kind: "audit", what: a.summary,
+      who: a.actorId });
+  });
+  return newestFirst(rows).slice(0, ACTIVITY_LIMIT);
+}
+
+/** The client's name for a row, or a dash when it names no client. */
+export const clientLabel = (book: BrokerBook, id: string | null): string =>
+  id === null ? "-" : nameIndex(book.clients)[id] ?? "-";

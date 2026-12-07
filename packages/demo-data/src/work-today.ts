@@ -14,7 +14,7 @@ import type { DemoCompany, DemoEmployee } from "./types";
 import { goalViews } from "./wp2";
 import { managerIdFor } from "./wp3";
 import { holidays } from "./wpd-templates";
-import { placeShort, salaryFile, term } from "./workforce";
+import { content, placeShort, salaryFile, term } from "./workforce";
 
 export const SCHEDULE_WEEKS = 6;
 /** Weeks from this Monday are drafts (as the roster plan has them). */
@@ -307,7 +307,8 @@ function linkOf(goals: Map<string, string>, dept: string,
   l: number | string | null): WorkTask["linkedTo"] {
   if (l === null) return null;
   if (typeof l === "string") {
-    return { type: "project", id: l, label: PROJECTS[l] ?? l };
+    const projects = content("workProjects", PROJECTS);
+    return { type: "project", id: l, label: projects[l] ?? l };
   }
   const id = `goal-${dept.slice(5)}-${l}`;
   return { type: "goal", id, label: goals.get(id) ?? "" };
@@ -323,7 +324,7 @@ export function workTasks(c: DemoCompany): WorkTask[] {
   const goals = new Map(goalViews(c, { kind: "department" })
     .map((g) => [g.id, g.title]));
   return staff.flatMap((e, i) => {
-    const list = BY_JOB[e.jobKey] ?? [];
+    const list = content("dailyTasks", BY_JOB)[e.jobKey] ?? [];
     const n = 3 + (i % 3);
     const boss = managerIdFor(c.employees, e) ?? e.id;
     return list.slice(0, n).map(([title, l], k): WorkTask => {
