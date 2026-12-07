@@ -1,3 +1,4 @@
+import { content } from "@payroll/demo-data/workforce";
 import type { Kudo } from "./types";
 
 /**
@@ -31,3 +32,14 @@ export const KUDOS: Kudo[] = [
   k(10, "emp-011", "emp-013", "teamwork", "2026-10-05",
     "Aisha pulled the team together for a tight client deadline."),
 ];
+
+/**
+ * The posts as the active workforce words them: the broker says a
+ * client and a claim where the bank says a customer and a card
+ * (B2). The bank's own list is `KUDOS`, unchanged.
+ */
+export const kudosFor = (): Kudo[] => {
+  const own = content<Record<string, string>>("b2.engage.kudos", {});
+  return KUDOS.map((x) => own[x.id] === undefined ? x
+    : { ...x, message: own[x.id]! });
+};

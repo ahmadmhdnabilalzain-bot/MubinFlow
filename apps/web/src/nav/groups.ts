@@ -1,5 +1,6 @@
 // NEEDS NATIVE REVIEW: the Arabic group names are authored by Claude.
 import type { Group, SectionId } from "./types";
+import { Term } from "@payroll/demo-data/workforce";
 
 const g = (section: SectionId, id: string, en: string, ar: string)
   : Group => ({ id, section, label: { en, ar } });
@@ -45,7 +46,9 @@ export const GROUPS: readonly Group[] = [
   g("pay", "controls", "Pay controls", "ضوابط الرواتب"),
   g("pay", "sales", "Sales", "المبيعات"),
   g("pay", "pos", "Point of sale", "نقطة البيع"),
-  g("pay", "service", "Customer service", "خدمة العملاء"),
+  { ...g("pay", "service", "Customer service", "خدمة العملاء"),
+    label: { get en() { return `${Term("client")} service`; },
+      ar: "خدمة العملاء" } },
   g("pay", "recurring", "Recurring pay", "الأجر الدوري"),
   g("pay", "imports", "Imports and history", "الاستيراد والسجل"),
   g("reports", "pay", "Pay reports", "تقارير الرواتب"),

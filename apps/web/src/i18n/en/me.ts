@@ -31,7 +31,7 @@ export const me = {
   number: "Staff number",
   job: "Job",
   department: "Department",
-  branch: "Branch",
+  branch: "{Office}",
   email: "Email",
   emiratesId: "Emirates ID",
   nationality: "Nationality",

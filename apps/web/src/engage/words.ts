@@ -7,6 +7,8 @@
  */
 // NEEDS NATIVE REVIEW: the Arabic below is authored by Claude and
 // checked by the advisor method, not native reviewed.
+import { content } from "@payroll/demo-data/workforce";
+
 export const EN = {
   home: "Home",
   "na.title": "Not available",
@@ -410,9 +412,14 @@ function fill(text: string, v: Vars): string {
     v[name] === undefined ? all : String(v[name]));
 }
 
+/** The English words the active workforce says its own way (broker:
+ * "Client service"); empty for the bank. Arabic is not touched. */
+const own = (): Readonly<Record<string, string>> =>
+  content<Record<string, string>>("b2.engage.words", {});
+
 export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
-  fill((lang === "ar" ? AR : EN)[k], v);
+  fill(lang === "ar" ? AR[k] : own()[k] ?? EN[k], v);
 
 /** The category in English, for the audit trail. */
 export const categoryWord = (c: string): string =>
-  (EN as Record<string, string>)[`cat.${c}`] ?? c;
+  own()[`cat.${c}`] ?? (EN as Record<string, string>)[`cat.${c}`] ?? c;
