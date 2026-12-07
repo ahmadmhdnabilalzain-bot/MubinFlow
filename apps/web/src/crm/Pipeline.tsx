@@ -7,7 +7,8 @@ import { Sheet } from "../ui/templates";
 import { useToast } from "../ui/Toast";
 import { Amt, Figures, Page, StagePill, Tabs } from "./bits";
 import { Card, SectionHeader } from "../ui/kit";
-import { companyName, crmHref, forecastExplain } from "./pipe-util";
+import { companyName, crmHref, forecastExplain, ownerLine }
+  from "./pipe-util";
 import { mayEdit } from "./access";
 import { moveCheck } from "./state";
 import type { Crm } from "./useCrm";
@@ -173,15 +174,6 @@ function MoveTo(p: { crm: Crm; opp: CrmOpportunity;
       </select>
     </label>
   );
-}
-
-/** The card's second line: a company, or for the broker a person (a
- * client with no "Demo" company name) as "Client", never "Company". */
-function ownerLine(crm: Crm, id: string | null, broker: boolean): string {
-  const name = companyName(crm, id);
-  if (name === "") return crm.say("pipe.noCompany");
-  return crm.say(broker && !name.includes("Demo") ? "pipe.client"
-    : "pipe.company", { name });
 }
 
 function Board(p: { crm: Crm; opps: CrmOpportunity[]; mover:
