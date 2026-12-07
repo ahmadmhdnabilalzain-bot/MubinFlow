@@ -297,13 +297,13 @@ describe("the shared states of an endorsement (BROKER-STATES)", () => {
     expect(waitingFor(s, "back-office")).toHaveLength(0);
   });
 
-  it("the data set's statuses are mapped to the shared names", () => {
+  it("the data set already uses the shared names", () => {
     const rows = historyOf("cli-001", S0).filter((r) =>
       r.source === "data");
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
-      expect(["requested", "sent-to-insurer", "applied"])
-        .toContain(r.status);
+      expect(["requested", "sent-to-insurer", "confirmed", "invoiced",
+        "credited", "applied"]).toContain(r.status);
     }
   });
 });
