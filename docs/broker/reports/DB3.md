@@ -1,4 +1,4 @@
-STATUS: DONE
+STATUS: NOT DONE: the golden shard and the app unit suite fail on the merged claude/broker-main (view id "broker" registered by both broker-compliance and broker-shell). The DB3 content is complete and its own tests pass; the bank golden walk cannot be verified until that collision is fixed (owner: the broker-compliance / broker-shell owners, not DB3).
 
 # DB3: hiring words (de-bank)
 
@@ -110,34 +110,30 @@ internal-jobs and job-board modules (no bank wording in code or seeds).
   the existing words tests.
 - Phone project of the golden shard was not run (see checks).
 
-## Checks (real exit codes)
+## Checks (real exit codes, after merging claude/broker-main 94e42d536)
 
-- `pnpm -r typecheck`: EXIT 0 (run twice; the second after the last edit).
-- `pnpm lines`: EXIT 1. Five lines over 80 characters, all inherited from
-  F0a and F0b and not from DB3: `packages/demo-data/tests/broker-data.test.ts`
-  lines 126, 127, 155, 161; `apps/web/src/tenant/workforce.ts` line 15.
-  None of DB3's files is listed. Not touched, since those files belong to
-  F0a and F0b.
-- `packages/demo-data` full vitest: EXIT 0, 83 files, 868 tests (after
-  the final edit). Includes `broker-hiring.test.ts` (6 tests: bank values
-  unchanged; broker values on real builder output; complete families;
-  no bank word, no Arabic script, no "approved" in any broker table).
-- `apps/web` full unit run (`vitest run tests/unit`): 772 of 774 files
-  pass, 9601 tests pass, 4 fail, 1 skipped. The four failures are
-  `crm-boundary.test.ts` (3) and `crm-removal.test.ts` (1). They are
-  inherited: `apps/web/src/quotebuilder/quotation.ts` imports
-  `@payroll/engine/crm` on `claude/broker-main`, and DB3 does not touch
-  that file. The earlier run also showed `boundaries.test.ts` failing
-  because my first app edits imported demo-data directly; that is fixed
-  (the app now goes through `src/demo/data/hiring.ts`), and boundaries
-  now passes. `hiring-broker-words.test.ts` (7 tests) passes, as do the
-  ats, rank and devplan tests.
-- Golden shard: `E2E_PORT=4291 node scripts/e2e-shard.mjs golden -- --trace
-  off` with `GOLDEN_WRITE` unset: EXIT 0 (2 passed, the HR and GM walks,
-  677 s, desktop project). `apps/web/e2e/golden` is byte-identical to
-  `claude/broker-main` (empty diff). Phone was not run.
-- Note for the controller: port 4190 cannot be used for e2e from Node
-  (the Fetch standard blocks it, so the shard reports "no answer").
+- `pnpm -r typecheck`: EXIT 1. Errors only in `apps/web/src/broker-clients/`
+  (detail.ts, model.ts) and `apps/web/src/broker-medical-claims/`
+  (MedicalDetail.tsx, MedicalList.tsx, source.ts, words.ts). Known, owned
+  by X1, per the controller's note. Nothing else.
+- `pnpm lines`: EXIT 0 (on the merged base).
+- `packages/demo-data` full vitest: EXIT 0, 85 files, 882 tests. Includes
+  `broker-hiring.test.ts` (6 tests).
+- `apps/web` full unit run (`vitest run tests/unit`): EXIT 1, 208 files
+  failed. Almost all come from one error at kernel start-up:
+  `view "broker" is registered by both broker-compliance and broker-shell`.
+  Not caused by DB3: on a clean checkout of claude/broker-main the same six
+  DB3-area files (hiring, recruiting, talentx-devplan-access, -security,
+  -state, boundaries) fail with the same 31 tests as on this branch. DB3's
+  own app tests (`hiring-broker-words.test.ts`, ats-cv, ats-rank) pass.
+  Please note this collision is NOT in the controller's known list.
+- Golden shard, no `GOLDEN_WRITE`: EXIT 1 (`hr` and `gm` both fail). The
+  app page shows "This page could not open" on load. That fits the same
+  start-up collision, but I did not confirm it with a clean-main golden run
+  (about 20 minutes), so treat it as likely, not proven.
+- `apps/web/e2e/golden` vs claude/broker-main: byte-identical (empty diff).
+- Port note: port 4190 cannot be used for e2e from Node (blocked by the Fetch
+  standard); I used 4291.
 
 ## Decisions
 
