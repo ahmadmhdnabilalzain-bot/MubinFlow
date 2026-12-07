@@ -1,4 +1,5 @@
 import type { Role } from "../demo/state";
+import type { ClaimState } from "./source";
 import type { DeskTargets, TargetKey } from "./targets";
 
 /**
@@ -55,9 +56,18 @@ export interface TargetEdit extends DeskStamp {
   undone: boolean;
 }
 
+/** The status a send gave a claim, written for the claim's own pages
+ * (motor list, medical list) to read; see sent.ts. */
+export interface SentStatus extends DeskStamp {
+  status: ClaimState;
+}
+
 export interface DeskSlice {
   /** Claim id to the one dispatch to the insurer's claims desk. */
   bcdDispatches: Record<string, Dispatch>;
+  /** Claim id to the status its dispatch gave it (sent-to-insurer or
+   * sent-to-tpa). Written and taken back with the dispatch. */
+  bcdSent: Record<string, SentStatus>;
   bcdFollowUps: FollowUp[];
   bcdCalls: CallNote[];
   /** Inbox message id to the claim it was filed on by hand. */
@@ -69,7 +79,9 @@ export interface DeskSlice {
 }
 
 export type DeskAction =
-  | { type: "broker-claimdesk-dispatch"; dispatch: Dispatch }
+  | { type: "broker-claimdesk-dispatch"; dispatch: Dispatch;
+    /** The status the claim takes (its own words, BROKER-STATES). */
+    status?: ClaimState }
   | { type: "broker-claimdesk-undispatch"; claimId: string }
   | { type: "broker-claimdesk-followup";
     followUp: Omit<FollowUp, "id"> }
@@ -81,7 +93,7 @@ export type DeskAction =
   | { type: "broker-claimdesk-target-undo"; id: number };
 
 export const DESK_INITIAL: DeskSlice = {
-  bcdDispatches: {}, bcdFollowUps: [], bcdCalls: [], bcdFiled: {},
+  bcdDispatches: {}, bcdSent: {}, bcdFollowUps: [], bcdCalls: [], bcdFiled: {},
   bcdTargets: {}, bcdTargetLog: [], bcdNext: 1 };
 
 /** The targets as the live edits leave them (an undone edit steps the
@@ -102,10 +114,15 @@ export function reduceDesk<S extends DeskSlice>(s: S, a: DeskAction): S {
     case "broker-claimdesk-dispatch":
       return s.bcdDispatches[a.dispatch.claimId] !== undefined ? s
         : { ...s, bcdDispatches: { ...s.bcdDispatches,
-          [a.dispatch.claimId]: a.dispatch } };
+          [a.dispatch.claimId]: a.dispatch },
+        bcdSent: a.status === undefined ? s.bcdSent
+          : { ...s.bcdSent, [a.dispatch.claimId]: {
+            by: a.dispatch.by, role: a.dispatch.role, at: a.dispatch.at,
+            status: a.status } } };
     case "broker-claimdesk-undispatch": {
       const { [a.claimId]: _gone, ...rest } = s.bcdDispatches;
-      return { ...s, bcdDispatches: rest };
+      const { [a.claimId]: _was, ...sent } = s.bcdSent;
+      return { ...s, bcdDispatches: rest, bcdSent: sent };
     }
     case "broker-claimdesk-followup":
       return { ...s, bcdNext: s.bcdNext + 1, bcdFollowUps: [

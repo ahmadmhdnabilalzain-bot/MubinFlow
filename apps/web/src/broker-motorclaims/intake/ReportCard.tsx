@@ -1,6 +1,6 @@
 import { Card, StatusChip } from "../../ui/kit";
 import { Button } from "../../ui/Button";
-import { FAULT_LABELS, faultRow } from "../../motorclaims";
+import { FAULT_DEMO_NOTE, FAULT_LABELS, faultRow } from "../../motorclaims";
 import {
   allConfirmed, confirmField, FIELD_WORD, readReport, type Stepped,
 } from "../flow";
@@ -77,6 +77,7 @@ function FaultTable() {
             <strong>{r.label}</strong>: {r.meaning}</li>
         ))}
       </ul>
+      <p className={s.demo}>{FAULT_DEMO_NOTE}</p>
     </div>
   );
 }
