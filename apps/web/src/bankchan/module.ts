@@ -18,9 +18,15 @@ declare module "../demo/state" {
 const TYPES = Object.fromEntries(BANKCHAN_TYPES.map((t) => [t, true])) as
   Record<BankChanAction["type"], true>;
 
+/**
+ * A salary file sent to a bank over the Demo connector: bank-side by
+ * nature, so it is off for the broker, which has no bank sector (F0c;
+ * the bank, insurer and SME demos keep it, as before).
+ */
 export default defineModule({
   id: "bankchan",
   title: "Bank channel",
+  sectors: ["bank", "insurer", "sme"],
   sections: ["bankchan"],
   slices: () => [
     slice<BankChanAction>({ id: "bankchan",

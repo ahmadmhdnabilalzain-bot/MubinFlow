@@ -393,6 +393,7 @@ export const swIntelOps: ArOf<typeof en> = {
     "شركتك. لا شيء هنا مضمّن على أنه رسمي.",
   setSectorBank: "بنك",
   setSectorInsurer: "شركة تأمين",
+  setSectorBroker: "وسيط تأمين",
   setSectorSme: "نشاط ميداني (ضيافة، لوجستيات، إنشاءات، تجزئة)",
   setProfile: "ملف الشركة",
   setSectorLabel: "ملف القطاع (يحدد الوحدات التي تبدأ مفعّلة)",

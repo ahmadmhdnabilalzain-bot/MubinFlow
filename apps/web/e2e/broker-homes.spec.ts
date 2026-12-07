@@ -135,6 +135,24 @@ for (const seat of SEATS) {
     });
 }
 
+test("#/broker lands on the clients list, never a refusal", async ({
+  page }) => {
+  await signIn(page, SEATS[0]!.who);
+  await page.evaluate(() => { location.hash = "#/broker"; });
+  await expect(page).toHaveURL(/#\/broker\/clients/);
+  await expect(page.getByRole("heading", { level: 1 }).first())
+    .toBeVisible();
+});
+
+test("a seat refused insights gets a page with a heading", async ({
+  page }) => {
+  await signIn(page, SEATS[2]!.who);
+  await page.evaluate(() => { location.hash = "#/broker/insights"; });
+  await expect(page.getByRole("heading", { level: 1 }).first())
+    .toBeVisible();
+  await expect(page.getByText("This page is for").first()).toBeVisible();
+});
+
 test("the bank's Home is not a broker Home", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 }).first())

@@ -466,6 +466,7 @@ export const swIntelGov: ArOf<typeof en> = {
   // ---- workforce/Settings ----
   wsUseBank: "استخدام إعدادات البنك الافتراضية",
   wsUseInsurer: "استخدام إعدادات شركة التأمين الافتراضية",
+  wsUseBroker: "استخدام إعدادات وسيط التأمين الافتراضية",
   wsUseOther: "استخدام إعدادات صاحب عمل آخر الافتراضية",
   wsSaved: "حُفظت الإعدادات.",
   wsTitle: "إعدادات ذكاء القوى العاملة",
