@@ -78,6 +78,13 @@ export interface GrowthMonth {
   inForceFils: Fils;
 }
 
+/**
+ * The change against a year ago is shown only when the premium in
+ * force a year ago is at least this share of today's (a quarter):
+ * against a thinner base the percentage swings too far to mean much.
+ */
+export const GROWTH_BASE_MIN_BPS = 2500;
+
 export interface Slice {
   id: string;
   count: number;
@@ -93,6 +100,11 @@ export interface BookView {
   yearAgoFils: Fils;
   /** In-force premium now against a year ago; null with no base. */
   growthBps: number | null;
+  /** True when the year-ago base is large enough to compare with. */
+  growthComparable: boolean;
+  /** New business written in the last 12 months: first terms only. */
+  newCount: number;
+  newFils: Fils;
   byLine: Slice[];
   byInsurer: Slice[];
 }
@@ -126,7 +138,12 @@ export function bookView(b: BrokerBook): BookView {
   const ago = inForceTerms(b, addDays(b.today, -365));
   const nowFils = sum(now.map((p) => p.premiumFils));
   const agoFils = sum(ago.map((p) => p.premiumFils));
+  const fresh = b.policies.filter((p) => p.renewsPolicyId === undefined
+    && p.issuedOn > addDays(b.today, -365) && p.issuedOn <= b.today);
   return { months, nowCount: now.length, nowFils,
+    growthComparable: agoFils > 0n
+      && agoFils * 10000n >= nowFils * BigInt(GROWTH_BASE_MIN_BPS),
+    newCount: fresh.length, newFils: sum(fresh.map((p) => p.premiumFils)),
     yearAgoCount: ago.length, yearAgoFils: agoFils,
     growthBps: agoFils === 0n ? null
       : Number(mulDiv(fils(nowFils - agoFils), 10000n, agoFils, "HALF_UP")),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { enabled as enabledIn } from "@payroll/tenant";
 import { contractProblems } from "../../src/components/explain/types";
-import { buildInsights, LINES, lineOf, ratioBps }
+import { buildInsights, GROWTH_BASE_MIN_BPS, LINES, lineOf, ratioBps }
   from "../../src/broker-insights/model";
 import { brokerBook } from "../../src/broker-insights/source";
 import {
@@ -11,6 +11,7 @@ import {
   growthExplain,
   inForceExplain,
   leadExplain,
+  newBusinessExplain,
   monthExplain,
   perEffortExplain,
   ratioExplain,
@@ -69,6 +70,27 @@ describe("book of business", () => {
     expect(pctText(1234, true)).toBe("+12.3%");
     expect(ratioBps(1n, 0n)).toBe(0);
     expect(ratioBps(1n, 3n)).toBe(3333);
+  });
+});
+
+describe("the headline against a year ago", () => {
+  it("compares only when the year-ago base is a quarter of today's", () => {
+    const b = ins.book;
+    expect(b.growthComparable).toBe(b.yearAgoFils * 10000n >=
+      b.nowFils * BigInt(GROWTH_BASE_MIN_BPS));
+    // This sample book's year-ago base is thin, so it shows new business.
+    expect(b.growthComparable).toBe(false);
+  });
+
+  it("new business is the first terms issued in the last 12 months", () => {
+    const b = ins.book;
+    const first = book.policies.filter((p) =>
+      p.renewsPolicyId === undefined && p.issuedOn <= book.today &&
+      p.issuedOn > `${Number(book.today.slice(0, 4)) - 1}${
+        book.today.slice(4)}`);
+    expect(b.newCount).toBeGreaterThan(0);
+    expect(b.newCount).toBeLessThanOrEqual(first.length + 1);
+    expect(b.newFils).toBeGreaterThan(0n);
   });
 });
 
@@ -259,6 +281,7 @@ describe("every figure explains itself", () => {
     const all = [
       inForceExplain(say, ins.book, name),
       growthExplain(say, ins.book),
+      newBusinessExplain(say, ins.book),
       ...ins.book.months.map((m) => monthExplain(say, m.month, m.month,
         m.written, m.writtenFils)),
       ...ins.book.byLine.map((s) => shareExplain(say, s.id, s,

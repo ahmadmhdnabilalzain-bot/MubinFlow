@@ -5,6 +5,8 @@ export const EN_PIPE = {
   "pipe.title": "Pipeline",
   "pipe.intro": "Every {things} by stage. Move one with its Move to " +
     "control; a stage may ask for the client's own checklist first.",
+  "pipe.introBroker": "{things} by stage. Move one with its Move to " +
+    "control; a stage may ask for the client's own checklist first.",
   "pipe.viewLabel": "Pipeline views",
   "pipe.tabBoard": "Board",
   "pipe.tabList": "List",
@@ -16,6 +18,8 @@ export const EN_PIPE = {
   "pipe.colValue": "Value {amt}",
   "pipe.colWeighted": "Weighted {amt}",
   "pipe.colEmpty": "Nothing in this stage.",
+  "pipe.boardHint": "{n} stages: scroll sideways to see them all.",
+  "pipe.boardLabel": "Pipeline stages",
   "pipe.totals": "Open value and weighted forecast",
   "pipe.openValue": "Open value",
   "pipe.weighted": "Weighted forecast",
@@ -234,6 +238,8 @@ export const AR_PIPE: Record<keyof typeof EN_PIPE, string> = {
   "pipe.title": "مسار المبيعات",
   "pipe.intro": "كل {things} حسب المرحلة. انقل أيّاً منها بأداة " +
     "الانتقال إلى؛ وقد تطلب المرحلة قائمة العميل الخاصة أولاً.",
+  "pipe.introBroker": "{things} حسب المرحلة. انقل أيّاً منها بأداة " +
+    "الانتقال إلى؛ وقد تطلب المرحلة قائمة العميل الخاصة أولاً.",
   "pipe.viewLabel": "عروض المسار",
   "pipe.tabBoard": "اللوحة",
   "pipe.tabList": "القائمة",
@@ -245,6 +251,8 @@ export const AR_PIPE: Record<keyof typeof EN_PIPE, string> = {
   "pipe.colValue": "القيمة {amt}",
   "pipe.colWeighted": "الموزونة {amt}",
   "pipe.colEmpty": "لا شيء في هذه المرحلة.",
+  "pipe.boardHint": "{n} مراحل: مرّر أفقياً لرؤيتها كلها.",
+  "pipe.boardLabel": "مراحل المسار",
   "pipe.totals": "القيمة المفتوحة والتوقع الموزون",
   "pipe.openValue": "القيمة المفتوحة",
   "pipe.weighted": "التوقع الموزون",

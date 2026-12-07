@@ -173,8 +173,14 @@ function Board(p: { crm: Crm; opps: CrmOpportunity[]; mover:
   const { say, tpl } = crm;
   const f = forecast(opps.map((o) => ({ id: o.id, stage: o.stage,
     value: o.value })), tpl.stages);
+  const broker = crm.state.crm.sector === "broker";
   return (
-    <div className={s.board}>
+    <>
+    {broker && <p className={s.boardHint}>
+      {say("pipe.boardHint", { n: tpl.stages.length })}</p>}
+    <div className={broker ? `${s.board} ${s.boardScroll}` : s.board}
+      {...(broker ? { tabIndex: 0, role: "region",
+        "aria-label": say("pipe.boardLabel") } : {})}>
       {tpl.stages.map((st) => {
         const here = opps.filter((o) => o.stage === st.id);
         const row = f.byStage.find((x) => x.stage === st.id);
@@ -217,6 +223,7 @@ function Board(p: { crm: Crm; opps: CrmOpportunity[]; mover:
           </Card>);
       })}
     </div>
+    </>
   );
 }
 
@@ -363,8 +370,9 @@ export function PipelineView(p: { crm: Crm; mode?: "board" | "list";
             { thing: crm.word("opportunity") })}</a>) } : {})}>
       <div className={s.stack}>
         <Tabs at="pipeline" />
-        <p className={s.muted}>{say("pipe.intro",
-          { things: crm.word("opportunities") })}</p>
+        <p className={s.muted}>{say(crm.state.crm.sector === "broker"
+          ? "pipe.introBroker" : "pipe.intro",
+        { things: crm.word("opportunities") })}</p>
         {!crm.canWork && <p className={s.muted}>{say("pipe.readOnly")}</p>}
         <nav aria-label={say("pipe.viewLabel")}>
           <ul className={s.views}>
