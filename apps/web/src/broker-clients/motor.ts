@@ -41,6 +41,13 @@ const GARAGE_STATE: Record<string, State> = {
  * set's own state stands. */
 function stateOf(c: McCase, s: MotorSlices, inBook: boolean)
   : State | null {
+  const own = ownStateOf(c, s, inBook);
+  // The claims desk sent it and nothing here has taken it further.
+  return own === null && c.sent !== undefined ? "sent-to-insurer" : own;
+}
+
+function ownStateOf(c: McCase, s: MotorSlices, inBook: boolean)
+  : State | null {
   if (c.route === null) {
     return inBook ? null : c.submittedOn === null ? "started"
       : "submitted";
@@ -87,6 +94,21 @@ export function storedClaims(book: BrokerBook, scope: ReadonlySet<string>,
   added.sort((a, b) => b.filedOn.localeCompare(a.filedOn)
     || b.claimNo.localeCompare(a.claimNo));
   return { added, moved };
+}
+
+/** The claims with the motor store's state written in, for a page that
+ * reads claims whole (the client app): a claim someone moved on the
+ * claim screens, or the claims desk sent, reads its new state. Claims
+ * the store does not know are the very same objects. */
+export function claimsWithMotor(book: BrokerBook, s: MotorSlices)
+  : Claim[] {
+  const { moved } = storedClaims(book,
+    new Set(book.clients.map((x) => x.id)), s);
+  return book.claims.map((c) => {
+    const to = moved[c.id];
+    return to === undefined || to === c.status ? c
+      : { ...c, status: to };
+  });
 }
 
 /** Replacement vehicle leads that settled total losses of this client

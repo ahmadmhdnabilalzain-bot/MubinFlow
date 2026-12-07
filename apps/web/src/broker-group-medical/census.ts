@@ -20,7 +20,12 @@ export interface CensusRow {
   gender: "female" | "male";
   dob: string;
   age: number;
+  /** The age band the premium was priced at: the plan's band table read
+   * at the age the member had on `pricedOn`. */
   ageBand: AgeBand;
+  /** The day the age was read for pricing (today for the data set's
+   * members, the joining day for one added in this session). */
+  pricedOn: string;
   emiratesIdMasked: string;
   emiratesIdExpiry: string | null;
   visaExpiry: string;
@@ -39,7 +44,8 @@ const fromBook = (m: GroupMember, today: string): CensusRow => ({
   id: m.id, name: m.name, relation: m.relation,
   ...(m.dependantOfId ? { dependantOfId: m.dependantOfId } : {}),
   gender: m.gender, dob: m.dob, age: ageOn(m.dob, today),
-  ageBand: m.ageBand, emiratesIdMasked: m.emiratesIdMasked,
+  ageBand: ageBandOf(ageOn(m.dob, today)), pricedOn: today,
+  emiratesIdMasked: m.emiratesIdMasked,
   emiratesIdExpiry: m.emiratesIdExpiry, visaExpiry: m.visaExpiry,
   emirate: m.emirate, joinedOn: m.joinedOn, leftOn: m.leftOn ?? null,
   annualPremiumFils: m.annualPremiumFils, changed: null });
@@ -48,7 +54,7 @@ const fromAdded = (m: GmAdded, today: string): CensusRow => ({
   id: m.id, name: m.name, relation: m.relation,
   ...(m.dependantOfId ? { dependantOfId: m.dependantOfId } : {}),
   gender: m.gender, dob: m.dob, age: ageOn(m.dob, today),
-  ageBand: ageBandOf(ageOn(m.dob, today)),
+  ageBand: ageBandOf(ageOn(m.dob, m.joinedOn)), pricedOn: m.joinedOn,
   emiratesIdMasked: mask(m.emiratesId), emiratesIdExpiry: null,
   visaExpiry: m.visaExpiry, emirate: m.emirate, joinedOn: m.joinedOn,
   leftOn: null, annualPremiumFils: m.annualPremiumFils, changed: "added" });
@@ -77,6 +83,25 @@ export function censusOf(companyId: string, s: BrokerGmSlice,
     const on = gone.get(r.id);
     return on === undefined ? r : { ...r, leftOn: on, changed: "left" };
   });
+}
+
+/** Live endorsements of this session still waiting on a step (not yet
+ * applied): their members count in the census as requested. */
+export const pendingOf = (s: Pick<BrokerGmSlice, "gmEndorsements">,
+  companyId: string): number => liveEndorsements(s, companyId)
+  .filter((e) => e.status !== "applied").length;
+
+/**
+ * The slice with only the applied changes left: a request that still
+ * waits on the insurer or the back office does not change cover. Read
+ * it with `censusOf` for the cover as it stands, apart from requests.
+ */
+export function appliedOnly(s: BrokerGmSlice): BrokerGmSlice {
+  const done = s.gmEndorsements.filter((e) => !e.undone &&
+    e.status === "applied");
+  const ids = new Set(done.map((e) => e.subjectId));
+  return { ...s, gmEndorsements: done,
+    gmAdded: s.gmAdded.filter((m) => ids.has(m.id)) };
 }
 
 /** Members in cover today: joined, and not yet left. */

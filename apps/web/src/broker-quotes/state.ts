@@ -15,6 +15,8 @@ export interface BqMeta {
   oppId: string | null;
   /** The policy a renewal quotation renews. */
   renewOf: string | null;
+  /** The sales desk's opportunity the quotation is made for. */
+  crmOppId?: string | null | undefined;
   by: string;
 }
 
