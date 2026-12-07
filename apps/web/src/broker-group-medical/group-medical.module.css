@@ -7,6 +7,13 @@
   padding: var(--space-5) var(--page-pad);
 }
 
+/* On a phone the last button clears the bottom tab bar. */
+@media (max-width: 760px) {
+  .stack {
+    padding-block-end: calc(var(--phone-nav-h, 61px) + var(--space-8));
+  }
+}
+
 .form {
   display: grid;
   gap: var(--space-4);

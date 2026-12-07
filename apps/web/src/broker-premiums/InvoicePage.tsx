@@ -10,13 +10,14 @@ import { Money } from "../ui/Money";
 import b from "../ui/button.module.css";
 import { Card } from "../ui/kit";
 import { useToast } from "../ui/Toast";
-import { KeyValues, PageHead } from "../ui/templates";
+import { KeyValues, PageHead, StatusPill } from "../ui/templates";
 import { LINK_METHODS, PROVIDER_NAME, demoProvider, type LinkMethod }
   from "./provider";
 import { MAX_INSTALMENTS } from "./state";
-import { useNames } from "./View";
+import { TONE, WORD, useNames } from "./View";
 import s from "./bkprem.module.css";
-import type { InvoiceView, PlanView } from "./world";
+import { premiumStateOf, type InvoiceView, type PlanView } from
+  "./world";
 
 const METHOD_KEY = { card: "bkPrem.payCard", wallet: "bkPrem.payWallet",
   instalment: "bkPrem.payInstalment" } as const;
@@ -28,6 +29,7 @@ const safeDecode = (x: string): string => {
 /** One invoice: its figures, a Demo payment link, its plan, receipts. */
 export function InvoicePage(p: { id: string }) {
   const { t, lang } = useLocale();
+  const { state } = useDemo();
   const { b, client, policy } = useNames();
   // The route takes the record id (inv-0090) or the printed invoice
   // number (INV-2026-00090), so a copied number opens the invoice.
@@ -39,6 +41,7 @@ export function InvoicePage(p: { id: string }) {
     return <PageHead title={t("bkPrem.notFound")} crumbs={crumbs} />;
   }
   const { inv } = v;
+  const st = premiumStateOf(b, v, state.bkPrem);
   const date = (d: string): string => formatDate(d, lang);
   return (
     <div className={s.stack}>
@@ -46,6 +49,8 @@ export function InvoicePage(p: { id: string }) {
         lede={`${client.get(inv.clientId) ?? ""}, ${policy.get(
           inv.policyId ?? "") ?? ""}`} />
       <Card><KeyValues items={[
+        { label: t("bkPrem.colStatus"), value: <StatusPill tone={TONE[st]}>
+          {t(WORD[st] as "bkPrem.stPaid")}</StatusPill> },
         { label: t("bkPrem.colTotal"), value:
           <Money value={inv.totalFils} /> },
         { label: t("bkPrem.colPaid"), value: <Money value={v.paid} /> },
