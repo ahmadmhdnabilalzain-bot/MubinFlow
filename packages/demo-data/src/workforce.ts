@@ -7,6 +7,8 @@ import {
   STAFF,
   type StaffSeed,
 } from "./roster-data";
+import { registeredContent } from "./content-registry";
+import "./broker-content";
 import { CONSTRUCTION } from "./workforce-construction";
 import { BROKER } from "./workforce-broker";
 import { INSURER } from "./workforce-insurer";
@@ -87,7 +89,7 @@ export interface WorkforceSeed {
   /** English words for `dept.*`, `job.*` and `location.*` keys. */
   labels: Readonly<Record<string, string>>;
   /** The seed's own trade words (the shipped ones when absent). */
-  terms?: Readonly<Partial<Record<"coreSystem" | "coreUpgrade", string>>>;
+  terms?: Readonly<Partial<Record<TermKey, string>>>;
   /** True: the head office's place label is the tenant's own head
    * office word and emirate (the default keeps its shipped label). */
   placeHq: boolean;
@@ -186,7 +188,9 @@ function install(a: ActiveWorkforce): void {
   const ar = DEMO_LABELS_AR as Record<string, string>;
   Object.assign(en, BASE_EN);
   Object.assign(ar, BASE_AR);
-  const own: Record<string, string> = { ...a.seed.labels };
+  const own: Record<string, string> = { ...a.seed.labels,
+    ...(registeredContent(a.seed.id, "labels") as
+      Record<string, string> | undefined) };
   if (a.seed.placeHq && a.identity.hq !== undefined) {
     own["location.hq-abu-dhabi"] = `${a.identity.hq}, ${a.identity.emirate}`;
   }
@@ -290,10 +294,29 @@ export function aJob(key: string): string {
 export function term(key: TermKey): string {
   return active.seed.terms?.[key] ?? SHIPPED_TERMS[key];
 }
-type TermKey = "coreSystem" | "coreUpgrade";
+export type TermKey = "coreSystem" | "coreUpgrade" | "client" | "office";
 const SHIPPED_TERMS: Readonly<Record<TermKey, string>> = {
   coreSystem: "a core banking system",
-  coreUpgrade: "Core banking upgrade" };
+  coreUpgrade: "Core banking upgrade",
+  client: "customer", office: "branch" };
+
+/** The capitalised form of a term ("Client", "Branch"). */
+export function Term(key: TermKey): string {
+  const t = term(key);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/**
+ * The active workforce's content table for `key`, else `shipped`
+ * (the bank's table, unchanged). The broker's tables live in
+ * broker-content/<area>.ts and register themselves there. Call it
+ * where the text is built (inside a function), never at module load,
+ * as the workforce is chosen after the modules load.
+ */
+export function content<T>(key: string, shipped: T): T {
+  const own = registeredContent(active.seed.id, key);
+  return own === undefined ? shipped : (own as T);
+}
 
 /** The tenant's name for a job key ("teller"). */
 export function jobLabel(key: string): string {
