@@ -63,8 +63,16 @@ test.describe("broker fleets", () => {
     await page.goto(`${BROKER}#/broker-fleets`);
     await expect(page.getByRole("heading", { level: 1, name: "Fleets" }))
       .toBeVisible();
-    await page.getByRole("button", { name: /Hide amounts/ }).first()
-      .click();
+    // The desktop bar shows the switch; a phone keeps it in the person
+    // menu as a checkbox.
+    const bar = page.getByRole("button", { name: "Hide amounts" });
+    if (await bar.isVisible()) {
+      await bar.click();
+    } else {
+      await page.getByRole("button", { name: /^Signed in as/ }).click();
+      await page.getByRole("menuitemcheckbox", { name: /Hide amounts/ })
+        .click();
+    }
     await expect(page.getByText(/\d[\d,]*\.\d{2}/)).toHaveCount(0);
   });
 
@@ -75,8 +83,9 @@ test.describe("broker fleets", () => {
       .toBeVisible();
     // The bank: no broker link and no fleet page in its navigation.
     await signInAs(page, "hr");
+    // The bank has its own fleet page; the broker's words never show.
     await page.goto("/#/broker-fleets");
-    await expect(page.getByRole("heading", { level: 1, name: "Fleets" }))
+    await expect(page.getByText(/grouped under one company or family/))
       .toHaveCount(0);
     await expect(page.locator('a[href^="#/broker-fleets"]')).toHaveCount(0);
   });
