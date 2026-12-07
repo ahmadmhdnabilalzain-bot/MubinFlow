@@ -26,8 +26,8 @@ test("the broker pipeline has the six broker stages", async ({ page }) => {
   await expect(h1(page, /pipeline/i)).toBeVisible();
   for (const stage of ["Lead intake", "Risk assessment",
     "Insurer submission", "Quote comparison", "Binding", "Issued"]) {
-    await expect(page.getByText(stage, { exact: true }).first())
-      .toBeVisible();
+    await expect(page.getByRole("region", { name: new RegExp(
+      `^${stage}, \\d+$`) })).toBeVisible();
   }
   await noSideways(page);
 });
