@@ -96,10 +96,11 @@ export function FleetPage({ book, fleetKey }: { book: BrokerBook;
         summary={[]} empty={W.noVehicles}
         columns={[
           { key: "plate", label: W.plate, render: (r: FleetRow) => (
-            <span>{r.plate}{registrationExpired(r.registrationExpiry,
-              book.today) && <>{" "}<StatusPill tone="stop">
-              {W.registrationExpired} {formatDate(r.registrationExpiry,
-                lang)}</StatusPill></>}</span>) },
+            <span className={s.plate}>{r.plate}
+              {registrationExpired(r.registrationExpiry, book.today) &&
+                <StatusPill tone="stop">{W.registrationExpired}{" "}
+                  {formatDate(r.registrationExpiry, lang)}
+                </StatusPill>}</span>) },
           { key: "vehicle", label: W.vehicle, render: (r) => r.label },
           { key: "reg", label: W.registrationEnds, render: (r) =>
             formatDate(r.registrationExpiry, lang) },
