@@ -27,7 +27,7 @@ export function StatementOfAccount(p: { id: string }) {
     a.lines[a.lines.length - 1]?.date ?? ""));
   const released = a.remittances.filter((r) => r.releasedBy !== null);
   return (
-    <section>
+    <div className={s.page}>
       <PageHead title={`${W.statement}, ${a.insurer.name}`}
         lede={DEMO_LINE} crumbs={[HOME_CRUMB,
           { label: a.insurer.name, href: href("insurer", a.insurer.id) }]}
@@ -66,6 +66,6 @@ export function StatementOfAccount(p: { id: string }) {
           </table>
         </div>
       </Paper>
-    </section>
+    </div>
   );
 }

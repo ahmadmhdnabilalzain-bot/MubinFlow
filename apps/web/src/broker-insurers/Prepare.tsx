@@ -29,7 +29,7 @@ export function Prepare(p: { insurerId?: string | undefined }) {
     : openLinesOf(lines, list, account.insurer.id, month);
   const t = totalsOf(ls);
   return (
-    <section>
+    <div className={s.page}>
       <PageHead title={W.prepare} lede={DEMO_LINE}
         crumbs={[HOME_CRUMB]} />
       {account === undefined ? (
@@ -65,6 +65,6 @@ export function Prepare(p: { insurerId?: string | undefined }) {
               disabled={!st.can || ls.length === 0}>{W.prepareBtn}</button>
           </div>
         </form>)}
-    </section>
+    </div>
   );
 }

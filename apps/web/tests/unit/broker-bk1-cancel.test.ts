@@ -13,6 +13,8 @@ import { BKPREM_INITIAL, reduceBkPrem, type BkPremSlice }
 import { bkPremAudit } from "../../src/broker-premiums/audit";
 import { accountsOf, remitLines } from "../../src/broker-insurers/model";
 import { isSum } from "../../src/components/explain/types";
+import { factsOf } from "../../src/home/broker/facts";
+import { INITIAL, type DemoState } from "../../src/demo/state";
 
 const book = buildBrokerBook();
 const live = book.policies.filter((p) => p.status === "live")
@@ -156,5 +158,15 @@ describe("cancelling through the premium book", () => {
       expect(line.text).toMatch(/^Ana /);
       expect(line.text).not.toMatch(/\d{3}/);
     }
+  });
+});
+
+describe("Home moves when a policy is cancelled", () => {
+  it("one policy fewer in force; the overdue figure is not touched", () => {
+    const before = factsOf({ ...INITIAL } as DemoState);
+    const s = reduceBkPrem(start(), cancelAction(book.today));
+    const after = factsOf({ ...INITIAL, bkPrem: s.bkPrem } as DemoState);
+    expect(after.glance.policies).toBe(before.glance.policies - 1);
+    expect(after.owed).toEqual(before.owed);
   });
 });
