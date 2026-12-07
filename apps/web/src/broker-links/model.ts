@@ -192,3 +192,19 @@ export function oppOfCrm(b: BrokerBook, crmId: string): Opp | null {
   return crmId.startsWith("b-")
     ? b.opportunities.find((o) => `b-${o.id}` === crmId) ?? null : null;
 }
+
+/** The opportunity the sales desk makes when a new prospect's quotation
+ * is accepted (there is none in the data set before that): the same id
+ * rule as the desk's acceptedOppId (crm/issue-accept), written here
+ * because nothing outside the crm folder may import it. */
+export const deskOppId = (quoteId: string): string =>
+  `bq-opp-${quoteId}`;
+
+/** Where that opportunity's page is (the desk's own id, no "b-"). */
+export const deskOppHref = (id: string): string =>
+  `#/crm/opportunities/${id}`;
+
+/** The opportunities the sales desk holds, from the demo state. */
+export const deskOppsOf = (s: { crm: { opps: readonly
+  { id: string; name: string; stage: string }[] } }):
+  readonly { id: string; name: string; stage: string }[] => s.crm.opps;

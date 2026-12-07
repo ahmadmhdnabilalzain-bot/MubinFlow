@@ -225,8 +225,32 @@
   align-items: baseline;
 }
 
-.cmpLines > li > span:last-child:not(:first-child) {
-  white-space: nowrap;
+/* Every add-on row has the same two slots: a 44 px control slot (the
+   tick box, or empty when nothing can be ticked) and the name over its
+   price or status, so rows line up across the five cards. */
+.addRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 44px;
+}
+
+.addSlot {
+  inline-size: 44px;
+  block-size: 44px;
+}
+
+.addText {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.addText small {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }
 
 .cmpHead small {
@@ -262,6 +286,7 @@
 
 .totals > div {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   font-size: var(--text-sm);

@@ -58,6 +58,8 @@ export const EN = {
     "setting of this broker, not a promise from anyone.",
   "why.due.sum": "Start plus {hours} hours is {due}.",
   "why.due.now": "The demo clock reads {now}, so the target has {state}.",
+  "why.due.rule": "A medical claim is counted from its last step to the " +
+    "demo clock, against the insurer's decision hours.",
   "why.due.passed": "passed", "why.due.notPassed": "not passed",
   "why.amount.title": "Why this figure",
   "why.amount.claimed": "Claimed is the amount on the claim as " +

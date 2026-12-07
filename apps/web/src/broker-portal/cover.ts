@@ -1,6 +1,7 @@
 import type { Fils } from "@payroll/engine";
 import type {
-  AddOnKind, BrokerBook, MedicalPlan, MotorRating, VehicleClass,
+  AddOnKind, BrokerBook, MedicalPlan, MotorPolicyTerms, MotorRating,
+  VehicleClass,
 } from "./source";
 import type { PortalPolicy } from "./scope";
 
@@ -101,9 +102,7 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 export interface TermsBlock { heading: string; points: readonly string[] }
 
 export const TERMS_SAMPLE_NOTE =
-  "SAMPLE - fictional. A plain summary for the demo, not an insurer's "
-  + "wording. Your policy schedule and the insurer's own wording "
-  + "decide what is covered.";
+  "SAMPLE - fictional. A plain summary, not an insurer's wording.";
 
 const MOTOR_TERMS: readonly TermsBlock[] = [
   { heading: "What is covered", points: [
@@ -178,3 +177,129 @@ export function cardsOf(p: PortalPolicy): InsuranceCard[] {
 }
 
 export const vehicleClassWord = (c: VehicleClass): string => cap(c);
+
+// ------------------------------------------------ terms from the book
+
+/** One line of the terms: words, with `{money}` marking where the
+ * client's own amount goes (the page draws it with Money, so "Hide
+ * amounts" masks it). */
+export interface TermsLine { text: string; money?: Fils | undefined }
+export interface TermsSection { heading: string;
+  lines: readonly TermsLine[] }
+
+export const TERMS_DEMO_LINE =
+  "Demo: sample terms, fictional; the policy wording from the insurer "
+  + "is what counts.";
+
+/** Said when the data holds no value: no cover is invented. */
+export const ASK_HANDLER = "Ask your account handler.";
+
+const line = (text: string, money?: Fils): TermsLine =>
+  money === undefined ? { text } : { text, money };
+
+const termsRow = (b: BrokerBook, id: string)
+  : MotorPolicyTerms | undefined => b.motorTerms.find((t) => t.policyId === id);
+
+/** Total-loss deduction bands, as "Up to 2 years old: 15%". */
+const ageBands = (t: MotorPolicyTerms): TermsLine[] =>
+  t.depreciation.map((d, i) => {
+    const from = i === 0 ? 0 : t.depreciation[i - 1]!.upToYears;
+    const pct = Number(d.bps) / 100;
+    const age = d.upToYears >= 99 ? `Older than ${from} years`
+      : `Up to ${d.upToYears} year${d.upToYears === 1 ? "" : "s"} old`;
+    return line(`Total loss, deduction for age. ${age}: ${pct}%.`);
+  });
+
+function motorSections(b: BrokerBook, p: PortalPolicy): TermsSection[] {
+  const t = termsRow(b, p.id);
+  const comp = p.kind === "motor_comprehensive";
+  const covered: TermsLine[] = [
+    line(comp ? "Accidental damage to your vehicle, fire and theft."
+      : "Damage you cause to other people and their property."),
+    line("Cover applies to the vehicles on your schedule."),
+  ];
+  const pays: TermsLine[] = [];
+  const happens: TermsLine[] = [
+    line("Stop safely and take photos of the scene and the damage."),
+    line("Start your claim under Claims; your account handler follows "
+      + "it with the insurer."),
+  ];
+  if (t === undefined) {
+    covered.push(line(`Repairs, replacement car and roadside help: `
+      + ASK_HANDLER));
+    pays.push(line(`Your excess: ${ASK_HANDLER}`));
+    happens.push(line(`Cash settlement: ${ASK_HANDLER}`));
+  } else {
+    covered.push(line(t.repairType === "agency" ? "Repairs: agency repair."
+      : "Repairs: the insurer's network garages."));
+    covered.push(line(t.replacementCar ? "Replacement car: included."
+      : "Replacement car: not included."));
+    covered.push(line(t.roadsideHelp ? "Roadside help: included."
+      : "Roadside help: not included."));
+    pays.push(line("Excess on each claim: {money}", t.excessFils));
+    pays.push(line(t.excessAppliesWhen === "always"
+      ? "The excess applies on every claim."
+      : "The excess applies only when you are at fault."));
+    pays.push(...ageBands(t));
+    happens.push(line(t.cashSettlementAllowed
+      ? "Cash settlement is possible" + (t.insurerAgreementFirst
+        ? ", with the insurer's agreement first." : ".")
+      : "Cash settlement is not offered."));
+  }
+  const opt = addOnsOf(b, p).filter((a) => a.state === "optional");
+  if (opt.length > 0) {
+    pays.push(line("Optional add-ons cost extra: "
+      + opt.map((a) => a.label.toLowerCase()).join(", ") + "."));
+  }
+  return [
+    { heading: "What is covered", lines: covered },
+    { heading: "What you pay", lines: pays },
+    { heading: "If something happens", lines: happens },
+    { heading: "Not covered", lines: [
+      line("Driving without a valid licence or while unfit to drive."),
+      line("Wear and tear, and faults that were already there."),
+      line("Use that is not on your schedule, such as paid hire.")] },
+  ];
+}
+
+function medicalSections(b: BrokerBook, p: PortalPolicy): TermsSection[] {
+  const m = medicalPlan(b, p);
+  const covered: TermsLine[] = [];
+  const pays: TermsLine[] = [];
+  if (m === undefined) {
+    covered.push(line(`Your plan's limits and network: ${ASK_HANDLER}`));
+    pays.push(line(`Your co-pay and deductible: ${ASK_HANDLER}`));
+  } else {
+    covered.push(line("Annual limit per person: {money}",
+      m.annualLimitFils));
+    covered.push(line(`Network: ${cap(m.networkTier)} network. Direct `
+      + "billing at the places in your network."));
+    covered.push(line("Waiting periods: pre-existing conditions "
+      + `${months(m.waitingPeriods.preExistingMonths)}, maternity `
+      + `${months(m.waitingPeriods.maternityMonths)}, chronic `
+      + `conditions ${months(m.waitingPeriods.chronicMonths)}.`));
+    pays.push(line(`Co-pay on outpatient visits: ${m.coPayPct}%.`));
+    pays.push(line("Deductible: {money}", m.deductibleFils));
+    pays.push(line("Anything above a limit, or outside the network."));
+  }
+  return [
+    { heading: "What is covered", lines: covered },
+    { heading: "What you pay", lines: pays },
+    { heading: "If something happens", lines: [
+      line("At a direct billing place, show your card."),
+      line("Elsewhere, pay, then send the bill under Claims."),
+      line("Some treatment needs the insurer's agreement first. "
+        + "Ask your account handler which.")] },
+    { heading: "Not covered", lines: [
+      line("Treatment that is not medically needed."),
+      line("Cosmetic treatment, unless your schedule says otherwise."),
+      line(`The full list of exclusions: ${ASK_HANDLER}`)] },
+  ];
+}
+
+/** The four terms sections of one policy, worked out from the policy's
+ * own terms in the book. Pure: a missing field says what to do, never
+ * invents cover. */
+export const termsText = (b: BrokerBook, p: PortalPolicy)
+  : TermsSection[] => p.line === "motor" ? motorSections(b, p)
+  : medicalSections(b, p);

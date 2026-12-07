@@ -77,3 +77,13 @@ export function dueExplain(crm: Crm, id: string, wonOn: string,
     notComputed: [say("pipe.ex.dueLeft")], scope: say("pipe.ex.scope"),
   };
 }
+
+/** The card's second line: a company, or for the broker a person (a
+ * client with no "Demo" company name) as "Client", never "Company". */
+export function ownerLine(crm: Crm, id: string | null,
+  broker: boolean): string {
+  const name = companyName(crm, id);
+  if (name === "") return crm.say("pipe.noCompany");
+  return crm.say(broker && !name.includes("Demo") ? "pipe.client"
+    : "pipe.company", { name });
+}

@@ -140,3 +140,7 @@
   min-block-size: 44px;
   color: var(--color-text);
 }
+
+.quiet {
+  color: var(--color-text-muted);
+}
