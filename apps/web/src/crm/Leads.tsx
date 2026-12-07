@@ -234,7 +234,8 @@ export function LeadForm(p: { crm: Crm; id?: string }) {
         <label className={s.field}>{say("lead.contactName")}
           <input value={f.contactName}
             onChange={(e) => set("contactName")(e.target.value)} /></label>
-        <label className={s.field}>{say("lead.email")}
+        <label className={s.field}>{say(crm.state.crm.sector === "broker"
+        ? "lead.emailB" : "lead.email")}
           <input value={f.email} type="email" dir="ltr"
             onChange={(e) => set("email")(e.target.value)} /></label>
         <label className={s.field}>{say("lead.phone")}
@@ -360,7 +361,8 @@ export function LeadPage(p: { crm: Crm; id: string }) {
       </div>
       <dl className={s.dl}>
         <Row label={say("lead.contactName")}>{x.contactName}</Row>
-        <Row label={say("lead.email")}>{x.email}</Row>
+        <Row label={say(crm.state.crm.sector === "broker"
+        ? "lead.emailB" : "lead.email")}>{x.email}</Row>
         <Row label={say("lead.phone")}>{x.phone}</Row>
         <Row label={say("lead.source")}>
           {find(tpl.leadSources, x.source)}</Row>

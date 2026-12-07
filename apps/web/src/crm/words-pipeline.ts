@@ -168,7 +168,9 @@ export const EN_PIPE = {
   "opp.gateMissing": "Missing",
   "opp.gateAttach": "{kind}: {state}",
   "opp.gateField": "{field}: {state}",
-  "opp.gateHint": "This is what the client still needs to provide. " +
+  "opp.gateHint": "These are the client's own checklist. Move it from " +
+    "the pipeline board.",
+  "opp.gateHintB": "This is what the client still needs to provide. " +
     "Move the deal from the pipeline board.",
   "opp.quotes": "Quotations",
   "opp.quotesNone": "No quotation yet.",
@@ -396,6 +398,7 @@ export const AR_PIPE: Record<keyof typeof EN_PIPE, string> = {
   "opp.gateAttach": "{kind}: {state}",
   "opp.gateField": "{field}: {state}",
   "opp.gateHint": "هذه قائمة العميل الخاصة. انقله من لوحة المسار.",
+  "opp.gateHintB": "هذه قائمة العميل الخاصة. انقله من لوحة المسار.",
   "opp.quotes": "عروض الأسعار",
   "opp.quotesNone": "لا عرض سعر بعد.",
   "opp.quoteRow": "{ref}، {state}",

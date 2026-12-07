@@ -245,7 +245,8 @@ function Gate(p: { crm: Crm; opp: CrmOpportunity }) {
               ?? { en: k, ar: k }),
             state: state(lackF.includes(k)) })}</li>))}
       </ul>
-      <p className={s.muted}>{say("opp.gateHint")}</p>
+      <p className={s.muted}>{say(crm.state.crm.sector === "broker"
+        ? "opp.gateHintB" : "opp.gateHint")}</p>
     </div>
   );
 }
