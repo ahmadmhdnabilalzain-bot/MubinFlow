@@ -1,0 +1,77 @@
+/* The client's app (W15b). Phone first; tokens only; 44px to press;
+ * hover only inside @media (hover: hover). */
+.stack { display: grid; gap: var(--space-4); min-width: 0; }
+.grid { display: grid; gap: var(--space-3); grid-template-columns: 1fr;
+  min-width: 0; }
+@media (min-width: 640px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.list { list-style: none; margin: 0; padding: 0; display: grid;
+  gap: var(--space-3); }
+.item { display: grid; gap: var(--space-1); min-width: 0;
+  overflow-wrap: anywhere; }
+.itemHead { display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: var(--space-2); }
+.title { font-size: var(--text-md); font-weight: 600; margin: 0; }
+.sub { font-size: var(--text-xs); color: var(--color-text-muted); }
+.facts { display: grid; margin: 0; }
+.fact { display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: var(--space-2); padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-divider); }
+.fact:last-child { border-bottom: 0; }
+.fact dt { color: var(--color-text-muted); font-size: var(--text-xs); }
+.fact dd { margin: 0; font-size: var(--text-md); text-align: end;
+  min-width: 0; overflow-wrap: anywhere; }
+.row { display: flex; align-items: center; gap: var(--space-3);
+  min-height: 44px; flex-wrap: wrap; }
+.pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pickBtn { min-height: 44px; padding: 0 var(--space-4);
+  border-radius: var(--radius-pill); cursor: pointer;
+  border: 1px solid var(--color-divider-strong);
+  background: var(--color-surface); color: var(--color-text);
+  font: inherit; font-size: var(--text-xs); }
+.pickBtn[aria-pressed="true"] { background: var(--color-accent);
+  border-color: var(--color-accent); color: var(--color-surface); }
+.field { display: grid; gap: var(--space-1); font-size: var(--text-xs);
+  color: var(--color-text-muted); min-width: 0; }
+.field input, .field select, .field textarea { min-height: 44px;
+  padding: 0 var(--space-3); font: inherit; font-size: var(--text-md);
+  color: var(--color-text); background: var(--color-surface);
+  border: 1px solid var(--color-divider-strong);
+  border-radius: var(--radius-control); min-width: 0; width: 100%;
+  box-sizing: border-box; }
+.field textarea { padding: var(--space-3); min-height: 88px; }
+.terms summary { min-height: 44px; display: flex; align-items: center;
+  cursor: pointer; font-size: var(--text-md); font-weight: 600; }
+.terms ul { margin: 0 0 var(--space-3); padding-inline-start: 20px;
+  display: grid; gap: var(--space-2); font-size: var(--text-xs); }
+/* The digital card: plain, and stamped SAMPLE across it. */
+.card { position: relative; overflow: hidden; display: grid;
+  gap: var(--space-1); padding: var(--space-4);
+  border-radius: var(--radius-card-lg);
+  border: 1px solid var(--color-divider-strong);
+  background: var(--color-surface-2); min-width: 0; }
+.card::after { content: "SAMPLE - fictional"; position: absolute;
+  inset: 0; display: grid; place-items: center; pointer-events: none;
+  font-size: var(--text-2xl); font-weight: 700; letter-spacing: 1px;
+  color: var(--color-text-muted); opacity: .35; text-align: center;
+  transform: rotate(-12deg); }
+.cardName { font-size: var(--text-md); font-weight: 600; }
+.note { font-size: var(--text-xs); color: var(--color-text-muted);
+  margin: 0; }
+.chat { display: grid; gap: var(--space-2); }
+.bubble { max-width: 85%; padding: var(--space-3);
+  border-radius: var(--radius-panel); background: var(--color-surface-2);
+  font-size: var(--text-md); overflow-wrap: anywhere; }
+.bubbleOut { justify-self: end; background: var(--color-accent);
+  color: var(--color-surface); }
+.bubble small { display: block; opacity: .75; font-size: var(--text-2xs); }
+.link { color: var(--color-accent); min-height: 44px;
+  display: inline-flex; align-items: center; }
+.empty { padding: var(--space-4); }
+@media (hover: hover) {
+  .pickBtn:hover { border-color: var(--color-accent); }
+}
