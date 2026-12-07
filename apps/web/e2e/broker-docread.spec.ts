@@ -161,3 +161,58 @@ test("a bank seat never sees the sample documents", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1,
     name: "Sample documents" })).toHaveCount(0);
 });
+
+test("a visitor's own registration card and test certificate fill the " +
+  "car and show the chassis note, and the journey goes on",
+async ({ page }) => {
+  await asProducer(page, "#/broker-docread/samples");
+  const reg = await sample(page,
+    /Registration card, chassis differs from its test certificate/, "PDF");
+  const cert = await sample(page, /Test certificate for the card above/,
+    "PDF");
+  await page.evaluate(() => {
+    localStorage.removeItem("signedIn");
+    localStorage.setItem("staffNow", "");
+  });
+  await page.goto("about:blank");
+  await page.goto(`${BROKER}#/get-quote/motor`);
+  await page.getByLabel("Full name").fill("Omar Demo Haddad");
+  await page.getByLabel("Mobile number").fill("050 123 4567");
+  await page.getByLabel("Email").fill("omar@demo.example");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { level: 1,
+    name: "Your car" })).toBeVisible();
+  await page.getByLabel(/Choose a file: .*registration card/)
+    .setInputFiles(reg);
+  await expect(page.locator("input[name='make']")).toHaveValue("Nissan");
+  await expect(page.locator("input[name='chassis']")).toHaveValue(
+    "MDEM7712000001122");
+  await page.getByLabel(/Choose a file: .*test certificate/)
+    .setInputFiles(cert);
+  await expect(page.getByRole("list", { name: "Notes on this paper" })
+    .last()).toContainText("differs from the form");
+  await expect(page.getByText(/Notes never stop you/).last())
+    .toBeVisible();
+  await noSideways(page);
+});
+
+test("a company's census CSV and trade licence show their notes in the " +
+  "group medical request", async ({ page }) => {
+  await asProducer(page, "#/broker-docread/samples");
+  const census = await sample(page, /Census sheet, one date of birth missing/,
+    "CSV");
+  const licence = await sample(page, /Trade licence, ends within the year/,
+    "PDF");
+  await page.evaluate(() => localStorage.removeItem("signedIn"));
+  await page.goto("about:blank");
+  await page.goto(`${BROKER}#/get-quote/group-medical`);
+  await page.getByLabel("Company name").waitFor();
+  await page.getByLabel("Upload your file").setInputFiles(census);
+  await expect(page.getByRole("list", { name: "Notes on this paper" }))
+    .toContainText("has no date of birth");
+  await page.getByLabel(/Choose a file: .*trade licence/)
+    .setInputFiles(licence);
+  await expect(page.getByRole("list", { name: "Notes on this paper" })
+    .first()).toContainText("within the policy year");
+  await noSideways(page);
+});

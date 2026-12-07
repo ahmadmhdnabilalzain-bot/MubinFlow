@@ -52,6 +52,8 @@ export const EN = {
   "up.dealer": "Upload the dealer's quotation",
   "up.noClaims": "Upload a no-claims letter (optional)",
   "up.add": "Add a sample file",
+  "up.own": "Or upload your own registration card",
+  "up.ownTest": "Or upload your own test certificate",
   "up.added": "Added: {name}",
   "up.sample": "SAMPLE - fictional",
   "up.read": "Read from the sample file. Check the details below.",

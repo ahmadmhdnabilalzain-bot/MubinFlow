@@ -79,28 +79,36 @@ its name; a real photo is not read and the screen says so.
   registration card, licence and Emirates ID to the client's file. The
   police report reader is untouched.
 
+- PF1 motor online journey, car step (`broker-funnel/StepCar.tsx`): "Or
+  upload your own registration card" and "...test certificate" beside the
+  existing sample-file buttons (kept). The card fills make, model, year,
+  plate, plate emirate and chassis; the test certificate fills the test
+  date and the chassis; the chassis note shows against the form and the
+  other paper. The visitor can always go on.
+- CO1 company requests (`broker-funnel/corporate/Parts.tsx`): the trade
+  licence gets "Or upload your trade licence to read it"; the census and
+  vehicle list upload shows the notes (missing dates of birth, duplicate
+  members, duplicate plates, missing chassis) under the file chooser.
+  CO1's own CSV reading is unchanged. The sample census and vehicle list
+  use CO1's column names, so one file works on both.
+
 ### Left for the controller / other sessions
 
-- PF1, PF2, CO1 and EN1 are not on `claude/broker-int` yet, so I could
-  not wire them. They should import from
-  `apps/web/src/broker-docread/index.ts`:
-  - PF1 motor: `<DocumentUpload kind="registration_card" .../>`, then
-    `kind="test_certificate"` with `context={{ formChassis, policyStart,
-    formName }}`; `onRead` gives `{ fields, notes, confidence }`
-    (`fields.chassis`, `fields.plate`, `fields.year`, `fields.emirate`).
-  - PF2 health: `kind="emirates_id"` per member (`purpose: "health"`),
-    `kind="salary_certificate"`; passport and visa for the visa emirate.
-  - CO1 company: `kind="trade_licence"`, `kind="census"`,
-    `kind="vehicle_list"`; sheets come back with `fields.members`,
-    `fields.vehicles` and the notes.
-  - Or call `readBrokerDocument(kind, { name, mime, bytes }, { today })`
-    directly (pure, no screen).
+- PF2 (health journey) is not on `claude/broker-int` yet. It should
+  import from `apps/web/src/broker-docread/index.ts`:
+  `<DocumentUpload kind="emirates_id" context={{ purpose: "health" }}
+  onRead={...} />` per member, `kind="salary_certificate"`, and
+  `kind="passport_visa"` for the visa emirate. `onRead` gives
+  `{ fields, notes, confidence }`. Or call the pure
+  `readBrokerDocument(kind, { name, mime, bytes }, { today })`.
 - EN1 start screen and any help page: add `<SamplesLink />` (exported
   from `broker-docread/index.ts`; links to `#/broker-docread/samples`).
   I did not touch the start screen.
 - Arabic: the new strings are English only (Arabic is parked for this
   edition); one new Arabic line was added to `broker-portal/words-ar.ts`
   for the new heading.
+- XLSX is read on the DocumentUpload panel; CO1's own census and vehicle
+  list chooser still takes CSV only (its reader is CO1's).
 
 ## Decisions
 
@@ -118,7 +126,26 @@ its name; a real photo is not read and the screen says so.
 
 ## Checks (real exit codes)
 
-CHECKS_PLACEHOLDER
+All run in the foreground or polled to the end; exit codes are real.
+
+| Check | Result |
+|---|---|
+| `pnpm -r typecheck` | exit 0 (again after the last merge) |
+| `pnpm lines` | exit 0, "line length ok (max 80)" |
+| demo-data vitest | not run: I did not touch `packages/demo-data` |
+| Unit tests: all `tests/unit/broker-*`, `docread*`, `tenant-*`, module-state, module-boundary, arabic-audit, arabic-surfaces, style-rules, rtl-css, crm-removal, crm-boundary, boundaries, kernel-registry | 89 files, 1306 passed, 1 skipped (pre-existing), 0 failed |
+| My unit tests (`broker-docread.test.ts`, `broker-docread-module.test.ts`) | 47 tests: each kind's fields from the SAMPLE files (PDF, picture, CSV, XLSX), every check rule with dates around 27 October 2026, never-block, intake of zip bundles, state, audit, areas |
+| My browser spec `broker-docread` (desktop and phone) | 8 tests x 2 projects (16), all passed (shard `broker-docread`: exit 0). Covers the expired Emirates ID note and saving, the chassis note, a picture read and a photo not read, Client 360 and its task, the PF1 car step with own files, the CO1 census and trade licence, a bank seat refused |
+| `docread` spec (bank, own bank build) | 12 passed, 12 skipped by design, exit 0 |
+| `broker-docs` shard | 8 passed, exit 0 |
+| Broker shard `E2E_COMPANY=broker ... broker` (includes the funnel, CO1, homes, quotes, motor claims, group medical) | 221 passed, 1 skipped, **4 failed: all `e2e/broker-campaigns.spec.ts:46` "create and send a campaign..."** (desktop and phone, both repeated blocks). The spec looks for the text "Sent here, simulated". That text does not exist anywhere in `apps/web/src` on `origin/claude/broker-int` (the campaigns and comms words moved on), so the spec fails on broker-int itself. I did not touch `broker-comms` or campaigns, and did not edit that spec. For the controller or CMP1 to fix. |
+| Golden shard `golden` (no GOLDEN_WRITE) | passed, 2 of 2, exit 0, golden files unchanged |
+
+The broker shard and golden shard ran on the code before the very last
+merge of `claude/broker-int` (which only added other sessions' files);
+after that merge I re-ran typecheck, `pnpm lines` and the unit tests of
+this module and the boundary and registry tests, all green.
+
 
 ## What the presenter clicks
 

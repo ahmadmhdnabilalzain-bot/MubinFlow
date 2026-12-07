@@ -1,4 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { DocumentUpload } from "../broker-docread/DocumentUpload";
+import { toIso } from "../broker-docread/dates";
+import type { BrokerReading } from "../broker-docread/types";
 import b from "../ui/button.module.css";
 import { Field, Pick, Tick } from "./Fields";
 import { READER, type PaperKind } from "./reader";
@@ -42,6 +45,28 @@ export function StepCar(p: { car: CarForm; about: AboutForm; turn: number;
     }
     setC(next);
   };
+  /** Your own file, read by the demo reader: it fills what it read and
+   * never stops the visitor (the notes sit beside the reading). */
+  const fromFile = (r: BrokerReading): void => {
+    const f = r.fields;
+    const emirate = FUNNEL_EMIRATES.find((e) => e.replace("_", " ") ===
+      (f["emirate"] ?? "").trim().toLowerCase());
+    const year = Number(f["year"]);
+    const test = toIso(f["testDate"] ?? "");
+    setC((was) => ({ ...was,
+      files: { ...was.files, ...(r.kind === "test_certificate"
+        ? { test: true } : { cardFront: true, cardBack: true }) },
+      ...(r.kind === "registration_card" ? {
+        ...(f["make"] ? { make: f["make"] } : {}),
+        ...(f["model"] ? { model: f["model"] } : {}),
+        ...(Number.isInteger(year) && year > 1900 ? { year: String(year) }
+          : {}),
+        ...(f["plate"] ? { plate: f["plate"] } : {}),
+        ...(emirate === undefined ? {} : { plateEmirate: emirate }) } : {}),
+      ...(r.kind === "test_certificate" && test !== null
+        ? { testDate: test } : {}),
+      ...(f["chassis"] ? { chassis: f["chassis"].toUpperCase() } : {}) }));
+  };
   const files = c.files;
   const go = (e: FormEvent): void => {
     e.preventDefault();
@@ -71,6 +96,12 @@ export function StepCar(p: { car: CarForm; about: AboutForm; turn: number;
           <Upload label={say("up.test")} done={files.test === true}
             file="test-certificate.pdf" help={say("up.testHelp")}
             onAdd={() => addFile(["test"], "test")} />
+          <DocumentUpload kind="registration_card" onRead={fromFile}
+            label={say("up.own")} context={{ formName: p.about.name,
+              formChassis: c.chassis }} />
+          <DocumentUpload kind="test_certificate" onRead={fromFile}
+            label={say("up.ownTest")} hideSamples
+            context={{ formName: p.about.name, formChassis: c.chassis }} />
         </>)}
         {fresh && (
           <Upload label={say("up.dealer")} done={files.dealer === true}

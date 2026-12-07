@@ -62,7 +62,8 @@ export function GroupMedicalRequest(p: { link: QuoteLink | null }) {
         <div className={s["row"]}>
           <Template text={CENSUS_SAMPLE} fileName="census-sample.csv" />
         </div>
-        <FilePick sample={CENSUS_SAMPLE} sampleName="census-sample.csv"
+        <FilePick kind="census"
+          sample={CENSUS_SAMPLE} sampleName="census-sample.csv"
           onText={(text, name) => setFile({ text, name })} />
         <Problems rows={read?.problems ?? []} />
         {rows.length > 0 && <Summary c={sum} />}

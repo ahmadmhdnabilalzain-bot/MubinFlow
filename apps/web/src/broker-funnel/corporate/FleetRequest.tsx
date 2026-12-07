@@ -36,7 +36,8 @@ export function FleetRequest(p: { link: QuoteLink | null }) {
         <div className={s["row"]}>
           <Template text={VEHICLE_SAMPLE} fileName="vehicles-sample.csv" />
         </div>
-        <FilePick sample={VEHICLE_SAMPLE} sampleName="vehicles-sample.csv"
+        <FilePick kind="vehicle_list"
+          sample={VEHICLE_SAMPLE} sampleName="vehicles-sample.csv"
           onText={(text, name) => setFile({ text, name })} />
         <Problems rows={read?.problems ?? []} />
         <Vehicles rows={rows} />

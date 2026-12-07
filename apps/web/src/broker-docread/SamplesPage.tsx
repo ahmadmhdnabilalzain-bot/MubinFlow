@@ -10,6 +10,7 @@ import {
   SAMPLE_SHEETS,
 } from "./samples";
 import { W } from "./words";
+import tp from "../ui/templates/templates.module.css";
 import s from "./broker-docread.module.css";
 
 const XLSX = "application/vnd.openxmlformats-officedocument." +
@@ -34,8 +35,9 @@ export function SamplesPage() {
     }
   };
   return (
-    <div className={s.page}>
-      <PageHead title={W.packTitle} lede={W.packLede} />
+    <div className={tp["page"]}>
+      <PageHead title={W.packTitle} lede={W.packLede}
+        state={{ word: W.stateWord }} />
       <p className={s.honest}>{W.demo} {W.packWhy}</p>
       <div className={s.row}>
         <button type="button" className={`${b["btn"]} ${b["primary"]}`}
