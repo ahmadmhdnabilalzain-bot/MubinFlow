@@ -3,6 +3,7 @@ import { brokerBook } from "../../broker-clients/source";
 import { checkAll } from "../../broker-commission/model";
 import { booksOfState } from "../../broker-premiums/issued";
 import { withCancelled } from "../../broker-premiums/cancel";
+import { expiryItems, listsOf } from "../../broker-expiry/model";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
 import { deskNow } from "../../broker-claimdesk/clock";
 import { rowsOf } from "../../broker-claimdesk/rows";
@@ -31,7 +32,8 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
-  "brokerComSign" | "brokerQuotes" | "gmEndorsements"> & DeskSlice;
+  "brokerComSign" | "brokerQuotes" | "gmEndorsements" | "bkExp"> &
+  DeskSlice;
 
 /**
  * Everything the four Homes (and the broker inbox) read, worked out
@@ -53,8 +55,17 @@ function work(state: FactState) {
     deskNow(BROKER_NOW, 0)));
   const gm = state.gmEndorsements === undefined ? undefined
     : { gmEndorsements: state.gmEndorsements };
+  const exp = expiryItems(book);
+  const expiry = (mine: boolean) => {
+    const l = listsOf(mine ? exp.filter((i) => i.mine) : exp);
+    return { soon: l.expiring.length, expired: l.expired.length,
+      reminded: [...l.expiring, ...l.expired].filter((i) =>
+        state.bkExp.reminders[i.id] !== undefined).length };
+  };
   return {
     today: book.today,
+    expiry: expiry(false),
+    expiryMine: expiry(true),
     glance: bookGlance(book),
     windows: renewalWindows(book),
     windowsMine: renewalWindows(book, MY_SLOT),
@@ -92,6 +103,7 @@ export function useFacts(): Facts {
   const { state } = useDemo();
   return useMemo(() => factsOf(state), [state.bkPrem, state.brokerComRes,
     state.brokerComSign, state.brokerQuotes, state.gmEndorsements,
+    state.bkExp,
     state.bcdDispatches, state.bcdFollowUps, state.bcdCalls,
     state.bcdTargets]);
 }

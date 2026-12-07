@@ -40,6 +40,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-docs.scan": { group: "clients" },
   "broker-comms.inbox": { group: "clients" },
   "broker-comms.templates": { group: "clients" },
+  "broker-expiry.list": { group: "clients" },
   "broker-client.access": { group: "clients" },
   // Sales: pipeline, quotations, renewals, binding.
   "crm.overview": crm("sales", "Sales overview"),
