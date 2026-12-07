@@ -64,21 +64,5 @@ export const WORKFORCE_MODULES: readonly ModuleDef[] = [
       "not a finding." },
 ];
 
-/**
- * The gate line shown beside a module's switch. A broker is not shown
- * a sector target or a bank's exit steps (it names no authority), so
- * those two modules carry a plainer line for it.
- */
-const BROKER_GATE: Partial<Record<ModuleId, string>> = {
-  "intel.whatif": "Figures supported by the text read; no probability " +
-    "(none exists in the text).",
-  "intel.emiratisation": "The fine is a planning estimate from a " +
-    "secondary figure, never an amount owed (register SP04); class and " +
-    "fee tables entered by a person.",
-};
-
-export const gateOf = (m: ModuleDef, sector: string): string =>
-  (sector === "broker" ? BROKER_GATE[m.id] : undefined) ?? m.gate;
-
 export const moduleDef = (id: ModuleId): ModuleDef =>
   WORKFORCE_MODULES.find((m) => m.id === id)!;

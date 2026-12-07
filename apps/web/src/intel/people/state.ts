@@ -3,6 +3,7 @@ import {
   alumniSeed,
   DISTANCE_SEED,
   FACTOR_SEED,
+  intelAccessSystems,
   type DistanceBand,
   type Factor,
   decisionsSeed,
@@ -26,9 +27,10 @@ import {
   type RegulatedClass,
   type RoomLink,
 } from "./data";
+import { tenantConfig } from "../../tenant/tenant";
 import {
   defaultFlags,
-  initialSettings,
+  INITIAL_SETTINGS,
   refusalFor,
   type IntelSettings,
   type ModuleId,
@@ -110,8 +112,19 @@ export interface IntelState {
   note: string | null;
 }
 
+/**
+ * The settings a new store starts from. Reading the tenant first makes
+ * its workforce the active one, so every seed read below is that
+ * tenant's. Only the systems list follows the workforce here: which
+ * modules are on for a sector is the sector's own setting.
+ */
+const seedSettings = (): IntelSettings => {
+  tenantConfig();
+  return { ...INITIAL_SETTINGS, accessSystems: intelAccessSystems() };
+};
+
 export const initialState = (): IntelState => ({
-  settings: initialSettings(),
+  settings: seedSettings(),
   regulated: { ...regulatedSeed() },
   endings: [...endingsSeed()],
   confirmed: {},

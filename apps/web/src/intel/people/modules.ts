@@ -1,7 +1,5 @@
-import { tenantConfig } from "../../tenant/tenant";
 import {
   INTEL_ACCESS_SYSTEMS,
-  intelAccessSystems,
   KNOWLEDGE_CONSENT,
   KNOWLEDGE_RETENTION_MONTHS,
   SURVEY_CONSENT,
@@ -162,30 +160,6 @@ export const INITIAL_SETTINGS: IntelSettings = {
   alumniConsentLine: ALUMNI_CONSENT,
   accessSystems: INTEL_ACCESS_SYSTEMS,
 };
-
-/** Modules that follow a bank's rulebook: a broker has none of them. */
-const BANK_ONLY: readonly ModuleId[] = ["exit.regulated"];
-
-const isBroker = (): boolean => tenantConfig().sector.profile === "broker";
-
-/** The modules this tenant's settings page lists (a broker: no bank-only
- * module; every other tenant: all ten). */
-export const modulesShown = (): readonly ModuleDef[] =>
-  isBroker() ? MODULES.filter((m) => !BANK_ONLY.includes(m.id)) : MODULES;
-
-/**
- * The settings a new store starts from. A broker starts with the
- * bank-only modules off and its own systems list. Reading the tenant
- * here also makes its workforce the active one, so the seeds read next
- * (state.ts) are the broker's.
- */
-export function initialSettings(): IntelSettings {
-  if (!isBroker()) return INITIAL_SETTINGS;
-  return { ...INITIAL_SETTINGS,
-    flags: { ...INITIAL_SETTINGS.flags, ...Object.fromEntries(
-      BANK_ONLY.map((id) => [id, false])) },
-    accessSystems: intelAccessSystems() };
-}
 
 /**
  * May this module be switched on? A module with a gate refuses until
