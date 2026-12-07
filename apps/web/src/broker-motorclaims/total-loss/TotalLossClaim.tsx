@@ -1,0 +1,204 @@
+import { CircleCheck } from "lucide-react";
+import { useDemo } from "../../demo/state";
+import { formatDate } from "../../i18n/format";
+import { useLocale } from "../../i18n/LocaleProvider";
+import { totalLossBlockers, totalLossChecklist } from "../../motorclaims";
+import { Button } from "../../ui/Button";
+import { Money } from "../../ui/Money";
+import { Card, SectionHeader, StatusChip } from "../../ui/kit";
+import { PageHeader } from "../../ui/templates";
+import { motorCase, type MotorBook } from "../reimburse/case";
+import { ROLE_WORD, useSay } from "../reimburse/words";
+import s from "../reimburse/reimburse.module.css";
+import { buildSettlement, figures, vehicleLabel } from "./settle";
+import { tlCaseOf } from "./state";
+
+/**
+ * Scenario C, total loss, for one motor claim. Mounted by the module
+ * that owns the broker motor claim page (W13a); it needs only the claim
+ * id. The payout calculator shows every step; the checklist blocks the
+ * settle button; settling creates the replacement vehicle lead and
+ * works out the unused premium of the old policy.
+ */
+export function TotalLossClaim(p: { claimId: string;
+  /** The broker data set (or any value of its shape). */
+  book: MotorBook;
+  /** Where the crumb "Motor claims" goes. */
+  listHref?: string }) {
+  const say = useSay();
+  const { lang } = useLocale();
+  const { state, dispatch } = useDemo();
+  const book = p.book;
+  const k = motorCase(book, p.claimId);
+  if (k === null) {
+    return <Card informational><p>{say("not.found")}</p></Card>;
+  }
+  const cs = tlCaseOf(state, p.claimId);
+  const stamp = { by: state.meId ?? state.role, role: state.role,
+    on: book.today };
+  const canAct = state.role !== "it" && cs.settled === null;
+  const fig = figures(k, cs.settled === null ? book.today
+    : cs.settled.on);
+  const financed = cs.financed === true;
+  const list = totalLossChecklist(financed, cs.docs);
+  const missing = totalLossBlockers(financed, cs.docs);
+  const asked = cs.financed !== null;
+  const ready = asked && missing.length === 0;
+  const done = cs.settled;
+  const blockedText = !asked ? say("tl.blocked", { list: say("tl.fin.q") })
+    : say("tl.blocked", { list: missing.map((m) => m.label).join(", ") });
+  return (
+    <div className={s.page} data-broker-total-loss={p.claimId}>
+      <PageHeader title={`${say("tl.title")}: ${k.claim.claimNo}`}
+        crumbs={[{ label: say("tl.crumb"), ...(p.listHref === undefined
+          ? {} : { href: p.listHref }) }]} />
+      <p className={s.demo}>{say("demo.line")}</p>
+      {state.role === "it" && <p className={s.note}>{say("view.only")}</p>}
+
+      <Card as="section" labelledBy="tl-facts" container>
+        <SectionHeader id="tl-facts" level={2} title={say("tl.facts.h")} />
+        <dl className={s.facts}>
+          <div><dt>{k.client.name}</dt><dd>{k.policy.policyNo}</dd></div>
+          <div><dt>{k.insurer.name}</dt><dd>{vehicleLabel(k)}</dd></div>
+          <div><dt>{say("tl.age")}</dt><dd>{say("tl.ageYears", {
+            n: k.ageYears, year: k.vehicle?.year ?? "-" })}</dd></div>
+        </dl>
+      </Card>
+
+      <Card as="section" labelledBy="tl-calc" container>
+        <SectionHeader id="tl-calc" level={2} title={say("tl.calc.h")}
+          sub={say("tl.calc.lede")} />
+        <ol className={s.steps} data-tl-steps="">
+          {fig.payout.steps.map((st) => (
+            <li key={st.key} className={s.step} data-key={st.key}>
+              <span>{st.label}</span>
+              <Money value={st.amount} size={st.key === "payout" ? "md"
+                : "sm"} />
+            </li>
+          ))}
+        </ol>
+        {fig.payout.floored && <p className={s.note}>
+          {say("tl.floored")}</p>}
+        <p className={s.note} data-tl-why="">
+          <strong>{say("tl.why")}: </strong>{say("tl.why.text")}{" "}
+          {fig.payout.roundingNote}</p>
+      </Card>
+
+      <Card as="section" labelledBy="tl-list" container>
+        <SectionHeader id="tl-list" level={2} title={say("tl.list.h")}
+          sub={say("tl.list.lede")} />
+        <div className={s.stack}>
+          <p>{say("tl.fin.q")}</p>
+          <div className={s.row}>
+            <Button variant={cs.financed === true ? "primary"
+              : "secondary"} disabled={!canAct}
+            aria-pressed={cs.financed === true}
+            onClick={() => dispatch({ type: "broker-tl-financed",
+              claimId: p.claimId, value: true, stamp })}>
+              {say("tl.fin.yes")}
+            </Button>
+            <Button variant={cs.financed === false ? "primary"
+              : "secondary"} disabled={!canAct}
+            aria-pressed={cs.financed === false}
+            onClick={() => dispatch({ type: "broker-tl-financed",
+              claimId: p.claimId, value: false, stamp })}>
+              {say("tl.fin.no")}
+            </Button>
+          </div>
+          <ul className={s.list}>
+            {list.map((i) => (
+              <li key={i.key} className={s.item} data-doc={i.key}
+                data-present={i.present ? "1" : "0"}>
+                <span className={s.label}>{i.label}
+                  <StatusChip tone={i.present ? "positive" : "attention"}>
+                    {i.present ? say("tl.done") : say("tl.open")}
+                  </StatusChip>
+                </span>
+                <Button variant="secondary" disabled={!canAct}
+                  onClick={() => dispatch({ type: "broker-tl-doc",
+                    claimId: p.claimId, key: i.key, present: !i.present,
+                    stamp })}>
+                  {i.present ? say("tl.unmark") : say("tl.mark")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Card>
+
+      <Card as="section" labelledBy="tl-refund" container>
+        <SectionHeader id="tl-refund" level={2}
+          title={say("tl.refund.h")} sub={say("tl.refund.lede")} />
+        <div className={s.stack}>
+          <p data-tl-days="">{say("tl.refund.days", {
+            unused: fig.unused.unusedDays, total: fig.unused.totalDays })}
+          </p>
+          <p>{say("tl.refund.amount")}: <span data-tl-unused="">
+            <Money value={fig.unused.amount} size="sm" /></span></p>
+          <p className={s.note}>{fig.unused.roundingNote}</p>
+          <p>{say("tl.refund.choice")}</p>
+          <div className={s.row}>
+            <Button variant={cs.refund === "refund" ? "primary"
+              : "secondary"} disabled={!canAct}
+            aria-pressed={cs.refund === "refund"}
+            onClick={() => dispatch({ type: "broker-tl-refund",
+              claimId: p.claimId, value: "refund", stamp })}>
+              {say("tl.refund.refund")}
+            </Button>
+            <Button variant={cs.refund === "transfer" ? "primary"
+              : "secondary"} disabled={!canAct}
+            aria-pressed={cs.refund === "transfer"}
+            onClick={() => dispatch({ type: "broker-tl-refund",
+              claimId: p.claimId, value: "transfer", stamp })}>
+              {say("tl.refund.transfer")}
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      <Card as="section" labelledBy="tl-lead" container>
+        <SectionHeader id="tl-lead" level={2} title={say("tl.lead.h")} />
+        <div className={s.stack}>
+          {done === null ? (
+            <>
+              <p className={s.note}>{say("tl.nolead")}</p>
+              <div className={s.row}>
+                <Button variant="primary" data-tl-settle=""
+                  disabled={!ready || state.role === "it"}
+                  onClick={() => dispatch({ type: "broker-tl-settle",
+                    claimId: p.claimId,
+                    settlement: buildSettlement(k, stamp, cs.refund) })}>
+                  {say("tl.settle")}
+                </Button>
+              </div>
+              {!ready && <p className={s.note} data-tl-blocked="">
+                {blockedText}</p>}
+            </>
+          ) : (
+            <>
+              <StatusChip tone="positive" icon={CircleCheck}>
+                {say("tl.settled", { date: formatDate(done.on, lang),
+                  who: ROLE_WORD[done.role] })}
+              </StatusChip>
+              <p data-tl-lead="">{say("tl.lead.text", {
+                client: k.client.name })}</p>
+              <p><strong>{say("tl.lead.title", {
+                vehicle: done.lead.vehicle })}</strong>{" "}
+              <StatusChip tone="critical" size="sm">
+                {say("tl.lead.priority")}</StatusChip></p>
+              <div className={s.row}>
+                <a href={`#/broker/clients/${k.client.id}`}>
+                  {say("tl.lead.open")}</a>
+                <Button variant="quiet" disabled={state.role === "it"}
+                  onClick={() => dispatch({ type: "broker-tl-unsettle",
+                    claimId: p.claimId, stamp })}>
+                  {say("tl.undo")}
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+}

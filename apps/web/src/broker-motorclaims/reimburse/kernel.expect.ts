@@ -1,0 +1,11 @@
+/** What this module adds, read by kernel-registry.test.ts. */
+export default {
+  reducers: [
+    "broker-reimb-agreement", "broker-reimb-doc", "broker-reimb-submit",
+    "broker-reimb-unsubmit",
+  ],
+  stateKeys: [
+    "brokerReimb",
+  ],
+  slices: 1,
+};
