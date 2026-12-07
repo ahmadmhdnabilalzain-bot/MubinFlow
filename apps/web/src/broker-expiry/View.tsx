@@ -12,9 +12,7 @@ import { brokerBook } from "../broker-commission/source";
 import { expiryItems, KIND_WORD, listsOf, reminderText, taskText,
   whenWords, type ExpiryItem } from "./model";
 import s from "./expiry.module.css";
-
-export const DEMO_LINE = "Demo: dates are sample data. Reminders are " +
-  "drafted here and not sent.";
+import { DEMO_LINE, W } from "./words";
 
 /** The seats that open the page. */
 export const mayUse = (role: string): boolean =>
@@ -44,7 +42,7 @@ export function BrokerExpiryView(p: ViewProps) {
   const can = !state.readOnly;
   const lists = listsOf(items);
   return (
-    <FilterList title="Documents expiring"
+    <FilterList title={W.title}
       lede={`Emirates IDs, visas and vehicle registrations that expire ` +
         `within 30 days, and those that already have. ${DEMO_LINE}`}
       meta={<span>{`${lists.expiring.length} expiring in 30 days, ` +
@@ -53,27 +51,27 @@ export function BrokerExpiryView(p: ViewProps) {
       searchText={(i) => `${i.clientName} ${i.subject} ${
         KIND_WORD[i.kind]}`}
       segments={[
-        { id: "soon", label: "Expiring in 30 days",
+        { id: "soon", label: W.soon,
           match: (i) => i.days >= 0 },
-        { id: "expired", label: "Expired", match: (i) => i.days < 0 }]}
+        { id: "expired", label: W.expired, match: (i) => i.days < 0 }]}
       rowHref={(i) => `#/broker/clients/${i.clientId}`}
       columns={[
-        { key: "d", label: "Document", render: (i) =>
+        { key: "d", label: W.document, render: (i) =>
           <span>{KIND_WORD[i.kind]}, {i.subject}</span> },
-        { key: "c", label: "Client", render: (i) => i.clientName },
-        { key: "w", label: "Expires", render: (i) =>
+        { key: "c", label: W.client, render: (i) => i.clientName },
+        { key: "w", label: W.expires, render: (i) =>
           `${formatDate(i.expiresOn, lang)}, ${whenWords(i.days)}` },
-        { key: "h", label: "Handler", render: (i) => i.handler },
-        { key: "s", label: "Step", render: (i) => {
+        { key: "h", label: W.handler, render: (i) => i.handler },
+        { key: "s", label: W.step, render: (i) => {
           const t = bkExp.tasks[i.id];
           const r = bkExp.reminders[i.id];
           return (
             <span>
-              {t !== undefined && <StatusPill tone="ok">Task made
+              {t !== undefined && <StatusPill tone="ok">{W.taskMade}
               </StatusPill>}{" "}
-              {r !== undefined && <StatusPill tone="done">Reminder drafted
+              {r !== undefined && <StatusPill tone="done">{W.reminded}
               </StatusPill>}
-              {t === undefined && r === undefined && "Nothing yet"}
+              {t === undefined && r === undefined && W.nothing}
               {r !== undefined && <span className={s.note}>{` ${r.text}`}
               </span>}
             </span>);
@@ -88,11 +86,11 @@ export function BrokerExpiryView(p: ViewProps) {
                   handler: i.handler, stamp });
                 toast.show(`Task made for ${i.handler}: ${taskText(i)}`,
                   () => dispatch({ type: "bkexp-task-undo", id: i.id }));
-              }}>Make a task for the handler</button>
+              }}>{W.makeTask}</button>
           ) : (
             <button type="button" className={`${b.btn} ${b.quiet}`}
               onClick={() => dispatch({ type: "bkexp-task-undo",
-                id: i.id })}>Undo the task</button>)}
+                id: i.id })}>{W.undoTask}</button>)}
           {bkExp.reminders[i.id] === undefined ? (
             <button type="button" className={`${b.btn} ${b.secondary}`}
               onClick={() => {
@@ -102,12 +100,12 @@ export function BrokerExpiryView(p: ViewProps) {
                 toast.show(`Reminder drafted by ${i.channel} (Demo, ` +
                   "nothing was sent)", () => dispatch({
                   type: "bkexp-remind-undo", id: i.id }));
-              }}>Draft a reminder (Demo)</button>
+              }}>{W.remind}</button>
           ) : (
             <button type="button" className={`${b.btn} ${b.quiet}`}
               onClick={() => dispatch({ type: "bkexp-remind-undo",
-                id: i.id })}>Undo the reminder</button>)}
+                id: i.id })}>{W.undoRemind}</button>)}
         </div>)}
-      empty="Nothing is expiring in the next 30 days." />
+      empty={W.empty} />
   );
 }

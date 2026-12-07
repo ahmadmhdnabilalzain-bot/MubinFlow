@@ -16,24 +16,22 @@ import { useBooks } from "./hooks";
 import type { Policy } from "./source";
 import type { CancelReason } from "./state";
 import s from "./bkprem.module.css";
-
-export const DEMO_CANCEL = "Demo: nothing is sent to the insurer or paid " +
-  "to the client; the credit note and the clawback are recorded here.";
+import { DEMO_CANCEL, W } from "./cancel-words";
 
 const rule = (t: string) => ({ text: t, status: "convention" as const,
   statusLabel: null, citation: null });
 
 /** "Why this figure" for the refund: the days and the sum, in fils. */
 export function refundWhy(p: Policy, f: CancelFigures): Explanation {
-  return { id: `broker-cancel:${p.id}`, title: "Refund of unused premium",
+  return { id: `broker-cancel:${p.id}`, title: W.refundTitle,
     subject: p.policyNo,
     summary: "The net premium times the days left over the days in the " +
       "policy year, plus 5% VAT on that, worked to the fils.",
-    result: { label: "Refund", value: money(f.refundTotal) },
+    result: { label: W.refund, value: money(f.refundTotal) },
     inputs: [
-      { label: "Net premium of the policy", value: money(p.premiumFils),
+      { label: W.netPremium, value: money(p.premiumFils),
         from: "The policy record" },
-      { label: "Days left in the policy year",
+      { label: W.daysLeft,
         value: text(`${f.left} of ${f.term}`),
         from: "The cancel day and the policy dates" }],
     rules: [rule("Refund = net premium x days left / days in the term, " +
@@ -43,7 +41,7 @@ export function refundWhy(p: Policy, f: CancelFigures): Explanation {
       { text: `Net premium x ${f.left} / ${f.term}`,
         value: money(f.refundNet), op: "add" },
       { text: "VAT at 5%", value: money(f.refundVat), op: "add" },
-      { text: "Refund", value: money(f.refundTotal), op: "total" }],
+      { text: W.refund, value: money(f.refundTotal), op: "total" }],
     notComputed: ["Any fee the insurer may charge is not included."],
     scope: "Demo data: sample policies and sample rates" };
 }
@@ -75,22 +73,22 @@ export function CancelPanel(p: { policy: Policy }) {
       `cancel-${p.policy.id}`);
     return (
       <Card as="section" labelledBy={id} pad="md">
-        <SectionHeader level={3} id={id} title="Policy cancelled" />
+        <SectionHeader level={3} id={id} title={W.cancelledTitle} />
         <div className={s.stack}>
           <p>{`Cancelled (${reasonWord(done.reason)}) with cover ending ` +
             `on ${formatDate(done.on, lang)}. ${DEMO_CANCEL}`}</p>
           <div className={s.figs}>
-            <span>Refund before VAT <Money value={done.refundNet}
+            <span>{W.refundBefore} <Money value={done.refundNet}
               size="sm" /></span>
             <span>VAT <Money value={done.refundVat} size="sm" /></span>
-            <span>Commission taken back <Money value={fils(done.clawback +
+            <span>{W.taken} <Money value={fils(done.clawback +
               done.clawbackVat)} size="sm" /></span>
           </div>
           {cn !== undefined && (
-            <p>Credit note <a href={`#/bkprem/invoice/${cn.inv.id}`}>
+            <p>{W.creditNote} <a href={`#/bkprem/invoice/${cn.inv.id}`}>
               {cn.inv.invoiceNo}</a></p>)}
           <p>{done.sentOn === null
-            ? "Not yet sent to the insurer. You can still undo it."
+            ? W.notSent
             : `Sent to the insurer on ${formatDate(done.sentOn, lang)}.`}
           </p>
           {may && done.sentOn === null && (
@@ -98,10 +96,10 @@ export function CancelPanel(p: { policy: Policy }) {
               <button type="button" className={`${b.btn} ${b.primary}`}
                 onClick={() => dispatch({ type: "bkprem-cancel-send",
                   policyId: p.policy.id, stamp })}>
-                Send to the insurer (Demo)</button>
+                {W.send}</button>
               <button type="button" className={`${b.btn} ${b.quiet}`}
                 onClick={() => dispatch({ type: "bkprem-cancel-undo",
-                  policyId: p.policy.id })}>Undo the cancellation</button>
+                  policyId: p.policy.id })}>{W.undo}</button>
             </div>)}
         </div>
       </Card>
@@ -111,7 +109,7 @@ export function CancelPanel(p: { policy: Policy }) {
   const bad = on < p.policy.start || on > p.policy.end;
   return (
     <Card as="section" labelledBy={id} pad="md">
-      <SectionHeader level={3} id={id} title="Cancel this policy" />
+      <SectionHeader level={3} id={id} title={W.cancelTitle} />
       <form className={s.stack} onSubmit={(e) => {
         e.preventDefault();
         if (bad) return;
@@ -123,30 +121,29 @@ export function CancelPanel(p: { policy: Policy }) {
           "book. Nothing was sent: this is the Demo", () => dispatch({
           type: "bkprem-cancel-undo", policyId: p.policy.id }));
       }}>
-        <label className={s.field}>Reason
+        <label className={s.field}>{W.reason}
           <select className={s.input} value={reason}
             onChange={(e) => setReason(e.target.value as CancelReason)}>
             {REASONS.map((r) => <option key={r.id} value={r.id}>
               {r.label}</option>)}
           </select></label>
-        <label className={s.field}>Cover ends on
+        <label className={s.field}>{W.endsOn}
           <input className={s.input} type="date" value={on}
             min={p.policy.start} max={p.policy.end}
             onChange={(e) => setOn(e.target.value)} /></label>
         <div className={s.figs}>
           <span>{`${f.left} of ${f.term} days unused`}</span>
           <Explainable explanation={refundWhy(p.policy, f)}>
-            <span>Refund <Money value={f.refundTotal} size="sm" /></span>
+            <span>{W.refund} <Money value={f.refundTotal} size="sm" /></span>
           </Explainable>
-          <span>Commission taken back <Money value={fils(f.clawback +
+          <span>{W.taken} <Money value={fils(f.clawback +
             f.clawbackVat)} size="sm" /></span>
         </div>
         <p className={s.note}>{DEMO_CANCEL}</p>
         <div className={s.row}>
           <button type="submit" className={`${b.btn} ${b.primary}`}
-            disabled={bad}>Cancel this policy</button>
-          {bad && <span className={s.note}>Choose a day inside the policy
-            dates.</span>}
+            disabled={bad}>{W.cancelTitle}</button>
+          {bad && <span className={s.note}>{W.badDay}</span>}
         </div>
       </form>
     </Card>

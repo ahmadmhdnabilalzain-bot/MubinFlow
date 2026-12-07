@@ -1,5 +1,6 @@
 {
   "broker": [
+    "broker-bk1",
     "broker-company",
     "broker-homes",
     "broker-renewals",

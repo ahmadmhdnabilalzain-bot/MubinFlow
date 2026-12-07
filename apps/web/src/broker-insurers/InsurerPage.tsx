@@ -46,7 +46,7 @@ function ReceiptRows(p: { a: InsurerAccount }) {
       {[...p.a.lines].reverse().map((l) => (
         <li key={l.id} className={s.item}>
           <h3>{l.refNo}</h3>
-          <p>{l.kind === "credit" ? "Credit note" : "Receipt"}, policy{" "}
+          <p>{l.kind === "credit" ? W.creditNote : W.receipt}, {W.policyWord}{" "}
             {l.policyNo}, {formatDate(l.date, lang)}</p>
           <div className={s.figures}>
             <span>{W.collected} <Money value={l.collected} size="sm"
@@ -95,7 +95,7 @@ export function InsurerPage(p: { id: string }) {
           render: () => <ReceiptRows a={a} /> },
         { id: "remits", label: W.remittances,
           count: a.remittances.length, render: () => (
-            a.remittances.length === 0 ? <p>No remittance yet.</p> : (
+            a.remittances.length === 0 ? <p>{W.noRemittance}</p> : (
               <ul className={s.list}>{a.remittances.map((r) => (
                 <li key={r.id} className={s.item}>
                   <h3><a href={href("remittance", r.id)}>{r.no}</a></h3>
@@ -104,15 +104,15 @@ export function InsurerPage(p: { id: string }) {
                     <span><Money value={r.net} size="sm" /></span>
                     <StatusPill tone={r.releasedBy === null ? "warn"
                       : "done"}>{r.releasedBy === null
-                        ? "Waiting for release" : `Released ${
+                        ? W.waitingRelease : `Released ${
                           formatDate(r.releasedOn ?? "", lang)}`}
                     </StatusPill>
                   </div>
                 </li>))}</ul>)) },
-        { id: "about", label: "About", render: () => (
+        { id: "about", label: W.about, render: () => (
           <KeyValues items={[
             { label: W.insurer, value: a.insurer.name },
-            { label: "Commission terms", value: a.insurer.paymentTerms
+            { label: W.terms, value: a.insurer.paymentTerms
               .note }]} />) }]} />
   );
 }

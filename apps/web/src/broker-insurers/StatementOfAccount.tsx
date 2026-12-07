@@ -31,20 +31,20 @@ export function StatementOfAccount(p: { id: string }) {
         lede={DEMO_LINE} crumbs={[HOME_CRUMB,
           { label: a.insurer.name, href: href("insurer", a.insurer.id) }]}
         actions={<button type="button" className={`${b.btn} ${b.primary}`}
-          onClick={() => window.print()}>Print or save as PDF</button>} />
+          onClick={() => window.print()}>{W.print}</button>} />
       <Paper company={data.companyName[lang]} label={W.statement}
         title={`${W.statement}: ${a.insurer.name}`}
         reference="Demo statement" date={formatDate(
           a.lines[a.lines.length - 1]?.date ?? "", lang)}>
         <div className={s.stmtWrap}>
           <table className={s.stmt}>
-            <thead><tr><th>Date</th><th>Policy</th><th>Reference</th>
+            <thead><tr><th>{W.date}</th><th>{W.policyCol}</th>
+              <th>{W.reference}</th>
               <th className={s.end}>{W.collected}</th>
               <th className={s.end}>{W.kept}</th>
               <th className={s.end}>{W.net}</th></tr></thead>
             <tbody>
-              <tr><td colSpan={5}>Remitted in earlier months (Demo
-                history)</td>
+              <tr><td colSpan={5}>{W.earlier}</td>
               <td className={s.end}><Money value={a.history.net}
                 size="sm" /></td></tr>
               {open.map((l) => (
@@ -59,10 +59,10 @@ export function StatementOfAccount(p: { id: string }) {
                     signed /></td></tr>))}
               {released.map((r) => (
                 <tr key={r.id}><td>{formatDate(r.releasedOn ?? "", lang)}
-                </td><td colSpan={4}>Remitted: {r.no}</td>
+                </td><td colSpan={4}>{`${W.remittedWord}: ${r.no}`}</td>
                 <td className={s.end}><Money value={fils(-r.net)}
                   size="sm" signed /></td></tr>))}
-              <tr><th colSpan={5}>Balance still to remit</th>
+              <tr><th colSpan={5}>{W.balance}</th>
                 <th className={s.end}><Money value={a.toRemit}
                   size="sm" /></th></tr>
             </tbody>

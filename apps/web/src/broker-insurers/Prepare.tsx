@@ -47,7 +47,7 @@ export function Prepare(p: { insurerId?: string | undefined }) {
                 <option key={a.insurer.id} value={a.insurer.id}>
                   {a.insurer.name}</option>))}
             </select></label>
-          <label className={s.field}>Period
+          <label className={s.field}>{W.period}
             <select className={s.select} value={month}
               onChange={(e) => setPick(e.target.value)}>
               {months.map((m) => (
@@ -59,8 +59,7 @@ export function Prepare(p: { insurerId?: string | undefined }) {
             <span>{W.kept} <Money value={t.kept} size="sm" /></span>
             <span>{W.net} <Money value={fils(t.net)} size="sm" /></span>
           </div>
-          <p className={s.hint}>{ls.length} receipt and credit lines. The
-            back office prepares it; the principal broker releases it.</p>
+          <p className={s.hint}>{ls.length} {W.prepareNote}</p>
           <div className={s.actions}>
             <button type="submit" className={`${b.btn} ${b.primary}`}
               disabled={!st.can || ls.length === 0}>{W.prepareBtn}</button>

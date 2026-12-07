@@ -70,12 +70,12 @@ export function RemittancePage(p: { id: string }) {
         <a className={`${b.btn} ${b.secondary}`}
           href={href("statement", ins.id)}>{W.statement}</a></>}
       tabs={[
-        { id: "lines", label: "Lines", count: mine.length,
+        { id: "lines", label: W.lines, count: mine.length,
           render: () => (
             <ul className={s.list}>{mine.map((l) => (
               <li key={l.id} className={s.item}>
                 <h3>{l.policyNo}</h3>
-                <p>{l.kind === "credit" ? "Credit note" : "Receipt"}{" "}
+                <p>{l.kind === "credit" ? W.creditNote : W.receipt}{" "}
                   {l.refNo}, {formatDate(l.date, lang)}</p>
                 <div className={s.figures}>
                   <span>{W.collected} <Money value={l.collected} size="sm"
@@ -86,20 +86,19 @@ export function RemittancePage(p: { id: string }) {
                   </span>
                 </div>
               </li>))}</ul>) },
-        { id: "file", label: "Payment file (Demo)", render: () => (
+        { id: "file", label: W.paymentFile, render: () => (
           <div>
             <pre className={s.file}>{file}</pre>
             <div className={s.actions}>
               <button type="button" className={`${b.btn} ${b.secondary}`}
                 onClick={() => download(`${r.no}-demo-payment-file.txt`,
-                  file)}>Download the Demo file</button>
+                  file)}>{W.downloadFile}</button>
             </div>
           </div>) },
-        { id: "journal", label: "Journal", render: () => (
+        { id: "journal", label: W.journal, render: () => (
           <div>
             <p className={s.hint}>{released
-              ? "Posted to the ledger when released."
-              : "Posted to the ledger when the principal broker releases."}
+              ? W.postedWhenReleased : W.postedOnRelease}
             </p>
             <KeyValues items={remittanceLines(r).map((l) => ({
               label: `${l.debit > 0n ? "Dr" : "Cr"} ${l.account}, ${
