@@ -102,7 +102,7 @@ owns a state slice.
 | `gexport` | gexport | - | all | - | - | yes |
 | `books` | books | - | all | same | - | yes |
 | `bankfeed` | bankfeed | - | all | - | - | yes |
-| `bankchan` | bankchan | - | all | same | - | yes |
+| `bankchan` | bankchan | - | bank, insurer, sme | same | - | yes |
 | `acct-split` | acct-split | - | all | - | - | - |
 | `bank-status` | bankchan/status | - | none (off by default) | - | - | - |
 | `einvoice` | einvoice | - | all | same | - | yes |
@@ -168,6 +168,7 @@ owns a state slice.
 | `parttime` | parttime | - | all | same | - | yes |
 | `pay-elements` | pay/elements | - | all | payelements | - | yes |
 | `payhist` | payhist | - | all | same | - | yes |
+| `payhist-banks` | payhist | - | bank, insurer, sme | - | - | - |
 | `peopleterms` | peopleterms | - | all | pterms | - | yes |
 | `residency` | residency | - | all | same | - | yes |
 | `resume` | resume | - | all | same | - | yes |
@@ -187,9 +188,10 @@ owns a state slice.
 ### Optional ideas (some name a sector; none has a switch)
 | Id | Folder | Requires | Sectors | Sections | Kinds | Slice |
 |---|---|---|---|---|---|---|
-| `commissions` | commissions | - | insurer | commissions | 1 | yes |
+| `commissions` | commissions | - | insurer, broker | commissions | 1 | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
-| `regulated-roles` | same | - | insurer | same | 1 | yes |
+| `broker-comms` | broker-comms | - | broker | same | - | yes |
+| `regulated-roles` | same | - | insurer, broker | same | 1 | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |
 | `okr` | okr | - | all | okr | 1 | yes |
 | `it` | it | - | all | it | - | yes |

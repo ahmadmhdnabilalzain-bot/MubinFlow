@@ -28,7 +28,7 @@ import {
 } from "./data";
 import {
   defaultFlags,
-  INITIAL_SETTINGS,
+  initialSettings,
   refusalFor,
   type IntelSettings,
   type ModuleId,
@@ -111,7 +111,7 @@ export interface IntelState {
 }
 
 export const initialState = (): IntelState => ({
-  settings: INITIAL_SETTINGS,
+  settings: initialSettings(),
   regulated: { ...REGULATED },
   endings: [...SEEDED_ENDINGS],
   confirmed: {},
