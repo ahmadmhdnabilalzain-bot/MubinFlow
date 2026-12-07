@@ -19,6 +19,7 @@ import {
 } from "./rules";
 import { renewalOf } from "./state";
 import { fleetOfText, W } from "./words";
+import { hrefOf } from "../demo/route";
 
 /**
  * `#/broker-fleets`: every fleet (a company or a family with two or more
@@ -39,11 +40,10 @@ export function FleetsView(p: ViewProps) {
 
 const KIND_WORD = { company: W.company, family: W.family } as const;
 
-/** This module's own pages. The section's direct hash is used because
- * the shared `broker/<name>` alias is shadowed by a section named
- * `broker` (see docs/broker/reports/W8.md). */
+/** This module's own pages, through the shared `#/broker/<name>` alias
+ * (demo/route.ts looks the `broker-<name>` section up first). */
 const fleetHref = (...rest: string[]): string =>
-  "#/" + ["broker-fleets", ...rest].map(encodeURIComponent).join("/");
+  hrefOf("broker-fleets", ...rest);
 
 function FleetList({ book }: { book: BrokerBook }) {
   const groups = buildFleetGroups(book);
