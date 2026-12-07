@@ -1,7 +1,10 @@
-import { censusOf, liveEndorsements } from "../broker-group-medical/census";
+import { censusOf, inCover, liveEndorsements, type CensusRow }
+  from "../broker-group-medical/census";
 import type {
   BrokerGmAction, BrokerGmSlice, GmStatus,
 } from "../broker-group-medical/state";
+import { addDays } from "@payroll/engine";
+import type { FleetEndorsement } from "../broker-fleets/state";
 import type { FleetRequest } from "./state";
 import type { GmEndorsement } from "../broker-group-medical/state";
 
@@ -70,7 +73,7 @@ export interface OpenRequest {
 }
 
 const GM_STAND: Record<GmStatus, [string, string]> = {
-  requested: ["Requested", "Your account handler checks it today."],
+  requested: ["Requested", "Your account handler will see it."],
   "sent-to-insurer": ["Sent to the insurer (demo)",
     "We will tell you when the insurer replies."],
   confirmed: ["Confirmed by the insurer (demo)",
@@ -84,22 +87,48 @@ const KIND = { addition: "New joiner", newborn: "Newborn",
   deletion: "Leaver" } as const;
 
 export function openRequests(gm: BrokerGmSlice, fleet: readonly FleetRequest[],
-  companyId: string): OpenRequest[] {
+  companyId: string, fleetSteps: readonly FleetEndorsement[] = [])
+  : OpenRequest[] {
   const people = companyAsked(gm, companyId).map((e) => {
     const [stand, next] = GM_STAND[e.status];
     return { id: e.id, what: `${KIND[e.kind as keyof typeof KIND] ??
       "Change"}: ${e.subjectName}`, stand, next };
   });
   const cars = fleet.filter((x) => x.companyId === companyId)
-    .map((x) => ({ id: x.id, what: `${x.kind === "fleet-add"
-      ? "Add vehicle" : "Remove vehicle"}: ${x.plate}`,
-    stand: x.status === "requested" ? "Requested" : "With your account " +
-      "handler",
-    next: x.status === "requested"
-      ? "Your account handler takes it up and asks the insurer."
-      : "We will tell you when the insurer replies." }));
+    .map((x): OpenRequest => {
+      const what = `${x.kind === "fleet-add" ? "Add vehicle"
+        : "Remove vehicle"}: ${x.plate}`;
+      const step = fleetSteps.find((e) => e.id === x.endorsementId);
+      if (step === undefined) {
+        return { id: x.id, what, stand: "Requested",
+          next: "Your account handler will see it." };
+      }
+      if (step.undone) {
+        return { id: x.id, what, stand: "Not going ahead",
+          next: "Your account handler took it back. Ask again if you " +
+            "still need it." };
+      }
+      const [stand, next] = GM_STAND[step.status];
+      return { id: x.id, what, stand, next };
+    });
   return [...people, ...cars];
 }
+
+/** The dependants in cover of an employee who leaves: they lose cover
+ * with the employee, so the leaver request names them too. Empty for a
+ * member who is not an employee. */
+export const dependantsOf = (rows: readonly CensusRow[], leaver: CensusRow,
+  today: string): CensusRow[] => leaver.relation !== "employee" ? []
+  : rows.filter((r) => r.dependantOfId === leaver.id &&
+    inCover(r, today) && r.leftOn === null);
+
+/** How a vehicle's registration stands on the demo's day: already
+ * ended, ending within 30 days (renew it), or fine. */
+export type RegistrationState = "expired" | "renew" | null;
+
+export const registrationState = (expiry: string, today: string)
+  : RegistrationState => expiry < today ? "expired"
+  : expiry <= addDays(today, 30) ? "renew" : null;
 
 /** A group medical action marked as asked for by the company's
  * contact: the staff page then reads "Requested by the company". An

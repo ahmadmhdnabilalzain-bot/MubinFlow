@@ -55,6 +55,9 @@ export function Endorsements(p: { list: readonly FleetEndorsement[] }) {
                   {e.undone ? W.undo : STATE_WORD[e.status]}</StatusPill>
                 <Money value={e.totalFils} size="sm" />
               </div>
+              {e.requestedBy !== undefined && (
+                <span className={s.note} data-testid="fl-by-company">
+                  {W.byCompany(e.requestedBy)}</span>)}
               <span className={s.note}>{W.from} {formatDate(e.effectiveOn,
                 lang)}. {e.undone ? "" : WAIT_WORD[e.status]}</span>
               <span className={s.note}>{inv === null ? W.invoiceNone

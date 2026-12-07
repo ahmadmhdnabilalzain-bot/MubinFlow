@@ -64,6 +64,18 @@ export interface OppIn {
   task?: { subject: string; note: string; due: string };
 }
 
+/** A task on a company's record, for the person who owns the account.
+ * The company is made in the pipeline when it has no record of it. */
+export interface TaskIn {
+  company: { name: string; city: string };
+  subject: string;
+  note: string;
+  due: string;
+  owner: string;
+  by: string;
+  on: string;
+}
+
 /** The fields an update may change; the rest stay as they are. */
 export interface OppPatch {
   name?: string;
@@ -88,6 +100,8 @@ export interface OppPort {
   /** True when the record moved. */
   moveOpportunity(id: string, stage: string, by: string,
     on: string): boolean;
+  /** Makes a task on a company's record. True when it was made. */
+  addTask?(input: TaskIn): boolean;
   /** The part of a state the pipeline keeps, to hand back after writes
    * made inside `withOppState`. Other parts are left to the caller. */
   takeState(state: unknown): object;

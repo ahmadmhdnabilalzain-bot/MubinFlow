@@ -13,6 +13,9 @@ import type {
 export interface HistoryRow extends Omit<GmEndorsement, "by" | "role" |
   "on" | "undone" | "trail"> {
   source: "data" | "session";
+  /** The demo's day a session change was asked for (not its effective
+   * day, which may fall in a later month). */
+  raisedOn?: string;
   by?: string;
   undone: boolean;
 }
@@ -44,18 +47,21 @@ export function historyOf(companyId: string, s: BrokerGmSlice,
     });
   const mine: HistoryRow[] = s.gmEndorsements
     .filter((e) => e.companyId === companyId)
-    .map((e) => ({ source: "session" as const, ...e }));
+    .map((e) => ({ source: "session" as const, raisedOn: e.on, ...e }));
   return [...mine, ...old].sort((a, c) =>
     c.effectiveOn.localeCompare(a.effectiveOn) || a.id.localeCompare(c.id));
 }
 
 /**
  * Endorsements of the demo clock's current month (data set and this
- * session, undone ones left out), by their effective day.
+ * session, undone ones left out): those that take effect this month,
+ * and those asked for this month, a company's request included, even
+ * when it starts in a later month.
  */
 export function changesThisMonth(s: BrokerGmSlice, companyId: string,
   today: string, b: BrokerBook = book()): number {
   const month = today.slice(0, 7);
   return historyOf(companyId, s, b).filter((r) => !r.undone &&
-    r.effectiveOn.slice(0, 7) === month).length;
+    (r.effectiveOn.slice(0, 7) === month ||
+      r.raisedOn?.slice(0, 7) === month)).length;
 }

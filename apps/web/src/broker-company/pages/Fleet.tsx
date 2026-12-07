@@ -8,11 +8,16 @@ import { Chip, Day, Empty } from "../../broker-portal/parts";
 import { isLive } from "../../broker-portal/scope";
 import { brokerBook } from "../../broker-client/viewer";
 import type { ClientView } from "../../broker-client/scope";
+import { certDoc, certNo, type CertFacts }
+  from "../../broker-fleets/Certificate";
 import { useDemo } from "../../demo/state";
 import { formatDate } from "../../i18n/format";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { aedToFils } from "../../broker-funnel/corporate/parse";
+import { DownloadPdf } from "../../pdf";
+import { addRequest, removeRequest, startDay } from "../fleetAsk";
 import { useCompanyScope, useContact } from "../hooks";
+import { openRequests, registrationState } from "../view";
 import { CompanyPage, Figure } from "./Page";
 import s from "../company.module.css";
 import { say } from "../words";
@@ -20,10 +25,11 @@ import { say } from "../words";
 type Mode = "add" | "remove";
 
 /**
- * Fleet for the company: the vehicles with plates and a SAMPLE
- * certificate for each, and a request to add or remove a vehicle. The
- * request is recorded and shown to the broker's staff on the fleet page
- * as a company request; the insurer is a later step of the broker's.
+ * Fleet for the company: the vehicles with plates, their registration
+ * state and a SAMPLE certificate for each (a PDF), and a request to add
+ * or remove a vehicle. A request is a fleet endorsement on the staff
+ * fleet page, marked as the company's, with a task for the account
+ * handler; the insurer is a later step of the broker's.
  */
 export function Fleet(p: { v: ClientView }) {
   const sc = useCompanyScope(p.v);
@@ -31,11 +37,13 @@ export function Fleet(p: { v: ClientView }) {
   const { lang } = useLocale();
   const { state, dispatch } = useDemo();
   const toast = useToast();
-  const today = brokerBook().today;
+  const book = brokerBook();
+  const today = book.today;
+  const clientId = p.v.scope.clientId;
   const [mode, setMode] = useState<Mode | null>(null);
   const [cert, setCert] = useState<string | null>(null);
   const [f, setF] = useState({ make: "", model: "", year: "", value: "",
-    plate: "", on: today, remove: "" });
+    plate: "", on: startDay(book, clientId, today), remove: "" });
   const [error, setError] = useState<string | null>(null);
   const pol = sc?.policies.find((x) => x.line === "motor" && isLive(x));
   if (sc === null || pol === undefined) {
@@ -45,9 +53,17 @@ export function Fleet(p: { v: ClientView }) {
   const set = (k: keyof typeof f) => (e: { target: { value: string } }):
     void => { setF({ ...f, [k]: e.target.value }); setError(null); };
   const by = contact?.name ?? "Company contact";
-  const mine = state.bkCoFleet.filter((x) =>
-    x.companyId === p.v.scope.clientId);
-  const stamp = { by, on: today };
+  const mine = state.bkCoFleet.filter((x) => x.companyId === clientId);
+  const asks = openRequests(state, mine, clientId,
+    state.brokerFleetEndorsements).filter((r) =>
+    mine.some((x) => x.id === r.id));
+  const ask = { clientId, by, role: state.role, today,
+    effectiveOn: f.on, endorsements: state.brokerFleetEndorsements };
+  const sent = (what: string): void => {
+    toast.show(say("fleet.sent", { what }));
+    setMode(null);
+    setError(null);
+  };
   const send = (): void => {
     if (mode === "add") {
       const value = aedToFils(f.value);
@@ -58,18 +74,13 @@ export function Fleet(p: { v: ClientView }) {
       } else if (year < 1990 || year > 2027 || value === null ||
         value <= 0n) {
         setError("Enter a valid year and value in AED.");
-      } else if (f.on < today) {
-        setError("The start date cannot be in the past.");
       } else {
-        dispatch({ type: "bkco-fleet-request", request: { ...stamp,
-          companyId: p.v.scope.clientId, kind: "fleet-add",
-          vehicle: { make: f.make.trim(), model: f.model.trim(), year,
-            valueFils: value, plate: f.plate.trim() },
-          vehicleId: null, plate: f.plate.trim(), effectiveOn: f.on,
-          note: "" } });
-        toast.show(`Requested: add ${f.plate.trim()}. Your account ` +
-          "handler takes it up.");
-        setMode(null);
+        const r = addRequest(book, ask, { make: f.make.trim(),
+          model: f.model.trim(), year, valueFils: value,
+          plate: f.plate.trim() });
+        if ("error" in r) { setError(r.error); return; }
+        dispatch({ type: "bkco-fleet-request", request: r.request });
+        sent(`add ${f.plate.trim()}`);
         setF({ ...f, make: "", model: "", year: "", value: "",
           plate: "" });
       }
@@ -77,16 +88,18 @@ export function Fleet(p: { v: ClientView }) {
     }
     const v = pol.vehicles.find((x) => x.id === f.remove);
     if (v === undefined) { setError("Choose the vehicle to remove."); return; }
-    dispatch({ type: "bkco-fleet-request", request: { ...stamp,
-      companyId: p.v.scope.clientId, kind: "fleet-remove", vehicle: null,
-      vehicleId: v.id, plate: v.plate, effectiveOn: f.on, note: "" } });
-    toast.show(`Requested: remove ${v.plate}. Your account handler ` +
-      "takes it up.");
-    setMode(null);
+    const r = removeRequest(book, ask, v.id);
+    if ("error" in r) { setError(r.error); return; }
+    dispatch({ type: "bkco-fleet-request", request: r.request });
+    sent(`remove ${v.plate}`);
   };
   const field = (label: string, el: React.ReactNode) =>
     <label className={s["field"]}>{label}{el}</label>;
   const open = pol.vehicles.find((v) => v.id === cert);
+  const facts: CertFacts | null = open === undefined ? null
+    : { policyNo: pol.policyNo, holder: sc.headName,
+      insurer: pol.insurerName, vehicle: open.label, plate: open.plate,
+      start: pol.start, end: pol.end };
   return (
     <CompanyPage title={say("fleet")}
       lede={`${pol.insurerName}, ${pol.planName}. ${pol.policyNo}.`}>
@@ -146,35 +159,41 @@ export function Fleet(p: { v: ClientView }) {
           </form>)}
         {mine.length > 0 && (
           <ul className={s["list"]} data-testid="fleet-requests">
-            {mine.map((x) => (
-              <li key={x.id} className={s["member"]}>
+            {asks.map((r) => (
+              <li key={r.id} className={s["member"]}>
                 <span className={s["item"]}>
-                  <span className={s["name"]}>{say(x.kind === "fleet-add"
-                    ? "add.vehicle" : "remove.vehicle")}: {x.plate}</span>
-                  <span className={s["sub"]}>{say("from")}{" "}
-                    <Day iso={x.effectiveOn} />
-                  </span></span>
-                <Chip tone="info">{x.status === "requested"
-                  ? say("state.requested") : say("state.handler")}</Chip>
+                  <span className={s["name"]}>{r.what}</span>
+                  <span className={s["sub"]}>{r.next}</span></span>
+                <Chip tone="info">{r.stand}</Chip>
               </li>))}
           </ul>)}
       </section>
       <section aria-labelledby="co-veh" className={s["stack"]}>
         <SectionHeader id="co-veh" title={say("fleet.vehicles")} />
         <ul className={s["list"]} data-testid="fleet-list">
-          {pol.vehicles.map((v) => (
-            <li key={v.id} className={s["member"]} data-vehicle={v.id}>
-              <span className={s["item"]}>
-                <span className={s["name"]}>{v.label}</span>
-                <span className={s["sub"]}>{v.plate} · {say("reg.ends")}{" "}
-                  <Day iso={v.registrationExpiry} /></span></span>
-              <button type="button" className={s["pick"]}
-                aria-label={`Certificate of ${v.plate}`}
-                onClick={() => setCert(v.id)}>{say("certificate")}</button>
-            </li>))}
+          {pol.vehicles.map((v) => {
+            const reg = registrationState(v.registrationExpiry, today);
+            return (
+              <li key={v.id} className={s["member"]} data-vehicle={v.id}>
+                <span className={s["item"]}>
+                  <span className={s["name"]}>{v.label}</span>
+                  <span className={s["sub"]}>{v.plate} · {say("reg.ends")}{" "}
+                    <Day iso={v.registrationExpiry} />
+                    {reg !== null && (<>{" "}
+                      <span data-testid="reg-tag" data-reg={reg}>
+                        <Chip tone={reg === "expired" ? "critical"
+                          : "attention"}>{reg === "expired"
+                          ? say("reg.expired") : say("reg.renew")}</Chip>
+                      </span></>)}</span></span>
+                <button type="button" className={s["pick"]}
+                  aria-label={`Certificate of ${v.plate}`}
+                  onClick={() => setCert(v.id)}>{say("certificate")}
+                </button>
+              </li>);
+          })}
         </ul>
       </section>
-      {open !== undefined && (
+      {open !== undefined && facts !== null && (
         <Card container pad="md">
           <div className={s["card"]} data-testid="vehicle-certificate">
             <span className={s["sub"]}>{pol.insurerName}</span>
@@ -183,8 +202,15 @@ export function Fleet(p: { v: ClientView }) {
             <span className={s["sub"]}>{pol.policyNo}. Valid to{" "}
               <Day iso={pol.end} /></span>
           </div>
-          <button type="button" className={s["pick"]}
-            onClick={() => setCert(null)}>{say("certificate.close")}</button>
+          <p className={s["note"]}>{say("cert.demo")}</p>
+          <div className={s["row"]}>
+            <DownloadPdf menu={false} label={say("certificate.open")}
+              filename={`${certNo(facts)}.sample.pdf`}
+              doc={() => certDoc(facts, today)} />
+            <button type="button" className={s["pick"]}
+              onClick={() => setCert(null)}>{say("certificate.close")}
+            </button>
+          </div>
         </Card>)}
     </CompanyPage>);
 }

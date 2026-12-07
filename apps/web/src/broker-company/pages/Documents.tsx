@@ -6,7 +6,10 @@ import { isLive } from "../../broker-portal/scope";
 import type { ClientView } from "../../broker-client/scope";
 import { companyOf } from "../../broker-group-medical/source";
 import { useDemo } from "../../demo/state";
+import { DownloadPdf } from "../../pdf";
+import { brokerBook } from "../../broker-client/viewer";
 import { useCompanyScope } from "../hooks";
+import { companyPolicyDoc, tradeLicenceDoc } from "../docs";
 import { membersOf } from "../view";
 import { CompanyPage } from "./Page";
 import s from "../company.module.css";
@@ -46,8 +49,14 @@ export function Documents(p: { v: ClientView }) {
           <li className={s["member"]}>
             <span className={s["item"]}>
               <span className={s["name"]}>{say("docs.licence")}</span>
-              <span className={s["sub"]}>trade-licence-sample.pdf</span>
-            </span><Chip tone="neutral">{say("docs.sample")}</Chip></li>
+              <span className={s["sub"]}>{say("docs.licence.note")}</span>
+            </span>
+            <span className={s["row"]}>
+              <Chip tone="neutral">{say("docs.sample")}</Chip>
+              <DownloadPdf menu={false} label={say("docs.open")}
+                filename="trade-licence.sample.pdf"
+                doc={() => tradeLicenceDoc(brokerBook(),
+                  p.v.scope.clientId, sc.today)} /></span></li>
           {members.length > 0 && (
             <li className={s["member"]}>
               <span className={s["item"]}>
@@ -68,10 +77,14 @@ export function Documents(p: { v: ClientView }) {
               <li key={d.id} className={s["member"]}>
                 <span className={s["item"]}>
                   <span className={s["name"]}>{d.title}</span>
-                  <span className={s["sub"]}>{d.fileName}
-                    {d.issuedOn !== undefined && <>. {say("docs.issued")}{" "}
+                  <span className={s["sub"]}>
+                    {d.issuedOn !== undefined && <>{say("docs.issued")}{" "}
                       <Day iso={d.issuedOn} /></>}</span></span>
-                <Chip tone="neutral">{say("docs.sample")}</Chip>
+                <span className={s["row"]}>
+                  <Chip tone="neutral">{say("docs.sample")}</Chip>
+                  <DownloadPdf menu={false} label={say("docs.open")}
+                    filename={d.fileName}
+                    doc={() => companyPolicyDoc(d, sc)} /></span>
               </li>))}
           </ul>)}
       </section>

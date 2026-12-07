@@ -4,14 +4,9 @@
  * the Arabic reader gets these same words. `{name}` marks a value.
  */
 const EN = {
-  "asked": "Requested by the company",
   "add.vehicle": "Add vehicle",
   "remove.vehicle": "Remove vehicle",
   "from": "From",
-  "wait.handler": "Waiting for the handler",
-  "taken": "Taken up",
-  "take": "Take it up",
-  "by": "Asked by {name}.",
   "claims": "Claims",
   "claims.lede": "Motor claims on your company vehicles.",
   "claims.motor": "Your motor claims",
@@ -29,14 +24,17 @@ const EN = {
   "docs.company": "Company",
   "docs.licence": "Trade licence",
   "docs.sample": "SAMPLE - fictional",
+  "docs.open": "Open the sample (PDF)",
+  "docs.licence.note": "Demo: made from your company record.",
   "docs.census": "Member census",
   "docs.census.note": "{n} members. Names and categories only.",
   "docs.download": "Download",
   "docs.policy": "Policy documents",
   "docs.none": "No documents yet.",
   "docs.cards": "Vehicle registration cards",
-  "docs.cards.note": "{n} sample cards, one for each vehicle. Open a " +
-    "vehicle on the Fleet page.",
+  "docs.cards.note": "{n} sample registration cards, one for each " +
+    "vehicle. The insurance certificate of each vehicle is on the " +
+    "Fleet page.",
   "fleet": "Fleet",
   "fleet.none": "Your company has no fleet policy in force.",
   "fleet.vehicles": "Vehicles",
@@ -50,12 +48,19 @@ const EN = {
     "rest of the policy year and asks the insurer. Demo: nothing is " +
     "sent to an insurer.",
   "send": "Send the request",
-  "state.requested": "Requested",
-  "state.handler": "With your account handler",
+  "request": "Request a quotation",
+  "request.none": "This request form is not available.",
+  "fleet.sent": "Requested: {what}. Your account handler will see it.",
   "reg.ends": "registration ends",
   "certificate": "Certificate",
   "certificate.title": "Insurance certificate",
   "certificate.close": "Close the certificate",
+  "certificate.open": "Open the sample certificate (PDF)",
+  "reg.expired": "Expired",
+  "reg.renew": "Renew registration",
+  "cert.sample": "SAMPLE - fictional",
+  "cert.demo": "Demo: this stands in for a certificate. It is not a " +
+    "cover document.",
   "ask.joiner": "Request a joiner",
   "ask.newborn": "Request a newborn",
   "ask.leaver": "Request a leaver",
@@ -81,10 +86,10 @@ const EN = {
   "gm.card.sample": "SAMPLE - fictional",
   "gm.joining.one": "{n} joiner waiting",
   "gm.joining.many": "{n} joiners waiting",
-  "ask.sent": "Request sent: {name}. Your account handler checks it " +
-    "today.",
+  "ask.sent": "Request sent: {name}. Your account handler will see it.",
   "ask.sent.leaver": "Request sent: {name} leaves. Your account handler " +
-    "checks it today.",
+    "will see it.",
+  "leaver.kin": "Their dependants leave cover on the same day: {names}.",
   "ov.policies": "Policies in force",
   "ov.due": "Invoices due",
   "ov.requests": "Open requests",

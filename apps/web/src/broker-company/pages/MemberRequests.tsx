@@ -12,7 +12,8 @@ import type { BrokerGmAction } from "../../broker-group-medical/state";
 import { brokerBook } from "../../broker-client/viewer";
 import { useDemo } from "../../demo/state";
 import { useContact } from "../hooks";
-import { markedByCompany, type CompanyMember } from "../view";
+import { dependantsOf, markedByCompany, type CompanyMember }
+  from "../view";
 import s from "../company.module.css";
 import { say } from "../words";
 
@@ -77,8 +78,7 @@ export function Requests(p: { co: GroupCompany;
     const a = marked(addAction(p.co, input(), state.nextGmEndorsement,
       stamp));
     dispatch(a);
-    toast.show(`Requested: ${f.name.trim()}. Your account handler ` +
-      "checks it today.");
+    toast.show(say("ask.sent", { name: f.name.trim() }));
     setSent(say("ask.sent", { name: f.name.trim() }));
     setF({ ...f, name: "", dob: "", eid: "", visa: "" });
     setMode(null);
@@ -86,14 +86,17 @@ export function Requests(p: { co: GroupCompany;
   const row: CensusRow | undefined = census.find((r) => r.id === leaver.id);
   const leaveWhy = row === undefined ? "Choose the member who leaves."
     : effectiveProblem(p.co, leaver.on, today);
+  const kin = row === undefined ? [] : dependantsOf(census, row, today);
   const leave = (): void => {
     if (row === undefined || leaveWhy !== null) {
       setError(leaveWhy);
       return;
     }
-    dispatch(marked(leaveAction(p.co, row, leaver.on, stamp)));
-    toast.show(`Requested: ${row.name} leaves. Your account handler ` +
-      "checks it today.");
+    // Dependants lose cover with the employee they depend on.
+    for (const x of [row, ...kin]) {
+      dispatch(marked(leaveAction(p.co, x, leaver.on, stamp)));
+    }
+    toast.show(say("ask.sent.leaver", { name: row.name }));
     setSent(say("ask.sent.leaver", { name: row.name }));
     setLeaver({ id: "", on: today });
     setMode(null);
@@ -172,6 +175,10 @@ export function Requests(p: { co: GroupCompany;
           {field("Last day of cover", <input type="date" value={leaver.on}
             onChange={(e) => setLeaver({ ...leaver, on: e.target.value })}
           />)}
+          {kin.length > 0 && (
+            <p className={s["note"]} data-testid="leaver-kin">
+              {say("leaver.kin", { names: kin.map((k) => k.name)
+                .join(", ") })}</p>)}
           {error !== null && <p role="alert" className={s["error"]}>
             {error}</p>}
           <div className={s["row"]}>

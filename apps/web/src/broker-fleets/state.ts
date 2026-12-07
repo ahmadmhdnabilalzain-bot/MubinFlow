@@ -67,6 +67,10 @@ export interface FleetEndorsement extends FleetStamp, FleetFigures {
   effectiveOn: string;
   vehicle: FleetVehicle;
   status: GmStatus;
+  /** The company contact who asked for it in the client app, when the
+   * company raised it (the staff page reads "Requested by the company");
+   * absent when the broker's own staff raised it. */
+  requestedBy?: string;
   trail: GmStep[];
   undone: boolean;
 }
