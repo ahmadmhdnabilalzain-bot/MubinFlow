@@ -58,8 +58,11 @@ for (const size of [{ name: "desktop", width: 1366, height: 768 },
       await expect(counts).toContainText("left out");
       await expect(page.getByText(/Marketing consent withdrawn/).first())
         .toBeVisible();
+      // The preview names the link; the raw token is never shown.
       await expect(page.getByTestId("cmp-preview"))
-        .toContainText("#/get-quote/qte_");
+        .toContainText("Personal quote link");
+      await expect(page.getByTestId("cmp-preview"))
+        .not.toContainText("qte_");
       expect(await noSideScroll(page)).toBe(true);
 
       await page.getByRole("button", { name: /^Send/ }).click();
@@ -68,10 +71,12 @@ for (const size of [{ name: "desktop", width: 1366, height: 768 },
       await expect(page.getByText("Started the form").first())
         .toBeVisible();
       await page.getByRole("button", { name: /^Sent \(/ }).click();
-      const first = page.locator("li").filter({ hasText: "#/get-quote/qte_" })
-        .first();
+      const first = page.locator("li").filter({
+        hasText: "Personal quote link" }).first();
       await expect(first).toBeVisible();
-      const link = (await first.locator("code").textContent()) ?? "";
+      await expect(first).not.toContainText("qte_");
+      const link = (await first.locator("button[data-link]")
+        .getAttribute("data-link")) ?? "";
       expect(link).toMatch(/^#\/get-quote\/qte_[0-9a-f]{32}$/);
       expect(await noSideScroll(page)).toBe(true);
 

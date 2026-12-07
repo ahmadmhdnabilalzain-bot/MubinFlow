@@ -19,6 +19,9 @@ const aed = (f: Fils): string => formatMoney(f, "en");
 const pct = (bp: number): string => bp === 0 ? say("plan.nonePct")
   : `${bp / 100}%`;
 
+const count = (n: number, kind: "hospital" | "clinic" | "pharmacy"):
+  string => say(`count.${kind}.${n === 1 ? "one" : "many"}`, { n });
+
 /** The facts a buyer compares, in one fixed order. */
 export function factRows(o: Offer): Fact[] {
   const p = o.plan;
@@ -32,15 +35,16 @@ export function factRows(o: Offer): Fact[] {
     { key: "limit", label: say("plan.limit"),
       value: <Money value={p.annualLimitFils} size="sm" /> },
     { key: "network", label: say("plan.network"),
-      value: `${n.name}: ${say("plan.networkCounts", { h: n.hospitals,
-        c: n.clinics, p: n.pharmacies })}` },
+      value: `${n.name}: ${say("plan.networkCounts", {
+        h: count(n.hospitals, "hospital"), c: count(n.clinics, "clinic"),
+        p: count(n.pharmacies, "pharmacy") })}` },
     { key: "area", label: say("plan.area"), value: AREA_WORD[p.area] },
     { key: "consult", label: say("plan.consult"),
       value: pct(p.consultCopayBp) },
     { key: "medicine", label: say("plan.medicine"),
       value: copay(p.medicineCopayBp, p.medicineCap) },
     { key: "deductible", label: say("plan.deductible"),
-      value: p.deductibleFils === 0n ? say("plan.none")
+      value: p.deductibleFils === 0n ? say("plan.nonePct")
         : <Money value={p.deductibleFils} size="sm" /> },
     { key: "maternity", label: say("plan.maternity"),
       value: p.maternityLimitFils === null ? say("plan.none")

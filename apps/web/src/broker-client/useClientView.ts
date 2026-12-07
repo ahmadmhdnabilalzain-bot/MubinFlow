@@ -1,7 +1,8 @@
 import { useMemo } from "react";
+import { invoiceBaseOf } from "../broker-premiums/issued";
 import { withReceipts } from "../broker-premiums/overlay";
 import { withFunnel } from "../broker-funnel/overlay";
-import { policyNosOf, withOnlineSales }
+import { invoiceNosOf, policyNosOf, withOnlineSales }
   from "../broker-funnel/health/book";
 import { useDemo } from "../demo/state";
 import { withLiveClaims } from "./live";
@@ -21,7 +22,9 @@ export function useLiveBook(): BrokerBook {
   const placements = state.crm?.placements;
   return useMemo(() => withOnlineSales(withFunnel(withReceipts(
     brokerBook(), state.bkPrem), state.brokerFunnel), sales,
-  policyNosOf(sales, placements)),
+  policyNosOf(sales, placements), { money: true,
+    invoiceNos: invoiceNosOf(sales, placements, invoiceBaseOf(
+      brokerBook())) }),
   [state.bkPrem, state.brokerFunnel, sales, placements]);
 }
 

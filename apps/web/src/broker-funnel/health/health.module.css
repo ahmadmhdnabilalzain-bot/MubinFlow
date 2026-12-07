@@ -146,8 +146,9 @@
   font-size: var(--text-md);
 }
 .check input {
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
 }
 .cards {
   display: grid;
@@ -214,6 +215,31 @@
 .scroll {
   overflow-x: auto;
 }
+.scroll:focus-visible {
+  outline: var(--focus-w, 2px) solid var(--color-focus);
+  outline-offset: 2px;
+}
+.swipe {
+  display: none;
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.table th[scope="col"] {
+  min-inline-size: 140px;
+}
+.table th[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 96px;
+  background: var(--color-bg);
+}
+@media (max-width: 640px) {
+  .swipe {
+    display: block;
+  }
+}
 .table {
   inline-size: 100%;
   border-collapse: collapse;
@@ -259,8 +285,9 @@
   font-size: var(--text-md);
 }
 .radio input {
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
 }
 .banner {
   margin: 0 0 var(--space-4);
@@ -314,6 +341,20 @@
   margin: 0 0 var(--space-4);
 }
 .sum div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+}
+.lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.lines li {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;

@@ -62,6 +62,8 @@ export const EN = {
   openLink: "Open link for social posts",
   copy: "Copy link",
   copied: "Link copied",
+  linkShort: "Personal quote link",
+  copyFor: "Copy {name}'s link",
   errName: "Give the campaign a name.",
   errBody: "Write a message.",
   errLink: "Add {link} so each person can open their quotes.",
@@ -128,17 +130,17 @@ export const CHANNEL_WORD = { whatsapp: "WhatsApp", email: "Email",
 
 /** A starting message for each goal; the broker edits it. */
 export const GOAL_BODY: Record<Goal, string> = {
-  "new-motor": "Hello {first name}, would you like your car cover " +
-    "with us? Get motor quotes in minutes: {link}",
-  "new-health": "Hello {first name}, would you like your medical " +
-    "cover with us? Get quotes online: {link}",
+  "new-motor": "Hello {first name}, you can get your car cover from " +
+    "us. Get motor quotes in minutes: {link}",
+  "new-health": "Hello {first name}, you can get your medical cover " +
+    "from us. Get your quotes online: {link}",
   renewals: "Hello {first name}, your cover is due for renewal soon. " +
     "See your options here: {link}. {handler} can help.",
   "cross-sell-medical": "Hello {first name}, you already trust us " +
-    "with your car. Would you like medical cover with us too? " +
+    "with your car. You can get medical cover from us too. " +
     "Get quotes: {link}",
   "company-fleet": "Hello {first name}, does your company run " +
     "vehicles? Ask for fleet quotes: {link}",
-  "company-group-medical": "Hello {first name}, would you like " +
-    "medical cover for your team? Ask for group quotes: {link}",
+  "company-group-medical": "Hello {first name}, you can get medical " +
+    "cover for your team from us. Ask for group quotes: {link}",
 };

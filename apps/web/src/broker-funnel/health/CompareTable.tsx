@@ -10,10 +10,12 @@ export function CompareTable(p: { offers: readonly Offer[];
   onClose: () => void; onChoose: (id: string) => void }) {
   const rows = p.offers[0] === undefined ? [] : factRows(p.offers[0]);
   return (
-    <section className={s["panel"]} aria-label={say("table.title")}
+    <section className={s["panel"]} aria-label={say("table.region")}
       data-compare="open">
       <h2 className={s["h2"]}>{say("table.title")}</h2>
-      <div className={s["scroll"]}>
+      <p className={s["swipe"]} data-swipe-hint>{say("table.swipe")}</p>
+      <div className={s["scroll"]} role="region" tabIndex={0}
+        aria-label={say("table.title")}>
         <table className={s["table"]}>
           <thead><tr>
             <th scope="col">{say("table.fact")}</th>

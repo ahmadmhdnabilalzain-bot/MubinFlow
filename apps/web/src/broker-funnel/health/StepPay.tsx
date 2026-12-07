@@ -5,6 +5,7 @@ import b from "../../ui/button.module.css";
 import { needsReview } from "./declaration";
 import { planTitle, insurerLine } from "./facts";
 import type { Answers, Applicant, PayMethod } from "./model";
+import { MemberLines } from "./MemberLines";
 import type { Offer } from "./plans";
 import { say } from "./words";
 import s from "./health.module.css";
@@ -29,6 +30,8 @@ export function StepPay(p: { offer: Offer; applicant: Applicant;
           <span className={s["hint"]}>{insurerLine(p.offer)}</span></p>
         <p className={s["hint"]}>{say("pay.members")}: {p.offer.price
           .members.map((m) => m.name).join(", ")}</p>
+        <MemberLines lines={p.offer.price.members.map((m) =>
+          ({ key: m.personId, name: m.name, fils: m.premium }))} />
         <dl className={s["sum"]}>
           <div><dt>{say("pay.net")}</dt>
             <dd><Money value={p.offer.price.net} size="md" /></dd></div>

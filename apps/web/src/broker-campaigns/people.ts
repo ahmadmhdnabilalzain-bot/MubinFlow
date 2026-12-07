@@ -45,13 +45,12 @@ export const HANDLER_WORD: Readonly<Record<string, string>> = {
 export const handlerWord = (owner: string): string =>
   HANDLER_WORD[owner] ?? "your account handler";
 
-/** How an owner is named in a filter. */
-export const OWNER_LABEL: Readonly<Record<string, string>> = {
-  "emp-001": "Principal broker", "emp-016": "Sales team manager",
-  "emp-017": "Producer / account handler",
-};
-export const ownerLabel = (owner: string): string =>
-  OWNER_LABEL[owner] ?? "Team member";
+/** How an owner is named in a filter: the person's name, then what
+ * they do (names come from the roster, passed in by the screen). */
+export const ownerLabel = (owner: string, name: string | undefined,
+  job: string | undefined): string =>
+  name === undefined ? owner : job === undefined ? name
+    : `${name} (${job})`;
 
 const firstWord = (name: string): string =>
   name.trim().split(/\s+/)[0] ?? "";

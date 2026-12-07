@@ -48,10 +48,11 @@ export function CampaignResults(p: { id: string }) {
   const made = state.brokerFollowUps.filter((x) => x.campaignId === r.id);
   const readOnly = state.readOnly === true;
   const open = quoteHref(r.line);
-  const copy = (): void => {
-    try { void navigator.clipboard.writeText(open); } catch { /* shown */ }
+  const copyText = (text: string): void => {
+    try { void navigator.clipboard.writeText(text); } catch { /* shown */ }
     toast.show(EN.copied);
   };
+  const copy = (): void => copyText(open);
   const followUp = (): void => {
     dispatch({ type: "broker-campaign-followup", campaignId: r.id,
       on: r.sentOn, people: stuck.map((x) => ({ key: x.key,
@@ -124,7 +125,12 @@ export function CampaignResults(p: { id: string }) {
             {shown.map((x) => (
               <li key={x.key} className={s.person}>
                 <span className={s.pname}>{x.name}</span>
-                <code className={s.token}>{TOKEN(x.token)}</code>
+                <span className={s.token}>{EN.linkShort}</span>
+                <button type="button" className={buttonClass("secondary")}
+                  data-link={TOKEN(x.token)}
+                  aria-label={EN.copyFor.replace("{name}", x.name)}
+                  onClick={() => copyText(TOKEN(x.token))}>
+                  {EN.copy}</button>
                 {x.kind === "client" && <a className={s.rowLink}
                   href={`#/broker-comms/client/${x.id}`}>{EN.messages}</a>}
               </li>))}
