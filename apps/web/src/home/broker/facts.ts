@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { brokerBook as dataBook } from "../../broker-clients/source";
 import { withFunnelBase } from "../../broker-funnel/overlay";
+import { withOnlineSales } from "../../broker-funnel/health/book";
 import { checkAll } from "../../broker-commission/model";
 import { booksOfState } from "../../broker-premiums/issued";
 import { withCancelled } from "../../broker-premiums/cancel";
@@ -38,6 +39,7 @@ function bookEndorsements(book: ReturnType<typeof dataBook>)
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
   "brokerComSign" | "brokerQuotes" | "gmEndorsements" | "bkExp" |
+  "bfHealth" |
   "brokerRenewal"> & DeskWorld &
   Partial<Pick<DemoState, "brokerFunnel">>;
 
@@ -50,7 +52,9 @@ type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
  */
 function work(state: FactState, view: View) {
   // A client who bought from the public quote journey is in the book.
-  const raw = withFunnelBase(dataBook(), state.brokerFunnel);
+  const raw = withOnlineSales(withFunnelBase(dataBook(),
+    state.brokerFunnel), state.bfHealth?.sales ?? [], {},
+  { money: false });
   const book = withCancelled(raw, state.bkPrem);
   // The premium books read the data set as it was: a policy cancelled
   // in the story already has its credit note in the book's own steps.

@@ -199,6 +199,47 @@ export interface FunnelPaidAction {
   on: string;
 }
 
+/** A visitor of the public health journey left their details: the
+ * lead (source "online-quote") and a follow-up task. Idempotent by
+ * `key` (a hash of the email). */
+export interface HealthLeadAction {
+  type: "broker-health-lead";
+  key: string;
+  name: string;
+  email: string;
+  phone: string;
+  offerType: string;
+  emirate: string;
+  note: string;
+  by: string;
+  on: string;
+}
+
+/** The visitor bought a health plan: the whole desk story in one step
+ * (see broker-health.ts). Idempotent by `saleId`. */
+export interface HealthSaleAction {
+  type: "broker-health-sale";
+  saleId: string;
+  /** The lead's key (as in HealthLeadAction). */
+  key: string;
+  clientId: string;
+  name: string;
+  email: string;
+  phone: string;
+  offerType: string;
+  emirate: string;
+  note: string;
+  insurerId: string;
+  insurerName: string;
+  planName: string;
+  netFils: number;
+  totalFils: number;
+  /** A "yes" in the declaration: the insurer looks first. */
+  review: boolean;
+  by: string;
+  on: string;
+}
+
 /** Binding and issue (broker edition): steps that compose the CRM's. */
 export type IssueAction =
   | { type: "crm-broker-place"; oppId: string; insurerId: string;
@@ -210,7 +251,8 @@ export type IssueAction =
   /** The premium is paid: W9b's paid-link event dispatches this too. */
   | { type: "crm-broker-paid"; id: string; by: string; on: string }
   | AcceptAction | UnacceptAction | LinkAction | FollowUpAction
-  | FunnelLeadAction | FunnelPaidAction;
+  | FunnelLeadAction | FunnelPaidAction | HealthLeadAction
+  | HealthSaleAction;
 
 
 export type CrmAction = CrmCoreAction | IssueAction;
@@ -227,4 +269,5 @@ export const CRM_TYPES = ["crm-template-set", "crm-template-edit",
   "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid",
   "broker-desk-accept", "broker-desk-unaccept", "broker-desk-link",
   "broker-desk-follow-up", "broker-funnel-lead", "broker-funnel-paid",
+  "broker-health-lead", "broker-health-sale",
 ] as const;

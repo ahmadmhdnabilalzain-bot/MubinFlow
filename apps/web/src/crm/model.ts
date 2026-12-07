@@ -88,6 +88,12 @@ export interface CrmState {
   /** Broker acceptances on the desk: quotation id to the stage the
    * opportunity was in before (null: made for a prospect). For undo. */
   accepted?: Record<string, string | null>;
+  /** Online health journey: the lead (and follow-up) made for each
+   * visitor key, and the story ids of each sale (PF2). */
+  healthLeads?: Record<string, { leadId: string;
+    followUpId: string | null }>;
+  healthSales?: Record<string, { key: string; leadId: string | null;
+    oppId: string | null; placementId: string | null }>;
 }
 
 export interface CrmSlice {

@@ -5,6 +5,9 @@ import { clientScope, type ClientScope } from "./scope";
 import { COMPANY_CONTACTS, contactById } from "./contacts";
 import { withFunnel } from "../broker-funnel/overlay";
 import type { FunnelState } from "../broker-funnel/state";
+import { isOnlineClientId, withOnlineSales }
+  from "../broker-funnel/health/book";
+import type { OnlineSale } from "../broker-funnel/health/model";
 
 /**
  * The broker's book as the client seat reads it, and the viewer a
@@ -14,6 +17,8 @@ import type { FunnelState } from "../broker-funnel/state";
  */
 let cached: BrokerBook | null = null;
 const scopes = new Map<string, ClientScope>();
+/** Online buyers' scopes, per version of the sales list. */
+const onlineScopes = new WeakMap<object, Map<string, ClientScope>>();
 
 /** The broker data set, built on first use. */
 export function brokerBook(): BrokerBook {
@@ -32,6 +37,7 @@ export function clientSeatOffered(clientId: string,
   contactId: string | null = null): boolean {
   if (!isBrokerCompany()) return false;
   if (/^fnc-\d+$/.test(clientId)) return contactId === null;
+  if (isOnlineClientId(clientId)) return contactId === null;
   const known = brokerBook().clients.find((c) => c.id === clientId);
   if (known === undefined) return false;
   if (known.kind === "individual") return contactId === null;
@@ -64,11 +70,28 @@ export interface ClientState {
   /** The public journeys: a client made there has no row in the data
    * set, so the scope reads the book with theirs added. */
   brokerFunnel?: FunnelState | undefined;
+  /** Online health purchases: their buyers are clients too. */
+  bfHealth?: { sales: readonly OnlineSale[] } | undefined;
 }
 
 /** The viewer of a state, or undefined for anyone else. */
 export function clientViewerOf(s: ClientState): ClientViewer | undefined {
   if (typeof s.clientId !== "string" || s.clientId === "") return undefined;
+  if (isOnlineClientId(s.clientId)) {
+    const sales = s.bfHealth?.sales ?? [];
+    let by = onlineScopes.get(sales);
+    if (by === undefined) {
+      by = new Map();
+      onlineScopes.set(sales, by);
+    }
+    let own = by.get(s.clientId);
+    if (own === undefined) {
+      own = clientScope(withOnlineSales(brokerBook(), sales), s.clientId,
+        null);
+      by.set(s.clientId, own);
+    }
+    return { scope: own, broker: isBrokerCompany() };
+  }
   const f = s.brokerFunnel;
   // A journey's number is in the key: a policy bought after the first
   // look is in the scope of the next one.

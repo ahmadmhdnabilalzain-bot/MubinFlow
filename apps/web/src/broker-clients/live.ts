@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { useBook } from "../broker-book/hook";
 import { withCancelled } from "../broker-premiums/cancel";
 import { withFunnel } from "../broker-funnel/overlay";
+import { policyNosOf, withOnlineSales }
+  from "../broker-funnel/health/book";
 import { useDemo } from "../demo/state";
 import { brokerBook, type BrokerBook } from "./source";
 
@@ -11,9 +13,12 @@ import { brokerBook, type BrokerBook } from "./source";
  * until the manager gives it out. */
 function useWholeBook(): BrokerBook {
   const { state } = useDemo();
-  return useMemo(() => withCancelled(withFunnel(brokerBook(),
-    state.brokerFunnel), state.bkPrem), [state.brokerFunnel,
-    state.bkPrem]);
+  const sales = state.bfHealth.sales;
+  const placements = state.crm?.placements;
+  return useMemo(() => withOnlineSales(withCancelled(withFunnel(
+    brokerBook(), state.brokerFunnel), state.bkPrem), sales,
+  policyNosOf(sales, placements), { money: false }),
+  [state.brokerFunnel, state.bkPrem, sales, placements]);
 }
 /** The book Client 360 reads: the data set plus the clients who bought
  * from the public quote journey (their policy, vehicle and invoice),

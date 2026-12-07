@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { withReceipts } from "../broker-premiums/overlay";
 import { withFunnel } from "../broker-funnel/overlay";
+import { policyNosOf, withOnlineSales }
+  from "../broker-funnel/health/book";
 import { useDemo } from "../demo/state";
 import { withLiveClaims } from "./live";
 import { clientView, type ClientView } from "./scope";
@@ -15,8 +17,12 @@ import { brokerBook } from "./viewer";
  */
 export function useLiveBook(): BrokerBook {
   const { state } = useDemo();
-  return useMemo(() => withFunnel(withReceipts(brokerBook(), state.bkPrem),
-    state.brokerFunnel), [state.bkPrem, state.brokerFunnel]);
+  const sales = state.bfHealth.sales;
+  const placements = state.crm?.placements;
+  return useMemo(() => withOnlineSales(withFunnel(withReceipts(
+    brokerBook(), state.bkPrem), state.brokerFunnel), sales,
+  policyNosOf(sales, placements)),
+  [state.bkPrem, state.brokerFunnel, sales, placements]);
 }
 
 /** The signed-in client's own records, or null for anyone else. The

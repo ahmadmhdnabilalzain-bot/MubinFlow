@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import type { ViewProps } from "../kernel/ui";
 import { useDemo } from "../demo/state";
 import { FleetRequest, GroupMedicalRequest } from "./corporate";
+import { HealthJourney } from "./health/HealthJourney";
 import { MotorJourney } from "./MotorJourney";
 import { campaignPeople } from "../broker-campaigns/links";
 import { knownPeople, prefillOf } from "./known";
@@ -61,6 +62,7 @@ export function Journey(p: ViewProps) {
   if (line === "group-medical") {
     return <Page><GroupMedicalRequest link={null} /></Page>;
   }
+  if (line === "health") return <Page><HealthJourney link={null} /></Page>;
   return <Page><Panel title={say("soon.title")}
     text={say("soon.text")} /></Page>;
 }

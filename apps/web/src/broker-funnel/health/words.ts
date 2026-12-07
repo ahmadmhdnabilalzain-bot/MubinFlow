@@ -1,0 +1,180 @@
+/**
+ * The words of the health journey. Arabic is parked by the owner
+ * (broker edition): the Arabic reader gets the English line, the
+ * project's fallback, so no Arabic is authored here. No promise, no
+ * authority named, no real company: every insurer is a Demo one.
+ */
+export const EN = {
+  "demo.panel": "Demo: quotes come from the sample insurer panel. " +
+    "Payment is simulated: nothing is charged.",
+  "title": "Compare health insurance plans",
+  "lede": "Add the people to cover, compare plans from several insurers " +
+    "side by side, and buy online.",
+  "steps.label": "Steps",
+  "step.who": "Who to cover",
+  "step.compare": "Compare plans",
+  "step.declare": "Health declaration",
+  "step.pay": "Review and pay",
+  "step.done": "Done",
+  "back": "Back",
+  "who.title": "Who do you want to cover?",
+  "who.you": "You (main member)",
+  "who.spouse": "Spouse",
+  "who.child": "Child",
+  "who.parent": "Parent",
+  "who.add.spouse": "Add a spouse",
+  "who.add.child": "Add a child",
+  "who.add.parent": "Add a parent",
+  "who.remove": "Remove",
+  "who.name": "Full name",
+  "who.dob": "Date of birth",
+  "who.gender": "Gender",
+  "who.female": "Female",
+  "who.male": "Male",
+  "who.nationality": "Nationality group",
+  "who.emirate": "Emirate of your residence visa",
+  "who.salary": "Your monthly salary",
+  "who.salaryHelp": "Lower-cost basic plans are shown for the first " +
+    "band; richer plans for the others.",
+  "who.contact": "How can we reach you?",
+  "who.contactName": "Your name",
+  "who.email": "Email",
+  "who.phone": "Phone",
+  "who.prefilled": "Filled in from your personal link.",
+  "who.kept": "Your details are kept so an adviser can follow up if " +
+    "you stop here.",
+  "who.next": "See plans",
+  "who.error": "Check the highlighted answer: {why}",
+  "nat.uae": "UAE national", "nat.gcc": "Other GCC national",
+  "nat.arab": "Other Arab country", "nat.south-asian": "South Asia",
+  "nat.east-asian": "East and South-East Asia", "nat.african": "Africa",
+  "nat.european": "Europe", "nat.american": "The Americas",
+  "nat.other": "Another country",
+  "emirate.dubai": "Dubai", "emirate.abu-dhabi": "Abu Dhabi",
+  "emirate.northern": "Northern Emirates",
+  "salary.lower": "Up to AED 4,000 a month",
+  "salary.middle": "AED 4,001 to AED 12,000 a month",
+  "salary.upper": "Above AED 12,000 a month",
+  "compare.title": "Plans for your visa emirate and salary",
+  "compare.summary": "{people} for {emirate}. Prices are yearly, with " +
+    "VAT, for everyone.",
+  "compare.people.one": "1 member",
+  "compare.people.many": "{n} members",
+  "filter.insurer": "Insurer", "filter.tier": "Plan level",
+  "filter.area": "Area of cover", "filter.maternity": "With maternity",
+  "filter.sort": "Sort by", "filter.all": "All",
+  "sort.price-up": "Price, lowest first",
+  "sort.price-down": "Price, highest first",
+  "sort.limit": "Annual limit, highest first",
+  "plans.count": "{n} plans shown",
+  "plans.none": "No plan matches. Clear a filter to see more.",
+  "plan.yearly": "Yearly price with VAT",
+  "plan.perMember": "About {amount} per member",
+  "plan.admin": "Health administrator: {name}",
+  "plan.limit": "Annual limit",
+  "plan.network": "Network",
+  "plan.networkCounts": "{h} hospitals, {c} clinics, {p} pharmacies",
+  "plan.area": "Area of cover",
+  "plan.consult": "Co-pay on consultations",
+  "plan.medicine": "Co-pay on medicines",
+  "plan.medicineCap": "up to {amount} a bill",
+  "plan.deductible": "Deductible",
+  "plan.maternity": "Maternity",
+  "plan.maternityOn": "Up to {amount}, after {n} months",
+  "plan.none": "Not covered",
+  "plan.dental": "Dental",
+  "plan.optical": "Optical",
+  "plan.wellness": "Wellness check",
+  "plan.upTo": "Up to {amount} a year",
+  "plan.preexisting": "Pre-existing conditions",
+  "plan.preexistingOn": "Covered after {n} months",
+  "plan.nonePct": "None",
+  "plan.tier.basic": "Basic", "plan.tier.essential": "Essential",
+  "plan.tier.enhanced": "Enhanced", "plan.tier.premier": "Premier",
+  "plan.compare": "Compare",
+  "plan.compareFull": "Compare (3 at most)",
+  "plan.choose": "Choose this plan",
+  "plan.why": "Why this price",
+  "why.title": "Why this price",
+  "why.intro": "Each member is priced by age band. A woman aged 18 to " +
+    "45 pays a maternity loading when the plan covers maternity. The " +
+    "emirate factor follows your visa emirate. VAT is 5%.",
+  "why.member": "Member", "why.band": "Age band",
+  "why.base": "Band price", "why.loading": "Maternity loading",
+  "why.factor": "Emirate factor", "why.net": "Premium",
+  "why.total.net": "Premium before VAT", "why.total.vat": "VAT (5%)",
+  "why.total": "Yearly price",
+  "why.close": "Close",
+  "bar.compare": "Compare {n} plans side by side",
+  "bar.none": "Pick up to three plans to compare",
+  "bar.clear": "Clear",
+  "table.title": "Side by side",
+  "table.close": "Back to the plans",
+  "table.fact": "What you get",
+  "declare.title": "A few health questions",
+  "declare.lede": "Answer for everyone to be covered. Any yes means " +
+    "the insurer looks at your answers first, so your policy shows " +
+    "'With the insurer for review' instead of being issued at once.",
+  "declare.yes": "Yes", "declare.no": "No",
+  "declare.demo": "Demo: these questions are samples.",
+  "declare.next": "Review and pay",
+  "declare.left": "Answer every question to go on.",
+  "pay.title": "Review and pay",
+  "pay.plan": "Your plan",
+  "pay.members": "Members",
+  "pay.net": "Premium before VAT",
+  "pay.vat": "VAT (5%)",
+  "pay.total": "To pay",
+  "pay.review.no": "Your answers: no yes answers. The policy is issued " +
+    "when you pay.",
+  "pay.review.yes": "Your answers include a yes. After you pay, the " +
+    "policy is with the insurer for review and is not issued yet.",
+  "pay.method": "How do you want to pay?",
+  "pay.card": "Pay by card (Demo)",
+  "pay.link": "Get a payment link (Demo)",
+  "pay.cardHelp": "Demo: nothing is charged. Do not type a real card.",
+  "pay.cardNo": "Card number (sample)",
+  "pay.cardExp": "Expiry (sample)",
+  "pay.cardCvv": "Security code (sample)",
+  "pay.linkHelp": "Demo: a payment link would be sent to {email}. " +
+    "No message is sent and nothing is charged.",
+  "pay.go": "Pay {amount} (Demo)",
+  "pay.working": "Working",
+  "pay.problem": "Something is missing: {why}",
+  "done.issued": "Your policy is issued",
+  "done.review": "With the insurer for review",
+  "done.issuedText": "Policy number {no}. Your members' cards and your " +
+    "receipt are below.",
+  "done.reviewText": "You answered yes to at least one health " +
+    "question, so the insurer looks at your application first. Your " +
+    "policy is not issued yet. We will tell you when the insurer " +
+    "replies.",
+  "done.receipt": "Receipt",
+  "done.receiptNo": "Receipt number",
+  "done.paid": "Paid on {date} ({method})",
+  "done.method.card": "card, Demo",
+  "done.method.link": "payment link, Demo",
+  "done.cards": "Member cards",
+  "done.cardsReview": "Member cards are made when the insurer issues " +
+    "the policy.",
+  "done.sample": "SAMPLE - fictional",
+  "done.cardPlan": "{plan}, {insurer}",
+  "done.setup": "Set up your app",
+  "done.setupHelp": "See your members, the network of hospitals and " +
+    "clinics, your benefits and how to claim or ask for pre-authorisation.",
+  "done.setupDemo": "Demo: this is the invite link a client would get " +
+    "by message.",
+  "link.unknown": "This link is not one we know",
+  "link.unknownText": "Ask your adviser for a new link. Demo: links " +
+    "are simulated.",
+  "soon.title": "This quote is coming next",
+  "soon.text": "The health journey is ready; motor and company " +
+    "quotes follow.",
+} as const;
+
+export type WordKey = keyof typeof EN;
+
+export const say = (k: WordKey,
+  vars?: Record<string, string | number>): string =>
+  EN[k].replace(/\{(\w+)\}/g, (all, n: string) =>
+    vars?.[n] === undefined ? all : String(vars[n]));
