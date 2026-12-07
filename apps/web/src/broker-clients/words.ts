@@ -1,0 +1,111 @@
+import { useLocale } from "../i18n/LocaleProvider";
+
+/**
+ * Every word on the client pages. The owner has parked Arabic for the
+ * broker edition: the Arabic reader gets the English text through the
+ * one fallback below (a missing Arabic entry is the English one), so a
+ * later translation changes this file only.
+ */
+export const EN = {
+  "title": "Clients",
+  "lede": "Every client of the agency: people, households and " +
+    "companies, with their cover. Demo: all data is fictional.",
+  "search": "Search by name, phone or email",
+  "seg.all": "All clients",
+  "seg.motor": "Motor",
+  "seg.medical": "Medical",
+  "seg.renewal": "Renewal due",
+  "seg.pastdue": "Past due",
+  "producer": "Producer",
+  "producer.all": "All producers",
+  "empty": "No client matches.",
+  "col.client": "Client",
+  "col.cover": "Cover",
+  "col.next": "Next end",
+  "col.due": "Past due",
+  "none": "None",
+  "household.of": "Household of {name}",
+  "kind.company": "Company",
+  "kind.person": "Person",
+  "back": "Clients",
+  "pastdue.title": "Premium past due",
+  "pastdue.body": "{n} invoice(s) are past their due day. Contact the " +
+    "client before the next renewal.",
+  "pastdue.why": "How this is worked out: each open or part paid " +
+    "invoice whose due day is before today, less the payments " +
+    "recorded against it.",
+  "cross.title": "Cross-sell",
+  "cross.medical": "Has motor cover, no medical cover. Offer medical.",
+  "cross.motor": "Has medical cover, no motor cover. Offer motor.",
+  "sec.contact": "Contact",
+  "sec.household": "Household",
+  "sec.company": "Company",
+  "sec.vehicles": "Vehicles",
+  "sec.policies": "Policies",
+  "sec.claims": "Claims",
+  "sec.quotes": "Quotations",
+  "sec.messages": "Latest messages",
+  "sec.consent": "Consent",
+  "sec.docs": "Documents",
+  "phone": "Phone",
+  "email": "Email",
+  "emirate": "Emirate",
+  "channel": "Preferred channel",
+  "since": "Client since",
+  "producer.is": "Producer",
+  "handler.is": "Account handler",
+  "eid": "Emirates ID",
+  "visa": "Visa expires",
+  "head": "Head",
+  "spouse": "Spouse",
+  "children": "Children",
+  "beneficiaries": "Beneficiaries",
+  "contact.person": "Contact person",
+  "employees": "Staff covered",
+  "fleet": "Fleet",
+  "no.policies": "No policy yet.",
+  "no.claims": "No claim.",
+  "no.vehicles": "No vehicle on record.",
+  "no.quotes": "No quotation.",
+  "no.messages": "No message yet.",
+  "no.docs": "No document.",
+  "all.messages": "All {n} messages",
+  "msg.demo": "Demo: messages are simulated.",
+  "consent.marketing": "Marketing messages",
+  "consent.call_recording": "Call recording",
+  "consent.data_sharing": "Data sharing",
+  "consent.given": "Given",
+  "consent.withdrawn": "Withdrawn",
+  "consent.none": "Not recorded",
+  "consent.on": "on {when} by {channel}",
+  "ends": "Ends {date}",
+  "figure.policies": "Live policies",
+  "figure.premium": "Live premium (with VAT)",
+  "figure.claims": "Open claims",
+  "figure.pastdue": "Past due",
+  "figure.why": "Why this figure",
+  "figure.why.premium": "The total, with VAT, of the live policies " +
+    "listed below.",
+  "figure.why.policies": "Policies whose status is live today.",
+  "figure.why.claims": "Claims not yet settled, declined or closed.",
+  "detail.back": "Back to {name}",
+  "detail.missing": "This record is not on this client's page.",
+  "notfound.title": "Client not found",
+  "notfound.body": "No client has this reference.",
+} as const;
+
+export type WordKey = keyof typeof EN;
+export type Vars = Record<string, string | number>;
+export type Say = (k: WordKey, v?: Vars) => string;
+
+/** Arabic is parked: every entry falls back to the English one. */
+const AR: Partial<Record<WordKey, string>> = {};
+
+const fill = (text: string, v: Vars): string =>
+  text.replace(/\{(\w+)\}/g, (all, n: string) =>
+    v[n] === undefined ? all : String(v[n]));
+
+export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
+  fill((lang === "ar" ? AR[k] : undefined) ?? EN[k], v);
+
+export const useWords = (): Say => sayIn(useLocale().lang);
