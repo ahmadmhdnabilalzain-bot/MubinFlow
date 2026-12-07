@@ -50,7 +50,7 @@ export const AR: Record<WordKey, string> = {
   "claims.lede": "ابدأ مطالبة وتابعها هنا.",
   "claims.start": "ابدأ مطالبة",
   "claims.type": "نوع المطالبة",
-  "claims.choose": "اختر",
+  "claims.choose": "ماذا حدث؟",
   "claims.motor": "حادث مركبة",
   "claims.medical": "فاتورة طبية",
   "claims.motorSoon": "يُفتح نموذج مطالبة المركبات (استقبال العميل) هنا "

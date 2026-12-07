@@ -92,10 +92,10 @@ test("the IT seat is outside the premium pages", async ({ page }) => {
 
 test("the bank never sees a premium page", async ({ page }) => {
   for (const [hash, head] of PAGES) {
-    await page.goto(`/${hash}`);
+    await page.goto(`/?tenant=zarqan${hash}`);
     await expect(page.getByRole("heading", { level: 1, name: head }))
       .toHaveCount(0);
   }
-  await page.goto("/");
+  await page.goto("/?tenant=zarqan");
   await expect(page.locator("a[href*='#/bkprem']")).toHaveCount(0);
 });

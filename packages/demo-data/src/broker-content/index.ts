@@ -27,3 +27,5 @@ import "./goals";
 import "./appraisal";
 import "./okr";
 import "./intel";
+import "./people-words";
+import "./engage-words";
