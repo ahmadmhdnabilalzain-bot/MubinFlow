@@ -159,6 +159,13 @@ function endorse(f: Facts, who: "handler" | "back-office"): Item[] {
     bell: "action" }];
 }
 
+/** The id prefix of a "New lead" row on the To-do. */
+const NEW_LEAD_ROW = "brk-task:handler:lead-";
+
+/** Is this To-do row a lead the manager just gave the person? */
+export const isNewLeadRow = (id: string): boolean =>
+  id.startsWith(NEW_LEAD_ROW);
+
 /** The leads the manager gave this person: one row each. */
 function newLeads(f: Facts): Item[] {
   return f.newLeadTasks.map((l) => ({ key: `lead-${l.id}`,
