@@ -51,6 +51,7 @@ const quick = [
   q("time", 20), q("intel", 25), q("reports", 20),
   q("ui-conformance", 20), q("setup", 15), q("sweeps", 20),
   q("switched", 30),
+  q("broker", 15),
   q("broker-comms", 15),
   // Runs with the walks' settings (the later definition won before).
   shard("blank-ratchet", "walks", 40, spec("blank-pages"),
