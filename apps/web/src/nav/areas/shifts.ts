@@ -1,5 +1,12 @@
 // NEEDS NATIVE REVIEW: the Arabic labels are authored by Claude.
 import type { Area } from "../types";
+import { officeWords } from "../../tenant/workforce";
+
+/** A label whose English follows the workforce's word for a place of
+ * work (bank: branch, broker: office); read when shown, never when the
+ * module loads. The Arabic is the bank's for every company (DB7). */
+const office = (en: (w: ReturnType<typeof officeWords>) => string,
+  ar: string) => ({ get en() { return en(officeWords()); }, ar });
 
 const at = (rest: string[]) => ({ section: "time-off" as const,
   rest: ["shifts", ...rest] });
@@ -13,7 +20,8 @@ const at = (rest: string[]) => ({ section: "time-off" as const,
  */
 export const AREAS: readonly Area[] = [
   { id: "ops.shifts", section: "time", group: "rosters",
-    label: { en: "Shifts and branches", ar: "المناوبات والفروع" },
+    label: office((w) => `Shifts and ${w.offices}`,
+      "المناوبات والفروع"),
     status: "live", archetype: "custom",
     roles: ["hr", "gm", "manager"], route: at([]),
     keywords: "shifts roster rota branch coverage gaps open shifts swap " +
@@ -25,12 +33,14 @@ export const AREAS: readonly Area[] = [
     keywords: "my shifts roster availability cannot work claim open shift " +
       "swap bid" },
   { id: "pay.branches", section: "pay", group: "month",
-    label: { en: "Branch pay", ar: "رواتب الفروع" }, status: "live",
+    label: office((w) => `${w.Office} pay`, "رواتب الفروع"),
+    status: "live",
     archetype: "custom", roles: ["hr", "gm", "manager"], route: at(["pay"]),
     keywords: "branch pay run cost centre sign off consolidate salary " +
       "file split loan transfer staff" },
   { id: "reports.branches", section: "reports", group: "pay",
-    label: { en: "Branch reports", ar: "تقارير الفروع" }, status: "live",
+    label: office((w) => `${w.Office} reports`, "تقارير الفروع"),
+    status: "live",
     archetype: "custom", roles: ["hr", "gm", "manager"],
     route: at(["reports"]),
     keywords: "branch reports labour cost budget overtime coverage cost " +

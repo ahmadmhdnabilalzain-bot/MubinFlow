@@ -62,6 +62,7 @@
 .cardName { font-size: var(--text-md); font-weight: 600; }
 .note { font-size: var(--text-xs); color: var(--color-text-muted);
   margin: 0; }
+.prompt { font-size: var(--text-md); font-weight: 600; margin: 0; }
 .chat { display: grid; gap: var(--space-2); }
 .bubble { max-width: 85%; padding: var(--space-3);
   border-radius: var(--radius-panel); background: var(--color-surface-2);

@@ -130,8 +130,14 @@ export function healthOf(timer: Timer | null, calledAt: number | null,
   return calledAt !== null && calledAt >= timer.dueAt ? "called" : "red";
 }
 
-/** "sent-to-insurer" read as words: "Sent to insurer". */
+/** "sent-to-insurer" read as words: "Sent to insurer". Kept for logic
+ * checks only; the screens show `stateKey` through the words file. */
 export const stateWord = (s: ClaimState): string => {
   const t = s.replace(/-/g, " ");
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
+
+/** The words key of a claim state, so the screens show "Sent to the TPA"
+ * and not the raw value. Every state has a key in words.ts. */
+export const stateKey = (s: ClaimState): `state.${ClaimState}` =>
+  `state.${s}`;
