@@ -102,9 +102,7 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 export interface TermsBlock { heading: string; points: readonly string[] }
 
 export const TERMS_SAMPLE_NOTE =
-  "SAMPLE - fictional. A plain summary for the demo, not an insurer's "
-  + "wording. Your policy schedule and the insurer's own wording "
-  + "decide what is covered.";
+  "SAMPLE - fictional. A plain summary, not an insurer's wording.";
 
 const MOTOR_TERMS: readonly TermsBlock[] = [
   { heading: "What is covered", points: [

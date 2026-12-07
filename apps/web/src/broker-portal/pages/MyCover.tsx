@@ -5,7 +5,7 @@ import { SectionHeader } from "../../ui/kit/SectionHeader";
 import type { BrokerBook } from "../source";
 import { Money } from "../../ui/Money";
 import {
-  addOnsOf, benefitRows, cardsOf, termsText, TERMS_DEMO_LINE,
+  addOnsOf, benefitRows, cardsOf, termsText, TERMS_DEMO_LINE, TERMS_SAMPLE_NOTE,
   type TermsLine,
 } from "../cover";
 import { Chip, Day, Empty, Facts, Pick, PortalPage } from "../parts";
@@ -100,6 +100,7 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
         <SectionHeader id="pt-terms" title={say("cover.terms")} />
         <Card container pad="md">
           <p className={s.note}>{TERMS_DEMO_LINE}</p>
+          <p className={s.note}>{TERMS_SAMPLE_NOTE}</p>
           {termsText(book, pol).map((b) => (
             <section key={b.heading} className={s.terms}>
               <h3 className={s.termsHead}>{b.heading}</h3>
