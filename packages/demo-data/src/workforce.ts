@@ -188,7 +188,9 @@ function install(a: ActiveWorkforce): void {
   const ar = DEMO_LABELS_AR as Record<string, string>;
   Object.assign(en, BASE_EN);
   Object.assign(ar, BASE_AR);
-  const own: Record<string, string> = { ...a.seed.labels };
+  const own: Record<string, string> = { ...a.seed.labels,
+    ...(registeredContent(a.seed.id, "labels") as
+      Record<string, string> | undefined) };
   if (a.seed.placeHq && a.identity.hq !== undefined) {
     own["location.hq-abu-dhabi"] = `${a.identity.hq}, ${a.identity.emirate}`;
   }

@@ -1,0 +1,67 @@
+import { Money } from "../ui/Money";
+import { FilterList } from "../ui/templates";
+import { formatDate } from "../i18n/format";
+import { useLocale } from "../i18n/LocaleProvider";
+import { Outside } from "../shell/Outside";
+import type { ViewProps } from "../views";
+import { censusOf, deadlinesOf, totalsOf } from "./census";
+import { CompanyPage } from "./CompanyPage";
+import { openCount } from "./history";
+import s from "./group-medical.module.css";
+import { groupCompanies, type GroupCompany } from "./source";
+import { useGm } from "./useGm";
+import { say } from "./words";
+
+/**
+ * `#/broker-group-medical`: the companies with group medical.
+ * `#/broker-group-medical/<company id>[/tab]`: one company's census,
+ * changes, endorsement history, dates to act on and census upload.
+ * The principal broker, the sales manager and the account handlers
+ * only; HR and IT are refused (premiums and members' papers).
+ */
+export function GroupMedicalView(p: ViewProps) {
+  const { allowed } = useGm();
+  const [id, tab] = p.rest;
+  if (!allowed) return <Outside />;
+  return id === undefined ? <Companies />
+    : <CompanyPage id={id} tab={tab} />;
+}
+
+function Companies() {
+  const { lang } = useLocale();
+  const { state, today } = useGm();
+  const rows = groupCompanies();
+  const figures = (g: GroupCompany) => {
+    const census = censusOf(g.client.id, state);
+    return { t: totalsOf(census, today),
+      near: deadlinesOf(census, g.policy.end, today).length,
+      open: openCount(state, g.client.id) };
+  };
+  return (
+    <FilterList title={say("title")} lede={`${say("lede")} ${say("demo")}`}
+      rows={rows} rowKey={(g) => g.client.id}
+      searchText={(g) => `${g.client.name} ${g.insurer.name} ${
+        g.plan.name}`}
+      rowHref={(g) => `#/broker-group-medical/${g.client.id}`}
+      columns={[
+        { key: "c", label: say("col.company"), render: (g: GroupCompany) => (
+          <span className={s.cell}>{g.client.name}
+            <small>{g.client.emirate}</small></span>) },
+        { key: "i", label: say("col.insurer"), render: (g) => (
+          <span className={s.cell}>{g.insurer.name}
+            <small>{g.plan.name}</small></span>) },
+        { key: "m", label: say("col.members"), end: true,
+          render: (g) => figures(g).t.members },
+        { key: "p", label: say("stat.annual"), end: true,
+          render: (g) => <Money value={figures(g).t.annualFils}
+            size="sm" /> },
+        { key: "e", label: say("col.ends"), render: (g) =>
+          formatDate(g.policy.end, lang) },
+        { key: "o", label: say("col.open"), end: true,
+          render: (g) => figures(g).open },
+        { key: "n", label: say("col.near"), end: true,
+          render: (g) => figures(g).near },
+      ]}
+      empty={say("unknown")} />
+  );
+}

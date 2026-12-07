@@ -1,0 +1,57 @@
+import { Money } from "../ui/Money";
+import { formatDate } from "../i18n/format";
+import { useLocale } from "../i18n/LocaleProvider";
+import { AddForm } from "./AddForm";
+import { Census } from "./Census";
+import { censusOf, deadlinesOf, totalsOf } from "./census";
+import { Deadlines } from "./Deadlines";
+import { History } from "./History";
+import { Missing } from "./Missing";
+import { book, companyOf } from "./source";
+import type { GmAdded } from "./state";
+import { TABS, type Tab } from "./Tabs";
+import { Upload } from "./Upload";
+import { useGm } from "./useGm";
+import { say } from "./words";
+
+/** Every Emirates ID already on the company's census (data set and
+ * members added in this session), for the duplicate check. */
+const emiratesIdsOf = (companyId: string, added: readonly GmAdded[])
+  : ReadonlySet<string> => new Set([
+  ...book().members.filter((m) => m.companyId === companyId)
+    .map((m) => m.emiratesId),
+  ...added.filter((m) => m.companyId === companyId)
+    .map((m) => m.emiratesId)]);
+
+/** One company, one page per tab (a link each): census, add or remove
+ * a member, endorsement history, dates to act on, census upload. */
+export function CompanyPage(p: { id: string; tab: string | undefined }) {
+  const { lang } = useLocale();
+  const { state, today } = useGm();
+  const c = companyOf(p.id);
+  if (c === null) return <Missing />;
+  const tab: Tab = (TABS as readonly string[]).includes(p.tab ?? "")
+    ? p.tab as Tab : "census";
+  const census = censusOf(c.client.id, state);
+  switch (tab) {
+    case "add": return <AddForm c={c} census={census} />;
+    case "endorsements": return <History c={c} />;
+    case "upload": return <Upload c={c} census={census}
+      emiratesIds={emiratesIdsOf(c.client.id, state.gmAdded)} />;
+    case "dates": return <Deadlines c={c} rows={deadlinesOf(census,
+      c.policy.end, today)} />;
+    case "census": {
+      const t = totalsOf(census, today);
+      const states = new Map(state.gmEndorsements.filter((e) => !e.undone)
+        .map((e) => [e.subjectId, e.status] as const));
+      return <Census c={c} rows={census} today={today} states={states}
+        summary={[
+        { label: say("stat.members"), value: `${String(t.members)} (${
+          String(t.employees)} + ${String(t.dependants)})` },
+        { label: say("stat.annual"), value: <Money value={t.annualFils}
+          size="sm" /> },
+        { label: say("col.ends"), value: formatDate(c.policy.end, lang) },
+      ]} />;
+    }
+  }
+}

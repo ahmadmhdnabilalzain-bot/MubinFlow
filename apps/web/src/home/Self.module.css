@@ -216,6 +216,9 @@
 /* The employee's jobs and today-at-work cards: a grid of their parts. */
 .jobs {
   display: grid;
+  /* One shrinkable column: the tile grid inside must fit a 360 px
+   * phone, not stretch the card to its own minimum width. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
