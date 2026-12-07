@@ -36,6 +36,10 @@ export const cell = (v: bigint): { fils: ReturnType<typeof fils> } | "" =>
 /** The source of a journal in words. */
 export const sourceWord = (k: SourceKey): WordKey => `source.${k}`;
 
+/** A journal's amount on a list: a credit note is shown negative. */
+export const listTotal = (j: Journal): bigint =>
+  j.source === "broker-credit" ? -j.total : j.total;
+
 /** The state of a journal in words. */
 export function stateWord(j: Journal, say: Say,
   numberOf: (id: string) => string): string {

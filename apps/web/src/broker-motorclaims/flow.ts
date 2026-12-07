@@ -33,21 +33,32 @@ export function timeAt(tick: number): string {
   return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
 }
 
+/** The stamp of the claim's next step: the step scale above, never
+ * past the demo clock the record was made on. Later steps keep the
+ * clock's minute; `tick` keeps their order. */
+export function stampOf(c: McCase): string {
+  const t = timeAt(c.tick);
+  return t < c.clock ? t : c.clock;
+}
+
 const tick = (c: McCase): McCase => ({ ...c, tick: c.tick + 1 });
 
 function say(c: McCase, channel: Channel, to: string, text: string)
   : McCase {
   const n = c.outbox.length + 1;
   return { ...c, outbox: [...c.outbox, { id: `${c.id}-m${n}`, channel,
-    to, text, at: timeAt(c.tick) }] };
+    to, text, at: stampOf(c) }] };
 }
 
-export function newCase(id: string, claimNo: string, policyId: string)
-  : McCase {
+/** `clock` is the demo clock as "HH:MM" (source.ts reads it from the
+ * data set); the default is the broker demo's 10:00 for the tests. */
+export function newCase(id: string, claimNo: string, policyId: string,
+  clock = "10:00"): McCase {
   return { id, claimNo, policyId, request: "unknown", report: null,
     confirmed: {}, photos: {}, route: null, routeReason: "",
     handlerNotes: [], submittedOn: null, garageId: null, truckAt: null,
-    slot: null, milestone: null, outbox: [], tick: 0 };
+    slot: null, milestone: null, outbox: [], closed: null, tick: 0,
+    clock };
 }
 
 export const started = (c: McCase): Stepped => ({ step: "started",
@@ -80,7 +91,7 @@ export function allConfirmed(c: McCase): boolean {
 
 export function addPhoto(c: McCase, a: PhotoAngle): Stepped {
   return { step: "photo-added", next: tick({ ...c,
-    photos: { ...c.photos, [a]: timeAt(c.tick) } }),
+    photos: { ...c.photos, [a]: stampOf(c) } }),
   what: `added the ${a} photo to claim ${c.claimNo}` };
 }
 
@@ -142,7 +153,7 @@ export function chooseGarage(c: McCase, g: Garage, insurer: string,
 
 export function requestTruck(c: McCase, g: Garage, insurer: string)
   : Stepped {
-  let next: McCase = tick({ ...c, truckAt: timeAt(c.tick) });
+  let next: McCase = tick({ ...c, truckAt: stampOf(c) });
   next = say(next, "garage", g.name, `Demo: please send a recovery truck, ${
     c.claimNo}.`);
   next = say(next, "insurer", insurer, `Demo: a recovery truck was asked `
@@ -177,6 +188,24 @@ export function advance(c: McCase, to: Milestone, client: string)
     client, clientMessage(to));
   return { step: "milestone", next, what: `moved claim ${c.claimNo} to "${
     MILESTONE_LABELS[to]}"` };
+}
+
+/** The garage claim has reached its last repair step. */
+export const repairFinished = (c: McCase): boolean =>
+  c.milestone === "ready-for-collection";
+
+/** The last step of the garage route: ready for collection to closed.
+ * `on` is the demo's date; the stamp keeps the clock's time. */
+export function closeClaim(c: McCase, on: string, client: string)
+  : Stepped {
+  if (c.route !== "garage" || !repairFinished(c)) {
+    throw new Error("Only a finished garage repair can be closed");
+  }
+  if (c.closed !== null) throw new Error("The claim is already closed");
+  const at = stampOf(c);
+  const next = say(tick({ ...c, closed: { on, at } }), "whatsapp", client,
+    `Your claim ${c.claimNo} is closed.`);
+  return { step: "closed", next, what: `closed claim ${c.claimNo}` };
 }
 
 /** What is wrong with the client's account of the accident. */

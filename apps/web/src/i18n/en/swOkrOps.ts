@@ -75,6 +75,10 @@ export const swOkrOps = {
   okrDepsLede:
     "Each department's objectives are open to all staff of the bank: it is " +
     "how everyone sees what the others are working on.",
+  // Broker edition: the same sentence for a company that is not a bank.
+  okrDepsLedeCompany:
+    "Each department's objectives are open to all staff of the company: " +
+    "it is how everyone sees what the others are working on.",
   okrDepsMeta: "Head: {head}. {objs} objectives, {risk} key results at risk.",
   okrDepLede:
     "Objectives and key results of the department, and of the people in it " +

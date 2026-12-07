@@ -62,7 +62,7 @@ export function ClaimPage(p: { id: string }) {
           {route === "garage" ? (
             <>
               <GaragePanel loaded={loaded} book={book} today={book.today} />
-              <Tracker loaded={loaded} />
+              <Tracker loaded={loaded} today={book.today} />
             </>
           ) : Scenario === null ? (
             <Card informational>

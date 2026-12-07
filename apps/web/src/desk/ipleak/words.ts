@@ -1,4 +1,5 @@
 import { useLocale } from "../../i18n/LocaleProvider";
+import { clientWords } from "../../tenant/clientword";
 
 /**
  * Every word of the leaver checklist, English and Arabic, with the same
@@ -220,7 +221,7 @@ const fill = (text: string, v: Vars): string =>
     v[name] === undefined ? all : String(v[name]));
 
 export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
-  fill((lang === "ar" ? AR : EN)[k] ?? k, v);
+  lang === "ar" ? fill(AR[k] ?? k, v) : fill(clientWords(EN[k] ?? k), v);
 
 /** The module's words in the page's language. */
 export function useWords(): Say {

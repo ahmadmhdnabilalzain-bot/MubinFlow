@@ -5,6 +5,7 @@
  */
 export { buildBrokerBook } from "./broker/book";
 export { addDays } from "./broker/dates";
+export { BROKER_NOW } from "./broker/types";
 export {
   EXTRA_GARAGES, GARAGE_SLOTS, samplePoliceReport,
 } from "./broker/extra-W13a";

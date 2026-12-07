@@ -9,6 +9,8 @@
  * Dates are ISO days and times "HH:MM", local to the company. Nothing
  * here reads a clock: the caller passes the demo's today.
  */
+import { byWorkforce } from "../demo/data/by-workforce";
+
 export type Reply = "pending" | "accepted" | "declined" | "proposed";
 export type Repeat = "none" | "weekly" | "fortnightly";
 
@@ -113,7 +115,7 @@ const invitee = (personId: string, reply: Reply = "pending"): Invitee =>
     proposal: null, note: "" });
 
 /** Three seeded meetings around the demo's today (27 Oct 2026). */
-const SEED: Meeting[] = [
+const BANK_SEED: Meeting[] = [
   { id: idOf(1), title: "Weekly team stand-up", oneOne: false,
     agenda: "Open tasks this week.\nAnything blocked.\nCover for Thursday.",
     organiserId: "emp-016", date: "2026-10-27", time: "09:00",
@@ -137,8 +139,19 @@ const SEED: Meeting[] = [
     made: false, by: "emp-028", on: "2026-10-25T15:00" },
 ];
 
+/** The broker's meetings: the same three, with the sample call links
+ * named for the broker (no bank name in a link a person can open). */
+const BROKER_LINKS: Readonly<Record<string, string>> = {
+  "https://meet.example.test/zarqan-standup":
+    "https://meet.example.test/sahra-standup",
+  "https://meet.example.test/zarqan-payroll":
+    "https://meet.example.test/sahra-payroll",
+};
+const SEED: readonly Meeting[] = byWorkforce(BANK_SEED, () =>
+  BANK_SEED.map((m) => ({ ...m, link: BROKER_LINKS[m.link] ?? m.link })));
+
 export const MEETINGS_INITIAL: MeetingsSlice = {
-  meetings: { items: SEED, seq: SEED.length + 1 },
+  meetings: { items: SEED as Meeting[], seq: BANK_SEED.length + 1 },
 };
 
 /** `HH:MM` as minutes after midnight, or null when malformed. */

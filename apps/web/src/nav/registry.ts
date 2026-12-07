@@ -18,6 +18,7 @@ import { GROUPS } from "./groups";
 import { asSeat, grantsOpen, type GrantId, type Viewer } from "./seats";
 import { clientPathOpen } from "../broker-client/access";
 import { placeArea } from "./broker-places";
+import { isBrokerCompany } from "../broker-client/viewer";
 import { supportPathOpen } from "./support-route-guard";
 import type { Area, AreaRoute, Group, NavCtx, SectionId } from "./types";
 
@@ -294,9 +295,31 @@ export function barFor(role: Viewer): SectionId[] {
     areasFor(role, w).length > 0));
 }
 
+/**
+ * A broker's back office reads the broker's money first: the Reports
+ * word opens on premiums cash, then commission, then VAT on brokerage,
+ * not on the payroll journal. Only for a broker company; every other
+ * company keeps the first area of the word.
+ */
+const BROKER_MONEY_FIRST = ["bkprem.cash", "broker-commission.overview",
+  "broker-commission.vat"] as const;
+
+const brokerMoneyArea = (role: Viewer): Area | undefined => {
+  if (!isBrokerCompany() || !asSeat(role).grants.some((g) =>
+    g === "finance_officer" || g === "accountant")) return undefined;
+  const mine = areasFor(role);
+  for (const id of BROKER_MONEY_FIRST) {
+    const hit = mine.find((x) => x.id === id);
+    if (hit !== undefined) return hit;
+  }
+  return undefined;
+};
+
 /** The word's own destination: its first area (map section 1). */
 export function firstRoute(role: Viewer, section: SectionId, c: NavCtx)
   : AreaRoute {
+  const money = section === "reports" ? brokerMoneyArea(role) : undefined;
+  if (money !== undefined) return routeOf(money, c);
   const a = areasFor(role, section)[0];
   // Setup has its own first page: every area with its state.
   if (section === "setup" && a !== undefined) return { section: "setup" };

@@ -27,5 +27,11 @@ export function brokerComAudit(a: BrokerComAction, c: AuditCtx)
     case "broker-com-unsign":
       return make("sign-off-undone", "took back the sign-off of the " +
         "insurer's statement.");
+    case "broker-com-receive":
+      return make("received", "marked the insurer's commission as " +
+        "received.");
+    case "broker-com-unreceive":
+      return make("receipt-undone", "took back the mark that the " +
+        "insurer's commission was received.");
   }
 }

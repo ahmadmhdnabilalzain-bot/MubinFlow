@@ -1,5 +1,5 @@
 import { useMemo, type ReactElement } from "react";
-import type { ClientButtonId } from "../broker-client/access";
+import type { ClientPageId } from "../broker-client/access";
 import type { ClientView } from "../broker-client/scope";
 import { useLiveBook } from "../broker-client/useClientView";
 import { brokerBook } from "../broker-client/viewer";
@@ -15,6 +15,8 @@ import { PortalDocuments } from "./pages/PortalDocuments";
 import { PortalHome } from "./pages/PortalHome";
 import { PortalMessages } from "./pages/PortalMessages";
 import { PortalPayments } from "./pages/PortalPayments";
+import { PortalQuotes } from "./pages/PortalQuotes";
+import { acceptByClient, clientQuotes } from "./quotes";
 import { portalScope, withStoryClaims, type ClientScope } from "./scope";
 
 /**
@@ -63,7 +65,8 @@ function useStoryScope(v: ClientView) {
 
 const Home: Page = ({ v }) => {
   const sc = useStoryScope(v);
-  return sc ? <PortalHome scope={sc} /> : <></>;
+  const { quotes } = useQuotes(v);
+  return sc ? <PortalHome scope={sc} quotes={quotes} /> : <></>;
 };
 
 const Cover: Page = ({ v }) => {
@@ -100,7 +103,31 @@ const Messages: Page = ({ v }) => {
   return sc ? <PortalMessages scope={sc} onAction={act} /> : <></>;
 };
 
-export const PORTAL_PAGES: Partial<Record<ClientButtonId, Page>> = {
-  home: Home, cover: Cover, claims: Claims, payments: Payments,
-  documents: Documents, messages: Messages,
+/** The client's own quotations from the store, and the accept step. */
+export function useQuotes(v: ClientView) {
+  const { state, data, dispatch } = useDemo();
+  const today = data.payCalendar().asOf;
+  const quotes = clientQuotes(state.brokerQuotes, v.scope.personIds, today);
+  const accept: Parameters<typeof PortalQuotes>[0]["onAccept"] =
+    (quoteId, optionId) => {
+      const r = acceptByClient(state.brokerQuotes, v.scope.personIds,
+        v.scope.clientId, quoteId, optionId, today);
+      if (!r.ok) return r.reason === "EXPIRED" ? "EXPIRED" : "ERROR";
+      dispatch(r.put);
+      dispatch(r.desk);
+      return null;
+    };
+  return { quotes, accept };
+}
+
+const Quotes: Page = ({ v }) => {
+  const { quotes, accept } = useQuotes(v);
+  const id = useRoute().rest[1];
+  return <PortalQuotes quotes={quotes} only={id ?? null}
+    onAccept={accept} />;
+};
+
+export const PORTAL_PAGES: Partial<Record<ClientPageId, Page>> = {
+  home: Home, quotes: Quotes, cover: Cover, claims: Claims,
+  payments: Payments, documents: Documents, messages: Messages,
 };

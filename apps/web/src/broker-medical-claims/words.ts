@@ -1,5 +1,6 @@
 import type { ClaimKind, ClaimState, MedicalClaimState }
   from "./source";
+import { STAFF_WORD } from "../broker-claim-words";
 import type { Lang } from "../i18n/types";
 
 /**
@@ -30,6 +31,9 @@ export const FOLLOW_UPS = same("Follow-up log");
 export const DETAILS = same("Claim details");
 export const CLAIMED_WHY = same("Claimed is the amount on the claim as " +
   "filed. Paid is what the administrator has settled, if anything.");
+export const CLAIMED_WHY_PRE = same("Claimed is the amount on the " +
+  "request as filed. Authorised amount is what the administrator has " +
+  "agreed to, if anything.");
 export const NO_FOLLOW_UPS = same("No follow-ups are logged.");
 export const OVERDUE_BANNER = same("Follow-ups overdue");
 export const OPEN_WORD = same("Open");
@@ -46,6 +50,7 @@ export const F_INSURER = same("Insurer");
 export const F_FACILITY = same("Facility");
 export const F_FILED = same("Filed on");
 export const F_PAID = same("Paid");
+export const F_AUTHORISED = same("Authorised amount");
 export const F_HANDLER = same("Handler");
 export const F_STATUS = same("Status");
 export const F_TYPE = same("Type");
@@ -64,16 +69,16 @@ export const KIND_WORD: Record<ClaimKind, Pair> = {
 };
 
 export const STATUS_WORD: Record<MedicalClaimState, Pair> = {
-  submitted: same("Submitted"),
-  received: same("Received"),
-  "sent-to-tpa": same("Sent to administrator"),
-  "tpa-reviewing": same("Being reviewed"),
-  accepted: same("Accepted"),
-  paid: same("Paid"),
-  declined: same("Declined"),
-  closed: same("Closed"),
-  authorised: same("Pre-authorisation given"),
-  "more-information-needed": same("Information requested"),
+  submitted: same(STAFF_WORD.submitted),
+  received: same(STAFF_WORD.received),
+  "sent-to-tpa": same(STAFF_WORD["sent-to-tpa"]),
+  "tpa-reviewing": same(STAFF_WORD["tpa-reviewing"]),
+  accepted: same(STAFF_WORD.accepted),
+  paid: same(STAFF_WORD.paid),
+  declined: same(STAFF_WORD.declined),
+  closed: same(STAFF_WORD.closed),
+  authorised: same(STAFF_WORD.authorised),
+  "more-information-needed": same(STAFF_WORD["more-information-needed"]),
 };
 
 /** The word for any state in a claim's history (shared vocabulary). */
@@ -117,6 +122,61 @@ export function handlerWord(slot: string): string {
     PB: "Principal broker", SM: "Sales manager", PR: "Producer",
     AH: "Account handler", BO: "Back office",
   };
+  const outside: Record<string, string> = {
+    tpa: "Administrator", client: "Client", insurer: "Insurer",
+    garage: "Garage" };
+  if (slot in outside) return outside[slot]!;
   const [prefix, num] = slot.split("-");
   return `${job[prefix ?? ""] ?? "Staff"} ${num ?? ""}`.trim();
 }
+
+/* The steps on the claim page: ours first, then the administrator's
+   answer as its own step (simulated, with its own time). */
+export const NEXT_H = same("What happens next");
+export const ANSWER_H = same("Record the administrator's answer");
+export const ANSWER_LEDE = same("Demo: the administrator's reply is " +
+  "simulated. Press the one it gave. It is saved as its own step with " +
+  "its own time.");
+export const VIEW_ONLY = same("You can read this claim but not change it.");
+export const WHO_NOW: Record<"handler" | "administrator" | "nobody", Pair> = {
+  handler: same("Acts now: the handler."),
+  administrator: same("Acts now: the administrator. Record its answer " +
+    "below when it replies."),
+  nobody: same("Nobody acts now. The claim is closed."),
+};
+export const MORE_INFO_NOTE = same("The administrator asked for more " +
+  "information. The history is kept. The handler sends it on.");
+
+/** The button for a step of ours, by the state it moves the claim to. */
+export const OURS_BUTTON: Partial<Record<MedicalClaimState, Pair>> = {
+  received: same("Mark as received"),
+  "sent-to-tpa": same("Send to the administrator"),
+  closed: same("Close the claim"),
+};
+export const RESEND_BUTTON = same("Send the information on");
+
+/** The button for the administrator's answer, by the state it gives. */
+export const ANSWER_BUTTON: Partial<Record<MedicalClaimState, Pair>> = {
+  "tpa-reviewing": same("It is reviewing the claim"),
+  accepted: same("It accepted the claim"),
+  declined: same("It declined the claim"),
+  "more-information-needed": same("It needs more information"),
+  paid: same("It paid the claim"),
+  authorised: same("It gave the pre-authorisation"),
+};
+
+/** The note stored with a step (shown in the status history). */
+export const STEP_NOTE: Record<MedicalClaimState, Pair> = {
+  submitted: same("Claim submitted."),
+  received: same("The handler has the claim."),
+  "sent-to-tpa": same("Sent to the administrator (simulated)."),
+  "tpa-reviewing": same("The administrator is reviewing it (simulated)."),
+  accepted: same("The administrator accepted it (simulated)."),
+  paid: same("The administrator paid it (simulated)."),
+  declined: same("The administrator declined it (simulated)."),
+  closed: same("Claim closed."),
+  authorised: same("The administrator gave the pre-authorisation " +
+    "(simulated)."),
+  "more-information-needed": same("The administrator asked for more " +
+    "information (simulated)."),
+};
