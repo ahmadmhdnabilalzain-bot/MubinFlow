@@ -21,6 +21,8 @@ describe("shifts catalogue: place-of-work words", () => {
     expect(t("swShifts.bpRunHead")).toBe("Pay run by branch");
     expect(t("swShifts.osNoneBranch")).toBe("None for this branch.");
     expect(t("swShifts.sgModeSame")).toBe("Same branch");
+    expect(t("swShifts.bpTitle")).toBe("Branch pay");
+    expect(t("swShifts.bpConHelp")).toContain("If a branch has not");
     expect(t("swShifts.sgModeLoan")).toBe("A loan from another branch");
   });
 
@@ -31,17 +33,19 @@ describe("shifts catalogue: place-of-work words", () => {
     expect(t("swShifts.osNoneBranch")).toBe("None for this office.");
     expect(t("swShifts.sgModeSame")).toBe("Same office");
     expect(t("swShifts.sgModeLoan")).toBe("A loan from another office");
+    expect(t("swShifts.bpTitle")).toBe("Office pay");
+    expect(t("swShifts.bpConHelp")).toContain("an office has not");
+    expect(t("swShifts.ptNoEdit")).toContain("HR and office managers");
     expect(t("swShifts.ppLoansCaption")).toBe(
       "Labour cost by office, October, with loans split by days");
   });
 
-  it("the Arabic bank word is unchanged; the broker's is the office word",
-    () => {
-      activateWorkforce("bank", who);
-      expect(createT("ar")("swShifts.bpRunHead"))
-        .toBe("دورة الرواتب بحسب الفرع");
-      activateWorkforce("broker", who);
-      expect(createT("ar")("swShifts.bpRunHead"))
-        .toBe("دورة الرواتب بحسب المكتب");
-    });
+  it("Arabic stays the bank's word for every company (parked, DB7)", () => {
+    activateWorkforce("bank", who);
+    expect(createT("ar")("swShifts.bpRunHead"))
+      .toBe("دورة الرواتب بحسب الفرع");
+    activateWorkforce("broker", who);
+    expect(createT("ar")("swShifts.bpRunHead"))
+      .toBe("دورة الرواتب بحسب الفرع");
+  });
 });

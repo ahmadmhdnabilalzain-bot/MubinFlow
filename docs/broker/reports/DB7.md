@@ -1,4 +1,4 @@
-STATUS: NOT DONE: ten shifts labels still say "branch" for the broker (Open item 1, needs an owner decision); everything else in the DB7 list is built and checked
+STATUS: NOT DONE: the golden shard cannot run on this integrated branch: the app crashes at load (section "broker" is registered by both broker-compliance and broker-shell, on claude/broker-main). The ten swShifts keys are now done (Open item 1 closed); all DB7 checks that can run are green.
 
 # DB7: office and operations wording (broker edition)
 
@@ -147,3 +147,39 @@ Checks after the merge:
 - Web, `boundaries`, `kernel-registry`: fail on new modules from other
   fixers (`broker-comms`, `broker-compliance` and others are not yet in
   the allowlists and section registry). Not DB7 files. Owned by their fixers.
+
+
+## Update: controller decision on open item 1 (ten swShifts keys), and broker-int
+
+Done as instructed. Merged origin/claude/broker-int (conflicts in
+broker-content/index.ts and time.ts, both resolved keeping both imports and
+DB7's office reader). The ten keys now share placeholders in English and
+Arabic. Arabic has fixed forms per name, so the bank's Arabic is
+unchanged:
+
+- `{siteT}` (Branch|Office; ar فروع), `{siteL}` (branch|office; ar فروع),
+  `{siteS}` (branch|office; ar فرع), `{aSite}` (a branch|an office; ar فرع).
+- The Arabic word is the bank's word for every company (officeWordsAr is
+  constant, parked language), so Arabic reads the same for the broker.
+- Bank check: every key of the English and Arabic catalogues, with the bank
+  values filled in, equals the original catalogue text (whitespace aside).
+- Six baseline entries (najma and mirsal: bpStepBranch, bpCalNote, ptNoEdit)
+  removed as cleaned. Nothing added.
+
+Checks (this update):
+- `pnpm -r typecheck`: exit 1. Errors now in apps/web tests:
+  broker-client.test.ts, broker-clients.test.ts (named by the controller),
+  broker-insights.test.ts and broker-medical-claims.test.ts (not named). Not
+  DB7. Owners to fix.
+- `node scripts/check-line-length.mjs`: exit 0.
+- Demo-data unit tests: 89 files, 915 tests pass.
+- Web i18n, office-i18n, arabic-parity, tenant-forbidden: pass. Shifts and time
+  unit tests (7 files, 50 tests): pass.
+- Golden shard, desktop: FAILED on hr at load. Cause: the app shows
+  "This page could not open" on every route. Console:
+  `section "broker" is registered by both broker-compliance and broker-shell`.
+  This is on claude/broker-main itself (apps/web/src/broker-compliance/areas.ts
+  and broker-clients/areas.ts both use section "broker"), so it is not DB7's
+  code. The golden text cannot be checked until that is fixed. Last golden
+  run that passed (hr and gm) was on 03d4a5b0f, before the broker-main and
+  broker-int merges. The golden files are untouched.

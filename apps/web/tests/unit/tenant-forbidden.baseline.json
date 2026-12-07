@@ -8,9 +8,6 @@
    "en:swIntelPay.wpsBankCodes",
    "en:swIntelPay.wpsSource",
    "en:swIntelGov.wsUseBank",
-   "en:swShifts.bpStepBranch",
-   "en:swShifts.bpCalNote",
-   "en:swShifts.ptNoEdit",
    "en:swOkrOps.okrDepsLede"
   ],
   "mirsal": [
@@ -20,9 +17,6 @@
    "en:swIntelPay.wpsBankCodes",
    "en:swIntelPay.wpsSource",
    "en:swIntelGov.wsUseBank",
-   "en:swShifts.bpStepBranch",
-   "en:swShifts.bpCalNote",
-   "en:swShifts.ptNoEdit",
    "en:swOkrOps.okrDepsLede"
   ],
   "elnilein": []

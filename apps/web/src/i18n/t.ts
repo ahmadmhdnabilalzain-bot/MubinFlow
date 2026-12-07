@@ -55,12 +55,18 @@ export function hasMessage(key: string): key is MessageKey {
  * article to fill `{a}`. */
 function officeVars(lang: Lang): Record<string, string> {
   if (lang === "ar") {
+    // Arabic stays the bank's words for every company (parked, DB7).
     const [one, many] = officeWordsAr();
-    return { office: one, offices: many, Office: one, Offices: many, a: "" };
+    return { office: one, offices: many, Office: one, Offices: many,
+      a: "", siteT: many, siteL: many, siteS: one, aSite: one };
   }
   const w = officeWords();
   return { office: w.office, offices: w.offices, Office: w.Office,
-    Offices: w.Offices, a: w.a };
+    Offices: w.Offices, a: w.a,
+    // Shared names with fixed Arabic forms (swShifts DB7): the English
+    // follows the workforce, the Arabic word is fixed per name.
+    siteT: w.Office, siteL: w.office, siteS: w.office,
+    aSite: `${w.a} ${w.office}` };
 }
 
 export function createT(lang: Lang): T {

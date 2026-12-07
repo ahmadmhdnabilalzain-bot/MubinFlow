@@ -5,7 +5,7 @@ import type { ArOf } from "../types";
 
 export const swShifts: ArOf<typeof en> = {
   // ---- BranchPay.tsx ----
-  bpTitle: "رواتب الفروع",
+  bpTitle: "رواتب ال{siteT}",
   bpLede:
     "دورة رواتب أكتوبر بحسب كل {office}. هي الدورة نفسها: لا يُعاد احتساب " +
     "شيء، " +
@@ -15,14 +15,14 @@ export const swShifts: ArOf<typeof en> = {
   bpColStep: "الخطوة",
   bpColPlanned: "التاريخ المخطط",
   bpStepCut: "إغلاق التعديلات",
-  bpStepBranch: "توقيع مديري الفروع",
+  bpStepBranch: "توقيع مديري ال{siteT}",
   bpStepHr: "دمج الموارد البشرية للفروع",
   bpStepGm: "توقيع المدير العام",
   bpStepFile: "إرسال {file}",
   bpStepPay: "يوم الدفع",
   bpConsolidated: "تم الدمج",
   bpCalNote:
-    "التواريخ المخططة أمثلة وليست مواعيد نهائية رسمية. يوقّع مديرو الفروع " +
+    "التواريخ المخططة أمثلة وليست مواعيد نهائية رسمية. يوقّع مديرو ال{siteT} " +
     "قبل المدير العام.",
   bpRunHead: "دورة الرواتب بحسب ال{office}",
   bpRunAria: "دورة الرواتب بحسب ال{office}، تمرير أفقي",
@@ -44,10 +44,13 @@ export const swShifts: ArOf<typeof en> = {
   bpConHead: "دمج ال{offices}",
   bpConDone: "دمج {name} الفروع بتاريخ {date}.",
   bpConDoneWhy:
-    "دمج {name} الفروع بتاريخ {date}. تمت المتابعة مع فرع لم يوقّع؛ السبب في " +
+    "دمج {name} الفروع بتاريخ {date}. تمت المتابعة مع {aSite} لم يوقّع؛ " +
+    "السبب " +
+    "في " +
     "سجل التدقيق.",
   bpConHelp:
-    "تدمج الموارد البشرية الفروع عند توقيع كل فرع. إن لم يوقّع فرع، اذكر سبب " +
+    "تدمج الموارد البشرية الفروع عند توقيع كل {siteS}. إن لم يوقّع {aSite}، " +
+    "اذكر سبب " +
     "المتابعة؛ يُحفظ السبب في سجل التدقيق.",
   bpConWhy: "{name} لم يوقّع. لماذا المتابعة؟",
   bpConBtn: "دمج",
@@ -186,12 +189,13 @@ export const swShifts: ArOf<typeof en> = {
     "تُنشئ الأنماط الثابتة والدوارة والمقسّمة والليلية جدول 8 أسابيع. " +
     "تُحدَّد هنا تواريخ رمضان وحدود الشركة الخاصة.",
   ptNoEdit:
-    "تغيّر الموارد البشرية ومديرو الفروع الأنماط وتواريخ رمضان والإعدادات.",
+    "تغيّر الموارد البشرية ومديرو ال{siteL} الأنماط وتواريخ رمضان والإعدادات.",
   // ---- PayParts.tsx ----
   ppSplitHead: "{file} بحسب ال{office}",
   ppSplitHelp:
-    "يُرسل ملف واحد إلى {bank}. هنا من يشمله الملف، تحت الفرع التابع له. " +
-    "مجاميع الفروع تساوي إجمالي الملف، ومجموع المحتجزين يساوي المبلغ المحتجز.",
+    "يُرسل ملف واحد إلى {bank}. هنا من يشمله الملف، تحت ال{siteS} التابع له. " +
+    "مجاميع ال{siteL} تساوي إجمالي الملف، ومجموع المحتجزين يساوي المبلغ " +
+    "المحتجز.",
   ppSumInFile: ": في الملف",
   ppSumHeld: "، محتجز",
   ppRowInFile: "في الملف",
@@ -219,7 +223,7 @@ export const swShifts: ArOf<typeof en> = {
   ppFTo: "إلى",
   ppRecord: "تسجيل الإعارة",
   // ---- Reports.tsx ----
-  rpTitle: "تقارير الفروع",
+  rpTitle: "تقارير ال{siteT}",
   rpLede:
     "تكلفة العمالة مقابل الميزانية، والعمل الإضافي بحسب ال{office}، والتغطية " +
     "مقابل التكلفة. يمكن تنزيل كل منها بصيغة PDF أو CSV أو جدول بيانات.",
@@ -251,7 +255,9 @@ export const swShifts: ArOf<typeof en> = {
   rpColCovered: "المغطى",
   rpColExtra: "الأجر الإضافي المخطط",
   rpChgTitle: "أكتوبر مقابل سبتمبر",
-  rpChgNote: "صافي الراتب بحسب الفرع. مجموع تغيّرات الفروع يساوي تغيّر الشركة.",
+  rpChgNote:
+    "صافي الراتب بحسب ال{siteS}. مجموع تغيّرات ال{siteL} يساوي تغيّر " +
+    "الشركة.",
   rpColSep: "سبتمبر",
   rpColOct: "أكتوبر",
   rpColChange: "التغيّر",
@@ -368,7 +374,7 @@ export const swShifts: ArOf<typeof en> = {
   paTabCoverage: "التغطية",
   paTabOpen: "الورديات المفتوحة والتبديلات",
   paTabPatterns: "الأنماط والقواعد",
-  paTabPay: "رواتب الفروع",
+  paTabPay: "رواتب ال{siteT}",
   paTabReports: "التقارير",
   // ---- Against.tsx ----
   agTitle: "الحضور مقابل الورديات",

@@ -25,16 +25,11 @@ export interface OfficeWords {
 const plural = (w: string): string => (w.endsWith("ch") ? `${w}es` : `${w}s`);
 const capital = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1);
 
-/** Arabic words for the two terms (both masculine, so an Arabic text
- * reads the same with either). An unknown term reads as a branch. */
-const ARABIC: Readonly<Record<string, readonly [string, string]>> = {
-  branch: ["فرع", "فروع"],
-  office: ["مكتب", "مكاتب"],
-};
-
-/** The Arabic place-of-work words of the active workforce: [one, many]. */
+/** The Arabic words for a branch: [one, many]. Arabic is parked (DB7),
+ * so these stay the bank's words for every company, whatever the
+ * workforce says in English. */
 export function officeWordsAr(): readonly [string, string] {
-  return ARABIC[term("office")] ?? ARABIC["branch"]!;
+  return ["فرع", "فروع"];
 }
 
 /** The place-of-work words of the active workforce. */
