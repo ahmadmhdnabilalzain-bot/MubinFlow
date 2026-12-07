@@ -4,7 +4,8 @@ import { BROKER_TODAY } from "@payroll/demo-data/broker/types";
 import { describe, expect, it } from "vitest";
 import {
   groupOf, groupTotals, GROUP_ORDER, remindersFor, renewalRows,
-  registrationOf, REMINDER_DAYS, type RenewalRow,
+  renewalStateOf, renewalsWaitingFor, registrationOf, REMINDER_DAYS,
+  type RenewalRow,
 } from "../../src/broker-renewals/schedule";
 
 const book = buildBrokerBook();
@@ -115,5 +116,21 @@ describe("registration and totals", () => {
     expect(totals.map((t) => t.group)).toEqual([...GROUP_ORDER]);
     const all = totals.reduce((a, t) => a + t.premiumFils, 0n);
     expect(all).toBe(rows.reduce((a, r) => a + r.totalFils, 0n));
+  });
+});
+
+describe("shared states and the waiting-for selector", () => {
+  it("names each row's state in the shared vocabulary", () => {
+    for (const r of rows) {
+      const want = r.group === "lapsed" ? "lapsed"
+        : r.group === "d15" ? "reminder-15"
+          : r.group === "d30" ? "reminder-30" : "reminder-45";
+      expect(renewalStateOf(r)).toBe(want);
+    }
+  });
+  it("lists renewal work for the producer seat only", () => {
+    expect(renewalsWaitingFor(rows, "employee").length).toBe(rows.length);
+    expect(renewalsWaitingFor(rows, "gm")).toEqual([]);
+    expect(renewalsWaitingFor(rows, "finance_officer")).toEqual([]);
   });
 });

@@ -24,7 +24,8 @@ test("the principal broker sees the renewals page, grouped by days to go",
     await expect(page.getByRole("heading", { name: "15 days to go" }))
       .toBeVisible();
     await expect(page.getByRole("heading", { name: "Lapsed" })).toBeVisible();
-    await expect(page.getByText(/Reminder log/).first()).toBeVisible();
+    await expect(page.locator('ol[aria-label="Reminder log"]').first())
+      .toBeVisible();
     await expect(page.getByText(/Sent \(simulated\)/).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Start renewal quotation" })
       .first()).toBeVisible();
@@ -46,8 +47,10 @@ test("Hide amounts masks every premium on the renewals page",
 test("the bank company does not show the renewals link and refuses " +
   "the page", async ({ page }) => {
   await page.goto("/#/broker-renewals");
-  await expect(page.getByRole("heading", { level: 1, name: "Renewals" }))
-    .toHaveCount(0);
+  // The refusal page's own heading reads "Renewals is not on for your
+  // company", so match the page heading exactly.
+  await expect(page.getByRole("heading", { level: 1, name: "Renewals",
+    exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Start renewal quotation" }))
     .toHaveCount(0);
   await expect(page.locator('a[href="#/broker-renewals"]')).toHaveCount(0);

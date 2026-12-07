@@ -45,6 +45,20 @@ export const STATE_TONE: Record<Reminder["state"], StatusTone> = {
   sent: "done", due: "warn", scheduled: "neutral",
 };
 
+export const RENEWAL_STATE_WORD: Record<
+  "reminder-45" | "reminder-30" | "reminder-15" | "lapsed", string> = {
+  "reminder-45": "Reminder 45 days out",
+  "reminder-30": "Reminder 30 days out",
+  "reminder-15": "Reminder 15 days out",
+  lapsed: "Lapsed",
+};
+
+/** Who acts next, in words: a waiting state never reads as done. */
+export const NEXT_WORD = "Waiting for the producer: start the renewal " +
+  "quotation. Not done until a renewal is accepted and paid.";
+export const LAPSED_NEXT_WORD = "Waiting for the producer: contact the " +
+  "client about renewing. Cover has ended.";
+
 /** "Ends 11 Dec 2026, 45 days to go" or "Lapsed 15 days ago". */
 export function whenText(r: RenewalRow): string {
   if (r.group === "lapsed") {

@@ -6,12 +6,13 @@ import { Money } from "../ui/Money";
 import { PageHead, StatusPill } from "../ui/templates";
 import { clientHref, renewQuoteHref } from "./routes";
 import {
-  CHANNEL_WORD, dayText, GROUP_LEDE, GROUP_WORD, PAGE_LEDE, STATE_TONE,
-  STATE_WORD, whenText,
+  CHANNEL_WORD, dayText, GROUP_LEDE, GROUP_WORD, LAPSED_NEXT_WORD,
+  NEXT_WORD, PAGE_LEDE, RENEWAL_STATE_WORD, STATE_TONE, STATE_WORD,
+  whenText,
 } from "./words";
 import {
-  groupTotals, GROUP_ORDER, renewalRows, type RenewalGroup,
-  type RenewalRow,
+  groupTotals, GROUP_ORDER, renewalRows, renewalStateOf,
+  type RenewalGroup, type RenewalRow,
 } from "./schedule";
 import s from "./renewals.module.css";
 
@@ -76,6 +77,12 @@ function Renewal({ r }: { r: RenewalRow }) {
         {r.policyNo} · {r.planName} · {r.insurerName}
       </p>
       <p className={s.when}>{whenText(r)}</p>
+      <p className={s.meta}>
+        State: {RENEWAL_STATE_WORD[renewalStateOf(r)]}
+      </p>
+      <p className={s.meta}>
+        {r.group === "lapsed" ? LAPSED_NEXT_WORD : NEXT_WORD}
+      </p>
       {r.line === "motor" && r.registrationDue !== null ? (
         <p className={s.meta}>
           Vehicle registration due {dayText(r.registrationDue)}

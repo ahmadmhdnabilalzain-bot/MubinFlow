@@ -147,3 +147,31 @@ export function groupTotals(rows: readonly RenewalRow[]): GroupTotal[] {
 
 /** Days from the end of a lapsed policy to today (zero or more). */
 export const daysLapsed = (r: RenewalRow): number => Math.max(0, -r.daysLeft);
+
+/**
+ * The renewal state of a row, in the shared vocabulary (BROKER-STATES:
+ * `reminder-45`, `reminder-30`, `reminder-15`, lapsed). A policy in the
+ * 46 to 90 day band is still at `reminder-45`: its first reminder has
+ * not gone out yet.
+ */
+export type RenewalState = "reminder-45" | "reminder-30" | "reminder-15"
+  | "lapsed";
+
+export function renewalStateOf(r: RenewalRow): RenewalState {
+  if (r.group === "lapsed") return "lapsed";
+  if (r.group === "d15") return "reminder-15";
+  if (r.group === "d30") return "reminder-30";
+  return "reminder-45";
+}
+
+/** The seat that acts next on a renewal (the producer or account
+ * handler quotes the renewal; a lapse goes back to the producer). */
+export const NEXT_ACTOR = "employee" as const;
+
+/** Rows waiting for a seat. Only the producer's seat has renewal work;
+ * other seats get an empty list. Used by the Home lists (J1). */
+export function renewalsWaitingFor(rows: readonly RenewalRow[],
+  seat: string): RenewalRow[] {
+  return seat === NEXT_ACTOR ? rows.filter((r) => r.group !== "later"
+    || r.daysLeft <= WINDOW_DAYS) : [];
+}
