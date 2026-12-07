@@ -24,7 +24,7 @@ export const STAGE_WORD: Readonly<Record<string, string>> = {
   quote_comparison: "quote comparison", binding: "bind and issue",
   issued: "issued" };
 
-/** A sales-desk stage id (lead-intake) as words; unknown ids read as written. */
+/** A sales-desk stage id (lead-intake) as words; unknown ids read as is. */
 const stageWords = (stage: string): string =>
   STAGE_WORD[stage.replace(/-/g, "_")] ?? stage.replace(/[-_]/g, " ");
 

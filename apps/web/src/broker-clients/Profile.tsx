@@ -193,7 +193,8 @@ function policyItem(clientId: string, x: Policy, say: Say, lang: Lang)
   const book = brokerBook();
   return { key: x.id, href: here(clientId, "policy", x.id),
     title: `${x.policyNo}, ${KIND_WORD[x.kind]}`,
-    sub: `${insurerName(book, x.insurerId)}, ${say("ends", { date: dayWords(x.end, lang) })}`,
+    sub: `${insurerName(book, x.insurerId)}, ${say("ends",
+      { date: dayWords(x.end, lang) })}`,
     end: <StatusChip tone={inForce(x) ? "positive"
       : x.status === "renewed" ? "info" : "attention"}>{say(`st.${x.status}`)}
     </StatusChip> };

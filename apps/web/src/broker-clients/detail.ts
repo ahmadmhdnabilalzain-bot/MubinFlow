@@ -132,9 +132,14 @@ function quote(b: BrokerBook, q: Quote, say: Say): Detail {
 function document(d: ClientDocument): Detail {
   const facts: Fact[] = [
     f("Title", plainTitle(d.title)), f("Kind", d.kind),
-    f("Uploaded on", dayWords(d.uploadedOn)), f("Sample", "SAMPLE - fictional")];
-  if (d.issuedOn !== undefined) facts.push(f("Issued on", dayWords(d.issuedOn)));
-  if (d.expiresOn !== undefined) facts.push(f("Expires on", dayWords(d.expiresOn)));
+    f("Uploaded on", dayWords(d.uploadedOn)),
+    f("Sample", "SAMPLE - fictional")];
+  if (d.issuedOn !== undefined) {
+    facts.push(f("Issued on", dayWords(d.issuedOn)));
+  }
+  if (d.expiresOn !== undefined) {
+    facts.push(f("Expires on", dayWords(d.expiresOn)));
+  }
   return { kind: "document", title: plainTitle(d.title), sub: "Sample document",
     facts };
 }
