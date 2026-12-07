@@ -54,6 +54,9 @@ const NOTE: Record<MedicalClaimState, string> = {
 const TPA_STEPS: readonly MedicalClaimState[] = ["tpa-reviewing",
   "accepted", "declined", "more-information-needed", "authorised"];
 
+/** An open claim's last step is no older than this many days. */
+const MAX_IDLE_DAYS = 14;
+
 export interface ClaimInput {
   clients: readonly BrokerClient[];
   policies: readonly Policy[];
@@ -125,6 +128,13 @@ function makeClaim(n: number, kind: "medical_reimbursement" | "pre_auth",
     ...e, at: stampsInOrder[i]! }));
   const open = !["paid", "declined", "authorised", "closed"]
     .includes(last);
+  // An open claim's last step is at most two weeks old, so a follow-up
+  // target reads in days, not months: the whole path moves together.
+  const lastDay = history[history.length - 1]!.at.slice(0, 10);
+  const shift = open && diffDays(lastDay, BROKER_TODAY) > MAX_IDLE_DAYS
+    ? diffDays(lastDay, BROKER_TODAY) - (5 + (n % 10)) : 0;
+  const moved = (iso: string): string => shift === 0 ? iso
+    : `${addDays(iso.slice(0, 10), shift)}${iso.slice(10)}`;
   const followUps: ClaimFollowUp[] = [];
   const fu = (k: number, due: string, done: boolean, note: string): void => {
     followUps.push({ id: `fu-${pad(n, 3)}-${k}`, dueOn: due,
@@ -150,7 +160,11 @@ function makeClaim(n: number, kind: "medical_reimbursement" | "pre_auth",
     policyId: p.id, clientId: p.clientId,
     claimantName: claimant(p, rng, byId, members), insurerId: p.insurerId,
     tpaId: tpaForInsurer(p.insurerId), facilityId: facility.id,
-    incidentOn: incident, filedOn: filed, claimedFils: claimed,
+    incidentOn: moved(incident), filedOn: moved(filed),
+    claimedFils: claimed,
     ...(settled ? { settledFils: fils(settled) } : {}), status: last,
-    history, followUps, handler: p.handler, summary };
+    history: history.map((e) => ({ ...e, at: moved(e.at) })),
+    followUps: followUps.map((f) => f.doneOn === undefined ? f
+      : { ...f, dueOn: moved(f.dueOn), doneOn: moved(f.doneOn) }),
+    handler: p.handler, summary };
 }

@@ -2,6 +2,7 @@ import b from "../ui/button.module.css";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useToast } from "../ui/Toast";
 import { when } from "./format";
+import { sentStatusOf } from "./sent";
 import {
   attachmentsFor, missingOf, notificationFor, recipientOf,
 } from "./dispatch";
@@ -33,13 +34,14 @@ export function ClaimSend(p: { row: DeskRow; d: Desk }) {
       ...p.d.stamp(), claimId: c.id, to: recipientOf(book, c, insurer).name,
       subject: note.subject,
       attached: att.filter((a) => a.source !== "missing")
-        .map((a) => a.label), missing: missing.map((a) => a.label) } });
+        .map((a) => a.label), missing: missing.map((a) => a.label) },
+    status: sentStatusOf(c.kind) });
     toast.show(say("toast.sent", { to: recipientOf(book, c, insurer).name }),
       () => p.d.dispatch({ type: "broker-claimdesk-undispatch",
         claimId: c.id }));
   };
   return (
-    <section className={s.block}>
+    <section className={s.block} id="desk-form-send">
       <p className={s.demo}>{say("demo")}</p>
       <h2>{say("send.title")}</h2>
       <dl className={s.dl}>
