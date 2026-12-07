@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
  * Broker client 360 (W1): the list, one profile, a record page and the
  * message timeline, as the seats that may open them, at desktop and phone.
  * The broker company is `?tenant=sahra`; a bank company never shows the
- * pages. Figures: Tariq Aziz (cli-021) has AED 2,058.00 past due.
+ * pages. Figures: Tariq Aziz (cli-021) has AED 2,058.00 overdue.
  */
 const LIST = "/?tenant=sahra#/broker/clients";
 const TARIQ = "/?tenant=sahra#/broker/clients/cli-021";
@@ -32,7 +32,7 @@ for (const role of ["gm", "manager", "employee", "hr"]) {
     await page.goto(TARIQ);
     await expect(page.getByRole("heading", { level: 1,
       name: "Tariq Aziz" })).toBeVisible();
-    await expect(page.getByText("Premium past due")).toBeVisible();
+    await expect(page.getByText("Premium overdue")).toBeVisible();
     await expect(page.getByText(/2,058\.00/).first()).toBeVisible();
     await expect(page.getByText(/Offer (medical|motor)/)).toBeVisible();
     await noSideways(page);
@@ -63,7 +63,7 @@ test("the message timeline links to the full list", async ({ page }) => {
     name: /Latest messages: Tariq Aziz/ })).toBeVisible();
 });
 
-test("the list filters to past due and searches by name",
+test("the list searches by name",
   async ({ page }) => {
     await seat(page, "gm");
     await page.goto(LIST);
@@ -74,7 +74,7 @@ test("the list filters to past due and searches by name",
       .toHaveCount(0);
   });
 
-test("Hide amounts masks the past due figure", async ({ page }, info) => {
+test("Hide amounts masks the overdue figure", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Hide amounts: top bar");
   await seat(page, "gm");
   await page.goto(TARIQ);

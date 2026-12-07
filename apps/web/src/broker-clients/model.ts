@@ -271,3 +271,35 @@ export const insurerName = (b: BrokerBook, id: string): string =>
   b.insurers.find((i) => i.id === id)?.name ?? id;
 
 export type { Channel };
+
+// ------------------------------------------------------ waiting for a seat
+
+/** One piece of pending work, for a Home or To-do list to show. */
+export interface Waiting {
+  clientId: string;
+  /** The seat that acts next (docs/briefs/BROKER-STATES.md). */
+  seat: "employee";
+  /** What it waits for, in the shared words. */
+  what: "overdue-premium";
+  /** The amount overdue, whole fils. */
+  fils: Fils;
+}
+
+/**
+ * Pending work this module knows of: a client whose premium is overdue
+ * waits for the client to pay, and the account handler (the employee
+ * seat) contacts them. Read only: J1 wires it to the Homes.
+ */
+export function waitingFor(b: BrokerBook, seat: Waiting["seat"])
+  : Waiting[] {
+  if (seat !== "employee") return [];
+  const out: Waiting[] = [];
+  for (const c of b.clients) {
+    const pd = pastDueOf(b, new Set([c.id]));
+    if (pd !== null) {
+      out.push({ clientId: c.id, seat, what: "overdue-premium",
+        fils: pd.total });
+    }
+  }
+  return out.sort((x, y) => (x.fils < y.fils ? 1 : x.fils > y.fils ? -1 : 0));
+}

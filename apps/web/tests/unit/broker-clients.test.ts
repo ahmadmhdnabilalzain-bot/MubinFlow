@@ -4,7 +4,7 @@ import { collectPages } from "../../src/broker-shell/BrokerView";
 import { detailOf } from "../../src/broker-clients/detail";
 import {
   clientRows, consentsOf, crossSellOf, filterRows, NO_FILTER, pastDueOf,
-  policiesOf, profileOf, scopeOf, LATEST_MESSAGES,
+  policiesOf, profileOf, scopeOf, waitingFor, LATEST_MESSAGES,
 } from "../../src/broker-clients/model";
 import { brokerBook } from "../../src/broker-clients/source";
 import { mayOpen } from "../../src/nav/registry";
@@ -120,6 +120,18 @@ describe("past due, cross-sell and consent", () => {
         expect(s.record?.at ?? null).toBe(all.at(-1) ?? null);
       }
     }
+  });
+});
+
+describe("pending work", () => {
+  it("lists clients with an overdue premium for the handler seat", () => {
+    const w = waitingFor(book, "employee");
+    expect(w.length).toBeGreaterThan(0);
+    for (const x of w) {
+      expect(pastDueOf(book, new Set([x.clientId]))?.total).toBe(x.fils);
+    }
+    const f = w.map((x) => x.fils);
+    expect([...f].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))).toEqual(f);
   });
 });
 

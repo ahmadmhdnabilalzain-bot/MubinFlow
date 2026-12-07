@@ -15,22 +15,22 @@ export const EN = {
   "seg.motor": "Motor",
   "seg.medical": "Medical",
   "seg.renewal": "Renewal due",
-  "seg.pastdue": "Past due",
+  "seg.pastdue": "Overdue",
   "producer": "Producer",
   "producer.all": "All producers",
   "empty": "No client matches.",
   "col.client": "Client",
   "col.cover": "Cover",
   "col.next": "Next end",
-  "col.due": "Past due",
+  "col.due": "Overdue",
   "none": "None",
   "household.of": "Household of {name}",
   "kind.company": "Company",
   "kind.person": "Person",
   "back": "Clients",
-  "pastdue.title": "Premium past due",
-  "pastdue.body": "{n} invoice(s) are past their due day. Contact the " +
-    "client before the next renewal.",
+  "pastdue.title": "Premium overdue",
+  "pastdue.body": "{n} invoice(s) are overdue. Waiting for the client to " +
+    "pay: the account handler contacts them before the next renewal.",
   "pastdue.why": "How this is worked out: each open or part paid " +
     "invoice whose due day is before today, less the payments " +
     "recorded against it.",
@@ -83,7 +83,7 @@ export const EN = {
   "figure.policies": "Live policies",
   "figure.premium": "Live premium (with VAT)",
   "figure.claims": "Open claims",
-  "figure.pastdue": "Past due",
+  "figure.pastdue": "Overdue",
   "figure.why": "Why this figure",
   "figure.why.premium": "The total, with VAT, of the live policies " +
     "listed below.",
