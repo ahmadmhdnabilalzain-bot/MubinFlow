@@ -2,13 +2,14 @@ import { navigate } from "../../demo/route";
 import { useDemo } from "../../demo/state";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/kit";
-import { PageHead } from "../../ui/templates";
+import { PageFoot, PageHead } from "../../ui/templates";
 import { RulesBanner } from "../Banner";
 import { newCase, started } from "../flow";
 import { useBook, useLoaded, useStep } from "../hooks";
-import { link, motorClaims } from "../source";
+import { claimablePolicies, link } from "../source";
 import { IntakeForm } from "./IntakeForm";
 import s from "../broker-motorclaims.module.css";
+import { W } from "../words";
 
 /**
  * The client's claims form: opened from a WhatsApp link (simulated) or
@@ -26,7 +27,7 @@ export function ClaimIntake(p: { policyId: string; staff?: boolean }) {
     c.policyId === p.policyId && c.submittedOn === null);
   const loaded = useLoaded(book, open?.id ?? "");
   const l = link(book, p.policyId, null);
-  if (l === null) return <p>That policy is not a motor policy.</p>;
+  if (l === null) return <p>{W.notMotor}</p>;
   if (loaded !== null) {
     return <IntakeForm loaded={loaded} staff={staff} today={book.today} />;
   }
@@ -40,8 +41,8 @@ export function ClaimIntake(p: { policyId: string; staff?: boolean }) {
     <div className={s.stack}>
       <RulesBanner terms={l.terms} fault={null} />
       <Card container>
-        <p>Policy {l.policy.policyNo} with {l.insurerName}.</p>
-        <Button variant="primary" onClick={start}>Start the claim</Button>
+        <p>{W.policyWith(l.policy.policyNo, l.insurerName)}</p>
+        <Button variant="primary" onClick={start}>{W.startClaim}</Button>
       </Card>
     </div>
   );
@@ -50,12 +51,10 @@ export function ClaimIntake(p: { policyId: string; staff?: boolean }) {
 /** `#/broker-motorclaims/intake` and `.../intake/<policy id>`. */
 export function IntakePage(p: { policyId: string | undefined }) {
   const book = useBook();
-  const policies = book.policies.filter((x) => x.kind.startsWith("motor")
-    && x.status === "live").slice(0, 12);
+  const policies = claimablePolicies(book).slice(0, 12);
   return (
     <div>
-      <PageHead title="Start a motor claim"
-        lede="Pick the client's policy. The policy rules show at once." />
+      <PageHead title={W.startTitle} lede={W.startLede} />
       {p.policyId === undefined ? (
         <ul className={s.stack}>
           {policies.map((x) => (
@@ -67,6 +66,7 @@ export function IntakePage(p: { policyId: string | undefined }) {
           ))}
         </ul>
       ) : <ClaimIntake policyId={p.policyId} />}
+      <PageFoot />
     </div>
   );
 }

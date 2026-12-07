@@ -48,7 +48,7 @@ export function buildCommissions(policies: readonly Policy[],
     expected.push({ id: `xc-${pad(expected.length + 1, 4)}`,
       policyId: p.id, policyNo: p.policyNo, insurerId: p.insurerId, line,
       kind, month, basisFils: basis, rateBps: rate, expectedFils: total,
-      splits: splitsFor(p, total), ...extra });
+      status: "received", splits: splitsFor(p, total), ...extra });
   };
   for (const p of policies) {
     if (p.id.endsWith("-prev")) continue;
@@ -73,7 +73,9 @@ export function buildCommissions(policies: readonly Policy[],
   const lineFrom = (x: ExpectedCommission, n: number,
     over: Partial<StatementLine> = {}): StatementLine => ({
     id: `stl-${pad(n, 4)}`, policyNo: x.policyNo, policyId: x.policyId,
-    kind: x.kind, basisFils: x.basisFils, rateBps: x.rateBps,
+    kind: x.kind, ...(x.endorsementId
+      ? { endorsementId: x.endorsementId } : {}),
+    basisFils: x.basisFils, rateBps: x.rateBps,
     commissionFils: x.expectedFils, ...over });
   const byInsurer = new Map<string, ExpectedCommission[]>();
   for (const x of oct) {
@@ -120,5 +122,13 @@ export function buildCommissions(policies: readonly Policy[],
       totalFils: sum(lines.map((l) => l.commissionFils)) });
   });
   statements.sort((a, b) => (a.insurerId < b.insurerId ? -1 : 1));
+  // October is matched or mismatch; earlier months were received.
+  const printed = new Map(statements.flatMap((st) => st.lines.map((l) =>
+    [`${l.policyNo}|${l.kind}|${l.endorsementId ?? ""}`, l] as const)));
+  for (const x of oct) {
+    const l = printed.get(`${x.policyNo}|${x.kind}|${x.endorsementId ?? ""}`);
+    x.status = l && l.commissionFils === x.expectedFils ? "matched"
+      : "mismatch";
+  }
   return { expectedCommissions: expected, statements };
 }

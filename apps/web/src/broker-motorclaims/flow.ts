@@ -3,7 +3,7 @@ import {
   routeClaim, type AccidentFacts, type ClaimRequest, type Milestone,
   type MotorPolicyTerms, type PhotoAngle,
 } from "../motorclaims";
-import type { MotorGarage } from "@payroll/demo-data/broker/extra-W13a";
+import type { Garage } from "./source";
 import type {
   Channel, McCase, McStep, ReportField, ReportRead,
 } from "./state";
@@ -128,7 +128,7 @@ export function submit(c: McCase, terms: MotorPolicyTerms, on: string,
   return { step: "submitted", next, what: `submitted claim ${c.claimNo}` };
 }
 
-export function chooseGarage(c: McCase, g: MotorGarage, insurer: string,
+export function chooseGarage(c: McCase, g: Garage, insurer: string,
   client: string): Stepped {
   let next: McCase = tick({ ...c, garageId: g.id });
   next = say(next, "garage", g.name, `Demo: a repair is coming for claim ${
@@ -140,7 +140,7 @@ export function chooseGarage(c: McCase, g: MotorGarage, insurer: string,
     what: `chose a garage for claim ${c.claimNo}` };
 }
 
-export function requestTruck(c: McCase, g: MotorGarage, insurer: string)
+export function requestTruck(c: McCase, g: Garage, insurer: string)
   : Stepped {
   let next: McCase = tick({ ...c, truckAt: timeAt(c.tick) });
   next = say(next, "garage", g.name, `Demo: please send a recovery truck, ${
@@ -151,7 +151,7 @@ export function requestTruck(c: McCase, g: MotorGarage, insurer: string)
     what: `asked for a recovery truck on claim ${c.claimNo}` };
 }
 
-export function chooseSlot(c: McCase, g: MotorGarage, on: string,
+export function chooseSlot(c: McCase, g: Garage, on: string,
   time: string, insurer: string): Stepped {
   let next: McCase = tick({ ...c, slot: { on, time } });
   next = say(next, "garage", g.name, `Demo: slot ${on} ${time} for ${

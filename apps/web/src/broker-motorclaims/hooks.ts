@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import type { BrokerBook } from "@payroll/demo-data/broker/types";
 import { useToast } from "../ui/Toast";
 import { useDemo } from "../demo/state";
-import { baseCase, link, type Linked } from "./source";
+import {
+  baseCase, buildBrokerBook, link, motorClaims, type BrokerBook,
+  type Linked,
+} from "./source";
 import type { McCase } from "./state";
 import type { Stepped } from "./flow";
 
@@ -25,8 +26,7 @@ export interface Loaded {
 export function useLoaded(book: BrokerBook, id: string): Loaded | null {
   const { state } = useDemo();
   const kept = state.brokerMc.cases[id];
-  const claim = book.claims.find((x) => x.id === id && x.kind === "motor")
-    ?? null;
+  const claim = motorClaims(book).find((x) => x.id === id) ?? null;
   const policyId = kept?.policyId ?? claim?.policyId;
   if (policyId === undefined) return null;
   const linked = link(book, policyId, claim);
