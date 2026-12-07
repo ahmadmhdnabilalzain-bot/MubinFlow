@@ -1,4 +1,4 @@
-import type { Channel, IsoDate } from "@payroll/demo-data/broker/types";
+import type { Channel, IsoDate } from "./source";
 import type { Role } from "../demo/state";
 import type { Mark } from "../docread/types";
 import type { ScanKind } from "./sample";

@@ -198,6 +198,8 @@ owns a state slice.
 | `broker-medical-claims` | broker-medical-claims | - | broker | same | - | - |
 | `broker-portal` | broker-portal | - | broker | - | - | yes |
 | `broker-quotes` | broker-quotes | - | broker | same | - | yes |
+| `broker-docs` | broker-docs | - | broker | same | - | yes |
+| `broker-motorclaims` | broker-motorclaims | - | broker | same | - | yes |
 | `broker-commission` | same | - | broker | broker-commissions | - | yes |
 | `broker-fleets` | broker-fleets | - | broker | broker-fleets | 0 | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
