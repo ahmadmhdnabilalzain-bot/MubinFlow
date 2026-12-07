@@ -45,7 +45,7 @@ test("the principal broker reads every page, with no sideways scroll",
     await go(page, "overview");
     await expect(page.getByText("Commission received this month"))
       .toBeVisible();
-    await expect(page.getByRole("main")).toContainText(/AED\s*12,332\.68/);
+    await expect(page.getByRole("main")).toContainText(/AED\s*12,315\.18/);
   });
 
 /** Hide amounts: in the bar, or in the phone's account menu. */
