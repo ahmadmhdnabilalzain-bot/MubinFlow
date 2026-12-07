@@ -160,7 +160,7 @@ test("the client starts a motor claim and pays; the broker sees both",
     if (phone) expect(await noSideways(page)).toBe(true);
   });
 
-test("Send app invite is offered only after payment", async ({ page }) => {
+test("Send app invite cannot be sent before payment", async ({ page }) => {
   await page.goto(BROKER);
   await seatAs(page, "gm");
   await page.goto(`${BROKER}#/broker-access/clients`);
@@ -172,5 +172,5 @@ test("Send app invite is offered only after payment", async ({ page }) => {
   await expect(row).toContainText("Not paid yet");
   await expect(row).toContainText("Not offered yet");
   await expect(row.getByRole("button", { name: /Send app invite/ }))
-    .toHaveCount(0);
+    .toBeDisabled();
 });

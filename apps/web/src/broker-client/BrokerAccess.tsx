@@ -60,8 +60,15 @@ export function BrokerAccess() {
                   <span>{say(`access.status.${now}` as const,
                     { date: formatDate(sentOn, lang) })}</span>{" "}
                   {!paid && canSend(baseline, mine, book.today) && (
-                    <span className={s["demo"]} data-testid="invite-why">
-                      {say("access.notYet")}</span>)}
+                    <>
+                      <button type="button" disabled
+                        className={`${b["btn"]} ${b["secondary"]}`}
+                        aria-label={say("access.sendFor",
+                          { name: c.name })}>{say("access.send")}</button>
+                      {" "}
+                      <span className={s["demo"]} data-testid="invite-why">
+                        {say("access.notYet")}</span>
+                    </>)}
                   {paid && canSend(baseline, mine, book.today) && (
                     <button type="button"
                       className={`${b["btn"]} ${b["secondary"]}`}
