@@ -39,11 +39,14 @@ link, name, email and phone prefilled). Outside the shell, no sign-in.
 - Client app: members, cards, benefits table, network search by emirate
   and specialty, and a new "How to claim and ask for pre-authorisation"
   panel on My cover (medical policies).
-- Route switch (PF1's shell was not on broker-int): `broker-funnel/`
-  has the smallest `Journey.tsx`, `module.ts`, `module.ui.tsx`,
-  `kernel.expect.ts`, the shared `link.ts` (exact contract) and an
-  `isPrivateLink` entry in `b3/links.ts`. The controller joins this with
-  PF1's files.
+- PF1's shell is merged: `HealthJourney` is wired into PF1's
+  `broker-funnel/Journey.tsx` for line "health" inside its `<Page>`; my
+  temporary route files were dropped in favour of PF1's. My book overlay
+  is chained after PF1's `withFunnel*` at the same five places (client
+  app, sign-in scope, Client 360, premium book, Home). The staff story
+  keeps its own CRM chain (`staff.crm.ts`) because PF1's
+  `broker-funnel-lead/paid` actions are motor-shaped; it also attaches
+  the new "panel-quotation" gate PF1 added.
 
 ## Edits to files outside the folder
 
@@ -85,14 +88,15 @@ link, name, email and phone prefilled). Outside the shell, no sign-in.
   another client's invite link"), which fail identically on a clean
   checkout of origin/claude/broker-int (verified in a worktree): not
   caused by PF2.
-- Broker shard: 161 passed, exit 0. Golden shard (no GOLDEN_WRITE):
-  2 passed, files untouched.
+- After the PF1 merge: unit batch 106 files pass; my spec 8 pass;
+  broker shard 207 passed; golden shard 2 passed (no GOLDEN_WRITE);
+  broker-portal/broker-client specs: same 3 pre-existing failures (6
+  with the phone runs), none in PF2 code.
 - Screenshots: `docs/broker/look/pf2/` (d- = 1440x900, m- = 390x844),
   11 steps each, viewed.
 
 ## Open items for the controller
 
-- Join with PF1's `broker-funnel/` (Journey, module, link.ts, b3 links).
 - EN1's Customer door and the customer dashboard "Get a new quote"
   should link to `#/get-quote/health` (works from inside the app).
 - DOC2's document reader was not on broker-int; no Emirates ID upload
