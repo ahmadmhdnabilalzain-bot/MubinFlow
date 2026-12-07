@@ -175,6 +175,15 @@ function MoveTo(p: { crm: Crm; opp: CrmOpportunity;
   );
 }
 
+/** The card's second line: a company, or for the broker a person (a
+ * client with no "Demo" company name) as "Client", never "Company". */
+function ownerLine(crm: Crm, id: string | null, broker: boolean): string {
+  const name = companyName(crm, id);
+  if (name === "") return crm.say("pipe.noCompany");
+  return crm.say(broker && !name.includes("Demo") ? "pipe.client"
+    : "pipe.company", { name });
+}
+
 function Board(p: { crm: Crm; opps: CrmOpportunity[]; mover:
   ReturnType<typeof useMover> }) {
   const { crm, opps, mover } = p;
@@ -184,11 +193,7 @@ function Board(p: { crm: Crm; opps: CrmOpportunity[]; mover:
   const broker = crm.state.crm.sector === "broker";
   return (
     <>
-    {broker && <p className={s.boardHint}>
-      {say("pipe.boardHint", { n: tpl.stages.length })}</p>}
-    <div className={broker ? `${s.board} ${s.boardScroll}` : s.board}
-      {...(broker ? { tabIndex: 0, role: "region",
-        "aria-label": say("pipe.boardLabel") } : {})}>
+    <div className={broker ? `${s.board} ${s.boardFit}` : s.board}>
       {tpl.stages.map((st) => {
         const here = opps.filter((o) => o.stage === st.id);
         const row = f.byStage.find((x) => x.stage === st.id);
@@ -216,9 +221,7 @@ function Board(p: { crm: Crm; opps: CrmOpportunity[]; mover:
                 className={s.oppCard}>
                 <a className={s.oppLink}
                   href={crmHref("opportunities", o.id)}>{o.name}</a>
-                <span>{companyName(crm, o.companyId) === ""
-                  ? say("pipe.noCompany") : say("pipe.company",
-                    { name: companyName(crm, o.companyId) })}</span>
+                <span>{ownerLine(crm, o.companyId, broker)}</span>
                 <Amt n={o.value} />
                 <span>{say("pipe.owner", { name: crm.who(o.owner) })}
                 </span>
