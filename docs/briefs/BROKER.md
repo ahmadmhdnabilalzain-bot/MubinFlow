@@ -76,6 +76,24 @@ principal broker, manager = sales team manager, employee = producer
 or account handler, finance_officer and accountant = back office,
 hr, it). Do not add new seat roles.
 
+## Skills to load (owner's instruction: always load the skills that help)
+
+Load these with the Skill tool where your session lists them (skip
+any it does not list, and say so in your report). Load each before
+the step it serves, not all at the start.
+
+| Who | Skills |
+|---|---|
+| Everyone building a screen | ui-consistency:finding-patterns before the first screen; ui-consistency:implementing while building; ui-consistency:verifying before the report; vectorlab-ux-skills:viewports (phone and laptop); vectorlab-ux-skills:empty-states, :errors and :labels where they apply |
+| Forms (W4, W7, W12b, W13a, W13b, W15a) | vectorlab-ux-skills:forms; ui-ux-behaves:ui-ux-form |
+| Tables and comparisons (W1, W2, W9a, W9b, W12b) | ui-ux-behaves:ui-ux-table; vectorlab-ux-skills:page-patterns |
+| Dashboards (W10) | dashboard-design:data-display; dashboard-design:dashboard-layout; dataviz |
+| Client portal and seats (W15a, W15b, J1) | intuitive-software-design:multi-role-workflow; vectorlab-ux-skills:page-patterns |
+| Access rules (W15a, F0a) | soundcheck:broken-access-control |
+| Pure logic and money (W9a, W9b, W12a, W13c, W7) | superpowers:test-driven-development |
+| Every word a user reads (all, especially DB1 to DB8) | writing-quality:claim-boundary-checker (no compliance or authority claims) |
+| Debugging a failing test | superpowers:systematic-debugging |
+
 ## Tests you add
 
 Every module you add has unit tests (apps/web/tests/unit/<name>.test.ts
