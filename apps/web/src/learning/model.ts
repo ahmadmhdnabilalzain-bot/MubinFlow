@@ -1,6 +1,5 @@
 import type { Person } from "../demo/data/people-types";
 import type { TrainingRecord } from "../demo/data/talent-types";
-import { activeWorkforce } from "@payroll/demo-data/workforce";
 import { COURSES, PATHS } from "./courses";
 import { BROKER_COURSES, BROKER_PATHS } from "./courses-broker";
 import { addMonths, daysBetween } from "./dates";
@@ -150,26 +149,28 @@ export interface BuildIn {
   asOf: string;
   /** The HR manager: the seed's assigner and certificate uploader. */
   hrId: string;
+  /** The broker company is the one shown (its own catalogue and words). */
+  broker?: boolean;
 }
 
-/** The catalogue of the active company: the broker's own, else the
- * bank's (read at call time, as the workforce is chosen after load). */
-function catalogueNow(): { courses: readonly Course[];
+/** The catalogue of the company shown: the broker's own, else the
+ * bank's. */
+function catalogueOf(broker: boolean): { courses: readonly Course[];
   paths: readonly Path[] } {
-  return activeWorkforce().seed.id === "broker"
-    ? { courses: BROKER_COURSES, paths: BROKER_PATHS }
+  return broker ? { courses: BROKER_COURSES, paths: BROKER_PATHS }
     : { courses: COURSES, paths: PATHS };
 }
 
 export function buildView(i: BuildIn): LearnView {
-  const { courses, paths } = catalogueNow();
+  const broker = i.broker === true;
+  const { courses, paths } = catalogueOf(broker);
   const byCourse = new Map(courses.map((c) => [c.id, c]));
   const t: Table = new Map();
-  for (const x of seedEnrols(i.people, i.records, i.asOf)) {
+  for (const x of seedEnrols(i.people, i.records, i.asOf, broker)) {
     t.set(keyOf(x.personId, x.courseId),
       fromSeed(x, byCourse.get(x.courseId), i.hrId));
   }
-  const certs = seedCerts(i.people, i.asOf, i.hrId);
+  const certs = seedCerts(i.people, i.asOf, i.hrId, broker);
   const nudges: Nudge[] = [];
   for (const e of i.log) {
     switch (e.kind) {

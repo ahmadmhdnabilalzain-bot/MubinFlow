@@ -1,4 +1,3 @@
-import { activeWorkforce } from "@payroll/demo-data/workforce";
 import type { Person } from "../demo/data/people-types";
 import type { TrainingRecord } from "../demo/data/talent-types";
 import { addDays } from "./dates";
@@ -17,9 +16,8 @@ const TALENT_TO_COURSE: Readonly<Record<string, string>> = {
   "tr-medical": "c-medical", "tr-claims": "c-claims",
   "tr-complaints": "c-complaints" };
 
-/** The bank's department names for the rules below; the broker's are
- * its own labels (read at call time, as the workforce loads late). */
-const isBroker = (): boolean => activeWorkforce().seed.id === "broker";
+/** The department names the rules below look for: the bank's, or the
+ * broker's own labels when the broker company is the one shown. */
 const NAMES = {
   bank: { service: "Retail and branches", credit: "Credit and risk",
     regulated: ["Compliance", "Credit and risk", "Operations", "Finance",
@@ -28,8 +26,6 @@ const NAMES = {
     regulated: ["Compliance", "Claims", "Operations", "Finance",
       "Medical accounts"] },
 };
-const namesNow = (): typeof NAMES.bank => isBroker() ? NAMES.broker
-  : NAMES.bank;
 
 const proofOf = (courseId: string, personId: string): string =>
   `${courseId.slice(2)}-completion-${personId}.pdf`;
@@ -69,9 +65,10 @@ function fromTalent(records: readonly TrainingRecord[],
 }
 
 /** The new mandatory courses and the optional ones, by position. */
-function spread(staff: readonly Person[], asOf: string): SeedEnrol[] {
+function spread(staff: readonly Person[], asOf: string,
+  broker: boolean): SeedEnrol[] {
   const out: SeedEnrol[] = [];
-  const names = namesNow();
+  const names = broker ? NAMES.broker : NAMES.bank;
   const regulated = new Set(names.regulated);
   staff.forEach((p, i) => {
     const late = i % 9 === 4;
@@ -97,7 +94,7 @@ function spread(staff: readonly Person[], asOf: string): SeedEnrol[] {
         addDays(asOf, 40)));
     }
     if (p.department.en === names.credit) {
-      out.push(done(p, isBroker() ? "c-claims" : "c-credit",
+      out.push(done(p, broker ? "c-claims" : "c-credit",
         addDays(asOf, -300), 77 + i % 20));
     }
     if (i % 6 === 1) {
@@ -108,11 +105,13 @@ function spread(staff: readonly Person[], asOf: string): SeedEnrol[] {
 }
 
 export function seedEnrols(people: readonly Person[],
-  records: readonly TrainingRecord[], asOf: string): SeedEnrol[] {
+  records: readonly TrainingRecord[], asOf: string,
+  broker = false): SeedEnrol[] {
   const staff = people.filter((p) => p.status !== "left")
     .sort((a, b) => a.id.localeCompare(b.id));
   const byId = new Map(staff.map((p) => [p.id, p]));
-  return [...fromTalent(records, byId, asOf), ...spread(staff, asOf)]
+  return [...fromTalent(records, byId, asOf),
+    ...spread(staff, asOf, broker)]
     .filter((e, i, all) => all.findIndex((x) => x.personId === e.personId
       && x.courseId === e.courseId) === i);
 }
@@ -125,9 +124,9 @@ const cert = (n: number, personId: string, courseId: string | null,
 
 /** Certificates already on file (first aid, driving, a banking exam). */
 export function seedCerts(people: readonly Person[], asOf: string,
-  hr: string): Cert[] {
+  hr: string, broker = false): Cert[] {
   const has = (id: string): boolean => people.some((p) => p.id === id);
-  const credit = isBroker()
+  const credit = broker
     ? cert(5, "emp-021", null, "Claims handling course certificate",
       addDays(asOf, -900), null, hr)
     : cert(5, "emp-021", null, "Credit analysis diploma",

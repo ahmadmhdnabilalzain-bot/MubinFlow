@@ -1,5 +1,4 @@
 import { PACKS, resolvePack, type TenantConfig } from "@payroll/tenant";
-import { activeWorkforce } from "@payroll/demo-data/workforce";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildDemoSource } from "../../src/demo/data/adapter";
 import { INITIAL, type DemoState } from "../../src/demo/state";
@@ -9,7 +8,7 @@ import {
   BROKER_PATHS,
 } from "../../src/learning/courses-broker";
 import { learnView } from "../../src/learning/store";
-import { setTenantConfig } from "../../src/tenant/tenant";
+import { setTenantConfig, tenantConfig } from "../../src/tenant/tenant";
 
 /**
  * The broker's learning content (broker edition, DB4): with the broker
@@ -31,7 +30,7 @@ afterEach(() => { setTenantConfig(null); });
 describe("the broker's learning catalogue", () => {
   it("is the broker's own, and free of bank words", () => {
     setTenantConfig(config("sahra"));
-    expect(activeWorkforce().seed.id).toBe("broker");
+    expect(tenantConfig().sector.profile).toBe("broker");
     const view = learnView(buildDemoSource().at({}), start());
     expect(view.courses.map((c) => c.id)).toEqual(BROKER_COURSES
       .map((c) => c.id));

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { DemoData } from "../demo/data/types";
 import { useDemo, type DemoState } from "../demo/state";
 import { personFor } from "../demo/time-off";
+import { tenantConfig } from "../tenant/tenant";
 import type { Viewer } from "./access";
 import { buildView, type LearnView } from "./model";
 import type { LearnEvent } from "./state";
@@ -21,7 +22,8 @@ export function learnView(d: DemoData, s: DemoState): LearnView {
   if (hit !== undefined && hit.people === d.people) return hit.view;
   const view = buildView({ people: d.people.people(),
     records: d.talent.records(), log: s.learnLog,
-    asOf: d.people.asOf, hrId: d.people.personas().hrId });
+    asOf: d.people.asOf, hrId: d.people.personas().hrId,
+    broker: tenantConfig().sector.profile === "broker" });
   memo.set(s.learnLog, { people: d.people, view });
   return view;
 }
