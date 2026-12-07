@@ -74,8 +74,33 @@ link, name, email and phone prefilled). Outside the shell, no sign-in.
 - demo-data vitest: 96 files, 945 tests passed.
 - Unit (broker-*, crm-*, module-state, arabic-audit, arabic-surfaces,
   style-rules, rtl-css, boundaries, kernel-registry, tenant-*,
-  wiring-crm): see "Results" below.
-- Browser: see "Results" below.
+  wiring-crm): 90 files; two failures (portal word guard: "approv" in
+  "pre-approval", now "pre-authorisation"; crm-removal manifest entry)
+  fixed and re-run green. My own `broker-funnel-health.test.ts`: 15
+  tests (pricing by members, declaration rule, staff side effects).
+- `broker-health-journey.spec.ts` desktop and phone: 8 passed.
+- broker-portal*/broker-client* specs against my server: all pass
+  except 3 tests in `broker-client.spec.ts` ("broker sends an invite
+  after payment", "the bank has no client seat, page or link", "S1
+  another client's invite link"), which fail identically on a clean
+  checkout of origin/claude/broker-int (verified in a worktree): not
+  caused by PF2.
+- Broker shard: 161 passed, exit 0. Golden shard (no GOLDEN_WRITE):
+  2 passed, files untouched.
+- Screenshots: `docs/broker/look/pf2/` (d- = 1440x900, m- = 390x844),
+  11 steps each, viewed.
+
+## Open items for the controller
+
+- Join with PF1's `broker-funnel/` (Journey, module, link.ts, b3 links).
+- EN1's Customer door and the customer dashboard "Get a new quote"
+  should link to `#/get-quote/health` (works from inside the app).
+- DOC2's document reader was not on broker-int; no Emirates ID upload
+  was added.
+- Client app says "pre-authorisation" (the portal word guard forbids
+  "approv" in portal source).
+- Expected commission for an online sale is not added to the
+  commission module (its statement checks would show a new exception).
 
 ## What the presenter clicks
 
