@@ -1,4 +1,4 @@
-STATUS: DONE
+STATUS: NOT DONE: code and tests are finished, but the golden shard fails on the merge with origin/claude/broker-main 92197bf64 because of a W11/shell section clash on main (details under Checks); it passed on the earlier main
 
 # DB2: OKR, goals and appraisal wording for the broker
 
@@ -102,8 +102,10 @@ Appraisal
 - `packages/demo-data`: `npx tsc --noEmit` 0; `npx vitest run` 83 files, 866 tests pass (includes okr, wp2, appraisal, words-lazy, content-mechanism and the new test).
 - `apps/web`: `npx tsc --noEmit` 0; the appraisal, okr, boundaries, module-state, kernel-registry tests pass. The full `tests/unit` run (773 files) had 5 failures, none from DB2: `crm-boundary` x3 and `crm-removal` x1 (the offending path is `apps/web/src/quotebuilder/quotation.ts` importing `@payroll/engine/crm`, W12's file; DB2 touches no CRM file) and `kernel-registry` "barrel is frozen" (mine: fixed by moving the export to its own file; re-run passes).
 - `pnpm lines`: no line of DB2's files is over 80. It fails on others' files already on the branch: `packages/demo-data/tests/broker-data.test.ts:155,161` and `apps/web/src/tenant/workforce.ts:15` (F0a/F0b).
-- Golden shard (`node scripts/e2e-shard.mjs golden`, no GOLDEN_WRITE, golden files untouched): exit 0, 2 passed, run twice (before and after merging DB1's positions commit and the latest `claude/broker-main`). No golden line added.
-- Merged state: demo-data 84 files, 870 tests pass; web `tsc` 0; the web unit files above pass again.
+- Golden shard (`node scripts/e2e-shard.mjs golden`, never GOLDEN_WRITE, golden files untouched):
+  - On DB2 + `claude/broker-main` at 51c9f5daa (F0a, F0b, DB1 positions): exit 0, 2 passed, run twice. No golden line added.
+  - On DB2 + `claude/broker-main` at 92197bf64 (adds W11 and others): exit 1, 0 passed, 1 failed (hr, 10.0 min test timeout; gm not reached). Cause, found with a console probe: the bank's home page crashes ("This page could not open") with `Error: section "broker" is registered by both broker-compliance and broker-shell`. Both registrations come from `claude/broker-main` (`apps/web/src/broker-compliance/areas.ts` and `broker-shell/module.ts`); DB2's whole web diff against `origin/claude/broker-main` is two files, `people/appraisal/SelfForm.tsx` and `demo/data/appraisal-rules.ts`, which neither touch navigation. So this is a main-branch defect the controller must fix (one owner of the "broker" section); DB2 needs no change. After that fix, the golden shard must be re-run on the merge.
+- Merged state at 92197bf64: demo-data 85 files, 880 tests pass. Web `tsc` shows errors only in `src/broker-medical-claims` (`ClaimStatus` not exported by `broker/types`), also on main, none in DB2 files.
 
 ## Open
 
