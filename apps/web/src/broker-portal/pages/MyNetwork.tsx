@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { BrokerBook, Emirate } from "../source";
 import type { Specialty } from "../source";
 import { Card } from "../../ui/kit/Card";
@@ -9,6 +9,7 @@ import {
   SPECIALTY_WORD, tierOf,
 } from "../network";
 import { Chip, Empty, PortalPage } from "../parts";
+import { useNetworkPreset } from "../preset";
 import { isLive, type ClientScope } from "../scope";
 import { KIND_WORD, useWords } from "../words";
 import s from "../portal.module.css";
@@ -33,6 +34,13 @@ export function MyNetwork(p: { scope: ClientScope; book: BrokerBook;
     && isLive(x));
   const [emirate, setEmirate] = useState<EmirateFilter>("all");
   const [spec, setSpec] = useState<SpecialtyFilter>("all");
+  // The chat assistant can open this page with a filter already set.
+  const preset = useNetworkPreset();
+  useEffect(() => {
+    if (preset.n === 0) return;
+    setEmirate(preset.emirate ?? "all");
+    setSpec(preset.specialty ?? "all");
+  }, [preset]);
   const [medId, setMedId] = useState(medical[0]?.id ?? "");
   const med = medical.find((x) => x.id === medId) ?? medical[0];
   const tier = med ? tierOf(book, med) : undefined;

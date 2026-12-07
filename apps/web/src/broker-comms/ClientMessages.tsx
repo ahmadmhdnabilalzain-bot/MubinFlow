@@ -6,6 +6,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { Empty, PageHead } from "../ui/templates";
 import { useToast } from "../ui/Toast";
 import { useBrokerBook } from "./book";
+import { takeDraft } from "./draft";
 import s from "./comms.module.css";
 import { recordingConsentOf, allRows, threadOf, CHANNEL_WORD,
   type TimelineRow } from "./timeline";
@@ -37,9 +38,12 @@ export function ClientMessages(p: { clientId: string }) {
     : templateVars(book, client), [book, client]);
   const consent = recordingConsentOf(book.consents, p.clientId);
 
-  const [pick, setPick] = useState<Choice>("renewal-reminder");
+  // Words handed over by the staff assistant open as the broker's own.
+  const [seed] = useState(() => takeDraft(p.clientId));
+  const [pick, setPick] = useState<Choice>(seed === null
+    ? "renewal-reminder" : "free");
   const [channel, setChannel] = useState<Channel>("whatsapp");
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(seed ?? "");
 
   // A template fills the text box; the broker's own words stay as typed.
   useEffect(() => {

@@ -32,6 +32,7 @@ import { markOpeningSeen, opensAtFirstLoad, useWelcome }
 import s from "./App.module.css";
 import { seatOf } from "./nav/seats";
 import { UxShell } from "./ux/shell/UxShell";
+import { tenantConfig } from "./tenant/tenant";
 
 /** The opening's chunk did not load: go straight to the product. */
 function NoOpening(p: { onDone: (() => void) | undefined }) {
@@ -68,6 +69,12 @@ const CompanyStatus = lazy(() => import("./shell/CompanyStatus"));
 /** The broker's client app loads only for a client seat (W15a). */
 const ClientShell = lazy(() => import("./broker-client/ClientShell")
   .then((m) => ({ default: m.ClientShell })));
+
+/** The broker's chat assistant: a floating "Ask" for the broker sector
+ * only (broker-assist/AskDock.tsx); it answers from the viewer's own
+ * records and shows nothing for any other company. */
+const AskDock = lazy(() => import("./broker-assist/AskDock"));
+const askOn = (): boolean => tenantConfig().sector.profile === "broker";
 
 /** The demo shell: ribbon, slim top bar, one section, the palette. */
 export function App() {
@@ -145,7 +152,7 @@ export function App() {
   if (state.signedIn && state.clientId !== null &&
     route.section !== "client-invite") {
     return <Suspense fallback={null}><ClientShell route={route} />
-    </Suspense>;
+      {askOn() && <AskDock />}</Suspense>;
   }
   if (route.section === "pro" && route.unknown !== true) {
     const Portal = VIEWS.pro;
@@ -232,6 +239,7 @@ export function App() {
         </Suspense>
       )}
       {paletteEl}
+      {askOn() && <Suspense fallback={null}><AskDock /></Suspense>}
     </>
   );
 }
