@@ -1,6 +1,7 @@
 import { fils, type Fils } from "@payroll/engine";
 import { money, type Explanation } from "../components/explain/types";
 import type { PersonRow, RunDetail } from "../demo/data/run-types";
+import { commissionFile } from "./file";
 import { EARNING_LABEL, MONTH_WORD, totalOf } from "./model";
 import type { PayComLine } from "./state";
 
@@ -11,7 +12,8 @@ import type { PayComLine } from "./state";
  * so what is added here is a plain earning: gross and net go up by the
  * share, deductions do not move. Nothing is touched while no
  * commission has been added (the same object comes back), so the bank's
- * pay run, payslips and figures are the ones the package builds.
+ * pay run, payslips and figures are the ones the package builds. The
+ * salary file follows the run (file.ts).
  */
 const WHY = `${EARNING_LABEL} from ${MONTH_WORD} statements`;
 
@@ -65,7 +67,12 @@ export function applyCommission(d: RunDetail,
     explain[id] = withCommission(e, amountOf(e), sum,
       id === "run:gross" ? "Gross pay" : "Net pay");
   }
-  return { ...d, people, explain, totals: { ...d.totals,
-    gross: fils(d.totals.gross + sum), net: fils(d.totals.net + sum),
-    employerCost: fils(d.totals.employerCost + sum) } };
+  // The salary file carries the same commission on each person's own
+  // line (file.ts), so the file and the run say the same thing.
+  const file = commissionFile(d.file, d.people, lines);
+  return { ...d, people, explain, file,
+    register: d.register.map((r) => ({ ...r, total: file.total })),
+    totals: { ...d.totals, gross: fils(d.totals.gross + sum),
+      net: fils(d.totals.net + sum),
+      employerCost: fils(d.totals.employerCost + sum) } };
 }

@@ -57,6 +57,38 @@ test("HR adds the commission to the pay run, the payslip shows it, undo " +
   await expect(main).toContainText(/AED\s*936,803\.51/);
 });
 
+test("the salary file carries the commission, undo takes it out",
+  async ({ page }) => {
+    await signInAs(page, "Maryam");
+    await go(page, "#/pay-run");
+    await page.getByTestId("bpc-add").click();
+    await expect(page.getByTestId("bpc-undo")).toBeVisible();
+    await expect(page.getByTestId("bpc-file-note")).toContainText("Demo");
+    await go(page, "#/pay-run/pay");
+    const main = page.getByRole("main");
+    // The file's total moved by the commission of the five (all in it).
+    await expect(main).toContainText(/AED\s*918,950\.95/);
+    await expect(main).not.toContainText(/AED\s*911,403\.51/);
+    // Saeed Al Ketbi's own line: 7,750.00 fixed, 4,000.00 variable
+    // plus 2,363.64 commission, 14,113.64 in all.
+    const row = main.locator("tr", { hasText: "Saeed Al Ketbi" });
+    await expect(row).toContainText(/AED\s*14,113\.64/);
+    await page.locator("summary", { hasText: /Show the file as/ }).click();
+    const raw = page.locator("pre").first();
+    await expect(raw).toContainText("EDR,99000000000008");
+    await expect(raw).toContainText("6363.64");
+    await expect(raw).toContainText("918950.95");
+    // The Sign step's figure is the same file total.
+    await go(page, "#/pay-run/approve");
+    await expect(page.getByRole("main")).toContainText(/AED\s*918,950\.95/);
+    expect(await noSideways(page)).toBe(true);
+    await go(page, "#/pay-run");
+    await page.getByTestId("bpc-undo").click();
+    await go(page, "#/pay-run/pay");
+    await expect(main).toContainText(/AED\s*911,403\.51/);
+    await expect(main).not.toContainText(/AED\s*918,950\.95/);
+  });
+
 for (const who of ["Yousef", "Noura"]) {
   test(`${who} reads the producer performance page`, async ({ page }) => {
     await signInAs(page, who);
