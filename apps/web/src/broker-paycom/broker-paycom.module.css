@@ -1,0 +1,93 @@
+/* Layout only, tokens only: the look comes from the kit and templates. */
+.block {
+  margin-block-start: var(--space-6);
+}
+
+.lede {
+  max-inline-size: 64ch;
+  margin-block: 2px var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.figure {
+  margin-block: var(--space-2) var(--space-3);
+  font-size: var(--text-md);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-divider);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--color-divider);
+}
+
+.who small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.links a,
+.links button {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.actions > button {
+  min-block-size: 44px;
+}
+
+.note {
+  margin-block: var(--space-3) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.slip {
+  margin-block-start: var(--space-4);
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+
+.attain {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
