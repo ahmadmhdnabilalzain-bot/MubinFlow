@@ -2,6 +2,7 @@
   "broker": [
     "broker-bk1",
     "broker-company",
+    "broker-cr1",
     "broker-homes",
     "broker-renewals",
     "broker-sector-gate"

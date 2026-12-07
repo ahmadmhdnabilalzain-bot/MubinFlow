@@ -392,11 +392,11 @@ export function LeadPage(p: { crm: Crm; id: string }) {
         <section aria-label={say("lead.moveTitle")}>
           <h2 className={s.h2}>{say("lead.moveTitle")}</h2>
           <div className={s.actions}>
-            {x.state !== "working" && (
+            {x.state === "new" && (
               <button type="button" className={`${b.btn} ${b.secondary}`}
                 onClick={() => setState("working")}>
                 {say("lead.markWorking")}</button>)}
-            {x.state !== "qualified" && x.state !== "disqualified" && (
+            {(x.state === "new" || x.state === "working") && (
               <button type="button" className={`${b.btn} ${b.secondary}`}
                 onClick={() => setState("qualified")}>
                 {say("lead.markQualified")}</button>)}

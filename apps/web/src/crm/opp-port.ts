@@ -5,7 +5,7 @@ import {
   type OppPort,
   type OppScope,
 } from "../kernel/opp-port";
-import type { OppInput } from "./actions";
+import type { CrmAction, OppInput } from "./actions";
 import { reduceCrm, type CrmHost } from "./state";
 import { peek } from "./state-util";
 import { resolveTemplate } from "./templates";
@@ -55,18 +55,49 @@ export const oppPortOfPipeline: OppPort = {
     const first = tpl.stages.find((x) => x.kind === "open");
     if (first === undefined) return null;
     const id = peek(s.crm, "opp");
-    const input: OppInput = { id: "", name: i.name, companyId: null,
-      contactId: null, offerType: tpl.offerTypes[0]?.id ?? "",
-      value: i.amountFils, closeBy: i.closeBy, values: {},
-      note: i.externalId, termMonths: null };
+    let cur: CrmHost = s;
+    const step = (a: CrmAction): boolean => {
+      const next = reduceCrm(cur, a);
+      if (next === cur) return false;
+      cur = next;
+      return true;
+    };
+    // The company and its contact, when the caller names them.
+    const companyId = i.company === undefined ? null
+      : peek(cur.crm, "company");
+    const contactId = i.contact === undefined ? null
+      : peek(cur.crm, "contact");
+    if (i.company !== undefined && !step({ type: "crm-company-save",
+      by: i.owner, on: i.on, company: { id: "", name: i.company.name,
+        nameAr: "", trn: "", city: i.company.city } })) return null;
+    if (i.contact !== undefined && !step({ type: "crm-contact-save",
+      by: i.owner, on: i.on, contact: { id: "", name: i.contact.name,
+        title: i.contact.title, companyId, email: i.contact.email,
+        phone: i.contact.phone } })) return null;
+    const offer = i.offerType !== undefined &&
+      tpl.offerTypes.some((x) => x.id === i.offerType) ? i.offerType
+      : tpl.offerTypes[0]?.id ?? "";
+    const input: OppInput = { id: "", name: i.name, companyId,
+      contactId, offerType: offer, value: i.amountFils,
+      closeBy: i.closeBy, values: i.emirate !== undefined &&
+        tpl.fields.some((f) => f.key === "emirate")
+        ? { emirate: i.emirate } : {}, note: i.note ?? i.externalId,
+      termMonths: null };
     // The reducer records one person on a create: the owner.
-    const made = reduceCrm(s, { type: "crm-opp-save", opp: input,
-      by: i.owner, on: i.on });
-    if (!commit(b, s, made)) return null;
+    if (!step({ type: "crm-opp-save", opp: input, by: i.owner,
+      on: i.on })) return null;
+    if (i.task !== undefined) {
+      step({ type: "crm-activity-add", by: i.owner, on: i.on,
+        activity: { type: "follow-up", kind: "task",
+          subject: i.task.subject, note: i.task.note,
+          recordKind: "opportunity", recordId: id, owner: i.owner,
+          due: i.task.due } });
+    }
+    commit(b, s, cur);
     if (i.stage === first.id) return { id, stage: first.id };
-    const moved = reduceCrm(made, { type: "crm-opp-move", id,
+    const moved = reduceCrm(cur, { type: "crm-opp-move", id,
       stage: i.stage, lostReason: "", by: i.owner, on: i.on });
-    if (commit(b, made, moved)) return { id, stage: i.stage };
+    if (commit(b, cur, moved)) return { id, stage: i.stage };
     return { id, stage: first.id };
   },
 

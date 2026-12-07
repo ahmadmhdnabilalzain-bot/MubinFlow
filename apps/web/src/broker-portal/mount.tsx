@@ -2,7 +2,6 @@ import { useMemo, type ReactElement } from "react";
 import type { ClientPageId } from "../broker-client/access";
 import type { ClientView } from "../broker-client/scope";
 import { useLiveBook } from "../broker-client/useClientView";
-import { brokerBook } from "../broker-client/viewer";
 import { useRoute } from "../demo/route";
 import { useDemo } from "../demo/state";
 import { payActions } from "./pay";
@@ -71,10 +70,11 @@ const Home: Page = ({ v }) => {
 
 const Cover: Page = ({ v }) => {
   const sc = useScope(v);
+  const live = useLiveBook();
   const id = useRoute().rest[1];
   return sc ? (<>
-    <MyCover scope={sc} book={brokerBook()} policyId={id} />
-    <MyNetwork scope={sc} book={brokerBook()} embedded />
+    <MyCover scope={sc} book={live} policyId={id} />
+    <MyNetwork scope={sc} book={live} embedded />
   </>) : <></>;
 };
 

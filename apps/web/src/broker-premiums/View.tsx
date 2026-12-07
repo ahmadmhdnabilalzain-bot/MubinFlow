@@ -47,11 +47,11 @@ export function useNames() {
   return { b, client, policy };
 }
 
-const TONE: Record<PremiumState, StatusTone> = { invoiced: "neutral",
+export const TONE: Record<PremiumState, StatusTone> = { invoiced: "neutral",
   "link-sent": "warn", paid: "done", "part-paid": "warn",
   overdue: "stop", credited: "neutral", refunded: "neutral" };
 
-const WORD: Record<PremiumState, string> = { invoiced:
+export const WORD: Record<PremiumState, string> = { invoiced:
   "bkPrem.stInvoiced", "link-sent": "bkPrem.stLinkSent",
   paid: "bkPrem.stPaid", "part-paid": "bkPrem.stPart",
   overdue: "bkPrem.stOverdue", credited: "bkPrem.stCredited",

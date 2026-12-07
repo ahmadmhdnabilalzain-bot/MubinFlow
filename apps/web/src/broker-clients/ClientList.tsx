@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
 import { useDemo } from "../demo/state";
-import { withCancelled } from "../broker-premiums/cancel";
 import { dayWords } from "../broker-links/text";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Money } from "../ui/Money";
 import { StatusChip } from "../ui/kit";
 import { FilterList } from "../ui/templates";
 import { clientRows, producersOf, type ClientRow } from "./model";
-import { brokerBook } from "./source";
+import { useClientsBook } from "./live";
 import { useWords } from "./words";
 import s from "./clients.module.css";
 
@@ -16,10 +15,8 @@ export function ClientList() {
   const say = useWords();
   const { lang } = useLocale();
   const [producer, setProducer] = useState("all");
+  const book = useClientsBook();
   const { state } = useDemo();
-  const raw = brokerBook();
-  const book = useMemo(() => withCancelled(raw, state.bkPrem),
-    [raw, state.bkPrem]);
   const all = useMemo(() => clientRows(book, state.bkPrem),
     [book, state.bkPrem]);
   const rows = producer === "all" ? all
