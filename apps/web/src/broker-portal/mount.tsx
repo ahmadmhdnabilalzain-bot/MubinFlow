@@ -78,7 +78,7 @@ const Cover: Page = ({ v }) => {
     <MyCover scope={sc} book={live} toNetwork={toNetwork}
       policyId={toNetwork ? undefined : word}
       network={(policyId) => <MyNetwork scope={sc} book={live} embedded
-        only={policyId} />} />
+        only={toNetwork ? undefined : policyId} />} />
   ) : <></>;
 };
 

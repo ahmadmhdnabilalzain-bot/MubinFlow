@@ -33,6 +33,10 @@ test("Home: the hospital and garage tile opens the network",
   const head = page.getByRole("heading", { name: "My network" });
   await expect(head).toBeVisible();
   await expect(head).toBeInViewport();
+  // The network route shows the whole network: hospitals and garages.
+  const text = await main(page);
+  expect(text).toContain("Medical network");
+  expect(text).toContain("Garages near me");
 });
 
 test("Home: the assistant tile opens the assistant, no Coming next",

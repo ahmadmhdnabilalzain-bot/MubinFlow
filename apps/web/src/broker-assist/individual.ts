@@ -4,6 +4,7 @@ import { EMIRATES, garagesFor, placesFor, SETTLEMENT_WORD, tierOf }
 import { openClaims, openInvoices, isLive, renewalsDue }
   from "../broker-portal/scope";
 import type { PortalPolicy } from "../broker-portal/scope";
+import { NETWORK_HREF } from "../broker-portal/pages/quickWords";
 import { portalHref } from "../broker-portal/routes";
 import { CARE_CHOICES, SPECIALTY_LABEL } from "./parse";
 import type { Emirate, Specialty } from "./source";
@@ -82,7 +83,7 @@ export function network(c: Ctx, a: NetworkAsk): Reply {
     tier, { emirate: e, specialty: a.specialty }).some((x) =>
     a.place === undefined || x.kind === a.place));
   return { intent: "network", lines, used, buttons: [
-    { label: W.showAll, href: portalHref("cover"),
+    { label: W.showAll, href: NETWORK_HREF,
       fill: { kind: "network", emirate, specialty: a.specialty } },
     ...others.map((e): Button => ({ label: `Try ${e}`,
       ask: where(e, a.specialty, a.place) }))] };
