@@ -108,8 +108,8 @@ test("cross-sell: Client 360 and the Cross-sell tab act", async ({ page }) => {
   await expect(main).toContainText("Medical");
 
   await go(page, "#/broker-insights");
-  await page.getByRole("radio", { name: "Cross-sell" }).first().check({
-    force: true });
+  await page.getByRole("radio", { name: "Cross-sell" }).first()
+    .click();
   await expect(page.getByRole("link", { name: "Start quotation" }).first())
     .toBeVisible();
   await expect(page.getByRole("button", { name: "Add a follow-up" })
