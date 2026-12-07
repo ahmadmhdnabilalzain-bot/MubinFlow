@@ -6,7 +6,7 @@ import b from "../ui/button.module.css";
 import type { QuoteStatus } from "../quotebuilder";
 import { allQuotes, headline, pastDay, type QuoteRow } from "./model";
 import { useBq } from "./useBq";
-import { DEMO_PANEL, STATUS_WORD } from "./words";
+import { DEMO_PANEL, STATUS_WORD, W } from "./words";
 import s from "./bq.module.css";
 
 const TONE: Record<QuoteStatus, StatusTone> = { draft: "neutral",
@@ -22,7 +22,7 @@ export function List() {
   const seg = (id: string, label: string,
     match: (r: QuoteRow) => boolean) => ({ id, label, match });
   return (
-    <FilterList title="Quotations"
+    <FilterList title={W.quotations}
       lede={`${DEMO_PANEL} Compare insurers, pick up to three, and ` +
         `share one quotation with the client. ${open} waiting for ` +
         "the client."}
@@ -36,21 +36,21 @@ export function List() {
       seg("draft", "Drafts", (r) => r.q.status === "draft"),
       seg("done", "Accepted", (r) => r.q.status === "accepted")]}
       columns={[
-        { key: "q", label: "Quotation", render: (r) => (
+        { key: "q", label: W.quotation, render: (r) => (
           <span className={s.cell}>{r.q.id}
-            <small>Version {r.q.version}</small></span>) },
-        { key: "c", label: "Client", render: (r) => r.clientName },
-        { key: "l", label: "Line", render: (r) => r.q.risk.line === "motor"
+            <small>{W.version(r.q.version)}</small></span>) },
+        { key: "c", label: W.client, render: (r) => r.clientName },
+        { key: "l", label: W.line, render: (r) => r.q.risk.line === "motor"
           ? "Motor" : "Medical" },
-        { key: "s", label: "Status", render: (r) => (
+        { key: "s", label: W.status, render: (r) => (
           <span className={s.cell}>
             <StatusPill tone={TONE[r.q.status]}>
               {STATUS_WORD[r.q.status]}</StatusPill>
-            {pastDay(r.q, today) && <small>Past its valid-until day</small>}
+            {pastDay(r.q, today) && <small>{W.pastValidDay}</small>}
           </span>) },
-        { key: "v", label: "Valid until", render: (r) =>
-          r.q.validUntil ?? "Not issued" },
-        { key: "t", label: "Recommended total", end: true,
+        { key: "v", label: W.validUntil, render: (r) =>
+          r.q.validUntil ?? W.notIssued },
+        { key: "t", label: W.recommendedTotal, end: true,
           render: (r) => {
             const h = headline(r.q);
             return h === null ? "No options yet"
@@ -60,6 +60,6 @@ export function List() {
       empty="No quotations yet. Start one from a client."
       actions={readOnly ? null : (
         <a className={`${b.btn} ${b.primary}`}
-          href={hrefOf("broker-quotes", "new")}>New quotation</a>)} />
+          href={hrefOf("broker-quotes", "new")}>{W.newQuotation}</a>)} />
   );
 }

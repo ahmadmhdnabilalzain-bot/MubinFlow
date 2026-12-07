@@ -38,3 +38,80 @@ export const CHANNEL_WORD: Record<string, string> = {
 export const DEMO_PANEL = "Demo: quotes come from the sample insurer " +
   "panel.";
 export const DEMO_SEND = "Demo: sharing is simulated; nothing is sent.";
+
+/**
+ * The screens' own words (builder, list, detail, results, risk forms).
+ * English only while Arabic is parked; a function where a sentence
+ * carries a value.
+ */
+export const W = {
+  quotations: "Quotations", newQuotation: "New quotation",
+  quotation: "Quotation", version: (n: number): string => `Version ${n}`,
+  client: "Client", line: "Line", status: "Status",
+  validUntil: "Valid until", notIssued: "Not issued",
+  recommendedTotal: "Recommended total",
+  pastValidDay: "Past its valid-until day",
+  notFound: "Quotation not found",
+  renewal: (no: string, end: string): string =>
+    `Renewal of policy ${no}, ending ${end}. The risk below starts ` +
+    "from the current cover.",
+  clientRisk: "1. Client and risk", prospectName: "Prospect's name",
+  onOpp: (id: string, stage: string): string =>
+    `On opportunity ${id}, stage ${stage}.`,
+  startFrom: (name: string): string => `Start from: ${name}`,
+  compare: "2. Compare insurers", theQuotation: "3. The quotation",
+  brokerFeeVat: "Broker fee, before VAT (AED)",
+  openFor: "Open for the client", notesFor: "Notes for the client",
+  termsLabel: "Terms (a plain default is used when empty)",
+  issueQuotation: "Issue quotation", saveDraft: "Save draft",
+  saveChoices: "Save these choices as a template",
+  saveTemplate: "Save template",
+  looking: (n: number): string =>
+    `You are looking at version ${n}, kept as it was.`,
+  backTo: (n: number): string => `Back to version ${n}`,
+  pastValid: (d: string | null): string =>
+    `This quotation is past its valid-until day (${d}). It can no ` +
+    "longer be accepted; mark it as expired or start a new version.",
+  issuedOn: "Issued on", opportunity: "Opportunity",
+  noneLinked: "None linked", renewsPolicy: "Renews policy",
+  shared: "Shared", clientsChoice: "Client's choice",
+  declined: "Declined", theInsurer: "the insurer", anOption: "an option",
+  atBinding: (opp: string, ins: string, pick: string, on: string)
+    : string => `Opportunity ${opp} is now at binding. Next: the ` +
+    `producer places the cover with ${ins}. The client sees: "You ` +
+    `chose ${pick} on ${on}. We are arranging your cover with the ` +
+    "insurer.\"",
+  theOptions: "The options", versions: "Versions",
+  whatYouCanDo: "What you can do", shareBy: "Share by",
+  shareWithClient: "Share with the client",
+  clientChose: "The client chose", toldBy: "Told us by",
+  recordAcceptance: "Record acceptance",
+  declineReason: "Reason, if the client says no",
+  recordDecline: "Record a decline", markExpired: "Mark as expired",
+  newVersion: "Make a new version",
+  premium: "Premium", brokerFee: "Broker fee", subtotal: "Subtotal",
+  total: "Total", recommended: "Recommended", remove: "Remove",
+  nothingYet: "Nothing on the quotation yet. Add up to three " +
+    "options from the results above.",
+  insurerResults: "Insurer results", lowest: "Lowest price",
+  cannotQuote: (why: string): string => `Cannot quote this risk: ${why}`,
+  totalVat: "Total with 5% VAT. Premium", excess: "excess",
+  deductible: "deductible", notOffered: "Not offered",
+  included: "Included", updateOn: "Update on the quotation",
+  addTo: "Add to the quotation",
+  maxOptions: "The quotation shows up to three options. Remove one " +
+    "to add another.",
+  clientsVehicles: "Client's vehicles",
+  scanSample: "Scan a SAMPLE registration card",
+  scanDemo: "Demo: scanning is simulated; it fills a SAMPLE card, " +
+    "fictional.",
+  cover: "Cover", vehicleType: "Vehicle type",
+  vehicleValue: "Vehicle value (AED)",
+  yearMade: "Year of manufacture", use: "Use",
+  driversAge: "Driver's age", yearsNoClaim: "Years without a claim",
+  registeredIn: "Registered in", coverSoldIn: "Where the cover is sold",
+  peopleToCover: (n: number, group: boolean): string =>
+    `${n} people to cover (${group ? "company census"
+      : "person or family"}). Cover is priced by age band.`,
+  age: (band: string): string => `Age ${band}`,
+};
