@@ -1,6 +1,7 @@
 import type { AuditAddition } from "../demo/audit-state";
 import type { AuditCtx } from "../kernel/define";
 import type { CrmAction, IssueAction } from "./actions";
+import { acceptedOppId } from "./issue-accept";
 import { isIssue } from "./issue-state";
 import { resolveTemplate } from "./templates";
 import {
@@ -153,16 +154,28 @@ export function crmAudit(a: CrmAction, c: AuditCtx): AuditAddition | null {
  * which opportunity. Never an amount. */
 function issueAudit(a: IssueAction, c: AuditCtx): AuditAddition | null {
   const w = world(c.s.crm);
-  const plc = a.type === "crm-broker-place" ? undefined
+  const direct = a.type === "crm-broker-place" ||
+    a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept";
+  const plc = direct ? undefined
     : (c.s.crm.placements ?? []).find((x) => x.id === a.id);
   const oppId = a.type === "crm-broker-place" ? a.oppId
-    : plc?.oppId ?? "";
-  const name = w.opps.find((o) => o.id === oppId)?.name ?? "An opportunity";
+    : a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept"
+      ? acceptedOppId(a) : plc?.oppId ?? "";
+  const name = w.opps.find((o) => o.id === oppId)?.name ??
+    (a.type === "broker-desk-accept" ? `${a.clientName}: ${a.offerLabel}`
+      : "An opportunity");
   const subject = { kind: "crm-opportunity", id: oppId, label: name };
   switch (a.type) {
     case "crm-broker-place":
       return c.make("crm.broker-placed", "pay", subject,
         `${c.who} placed ${name} with an insurer (demo).`);
+    case "broker-desk-accept":
+      return c.make("crm.broker-accepted", "pay", subject,
+        `${c.who} moved ${name} to binding: the client accepted ` +
+        `${a.quoteId} (demo).`);
+    case "broker-desk-unaccept":
+      return c.make("crm.broker-accept-undone", "pay", subject,
+        `${c.who} took ${a.quoteId} off the bind and issue list.`);
     case "crm-broker-confirm":
       return c.make("crm.broker-confirmed", "pay", subject,
         `${c.who} recorded the insurer's cover note for ${name} (demo).`);

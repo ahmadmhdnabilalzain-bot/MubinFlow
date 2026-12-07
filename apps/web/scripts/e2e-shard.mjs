@@ -252,7 +252,10 @@ function runShard(name, flags, built) {
   const shard = SHARDS[name];
   const minutes = flags.timeout ?? shard.timeoutMin;
   const args = playwrightArgs(shard, flags, minutes);
-  const env = { ...process.env, E2E_BASE_URL: BASE, ...shard.env,
+  // The specs read the same data the page shows through a Vite loader
+  // (e2e/demo-source.ts): it must open the same company as the build.
+  const env = { ...process.env, E2E_BASE_URL: BASE,
+    VITE_DEFAULT_COMPANY: companyOfEnv(), ...shard.env,
     E2E_RUN_ID: `${built.source}:${String(built.dist).slice(0, 16)}` };
   if (flags.resume) {
     env.FAILOPEN_RESUME = "1";
