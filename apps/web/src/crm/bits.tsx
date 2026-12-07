@@ -143,17 +143,34 @@ export function Tabs(p: { at: string }) {
   const at = p.at === "opportunities" ? "pipeline" : p.at;
   const name = (k: Tab[0]): string => k.startsWith("vocab:")
     ? crm.word(k.slice(6) as "leads", false) : crm.say(k as WordKey);
+  const broker = crm.state.crm.sector === "broker";
+  const here = TABS.find(([, rest]) => (rest[0] ?? "") === at)?.[1] ?? [];
   return (
-    <nav aria-label={crm.say("core.tab.label")}>
-      <ul className={s.tabs}>
-        {TABS.map(([k, rest]) => (
-          <li key={k}>
-            <a href={hrefOf("crm", ...rest)}
-              aria-current={(rest[0] ?? "") === at ? "page" : undefined}>
-              {name(k)}</a>
-          </li>))}
-      </ul>
-    </nav>
+    <>
+      <nav aria-label={crm.say("core.tab.label")}
+        className={broker ? s.tabsWide : undefined}>
+        <ul className={s.tabs}>
+          {TABS.map(([k, rest]) => (
+            <li key={k}>
+              <a href={hrefOf("crm", ...rest)}
+                aria-current={(rest[0] ?? "") === at ? "page" : undefined}>
+                {name(k)}</a>
+            </li>))}
+        </ul>
+      </nav>
+      {broker && (
+        <label className={s.tabsPick}>
+          <span className="visually-hidden">{crm.say("core.tab.label")}
+          </span>
+          <select value={hrefOf("crm", ...here)}
+            onChange={(e) => { window.location.hash = e.target.value
+              .replace(/^#/, ""); }}>
+            {TABS.map(([k, rest]) => (
+              <option key={k} value={hrefOf("crm", ...rest)}>{name(k)}
+              </option>))}
+          </select>
+        </label>)}
+    </>
   );
 }
 

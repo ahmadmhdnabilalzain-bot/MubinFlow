@@ -17,10 +17,18 @@
   list-style: none;
 }
 
+/* A tile is its card over one link; the card takes the spare height,
+   so every card in a row is as tall as the tallest and the links sit
+   on one line. */
 .tile {
   display: grid;
-  align-content: start;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-1);
   min-inline-size: 0;
+}
+
+.tile > :first-child {
+  block-size: 100%;
 }
 
 /* The links under a tile keep whole phrases together and wrap between
@@ -33,44 +41,18 @@
   text-wrap: balance;
 }
 
-/* The view tabs scroll sideways on a phone, with an edge shadow that
-   says there are more. */
+/* The view tabs wrap onto further rows rather than clip at the edge,
+   so every tab shows on a phone and none hides behind a scroll. */
 div.tabs {
-  overscroll-behavior-x: contain;
-  background:
-    linear-gradient(to right, var(--color-surface) 30%, transparent)
-      left center / 32px 100% local no-repeat,
-    linear-gradient(to left, var(--color-surface) 30%, transparent)
-      right center / 32px 100% local no-repeat,
-    radial-gradient(farthest-side at 0 50%,
-      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
-      left center / 14px 100% scroll no-repeat,
-    radial-gradient(farthest-side at 100% 50%,
-      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
-      right center / 14px 100% scroll no-repeat;
-}
-
-/* Each view tab is a full 44 px target, clear of the tiles above. */
-div.tabs [role="radio"] {
-  min-block-size: 44px;
-}
-
-div.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
   margin-block-start: var(--space-2);
 }
 
-div.tabs:dir(rtl) {
-  background:
-    linear-gradient(to left, var(--color-surface) 30%, transparent)
-      right center / 32px 100% local no-repeat,
-    linear-gradient(to right, var(--color-surface) 30%, transparent)
-      left center / 32px 100% local no-repeat,
-    radial-gradient(farthest-side at 100% 50%,
-      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
-      right center / 14px 100% scroll no-repeat,
-    radial-gradient(farthest-side at 0 50%,
-      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
-      left center / 14px 100% scroll no-repeat;
+/* Each view tab is a full 44 px target. */
+div.tabs [role="radio"] {
+  min-block-size: 44px;
 }
 
 .stack {
@@ -83,6 +65,13 @@ div.tabs:dir(rtl) {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
+}
+
+/* One "Why this figure" per table, under it and clear of the figures. */
+.why {
+  display: flex;
+  padding: var(--space-1) var(--space-4);
+  border-block-start: 1px solid var(--color-divider);
 }
 
 .tableWrap {
@@ -123,7 +112,8 @@ div.tabs:dir(rtl) {
   text-align: end;
 }
 
-.table th.num {
+.table th.num,
+.table td.num {
   text-align: end;
 }
 

@@ -63,6 +63,27 @@
   font-weight: 600;
 }
 
+/* The broker's section tabs: chips beside a laptop, one select on a
+   phone, so they take one row, not four. */
+.tabsPick {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .tabsWide {
+    display: none;
+  }
+
+  .tabsPick {
+    display: block;
+  }
+
+  .tabsPick select {
+    inline-size: 100%;
+    min-block-size: 44px;
+  }
+}
+
 .steps {
   margin: 0;
   padding-inline-start: var(--space-5);

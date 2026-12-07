@@ -22,7 +22,8 @@ import { Lists } from "./Lists";
 import { DataTable } from "./Table";
 import type { WordKey } from "./words";
 
-/** The "Why this figure" link used at the end of a row. */
+/** The one "Why this figure" disclosure of a table: it opens the working
+ * of the table's first row, as the worked example. */
 function Why(p: { c: Ctx; ex: Explanation }) {
   return (
     <ExplainLink explanation={p.ex} className={s.hit}>
@@ -33,6 +34,7 @@ function Why(p: { c: Ctx; ex: Explanation }) {
 function SliceTable(p: { c: Ctx; label: string; rows: readonly Slice[];
   name(id: string): string; whole: Slice["fils"]; first: string }) {
   const { c } = p;
+  const first = p.rows[0];
   return (
     <DataTable label={p.label} rows={p.rows} rowKey={(r) => r.id}
       cols={[
@@ -44,10 +46,13 @@ function SliceTable(p: { c: Ctx; label: string; rows: readonly Slice[];
           render: (r) => <Money value={r.fils} size="sm" /> },
         { key: "s", label: c.say("bi.col.share"), end: true,
           render: (r) => (
-            <span className={s.cell}>{pctText(r.shareBps)}
-              <Why c={c} ex={shareExplain(c.say, p.name(r.id), r,
-                p.whole)} /></span>) },
-      ]} />
+            <Explainable className={s.hit} explanation={shareExplain(
+              c.say, p.name(r.id), r, p.whole)}>
+              {pctText(r.shareBps)}</Explainable>) },
+      ]}
+      why={first === undefined ? undefined : (
+        <Why c={c} ex={shareExplain(c.say, p.name(first.id), first,
+          p.whole)} />)} />
   );
 }
 
@@ -103,6 +108,7 @@ export function BookPanel({ c }: { c: Ctx }) {
 export function InsurersPanel({ c }: { c: Ctx }) {
   const rows = [...c.ins.insurers].sort((a, b) => a.rank - b.rank);
   const total = rows.length;
+  const first = rows[0];
   return (
     <div className={s.block}>
       <SectionHeader level={3} title={c.say("bi.ins.title")}
@@ -126,18 +132,21 @@ export function InsurersPanel({ c }: { c: Ctx }) {
                   {r.claimsOpen}</span></span>) },
           { key: "r", label: c.say("bi.ins.col.ratio"), end: true,
             render: (r) => (
-              <span className={s.cell}>{pctText(r.claimsRatioBps)}
-                <Why c={c} ex={ratioExplain(c.say, c.insurerName(
-                  r.insurerId), r)} /></span>) },
+              <Explainable className={s.hit} explanation={ratioExplain(
+                c.say, c.insurerName(r.insurerId), r)}>
+                {pctText(r.claimsRatioBps)}</Explainable>) },
           { key: "e", label: c.say("bi.ins.col.effort"), end: true,
             render: (r) => r.effort },
           { key: "u", label: c.say("bi.ins.col.per"), end: true,
             render: (r) => (
-              <span className={s.cell}>
+              <Explainable className={s.hit} explanation={perEffortExplain(
+                c.say, c.insurerName(r.insurerId), r, total)}>
                 <Money value={r.perEffortFils} size="sm" />
-                <Why c={c} ex={perEffortExplain(c.say, c.insurerName(
-                  r.insurerId), r, total)} /></span>) },
-        ]} />
+              </Explainable>) },
+        ]}
+        why={first === undefined ? undefined : (
+          <Why c={c} ex={perEffortExplain(c.say, c.insurerName(
+            first.insurerId), first, total)} />)} />
       <Lists say={c.say} ids={["statements", "motor-claims",
         "medical-claims"]} />
     </div>
@@ -162,12 +171,13 @@ export function RetentionPanel({ c }: { c: Ctx }) {
             render: (x) => x.lapsed },
           { key: "r", label: c.say("bi.ret.col.rate"), end: true,
             render: (x) => (
-              <span className={s.cell}>
+              <Explainable className={s.hit} explanation={retentionExplain(
+                c.say, x, c.lineName(x.line))}>
                 {x.renewed + x.lapsed === 0 ? c.say("bi.dash")
-                  : pctText(x.rateBps)}
-                <Why c={c} ex={retentionExplain(c.say, x,
-                  c.lineName(x.line))} /></span>) },
-        ]} />
+                  : pctText(x.rateBps)}</Explainable>) },
+        ]}
+        why={<Why c={c} ex={retentionExplain(c.say, r.total,
+          c.lineName(r.total.line))} />} />
       <p className={s.quiet}>{c.say("bi.ret.dueSoon",
         { n: r.dueSoon })}</p>
       <Lists say={c.say} ids={["renewals", "clients"]} />
