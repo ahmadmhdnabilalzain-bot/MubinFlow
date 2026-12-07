@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: bulk shard running
+STATUS: DONE
 
 # R5d test run report
 
@@ -11,7 +11,7 @@ GOLDEN_WRITE: unset
 | switched | 0 (inferred from runner summary "0 not passed") | 48 | 0 | 0 | 143 s (2.4 min) |
 | session | 0 (inferred from runner summary "0 not passed") | 12 | 0 | 0 | 90 s (1.5 min) |
 | resign | 0 (inferred from runner summary "0 not passed") | 7 | 0 | 7 | 41 s |
-| bulk | pending | | | | |
+| bulk | 0 (inferred from runner summary "0 not passed") | 3 | 0 | 3 | 13 s |
 
 ## Failures
 
