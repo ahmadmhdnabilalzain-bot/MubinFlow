@@ -7,7 +7,7 @@ import { SectionHeader } from "../../ui/kit/SectionHeader";
 import { Money } from "../../ui/Money";
 import type { OnPortalAction } from "../actions";
 import { Chip, Day, Empty, Pick, PortalPage } from "../parts";
-import type { ClientScope, PortalClaim } from "../scope";
+import { isLive, type ClientScope, type PortalClaim } from "../scope";
 import { CLAIM_KIND, CLAIM_STATUS } from "../words";
 import s from "../portal.module.css";
 
@@ -94,7 +94,7 @@ export function PortalClaims(p: { scope: ClientScope;
 function MedicalForm(p: { sc: ClientScope; onSent: (c: PortalClaim) => void;
   onAction?: OnPortalAction }) {
   const pols = p.sc.policies.filter((x) => x.line === "medical"
-    && x.status === "live");
+    && isLive(x));
   const [polId, setPolId] = useState(pols[0]?.id ?? "");
   const pol = pols.find((x) => x.id === polId);
   const [who, setWho] = useState("");
@@ -122,7 +122,7 @@ function MedicalForm(p: { sc: ClientScope; onSent: (c: PortalClaim) => void;
       kind: "medical_reimbursement", policyId: pol.id,
       policyNo: pol.policyNo, claimantName: person,
       insurerName: pol.insurerName, incidentOn: on, filedOn: p.sc.today,
-      claimedFils: f, status: "reported", lastNote: "Sent from the app.",
+      claimedFils: f, status: "submitted", lastNote: "Sent from the app.",
       lastAt: p.sc.today, summary: "Medical reimbursement" });
   };
   return (

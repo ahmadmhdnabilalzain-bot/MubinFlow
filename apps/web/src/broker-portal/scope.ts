@@ -1,10 +1,11 @@
 import type { Fils } from "@payroll/engine";
 import { addDays, diffDays } from "@payroll/demo-data/broker/dates";
 import type {
-  BrokerBook, BrokerLine, Channel, ClaimKind, ClaimStatus, DocumentKind,
+  BrokerBook, BrokerLine, Channel, ClaimKind, ClaimState, DocumentKind,
   Emirate, InvoiceKind, PaymentMethod,
   PolicyKind, PolicyStatus, Vehicle,
 } from "@payroll/demo-data/broker/types";
+import { IN_FORCE } from "@payroll/demo-data/broker/types";
 import {
   clientView, type ClientPerson, type ClientView,
 } from "../broker-client/scope";
@@ -73,7 +74,7 @@ export interface PortalClaim {
   filedOn: string;
   claimedFils: Fils;
   settledFils?: Fils | undefined;
-  status: ClaimStatus;
+  status: ClaimState;
   /** The latest note on the claim, as the handler would tell it. */
   lastNote: string;
   lastAt: string;
@@ -201,7 +202,8 @@ export function portalScope(view: ClientView, book: BrokerBook)
       summary: c.summary };
   });
 
-  const myInvoices = view.invoices.filter((i) => i.status !== "cancelled");
+  const myInvoices = view.invoices.filter((i) => i.status !== "credited"
+    && i.status !== "refunded");
   const invoices: PortalInvoice[] = myInvoices.map((i) => {
     const paid = sumFils(view.payments
       .filter((p) => p.invoiceId === i.id).map((p) => p.amountFils));
@@ -250,7 +252,8 @@ export function scopeFor(book: BrokerBook, householdId: string)
 }
 
 /** A live policy (not lapsed, cancelled or already renewed). */
-export const isLive = (p: PortalPolicy): boolean => p.status === "live";
+export const isLive = (p: PortalPolicy): boolean =>
+  IN_FORCE.includes(p.status);
 
 /** Days before the end at which "renewal due" shows on Home. */
 export const RENEWAL_WINDOW_DAYS = 45;
@@ -264,7 +267,8 @@ export const openInvoices = (s: ClientScope): PortalInvoice[] =>
   s.invoices.filter((i) => !i.paid)
     .sort((a, b) => (a.dueOn < b.dueOn ? -1 : 1));
 
-const CLOSED: readonly ClaimStatus[] = ["settled", "declined", "closed"];
+const CLOSED: readonly ClaimState[] =
+  ["settled", "declined", "closed", "paid"];
 
 export const openClaims = (s: ClientScope): PortalClaim[] =>
   s.claims.filter((c) => !CLOSED.includes(c.status));

@@ -29,7 +29,7 @@ function Head(p: { title: string }) {
 }
 
 const dueOf = (v: ClientView) => v.invoices.filter((i) =>
-  i.status === "open" || i.status === "part_paid");
+  ["invoiced", "link-sent", "part-paid", "overdue"].includes(i.status));
 
 function Home(p: { v: ClientView }) {
   const say = useSay();
@@ -37,7 +37,7 @@ function Home(p: { v: ClientView }) {
   const me = v.people.find((x) => x.id === v.scope.clientId);
   const live = v.policies.filter((x) => x.status === "live");
   const due = dueOf(v);
-  const open = v.claims.filter((c) => !["settled", "closed", "declined"]
+  const open = v.claims.filter((c) => !["settled", "closed", "declined", "paid"]
     .includes(c.status));
   return (<>
     <Head title={say("home.title", { name: me?.name ?? "" })} />

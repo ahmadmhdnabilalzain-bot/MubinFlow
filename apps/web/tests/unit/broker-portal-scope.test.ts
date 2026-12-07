@@ -97,7 +97,7 @@ describe("client scope: only the household's own records", () => {
       expect(r.daysToEnd).toBeLessThanOrEqual(45);
     }
     for (const c of openClaims(demo)) {
-      expect(["settled", "declined", "closed"]).not.toContain(c.status);
+      expect(["settled", "declined", "closed", "paid"]).not.toContain(c.status);
     }
   });
 });

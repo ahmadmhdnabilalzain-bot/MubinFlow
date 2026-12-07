@@ -9,7 +9,7 @@ import {
   SPECIALTY_WORD, tierOf,
 } from "../network";
 import { Chip, Empty, PortalPage } from "../parts";
-import type { ClientScope } from "../scope";
+import { isLive, type ClientScope } from "../scope";
 import { KIND_WORD } from "../words";
 import s from "../portal.module.css";
 
@@ -27,9 +27,9 @@ export function MyNetwork(p: { scope: ClientScope; book: BrokerBook;
   embedded?: boolean }) {
   const { scope: sc, book } = p;
   const medical = sc.policies.filter((x) => x.line === "medical"
-    && x.status === "live");
+    && isLive(x));
   const motor = sc.policies.filter((x) => x.line === "motor"
-    && x.status === "live");
+    && isLive(x));
   const [emirate, setEmirate] = useState<EmirateFilter>("all");
   const [spec, setSpec] = useState<SpecialtyFilter>("all");
   const [medId, setMedId] = useState(medical[0]?.id ?? "");
