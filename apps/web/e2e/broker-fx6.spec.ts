@@ -66,7 +66,8 @@ test("commission on the statements is not received cash", async ({ page }) => {
     .toContainText("4010 Commission and fee income");
 });
 
-test("the outside agents are labelled Demo and kept apart", async ({ page }) => {
+test("the outside agents are labelled Demo and kept apart",
+  async ({ page }) => {
   await signInAs(page, "Maryam");
   await go(page, "#/commissions/statements");
   const main = page.getByRole("main");
