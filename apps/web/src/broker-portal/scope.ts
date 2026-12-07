@@ -275,3 +275,43 @@ export const openClaims = (s: ClientScope): PortalClaim[] =>
 
 /** A date a number of days on (for tests and "due in" words). */
 export const dayPlus = (iso: string, n: number): string => addDays(iso, n);
+
+/** The part of a motor claim kept in the story that the client's list
+ * needs (broker-motorclaims `McCase`, narrowed so this file never
+ * reads that module's store). */
+export interface StoryClaim {
+  id: string;
+  claimNo: string;
+  policyId: string;
+  submittedOn: string | null;
+  route: string | null;
+  account?: { on: string } | undefined;
+}
+
+/**
+ * The household's own scope with the motor claims submitted in the
+ * story added (a claim the client started in the app, or one a handler
+ * started for them). Only claims on the household's own policies and
+ * only once submitted: a draft is not a claim yet. A claim the handler
+ * has routed reads "with your handler", never the routing itself.
+ */
+export function withStoryClaims(sc: ClientScope,
+  cases: Readonly<Record<string, StoryClaim>>): ClientScope {
+  const mine = new Map(sc.policies.map((p) => [p.id, p]));
+  const known = new Set(sc.claims.map((c) => c.id));
+  const added: PortalClaim[] = [];
+  for (const c of Object.values(cases)) {
+    const pol = mine.get(c.policyId);
+    if (pol === undefined || c.submittedOn === null || known.has(c.id)) {
+      continue;
+    }
+    added.push({ id: c.id, claimNo: c.claimNo, kind: "motor",
+      policyId: pol.id, policyNo: pol.policyNo, claimantName: sc.headName,
+      insurerName: pol.insurerName, incidentOn: c.account?.on
+        ?? c.submittedOn, filedOn: c.submittedOn, claimedFils: 0n as Fils,
+      status: c.route === null ? "submitted" : "received", lastNote: "",
+      lastAt: c.submittedOn, summary: "Motor accident" });
+  }
+  return added.length === 0 ? sc
+    : { ...sc, claims: [...added.reverse(), ...sc.claims] };
+}

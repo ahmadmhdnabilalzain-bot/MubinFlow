@@ -64,9 +64,11 @@ export function rowOf(book: BrokerBook, c: Claim,
     claimed: c.claimedFils };
 }
 
+/** `extra` are claims made in the story (see story.ts), after the
+ * data set's own. */
 export const rowsOf = (book: BrokerBook, story: Parameters<
-  typeof rowOf>[2], now: number): DeskRow[] => deskClaims(book)
-  .map((c) => rowOf(book, c, story, now));
+  typeof rowOf>[2], now: number, extra: readonly Claim[] = []): DeskRow[] =>
+  [...deskClaims(book), ...extra].map((c) => rowOf(book, c, story, now));
 
 export interface Counts {
   open: number;

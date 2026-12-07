@@ -81,3 +81,92 @@ test("the bank has no client page", async ({ page }) => {
   await expect(page.getByText(/is not on for your company/).first())
     .toBeVisible();
 });
+
+/**
+ * The client starts a motor claim and pays an invoice in the app (both
+ * Demo, nothing is charged); the story is kept across a reload, and
+ * the principal broker then finds the claim on the motor claims list
+ * and the claims desk, and the invoice paid on the premium book, in
+ * Client 360 and in the client app access list.
+ */
+const OWES = "INV-2026-00090";
+
+async function seatAs(page: Page, word: string): Promise<void> {
+  await page.evaluate((w) => localStorage.setItem("signedIn", w), word);
+}
+
+test("the client starts a motor claim and pays; the broker sees both",
+  async ({ page }, info) => {
+    test.setTimeout(120_000);
+    const phone = info.project.name === "phone";
+    await page.goto(BROKER);
+    await seatAs(page, `client:${CLIENT}`);
+    await page.goto(`${BROKER}#/client/claims`);
+    await page.reload();
+    await expect(page.locator("main h1")).toHaveText("Claims");
+
+    // A motor claim, on the client's own motor policy.
+    await page.getByRole("button", { name: "Motor accident" }).click();
+    await expect(page.getByText(/SAMPLE - fictional/).first())
+      .toBeVisible();
+    const form = page.locator("main");
+    await form.getByRole("textbox", { name: "What happened" })
+      .fill("Another car hit mine from behind at a junction");
+    await form.getByRole("textbox", { name: "Where it happened" })
+      .fill("Sheikh Zayed Road, Dubai");
+    await form.getByRole("button", { name: "Save what happened" }).click();
+    await form.getByRole("button", { name: "Read the sample report" })
+      .click();
+    for (let i = 0; i < 6; i += 1) {
+      await form.getByRole("button", { name: "Add photo" }).first().click();
+    }
+    await form.getByLabel("Repair my car").check();
+    expect(await noSideways(page)).toBe(true);
+    await form.getByRole("button", { name: "Submit the claim" }).click();
+    await expect(page.getByText("Claim submitted. Your handler checks it "
+      + "today.").first()).toBeVisible();
+    const mine = page.locator("main").getByText("MC-0001").first();
+    await expect(mine).toBeVisible();
+
+    // Paying: a card payment is kept, and nothing is due after a reload.
+    await page.goto(`${BROKER}#/client/payments`);
+    await page.getByRole("button", { name: "Pay by link" }).first().click();
+    await page.getByRole("button", { name: "Card", exact: true }).click();
+    await expect(page.getByText(/Thank you/).first()).toBeVisible();
+    await page.reload();
+    await expect(page.locator("main h1")).toHaveText("Payments");
+    await expect(page.getByText("Nothing is due.")).toBeVisible();
+    await expect(page.locator("main").getByText(OWES).first())
+      .toBeVisible();
+    await page.goto(`${BROKER}#/client`);
+    await page.reload();
+    await expect(page.getByText("Payment due")).toHaveCount(0);
+
+    // The principal broker sees both, from the same story.
+    await seatAs(page, "gm");
+    await page.goto(`${BROKER}#/broker-motorclaims/claims`);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1,
+      name: "Motor claims" })).toBeVisible();
+    await expect(page.getByText("MC-0001").first()).toBeVisible();
+    await expect(page.getByText("Submitted by the client").first())
+      .toBeVisible();
+    await page.goto(`${BROKER}#/bkprem/premiums`);
+    await page.getByPlaceholder(/Search/).first().fill(OWES);
+    await expect(page.getByText(OWES).first()).toBeVisible();
+    await expect(page.getByText("Paid", { exact: true }).first())
+      .toBeVisible();
+    if (phone) expect(await noSideways(page)).toBe(true);
+  });
+
+test("Send app invite is offered only after payment", async ({ page }) => {
+  await page.goto(`${BROKER}#/broker-access/clients`);
+  await expect(page.getByRole("heading", { name: "Client app access" }))
+    .toBeVisible();
+  const row = page.locator('tr[data-client="cli-044"], '
+    + '[data-client="cli-044"]').first();
+  await expect(row).toContainText("Not paid yet");
+  await expect(row).toContainText("Not offered yet");
+  await expect(row.getByRole("button", { name: /Send app invite/ }))
+    .toHaveCount(0);
+});

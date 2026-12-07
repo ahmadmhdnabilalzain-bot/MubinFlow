@@ -5,7 +5,8 @@ import b from "../ui/button.module.css";
 import { inviteHref, inviteToken } from "./invite";
 import { hasPaid } from "./scope";
 import { canSend, stateToday, type InviteState } from "./state";
-import { brokerBook, clientSignInHeads } from "./viewer";
+import { useLiveBook } from "./useClientView";
+import { clientSignInHeads } from "./viewer";
 import { useSay } from "./words";
 import s from "./client.module.css";
 
@@ -22,7 +23,7 @@ export function BrokerAccess() {
   const say = useSay();
   const { lang } = useLocale();
   const { state, dispatch } = useDemo();
-  const book = brokerBook();
+  const book = useLiveBook();
   if (state.clientId !== null) return null;
   return (
     <main className={s["main"]}>
@@ -58,12 +59,14 @@ export function BrokerAccess() {
                 <td>
                   <span>{say(`access.status.${now}` as const,
                     { date: formatDate(sentOn, lang) })}</span>{" "}
-                  {canSend(baseline, mine, book.today) && (
-                    <button type="button" disabled={!paid}
+                  {!paid && canSend(baseline, mine, book.today) && (
+                    <span className={s["demo"]} data-testid="invite-why">
+                      {say("access.notYet")}</span>)}
+                  {paid && canSend(baseline, mine, book.today) && (
+                    <button type="button"
                       className={`${b["btn"]} ${b["secondary"]}`}
                       aria-label={say(resend ? "access.sendAgainFor"
                         : "access.sendFor", { name: c.name })}
-                      title={paid ? undefined : say("access.needPay")}
                       onClick={() => dispatch({ type: "broker-invite-send",
                         clientId: id, by: state.role, on: book.today,
                         token: inviteToken(id, book.today,

@@ -12,6 +12,7 @@ import { MessageList } from "./MessageList";
 import {
   inForce, insurerName, profileOf, scopeOf, type Profile as P,
 } from "./model";
+import { useLiveBook } from "./live";
 import { brokerBook, STAFF_SLOTS } from "./source";
 import type { BrokerClient, Policy } from "./source";
 import { useWords, type Say } from "./words";
@@ -36,7 +37,7 @@ export function Profile(p: { id: string }) {
   const say = useWords();
   const { lang } = useLocale();
   const link = useLinks();
-  const book = brokerBook();
+  const book = useLiveBook();
   const pr = profileOf(book, p.id);
   if (pr === null) return <Missing />;
   const c = pr.client;

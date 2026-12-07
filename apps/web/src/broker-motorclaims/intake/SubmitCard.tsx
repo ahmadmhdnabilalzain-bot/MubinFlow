@@ -1,7 +1,10 @@
 import { Card } from "../../ui/kit";
 import { Button } from "../../ui/Button";
 import type { ClaimRequest } from "../../motorclaims";
-import { setRequest, submit, submitBlockers, type Stepped } from "../flow";
+import {
+  clientBlockers, clientSubmit, setRequest, submit, submitBlockers,
+  type Stepped,
+} from "../flow";
 import type { Linked } from "../source";
 import type { McCase } from "../state";
 import s from "../broker-motorclaims.module.css";
@@ -13,11 +16,12 @@ const ASKS: readonly [ClaimRequest, string][] = [
 
 /** What the client asks for, and the submit button with what blocks it. */
 export function SubmitCard(p: { l: Linked; c: McCase; on: string;
-  onStep(x: Stepped, say: string): void; onDone(): void }) {
-  const stop = submitBlockers(p.c);
+  staff: boolean; onStep(x: Stepped, say: string): void;
+  onDone(): void }) {
+  const stop = p.staff ? submitBlockers(p.c) : clientBlockers(p.c);
   const go = (): void => {
-    p.onStep(submit(p.c, p.l.terms, p.on, p.l.client.name),
-      "Claim submitted");
+    p.onStep(p.staff ? submit(p.c, p.l.terms, p.on, p.l.client.name)
+      : clientSubmit(p.c, p.on, p.l.client.name), "Claim submitted");
     p.onDone();
   };
   return (

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Money } from "../ui/Money";
 import { StatusChip } from "../ui/kit";
 import { FilterList } from "../ui/templates";
-import { brokerBook } from "./source";
+import { useLiveBook } from "./live";
 import { clientRows, producersOf, type ClientRow } from "./model";
 import { useWords } from "./words";
 import s from "./clients.module.css";
@@ -11,7 +11,7 @@ import s from "./clients.module.css";
 export function ClientList() {
   const say = useWords();
   const [producer, setProducer] = useState("all");
-  const book = brokerBook();
+  const book = useLiveBook();
   const all = useMemo(() => clientRows(book), [book]);
   const rows = producer === "all" ? all
     : all.filter((r) => r.client.producer === producer);

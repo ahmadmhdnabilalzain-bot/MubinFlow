@@ -52,7 +52,13 @@ export type BkPremAction =
   | { type: "bkprem-link-pay"; linkId: string; method: LinkMethod;
     stamp: Stamp }
   | { type: "bkprem-plan-new"; invoiceId: string; n: number;
-    firstDue: string; stamp: Stamp };
+    firstDue: string; stamp: Stamp }
+  /** A client paid in the app (simulated): the open link of that
+   * invoice and instalment is paid, or a link is made and paid at
+   * once. One receipt follows, as for a staff payment. */
+  | { type: "bkprem-client-pay"; invoiceId: string; amount: Fils;
+    instalmentN: number | null; method: LinkMethod; url: string;
+    stamp: Stamp };
 
 export const BKPREM_INITIAL: BkPremSlice = {
   bkPrem: { links: [], plans: [] } };
@@ -80,6 +86,23 @@ export function reduceBkPrem<S extends BkPremSlice>(s: S,
       if (l === undefined || l.paidOn !== null) return s;
       return put({ links: st.links.map((x) => x.id === a.linkId
         ? { ...x, paidOn: a.stamp.on, method: a.method } : x) });
+    }
+    case "bkprem-client-pay": {
+      const same = (x: BkLink): boolean => x.invoiceId === a.invoiceId &&
+        x.instalmentN === a.instalmentN;
+      if (a.amount <= 0n || st.links.some((x) => same(x) &&
+        x.paidOn !== null)) return s;
+      const open = st.links.find((x) => same(x) && x.paidOn === null);
+      if (open !== undefined) {
+        return put({ links: st.links.map((x) => x === open
+          ? { ...x, amount: a.amount, paidOn: a.stamp.on,
+            method: a.method } : x) });
+      }
+      return put({ links: [...st.links, { id:
+        `lk-${String(st.links.length + 1).padStart(3, "0")}`,
+      invoiceId: a.invoiceId, amount: a.amount,
+      instalmentN: a.instalmentN, url: a.url, createdOn: a.stamp.on,
+      createdBy: a.stamp.by, paidOn: a.stamp.on, method: a.method }] });
     }
     case "bkprem-plan-new": {
       if (st.plans.some((p) => p.invoiceId === a.invoiceId) ||
