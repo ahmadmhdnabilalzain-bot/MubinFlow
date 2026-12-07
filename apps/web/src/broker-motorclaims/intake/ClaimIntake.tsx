@@ -8,6 +8,7 @@ import { newCase, started } from "../flow";
 import { useBook, useLoaded, useStep } from "../hooks";
 import { claimablePolicies, link } from "../source";
 import { IntakeForm } from "./IntakeForm";
+import tp from "../../ui/templates/templates.module.css";
 import s from "../broker-motorclaims.module.css";
 import { W } from "../words";
 
@@ -48,22 +49,37 @@ export function ClaimIntake(p: { policyId: string; staff?: boolean }) {
   );
 }
 
+const COVER_WORD: Record<string, string> = {
+  motor_comprehensive: "Comprehensive", motor_third_party: "Third party" };
+
 /** `#/broker-motorclaims/intake` and `.../intake/<policy id>`. */
 export function IntakePage(p: { policyId: string | undefined }) {
   const book = useBook();
   const policies = claimablePolicies(book).slice(0, 12);
   return (
-    <div>
+    <div className={tp.page}>
       <PageHead title={W.startTitle} lede={W.startLede} />
       {p.policyId === undefined ? (
-        <ul className={s.stack}>
-          {policies.map((x) => (
-            <li key={x.id}>
-              <Button onClick={() => navigate("broker-motorclaims",
-                "intake", x.id)}>{x.policyNo}: {book.clients.find((c) =>
-                c.id === x.clientId)?.name ?? ""}</Button>
-            </li>
-          ))}
+        <ul className={s.choices} aria-label={W.startTitle}>
+          {policies.map((x) => {
+            const car = book.vehicles.find((v) => x.vehicleIds[0] === v.id);
+            return (
+              <li key={x.id}>
+                <button type="button" className={s.choice}
+                  onClick={() => navigate("broker-motorclaims", "intake",
+                    x.id)}>
+                  <span className={s.choiceNo}>{x.policyNo}</span>
+                  <span className={s.choiceName}>{book.clients.find((c) =>
+                    c.id === x.clientId)?.name ?? ""}</span>
+                  <span className={s.choiceMeta}>{car === undefined
+                    ? W.noVehicle
+                    : `${car.make} ${car.model} ${car.year}, ${car.plate}`}
+                  </span>
+                  <span className={s.choiceMeta}>
+                    {W.coverOf(COVER_WORD[x.kind])}</span>
+                </button>
+              </li>);
+          })}
         </ul>
       ) : <ClaimIntake policyId={p.policyId} />}
       <PageFoot />
