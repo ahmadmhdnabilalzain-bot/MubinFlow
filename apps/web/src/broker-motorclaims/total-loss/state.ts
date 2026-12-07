@@ -56,6 +56,7 @@ export interface TlSlice {
 }
 
 export type TlAction =
+  | { type: "broker-tl-seed"; claimId: string; case: TlCase }
   | { type: "broker-tl-financed"; claimId: string; value: boolean;
     stamp: TlStamp }
   | { type: "broker-tl-doc"; claimId: string; key: DocKey;
@@ -98,6 +99,10 @@ const put = (s: TlSlice, id: string, c: TlCase): TlSlice =>
 /** Pure reducer. A settled case cannot be edited until it is taken
  * back; settling twice changes nothing. */
 export function reduceTl<S extends TlSlice>(s: S, a: TlAction): S {
+  if (a.type === "broker-tl-seed") {
+    return a.claimId in s.brokerTotalLoss ? s
+      : { ...s, ...put(s, a.claimId, a.case) };
+  }
   const cur = tlCaseOf(s, a.claimId);
   const locked = cur.settled !== null && a.type !== "broker-tl-unsettle"
     && a.type !== "broker-tl-close";

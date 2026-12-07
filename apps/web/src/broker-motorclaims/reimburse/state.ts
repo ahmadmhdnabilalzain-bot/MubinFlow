@@ -43,6 +43,7 @@ export interface ReimbSlice {
 }
 
 export type ReimbAction =
+  | { type: "broker-reimb-seed"; claimId: string; case: ReimbCase }
   | { type: "broker-reimb-agreement"; claimId: string; value: boolean;
     stamp: ReimbStamp }
   | { type: "broker-reimb-doc"; claimId: string; key: DocKey;
@@ -74,6 +75,9 @@ const put = (s: ReimbSlice, id: string, c: ReimbCase): ReimbSlice =>
 export function reduceReimb<S extends ReimbSlice>(s: S, a: ReimbAction): S {
   const cur = caseOf(s, a.claimId);
   switch (a.type) {
+    case "broker-reimb-seed":
+      return a.claimId in s.brokerReimb ? s
+        : { ...s, ...put(s, a.claimId, a.case) };
     case "broker-reimb-agreement":
       return { ...s, ...put(s, a.claimId, { ...cur,
         agreement: a.value }) };

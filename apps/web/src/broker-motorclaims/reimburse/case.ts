@@ -9,11 +9,31 @@ import type { MotorPolicyTerms } from "../../motorclaims";
  * duplicates the policy terms W13a already worked out. The terms shown
  * here are the very terms of the rules banner above the screen.
  */
+/** A total loss payout worked out and kept by the data set. */
+export interface RecordedPayout {
+  insuredValueFils: Fils; depreciationBps: bigint;
+  depreciationFils: Fils; excessFils: Fils; payoutFils: Fils;
+}
+
+export interface SeedClaim {
+  /** The claim's state in the data set (shared vocabulary). */
+  status?: string;
+  handler?: string;
+  filedOn?: string;
+  history?: readonly { status: string; at: string }[];
+  /** Motor claims of the data set: documents and the money on record. */
+  motor?: {
+    documents: readonly { kind: string; present: boolean }[];
+    packetRef?: string;
+    payout?: RecordedPayout;
+  };
+}
+
 export interface LoadedIn {
   linked: {
     /** Null for a claim started in the intake form (no data-set row). */
-    claim: { incidentOn: string; claimedFils: Fils;
-      summary: string } | null;
+    claim: ({ incidentOn: string; claimedFils: Fils;
+      summary: string } & SeedClaim) | null;
     policy: { policyNo: string };
     client: { id: string; name: string };
     vehicle: { make: string; model: string; year: number;
@@ -44,6 +64,8 @@ export interface MotorCase {
   summary: string | null;
   /** Whole years from the vehicle's model year to `today`. */
   ageYears: number;
+  /** What the data set already says about the claim, if anything. */
+  seed: SeedClaim | null;
 }
 
 export function motorCase(l: LoadedIn, today: string): MotorCase {
@@ -56,5 +78,6 @@ export function motorCase(l: LoadedIn, today: string): MotorCase {
     lossDate: k.claim?.incidentOn ?? c.report?.date ?? null,
     claimed: k.claim?.claimedFils ?? null,
     summary: k.claim?.summary ?? null,
+    seed: k.claim === null ? null : k.claim,
     ageYears: k.vehicle === null ? 0 : Math.max(0, year - k.vehicle.year) };
 }

@@ -21,6 +21,8 @@ export function tlAudit(a: TlAction, c: AuditCtx): AuditAddition | null {
     : AuditAddition => c.make(`${area}.broker-total-loss-${code}`, area,
     subject, `${c.who} ${text}`);
   switch (a.type) {
+    case "broker-tl-seed":
+      return null;
     case "broker-tl-financed":
       return make("people", "financed", a.value
         ? "recorded that the vehicle is financed."

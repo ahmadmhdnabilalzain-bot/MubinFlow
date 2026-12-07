@@ -275,6 +275,52 @@ describe("the total loss screen", () => {
 
 });
 
+/** A claim the data set says is already past the start. */
+const seeded = (l: LoadedIn, claim: object): LoadedIn => ({ ...l,
+  linked: { ...l.linked, claim: { ...l.linked.claim!, ...claim } } });
+
+describe("claims the data set already describes", () => {
+  it("a reimbursement at packet sent opens there, with its reference",
+    async () => {
+      const l = seeded(CASH, { status: "packet-sent", handler: "AH-01",
+        history: [{ status: "packet-sent", at: "2026-10-20T09:30" }],
+        motor: { packetRef: "PKT-7777-01", documents: [
+          "police-report", "tax-invoices", "proof-of-payment",
+          "before-after-photos", "iban-certificate"].map((kind) =>
+          ({ kind, present: true })) } });
+      show(<ReimburseClaim loaded={l} />);
+      await waitFor(() => expect(document.querySelector(
+        "[data-reimb-state]")?.textContent).toBe("Packet sent"));
+      expect(document.querySelector("[data-reimb-ref]")?.textContent)
+        .toContain("PKT-7777-01");
+      press("Insurer paid");
+      await waitFor(() => expect(document.querySelector(
+        "[data-reimb-state]")?.textContent).toBe("Paid"));
+      // The seed was kept: the packet reference is still on the page.
+      expect(document.querySelector("[data-reimb-ref]")?.textContent)
+        .toContain("PKT-7777-01");
+    }, SLOW);
+
+  it("a settled total loss shows the recorded payout and the lead",
+    async () => {
+      const l = seeded(CLAIM, { status: "settled", handler: "AH-02",
+        history: [{ status: "settled", at: "2026-10-10T10:00" }],
+        motor: { documents: [{ kind: "spare-keys", present: true }],
+          payout: { insuredValueFils: 10000000n, depreciationBps: 2000n,
+            depreciationFils: 2000000n, excessFils: 50000n,
+            payoutFils: 7950000n } } });
+      show(<TotalLossClaim loaded={l} />);
+      await waitFor(() => expect(document.querySelector("[data-tl-state]")
+        ?.textContent).toBe("Settled"));
+      const rows = document.querySelectorAll("[data-tl-steps] li");
+      expect(rows[3]!.textContent).toContain(formatMoney(7950000n as never,
+        "en"));
+      expect(rows[1]!.textContent).toContain("20%");
+      expect(document.querySelector("[data-tl-lead]")?.textContent)
+        .toContain(CLAIM.linked.client.name);
+    }, SLOW);
+});
+
 describe("mounted by the broker motor claim page (W13a)", () => {
   /** Puts the claim on a route, as the intake form's submit would. */
   function Routed(p: { route: "reimbursement" | "total-loss" }) {

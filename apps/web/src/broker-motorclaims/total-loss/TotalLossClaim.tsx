@@ -11,7 +11,8 @@ import { motorCase, type LoadedIn } from "../reimburse/case";
 import { ROLE_WORD, useSay } from "../reimburse/words";
 import s from "../reimburse/reimburse.module.css";
 import { buildSettlement, figures, vehicleLabel } from "./settle";
-import { tlCaseOf, tlState } from "./state";
+import { seedTl } from "./seed";
+import { EMPTY_TL, tlState, type TlAction } from "./state";
 import { TL_NEXT } from "./status";
 
 /**
@@ -28,7 +29,17 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
   const today = todayOf(data);
   const k = motorCase(p.loaded, today);
   const id = k.id;
-  const cs = tlCaseOf(state, id);
+  const seeded = seedTl(k);
+  const stored = state.brokerTotalLoss[id];
+  const cs = stored ?? seeded ?? EMPTY_TL;
+  /** A first change to a claim the data set already describes stores
+   * that description first, so nothing of it is lost. */
+  const act = (a: TlAction): void => {
+    if (stored === undefined && seeded !== null) {
+      dispatch({ type: "broker-tl-seed", claimId: id, case: seeded });
+    }
+    dispatch(a);
+  };
   const stamp = { by: state.meId ?? state.role, role: state.role,
     on: today };
   const canAct = state.role !== "it" && cs.settled === null;
@@ -98,14 +109,14 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
             <Button variant={cs.financed === true ? "primary"
               : "secondary"} disabled={!canAct}
             aria-pressed={cs.financed === true}
-            onClick={() => dispatch({ type: "broker-tl-financed",
+            onClick={() => act({ type: "broker-tl-financed",
               claimId: id, value: true, stamp })}>
               {say("tl.fin.yes")}
             </Button>
             <Button variant={cs.financed === false ? "primary"
               : "secondary"} disabled={!canAct}
             aria-pressed={cs.financed === false}
-            onClick={() => dispatch({ type: "broker-tl-financed",
+            onClick={() => act({ type: "broker-tl-financed",
               claimId: id, value: false, stamp })}>
               {say("tl.fin.no")}
             </Button>
@@ -120,7 +131,7 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
                   </StatusChip>
                 </span>
                 <Button variant="secondary" disabled={!canAct}
-                  onClick={() => dispatch({ type: "broker-tl-doc",
+                  onClick={() => act({ type: "broker-tl-doc",
                     claimId: id, key: i.key, present: !i.present,
                     stamp })}>
                   {i.present ? say("tl.unmark") : say("tl.mark")}
@@ -146,14 +157,14 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
             <Button variant={cs.refund === "refund" ? "primary"
               : "secondary"} disabled={!canAct}
             aria-pressed={cs.refund === "refund"}
-            onClick={() => dispatch({ type: "broker-tl-refund",
+            onClick={() => act({ type: "broker-tl-refund",
               claimId: id, value: "refund", stamp })}>
               {say("tl.refund.refund")}
             </Button>
             <Button variant={cs.refund === "transfer" ? "primary"
               : "secondary"} disabled={!canAct}
             aria-pressed={cs.refund === "transfer"}
-            onClick={() => dispatch({ type: "broker-tl-refund",
+            onClick={() => act({ type: "broker-tl-refund",
               claimId: id, value: "transfer", stamp })}>
               {say("tl.refund.transfer")}
             </Button>
@@ -170,7 +181,7 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
               <div className={s.row}>
                 <Button variant="primary" data-tl-settle=""
                   disabled={!ready || state.role === "it"}
-                  onClick={() => dispatch({ type: "broker-tl-settle",
+                  onClick={() => act({ type: "broker-tl-settle",
                     claimId: id,
                     settlement: buildSettlement(k, stamp, cs.refund) })}>
                   {say("tl.settle")}
@@ -198,12 +209,12 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
                   <>
                     <Button variant="secondary"
                       disabled={state.role === "it"}
-                      onClick={() => dispatch({ type: "broker-tl-close",
+                      onClick={() => act({ type: "broker-tl-close",
                         claimId: id, stamp })}>
                       {say("tl.close")}
                     </Button>
                     <Button variant="quiet" disabled={state.role === "it"}
-                      onClick={() => dispatch({ type: "broker-tl-unsettle",
+                      onClick={() => act({ type: "broker-tl-unsettle",
                         claimId: id, stamp })}>
                       {say("tl.undo")}
                     </Button>

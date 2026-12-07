@@ -27,6 +27,10 @@ import { EN } from "../../src/broker-motorclaims/reimburse/words";
 import { TL_NEXT, tlWaiting }
   from "../../src/broker-motorclaims/total-loss/status";
 import { tlState } from "../../src/broker-motorclaims/total-loss/state";
+import { seedReimb } from "../../src/broker-motorclaims/reimburse/seed";
+import { seedTl } from "../../src/broker-motorclaims/total-loss/seed";
+import type { SeedClaim } from "../../src/broker-motorclaims/reimburse/case";
+import { fils } from "@payroll/engine";
 import { REIMBURSEMENT_DOCS } from "../../src/motorclaims";
 
 const book = buildBrokerBook();
@@ -398,5 +402,137 @@ describe("states in the shared broker vocabulary", () => {
   it("closing needs a settlement first", () => {
     expect(reduceTl(TL_INITIAL, { type: "broker-tl-close", claimId: "c",
       stamp })).toBe(TL_INITIAL);
+  });
+});
+
+describe("opening in the state the data set records", () => {
+  const k0 = caseOf1();
+  const withSeed = (seed: SeedClaim | null) => ({ ...k0, seed });
+  const reimb = (status: string, docs: [string, boolean][],
+    packetRef?: string): SeedClaim => ({ status, handler: "AH-01",
+    filedOn: "2026-10-01",
+    history: [{ status: "packet-sent", at: "2026-10-20T09:30" },
+      { status, at: "2026-10-22T11:00" }],
+    motor: { documents: docs.map(([kind, present]) => ({ kind, present })),
+      ...(packetRef === undefined ? {} : { packetRef }) } });
+  const ALL: [string, boolean][] = [["police-report", true],
+    ["tax-invoices", true], ["proof-of-payment", true],
+    ["before-after-photos", true], ["iban-certificate", true]];
+
+  it("says nothing when the data set has no motor record", () => {
+    expect(seedReimb(withSeed(null))).toBeNull();
+    expect(seedReimb(withSeed({ status: "paid" }))).toBeNull();
+    expect(seedTl(withSeed(null))).toBeNull();
+  });
+
+  it("documents needed: the flags on record, nothing sent", () => {
+    const c = seedReimb(withSeed(reimb("documents-needed",
+      [["police-report", true], ["tax-invoices", false],
+        ["before-after-photos", true]])))!;
+    expect(c.docs).toEqual({ "police-report": true, "tax-invoices": false,
+      "before-photos": true, "after-photos": true });
+    expect(c.submitted).toBeNull();
+    expect(c.reply).toBeNull();
+    expect(c.agreement).toBeNull();
+    expect(reimbState(c)).toBe("documents-needed");
+  });
+
+  it("documents complete: all in, not yet sent", () => {
+    const c = seedReimb(withSeed(reimb("documents-complete", ALL)))!;
+    expect(reimbState(c)).toBe("documents-complete");
+  });
+
+  it("packet sent: the reference and the day on record", () => {
+    const c = seedReimb(withSeed(reimb("packet-sent", ALL, "PKT-9-01")))!;
+    expect(reimbState(c)).toBe("packet-sent");
+    expect(c.submitted).toMatchObject({ ref: "PKT-9-01",
+      on: "2026-10-20", by: "AH-01", role: "employee" });
+    expect(c.agreement).toBe(true);
+    expect(c.sends).toBe(1);
+  });
+
+  it.each(["insurer-reviewing", "paid", "declined"] as const)(
+    "%s: the insurer's answer is its own step with its own day",
+    (st) => {
+      const c = seedReimb(withSeed(reimb(st, ALL, "PKT-9-01")))!;
+      expect(reimbState(c)).toBe(st);
+      expect(c.reply).toMatchObject({ state: st, on: "2026-10-22" });
+      expect(c.submitted?.on).toBe("2026-10-20");
+    });
+
+  it("a first change stores the seed once, and writes no audit line",
+    () => {
+      const c = seedReimb(withSeed(reimb("packet-sent", ALL, "PKT-9-01")))!;
+      const seed: ReimbAction = { type: "broker-reimb-seed", claimId: "x",
+        case: c };
+      const s = reduceReimb(REIMB_INITIAL, seed);
+      expect(caseOf(s, "x")).toBe(c);
+      expect(reduceReimb(s, { ...seed, case: { ...c, sends: 9 } })).toBe(s);
+      expect(reimbAudit(seed, ctx)).toBeNull();
+    });
+
+  const tl = (status: string, docs: [string, boolean][]): SeedClaim => ({
+    status, handler: "AH-02", filedOn: "2026-09-01",
+    history: [{ status: "settled", at: "2026-10-10T10:00" },
+      { status: "closed", at: "2026-10-15T10:00" }],
+    motor: { documents: docs.map(([kind, present]) => ({ kind, present })),
+      payout: { insuredValueFils: fils(10000000n), depreciationBps: 2000n,
+        depreciationFils: fils(2000000n), excessFils: fils(50000n),
+        payoutFils: fils(7950000n) } } });
+  const TL_DOCS: [string, boolean][] = [
+    ["finance-clearance-letter", true],
+    ["vehicle-cancellation-certificate", true], ["spare-keys", false]];
+
+  it("total loss valuation: nothing recorded yet", () => {
+    const c = seedTl(withSeed(tl("valuation", [])))!;
+    expect(tlState(c)).toBe("valuation");
+    expect(c.financed).toBeNull();
+  });
+
+  it("total loss checklist: financed because a clearance letter is on record",
+    () => {
+      const c = seedTl(withSeed(tl("checklist", TL_DOCS)))!;
+      expect(tlState(c)).toBe("checklist");
+      expect(c.financed).toBe(true);
+      expect(c.docs).toEqual({ "finance-clearance": true,
+        "cancellation-or-transfer": true, "spare-keys": false });
+      expect(seedTl(withSeed(tl("checklist", [["spare-keys", true]])))!
+        .financed).toBe(false);
+    });
+
+  it("total loss settled: the payout on record, the lead, the day", () => {
+    const c = seedTl(withSeed(tl("settled", TL_DOCS)))!;
+    expect(tlState(c)).toBe("settled");
+    expect(c.settled).toMatchObject({ on: "2026-10-10", by: "AH-02",
+      payout: fils(7950000n) });
+    expect(c.settled!.lead.priority).toBe("high");
+    expect(c.closed).toBeNull();
+  });
+
+  it("total loss closed carries the closing day", () => {
+    const c = seedTl(withSeed(tl("closed", TL_DOCS)))!;
+    expect(tlState(c)).toBe("closed");
+    expect(c.closed?.on).toBe("2026-10-15");
+  });
+
+  it("the payout steps are the recorded ones when the data set has them",
+    () => {
+      const f = figures(withSeed(tl("settled", TL_DOCS)), TODAY);
+      expect(f.payout.steps.map((x) => x.amount)).toEqual([
+        fils(10000000n), fils(-2000000n), fils(-50000n), fils(7950000n)]);
+      expect(f.payout.steps[1]!.label).toBe("Less depreciation at 20%");
+      // Without a record, the calculator works it out from the terms.
+      expect(figures(withSeed(null), TODAY).payout.steps[0]!.amount)
+        .toBe(k0.terms.insuredValue);
+    });
+
+  it("a total loss seed step stores once and writes no audit line", () => {
+    const c = seedTl(withSeed(tl("settled", TL_DOCS)))!;
+    const seed: TlAction = { type: "broker-tl-seed", claimId: "x",
+      case: c };
+    const s = reduceTl(TL_INITIAL, seed);
+    expect(tlCaseOf(s, "x")).toBe(c);
+    expect(reduceTl(s, seed)).toBe(s);
+    expect(tlAudit(seed, ctx)).toBeNull();
   });
 });

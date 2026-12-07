@@ -12,7 +12,10 @@ import { Card, SectionHeader, StatusChip } from "../../ui/kit";
 import { motorCase, type LoadedIn } from "./case";
 import { packetDoc } from "./packet";
 import { reimbState, REIMB_NEXT } from "./status";
-import { caseOf, packetRef, type ReimbReply } from "./state";
+import { seedReimb } from "./seed";
+import {
+  EMPTY_CASE, packetRef, type ReimbAction, type ReimbReply,
+} from "./state";
 import { ROLE_WORD, useSay } from "./words";
 import s from "./reimburse.module.css";
 
@@ -29,7 +32,17 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
   const today = todayOf(data);
   const k = motorCase(p.loaded, today);
   const id = k.id;
-  const cs = caseOf(state, id);
+  const seeded = seedReimb(k);
+  const stored = state.brokerReimb[id];
+  const cs = stored ?? seeded ?? EMPTY_CASE;
+  /** A first change to a claim the data set already describes stores
+   * that description first, so nothing of it is lost. */
+  const act = (a: ReimbAction): void => {
+    if (stored === undefined && seeded !== null) {
+      dispatch({ type: "broker-reimb-seed", claimId: id, case: seeded });
+    }
+    dispatch(a);
+  };
   const stamp = { by: state.meId ?? state.role, role: state.role,
     on: today };
   const canAct = state.role !== "it";
@@ -44,7 +57,7 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
     : say("rb.blocked", { list: missing.map((m) => m.label).join(", ") });
   const who = sent === null ? "" : ROLE_WORD[sent.role];
   const st = reimbState(cs);
-  const answer = (value: ReimbReply): void => dispatch({
+  const answer = (value: ReimbReply): void => act({
     type: "broker-reimb-reply", claimId: id,
     answer: { ...stamp, state: value } });
   return (
@@ -95,14 +108,14 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
                 <Button variant={cs.agreement === true ? "primary"
                   : "secondary"} disabled={!canAct}
                 aria-pressed={cs.agreement === true}
-                onClick={() => dispatch({ type: "broker-reimb-agreement",
+                onClick={() => act({ type: "broker-reimb-agreement",
                   claimId: id, value: true, stamp })}>
                   {say("rb.agreement.yes")}
                 </Button>
                 <Button variant={cs.agreement === false ? "primary"
                   : "secondary"} disabled={!canAct}
                 aria-pressed={cs.agreement === false}
-                onClick={() => dispatch({ type: "broker-reimb-agreement",
+                onClick={() => act({ type: "broker-reimb-agreement",
                   claimId: id, value: false, stamp })}>
                   {say("rb.agreement.no")}
                 </Button>
@@ -126,7 +139,7 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
               </span>
               <Button variant="secondary" disabled={!canAct
                 || sent !== null}
-              onClick={() => dispatch({ type: "broker-reimb-doc",
+              onClick={() => act({ type: "broker-reimb-doc",
                 claimId: id, key: i.key, present: !i.present,
                 stamp })}>
                 {i.present ? say("rb.unmark") : say("rb.mark")}
@@ -151,7 +164,7 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
               <div className={s.row}>
                 <Button variant="primary" disabled={!ready || !canAct}
                   data-reimb-submit=""
-                  onClick={() => dispatch({ type: "broker-reimb-submit",
+                  onClick={() => act({ type: "broker-reimb-submit",
                     claimId: id,
                     submission: { ...stamp, ref: refNow } })}>
                   {say("rb.submit")}
@@ -174,7 +187,7 @@ export function ReimburseClaim(p: { loaded: LoadedIn }) {
                   doc={() => packetDoc(k, docs, cs.agreement === true,
                     sent.ref, sent.on)} />
                 <Button variant="quiet" disabled={!canAct}
-                  onClick={() => dispatch({ type: "broker-reimb-unsubmit",
+                  onClick={() => act({ type: "broker-reimb-unsubmit",
                     claimId: id, stamp })}>
                   {say("rb.undo")}
                 </Button>

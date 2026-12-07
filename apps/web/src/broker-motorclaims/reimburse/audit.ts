@@ -19,6 +19,8 @@ export function reimbAudit(a: ReimbAction, c: AuditCtx)
     c.make(`people.broker-reimb-${code}`, "people", subject,
       `${c.who} ${text}`);
   switch (a.type) {
+    case "broker-reimb-seed":
+      return null;
     case "broker-reimb-agreement":
       return make("agreement", a.value
         ? "recorded that the insurer agreed before the repair."

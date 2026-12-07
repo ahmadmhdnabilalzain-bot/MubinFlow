@@ -1,6 +1,8 @@
-import { payout, unusedPremium, type Payout, type UnusedPremium }
-  from "../../motorclaims";
-import type { MotorCase } from "../reimburse/case";
+import { fils } from "@payroll/engine";
+import {
+  payout, ROUNDING_NOTE, unusedPremium, type Payout, type UnusedPremium,
+} from "../../motorclaims";
+import type { MotorCase, RecordedPayout } from "../reimburse/case";
 import type { RefundChoice, ReplacementLead, TlSettlement, TlStamp }
   from "./state";
 
@@ -11,9 +13,25 @@ export interface TotalLossFigures {
   unused: UnusedPremium;
 }
 
+/** The payout steps of a claim the data set already worked out: shown
+ * as they are on record, in the same steps as the calculator. */
+function recorded(r: RecordedPayout): Payout {
+  return { steps: [
+    { key: "insured-value", label: "Insured value",
+      amount: r.insuredValueFils },
+    { key: "depreciation",
+      label: `Less depreciation at ${Number(r.depreciationBps) / 100}%`,
+      amount: fils(-r.depreciationFils) },
+    { key: "excess", label: "Less excess", amount: fils(-r.excessFils) },
+    { key: "payout", label: "Payout", amount: r.payoutFils }],
+  depreciationRateBps: Number(r.depreciationBps), payout: r.payoutFils,
+  floored: false, roundingNote: ROUNDING_NOTE };
+}
+
 export function figures(k: MotorCase, settledOn: string): TotalLossFigures {
-  return { payout: payout(k.terms, k.ageYears),
-    unused: unusedPremium(k.terms, settledOn) };
+  const rec = k.seed?.motor?.payout;
+  return { payout: rec === undefined ? payout(k.terms, k.ageYears)
+    : recorded(rec), unused: unusedPremium(k.terms, settledOn) };
 }
 
 export const vehicleLabel = (k: MotorCase): string =>
