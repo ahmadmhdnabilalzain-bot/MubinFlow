@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: payables shard running
+STATUS: INCOMPLETE: einvoice shard running
 
 # R5e test run
 
@@ -11,6 +11,7 @@ GOLDEN_WRITE: unset
 | Shard | Exit | Passed | Failed | Skipped | Duration | Failures |
 |---|---|---|---|---|---|---|
 | ledger | 0 | 49 | 0 | 5 | 175s | none |
+| payables | 0 | 32 | 0 | 10 | 230s | none |
 
 ### ledger skipped (all phone project)
 - e2e/demo-books.spec.ts:32 — the books before and after sign-off: opening, ties, VAT, budget
@@ -18,3 +19,15 @@ GOLDEN_WRITE: unset
 - e2e/demo-claims.spec.ts:21 — claims to the ledger: posted, waiting, declined, three accounts
 - e2e/ledger-export.spec.ts:28 — export the posted journals, the summary layout ties too, Hide amounts stops the file
 - e2e/tax-returns.spec.ts:126 — Hide amounts masks every figure
+
+### payables skipped (all phone project)
+- e2e/assets.spec.ts:32 — fixed assets: add, run, sign off, dispose, report
+- e2e/bank-channel.spec.ts:69 — Hide amounts masks the page; IT sees no pay; inbox stays at 4
+- e2e/budgets.spec.ts:31 — a budget: prepared, signed off by the other person, then read against the ledger
+- e2e/budgets.spec.ts:99 — Hide amounts: no figure on any Budgets page, in text or fields
+- e2e/payables.spec.ts:35 — a supplier bill: entered, signed off, paid, confirmed by the bank
+- e2e/red-flags.spec.ts:20 — red flags: no account, an unjustified absence, the cut-off text
+- e2e/sales.spec.ts:29 — sales: customer, invoice, sign-off, receipt, journal, aging
+- e2e/sales.spec.ts:93 — sales: every page reads; hide amounts leaves no figure
+- e2e/stock-depth.spec.ts:22 — stock depth: a hold, a short transfer, counts and reports
+- e2e/stock.spec.ts:25 — stock: an item in, out, low, journalled, valued and taken back
