@@ -2,13 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Broker motor claims, scenarios B (cash reimbursement) and C (total
- * loss): the claim goes through W13a's intake form, is routed, and the
- * scenario screen opens in the same claim page. The broker company is
- * opened with `?tenant=sahra`; the bank (the default fixture) never
- * sees these pages.
+ * loss): the data set's own claims on those two routes open their
+ * screen inside W13a's claim page. The broker company is opened with
+ * `?tenant=sahra`; the bank (the default fixture) never sees these
+ * pages.
  */
-const CLAIM_B = "clm-002";
-const CLAIM_C = "clm-003";
+const NEEDS_DOCS = "clm-018"; // reimbursement, documents needed (2 left)
+const SENT = "clm-016"; // reimbursement, packet sent
+const VALUATION = "clm-023"; // total loss, valuation
 const OPEN = (id: string): string =>
   `/?tenant=sahra#/broker-motorclaims/claims/${id}`;
 
@@ -39,75 +40,75 @@ async function hideAmounts(page: Page): Promise<void> {
   await page.getByRole("menuitemcheckbox", { name: /Hide amounts/ }).click();
 }
 
-/** The guided form: read the report, confirm each field, add each
- * photo, say what the client needs, submit. On the phone project the
- * form is filled in at a laptop width and the page is then measured at
- * the phone's width: W13a's intake page ends under the phone's bottom
- * tab bar (no clearance below "Submit the claim"), so the press cannot
- * land there. The scenario screens below it are what this spec checks.
- */
-async function intake(page: Page, id: string, ask: string): Promise<void> {
-  const phone = test.info().project.use.viewport;
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await openAsBroker(page, id);
-  await page.getByRole("button", { name: "Read the sample report" })
-    .click();
-  const confirm = page.getByRole("button", { name: /^Confirm / });
-  await expect(confirm).toHaveCount(4);
-  while (await confirm.count() > 0) await confirm.first().click();
-  const add = page.getByRole("button", { name: "Add photo" });
-  while (await add.count() > 0) await add.first().click();
-  await page.getByLabel(ask).check();
-  await page.getByRole("button", { name: "Submit the claim" }).click();
-  if (phone) await page.setViewportSize(phone);
-}
+const MONEY = /\d{1,3},\d{3}\.\d{2}/;
 
 test("cash reimbursement: blocked until every document is in, then sent",
   async ({ page }) => {
-    await intake(page, CLAIM_B, "I have paid for the repair");
+    await openAsBroker(page, NEEDS_DOCS);
     await expect(page.getByRole("heading", { level: 2,
       name: "Cash reimbursement" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByText("Demo: the claims desk")).toBeVisible();
+    await expect(page.locator("[data-reimb-state]")).toHaveText(
+      "Documents needed");
+    await expect(page.locator("[data-reimb-next]")).toContainText(
+      "claims officer collects the missing documents");
     const send = page.locator("[data-reimb-submit]");
     await expect(send).toBeDisabled();
+    await expect(page.getByText("2 of 6 documents still missing"))
+      .toBeVisible();
     await page.getByRole("button", {
       name: "Yes, the insurer agreed first" }).click();
-    await expect(page.getByText("6 of 6 documents still missing"))
-      .toBeVisible();
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 2; i++) {
       await expect(send).toBeDisabled();
       await page.getByRole("button", { name: "Mark received" }).first()
         .click();
     }
     await expect(page.getByText("All 6 documents are in")).toBeVisible();
+    await expect(page.locator("[data-reimb-state]")).toHaveText(
+      "Documents complete");
     await expect(send).toBeEnabled();
     await noSidewaysScroll(page);
     await send.click();
+    await expect(page.locator("[data-reimb-state]")).toHaveText(
+      "Packet sent");
     await expect(page.locator("[data-reimb-ref]")).toContainText(
-      /PKT-0002-01/);
+      "PKT-0018-01");
+    await expect(page.locator("[data-reimb-next]")).toContainText(
+      "Waiting for the insurer");
     await expect(page.getByRole("button", {
       name: "Download the packet (PDF)" })).toBeVisible();
+    // The insurer's answer is its own step.
+    await page.getByRole("button", { name: "Insurer paid" }).click();
+    await expect(page.locator("[data-reimb-state]")).toHaveText("Paid");
+    await noSidewaysScroll(page);
+  });
+
+test("cash reimbursement: a claim already sent opens at packet sent",
+  async ({ page }) => {
+    await openAsBroker(page, SENT);
+    await expect(page.locator("[data-reimb-state]")).toHaveText(
+      "Packet sent");
+    await expect(page.locator("[data-reimb-ref]")).toContainText(/PKT-/);
     await noSidewaysScroll(page);
   });
 
 test("cash reimbursement: Hide amounts masks the claimed amount",
   async ({ page }) => {
-    await intake(page, CLAIM_B, "I have paid for the repair");
-    await expect(page.getByRole("heading", { level: 2,
-      name: "Cash reimbursement" })).toBeVisible();
-    const page_ = page.locator("[data-broker-reimburse]");
-    await expect(page_).toContainText(/AED\s?[\d,]+\.\d{2}/);
+    await openAsBroker(page, NEEDS_DOCS);
+    const screen = page.locator("[data-broker-reimburse]");
+    await expect(screen).toContainText(/AED\s?[\d,]+\.\d{2}/);
     await hideAmounts(page);
-    await expect(page_).not.toContainText(/\d{1,3},\d{3}\.\d{2}/);
+    await expect(screen).not.toContainText(MONEY);
   });
 
 test("total loss: every step of the payout, then settle makes the lead",
   async ({ page }) => {
-    await intake(page, CLAIM_C, "My car is destroyed");
+    await openAsBroker(page, VALUATION);
     await expect(page.getByRole("heading", { level: 2,
       name: "Total loss" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator("[data-tl-state]")).toHaveText("Valuation");
     const steps = page.locator("[data-tl-steps] li");
     await expect(steps).toHaveCount(4);
     await expect(steps.first()).toContainText("Insured value");
@@ -115,31 +116,34 @@ test("total loss: every step of the payout, then settle makes the lead",
     await expect(steps.last()).toContainText(/AED\s?[\d,]+\.\d{2}/);
     const settle = page.locator("[data-tl-settle]");
     await expect(settle).toBeDisabled();
-    await page.getByRole("button", { name: "Not financed" }).click();
     for (let i = 0; i < 2; i++) {
       await page.getByRole("button", { name: "Mark done" }).first()
         .click();
     }
+    await expect(page.locator("[data-tl-state]")).toHaveText("Checklist");
     await expect(settle).toBeEnabled();
     await noSidewaysScroll(page);
     await settle.click();
+    await expect(page.locator("[data-tl-state]")).toHaveText("Settled");
     await expect(page.locator("[data-tl-lead]")).toContainText(
       "high priority lead");
     await expect(page.getByText("Insure the replacement for"))
       .toBeVisible();
+    await page.getByRole("button", { name: "Close the claim" }).click();
+    await expect(page.locator("[data-tl-state]")).toHaveText("Closed");
     await noSidewaysScroll(page);
   });
 
 test("total loss: Hide amounts masks the payout steps", async ({ page }) => {
-  await intake(page, CLAIM_C, "My car is destroyed");
+  await openAsBroker(page, VALUATION);
   const calc = page.locator("[data-tl-steps]");
-  await expect(calc).toContainText(/\d{1,3},\d{3}\.\d{2}/);
+  await expect(calc).toContainText(MONEY);
   await hideAmounts(page);
-  await expect(calc).not.toContainText(/\d{1,3},\d{3}\.\d{2}/);
+  await expect(calc).not.toContainText(MONEY);
 });
 
 test("the bank never shows these screens", async ({ page }) => {
-  await page.goto(`/#/broker-motorclaims/claims/${CLAIM_B}`);
+  await page.goto(`/#/broker-motorclaims/claims/${NEEDS_DOCS}`);
   await expect(page.locator("[data-broker-reimburse]")).toHaveCount(0);
   await expect(page.locator("[data-broker-total-loss]")).toHaveCount(0);
   await expect(page.getByRole("heading", {
