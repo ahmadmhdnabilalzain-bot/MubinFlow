@@ -16,7 +16,9 @@ export interface Col<R> {
  */
 export function DataTable<R>(p: { label: string; cols: readonly Col<R>[];
   rows: readonly R[]; rowKey(r: R): string; foot?: readonly ReactNode[];
-  empty?: string }) {
+  empty?: string;
+  /** The table's one "Why this figure" disclosure, under the rows. */
+  why?: ReactNode }) {
   if (p.rows.length === 0 && p.empty !== undefined) {
     return <p className={s.quiet}>{p.empty}</p>;
   }
@@ -57,6 +59,7 @@ export function DataTable<R>(p: { label: string; cols: readonly Col<R>[];
           )}
         </table>
       </div>
+      {p.why === undefined ? null : <div className={s.why}>{p.why}</div>}
     </Card>
   );
 }

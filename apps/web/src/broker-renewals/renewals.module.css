@@ -1,10 +1,22 @@
 /* The renewals page: layout only. Colours and type come from the
  * shared tokens and templates; sizes stay on the type scale
  * (12, 13, 15, 17, 22, 28, 56 px) and taps are at least 44 px. */
+/* The same frame as the other broker pages (clients, quotations):
+ * centred column, page gutter, space under the bar. */
 .page {
   display: grid;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  max-inline-size: var(--container);
+  margin-inline: auto;
+  padding: var(--space-5) var(--page-pad) var(--space-8);
   min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding-inline: var(--space-4);
+  }
 }
 
 .totals {
