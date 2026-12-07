@@ -1,0 +1,47 @@
+# Owner direction, 7 December 2026, 19:05 UTC (broker edition)
+
+Read with BROKER.md. Where they differ, this file wins.
+
+## Individuals and corporates, both
+The demo shows how the app treats individuals AND corporates.
+- Individuals: a person or a family, with cars and/or health cover;
+  eventually every cover is an individual policy.
+- Corporates: a company insuring its fleet of cars and/or its staff's
+  health in bulk (group medical). Pick one company with both as the
+  showcase. Company contacts (HR/admin, fleet manager) use the client
+  app for their company; they never see employees' medical details.
+- Names and premiums must look realistic for the UAE (fictional, with
+  "Demo"; market-level prices checked against public sources).
+
+## Lead to policy online (links for now; a mobile app comes later)
+1. Marketing: the broker texts a lead on WhatsApp or email ("Would
+   you like your policies with us?") with a personal link (campaigns
+   page, consent respected).
+2. The lead opens the link with no account and fills a form.
+   - Motor: upload the registration card, the test certificate and
+     the chassis number (read from sample files in the demo); instant
+     quotes from several insurers side by side; choose one (never the
+     word "approved"); pay (simulated card checkout, "Demo"); the
+     policy is issued; the broker already knows price and margin.
+   - Health: members, ages, visa emirate, salary band; compare plans
+     (network, limit, co-pay, maternity, dental, optical); choose, pay.
+   - Companies: request a fleet quote (vehicle list) or a group
+     medical quote (census); the broker prepares the quotation.
+3. Afterwards the client logs in to the client app and finds the
+   policy, what it covers, the garage network or the medical network,
+   benefits and terms, payments, claims.
+The flow is modelled on the best UAE online comparison apps for motor
+and for health; never name any app, insurer or provider on screen.
+
+## One system for the broker
+The broker finishes everything in this system: sales, CRM, policies,
+claims, finance (premiums, insurer remittance, commission, VAT,
+ledger), HR and payroll (producer commission into pay), documents.
+Build on the existing modules; add what a broker needs.
+
+## Sessions working on it (controller, 19:10 UTC)
+PF1 motor online journey and the shared shell (`#/get-quote/...`,
+apps/web/src/broker-funnel/link.ts), PF2 health online journey, CO1
+company contacts in the client app and company quote requests, CMP1
+campaigns with personal links, BK1 insurer remittance, cancellations
+and documents expiring, BK2 producer commission into the pay run.
