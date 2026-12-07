@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: pay-extras
+STATUS: DONE
 
 # R5a test run report
 
@@ -6,7 +6,7 @@ STATUS: INCOMPLETE: pay-extras
 - Branch: claude/broker-r5a
 - Install: `pnpm install --frozen-lockfile` completed (658 packages, lockfile up to date)
 - GOLDEN_WRITE: unset for all shards
-- Source commits: core ran at 95de2a85 (before this report was added); pay ran at f20d081f (report commit on top of the same product code)
+- Source commits: each shard ran at the branch HEAD when it started: core 95de2a85, pay f20d081f, pay-extras c3592cfa. The only commits after the pinned commit are report-only commits under docs/broker/runs/.
 - Shards (run one at a time): core, pay, pay-extras
 
 ## Results
@@ -15,7 +15,11 @@ STATUS: INCOMPLETE: pay-extras
 |---|---|---|---|---|---|
 | core | 1 | 207 | 8 | 13 | 1009 s (16.8 min) |
 | pay | 0 | 154 | 0 | 18 | 500 s |
-| pay-extras | pending | | | | |
+| pay-extras | 0 | 18 | 0 | 0 | 61 s |
+
+### pay-extras
+
+No failures (desktop and phone). Shard log: `apps/web/e2e-progress/pay-extras.log`.
 
 ### pay
 
