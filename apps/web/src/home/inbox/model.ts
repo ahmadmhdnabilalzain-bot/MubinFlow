@@ -16,6 +16,10 @@ import { registry } from "../../kernel/registry";
 import { enabled } from "../../tenant/modules";
 import { assignedInbox } from "../../tasks/model";
 import { seatOf } from "../../nav/seats";
+import { isBrokerCompany } from "../../broker-client/viewer";
+import { factsOf } from "../broker/facts";
+import { brokerInbox, brokerNotices, inboxSeatOf }
+  from "../broker/inbox";
 
 /**
  * The inbox (WP10): the data's tasks and notifications with the demo's
@@ -257,10 +261,27 @@ export function itemLink(x: { target: string;
 const TONE: Record<HomeTask["urgency"], TaskTone> = { overdue: "overdue",
   soon: "soon", later: "later", none: "later" };
 
+/**
+ * The broker company's own tasks and notes (home/broker/inbox.ts), in
+ * place of the bank fixture's. Module rows (hiring, goals, chat) are
+ * bank-seeded too, so under a broker only the broker modules' rows stay
+ * (`brokerOnly`).
+ */
+function brokerRows(d: DemoData, s: DemoState) {
+  const c = { data: d, state: s };
+  return brokerInbox({ seat: inboxSeatOf(s), facts: factsOf(s),
+    me: personFor(d, s.role), link: (id) => areaHref(c, id) });
+}
+
+const brokerOnly = <T extends { href: string }>(xs: readonly T[]): T[] =>
+  xs.filter((x) => !isBrokerCompany() || x.href.startsWith("#/broker"));
+
 /** The role's to-do list: open first (as the data orders them). */
 export function inboxTasks(d: DemoData, s: DemoState): InboxTask[] {
   const c = { data: d, state: s };
-  const rows = d.home.tasks(s.role).filter((t) =>
+  const own = isBrokerCompany() ? brokerRows(d, s).tasks
+    : d.home.tasks(s.role);
+  const rows = own.filter((t) =>
     !OWN_ROWS.has(t.source.kind)).map((t): InboxTask => {
     const doneHere = t.status === "open" && s.tasksDone.includes(t.id);
     const done = t.status === "done" || doneHere;
@@ -268,8 +289,8 @@ export function inboxTasks(d: DemoData, s: DemoState): InboxTask[] {
       ...itemLink(t, c, hrefOf("home", "tasks")) };
   });
   // Hiring tasks open the request itself and close when it moves on.
-  const hiring = registry().tasks(enabled).flatMap((p) => p.provide(d, s))
-    .map((t): InboxTask => {
+  const hiring = brokerOnly(registry().tasks(enabled)
+    .flatMap((p) => p.provide(d, s))).map((t): InboxTask => {
     const doneHere = s.tasksDone.includes(t.id);
     return { ...t, done: doneHere, doneHere, tone: doneHere ? "done"
       : TONE[t.urgency], via: null };
@@ -298,20 +319,22 @@ export function inboxNotes(d: DemoData, s: DemoState): InboxNote[] {
   const run = runApprovalId(d);
   const held = approvalBlockedBy(d, s).length > 0;
   // Modules add their own rows (kernel/define.ts `notes`, `tasks`).
-  const rows = (place: "lead" | "main") => registry().notes(enabled)
-    .filter((p) => p.place === place).flatMap((p) => p.provide(d, s))
-    .map((n): InboxNote => ({ ...n, via: null,
-      unread: !s.notesRead.includes(n.id) }));
+  const rows = (place: "lead" | "main") => brokerOnly(registry()
+    .notes(enabled).filter((p) => p.place === place)
+    .flatMap((p) => p.provide(d, s))).map((n): InboxNote => ({ ...n,
+    via: null, unread: !s.notesRead.includes(n.id) }));
   const hiring = rows("main");
-  const data = d.home.notifications(s.role).filter((n) => !(held &&
+  const own = isBrokerCompany() ? brokerRows(d, s).notes
+    : d.home.notifications(s.role);
+  const data = own.filter((n) => !(held &&
     n.source.kind === "approval" && n.source.id === run)).map((n) => ({
     ...n, ...itemLink(n, c, hrefOf("home")),
     unread: !n.read && !s.notesRead.includes(n.id) &&
       !(n.source.kind === "approval" &&
         s.decided[n.source.id] !== undefined) }));
   const chats = rows("lead");
-  const tail = registry().tailNotes(enabled)
-    .flatMap((p) => p.provide(d, s));
+  const tail = brokerOnly(registry().tailNotes(enabled)
+    .flatMap((p) => p.provide(d, s)));
   // Newest first; a sort that keeps the data's own order on a tie.
   return [...chats, ...data, ...hiring, ...tail].sort((a, b) =>
     b.createdOn.iso.localeCompare(a.createdOn.iso));
@@ -326,6 +349,17 @@ export const unreadCount = (d: DemoData, s: DemoState): number =>
  */
 export function inboxNotices(d: DemoData, s: DemoState): InboxNoticeRow[] {
   const c = { data: d, state: s };
+  if (isBrokerCompany()) {
+    const p = d.people.personas();
+    const name = (id: string): string => d.people.person(id)?.name.en ?? "";
+    return brokerNotices({ facts: factsOf(s),
+      link: (id) => areaHref(c, id), hrId: p.hrId, gmId: p.gmId,
+      hrName: name(p.hrId), gmName: name(p.gmId) })
+      .map(({ notice, href }) => ({ ...notice,
+        href: hrefOf("home", "notices", notice.id),
+        related: href === null ? null
+          : { href, label: "inbox.openRelated" } }));
+  }
   return d.home.notices(s.role).map((n) => ({ ...n,
     href: hrefOf("home", "notices", n.id),
     related: noticeRelated(n.target, c) }));
