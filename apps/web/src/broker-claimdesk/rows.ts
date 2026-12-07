@@ -6,6 +6,8 @@ import type { Fils } from "@payroll/engine";
 import type {
   BrokerBook, Claim, ClaimKind, Insurer, Policy,
 } from "./source";
+import { claimsWithSteps, type MedSlice }
+  from "../broker-medical-claims/state";
 import { instantMs } from "./clock";
 import { recipientOf } from "./dispatch";
 import {
@@ -67,8 +69,10 @@ export function rowOf(book: BrokerBook, c: Claim,
 /** `extra` are claims made in the story (see story.ts), after the
  * data set's own. */
 export const rowsOf = (book: BrokerBook, story: Parameters<
-  typeof rowOf>[2], now: number, extra: readonly Claim[] = []): DeskRow[] =>
-  [...deskClaims(book), ...extra].map((c) => rowOf(book, c, story, now));
+  typeof rowOf>[2] & Partial<Pick<MedSlice, "brokerMedical">>, now: number,
+  extra: readonly Claim[] = []): DeskRow[] =>
+  claimsWithSteps([...deskClaims(book), ...extra], story)
+    .map((c) => rowOf(book, c, story, now));
 
 export interface Counts {
   open: number;

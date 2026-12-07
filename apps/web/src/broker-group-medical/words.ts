@@ -122,8 +122,10 @@ export const EN = {
   "dl.note.cover": "Cover ends this policy year; renew it before the " +
     "date.",
   "dl.note.eid": "Renew the ID and record the new date.",
+  "dl.past.one": "Ended 1 day ago",
   "dl.past": "Ended {n} days ago",
   "dl.today": "Today",
+  "dl.in.one": "In 1 day",
   "dl.in": "In {n} days",
   "up.title": "Upload a census file",
   "up.lede": "A CSV with these columns: {cols}. The file is read here; " +

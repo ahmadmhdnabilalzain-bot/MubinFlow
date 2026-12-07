@@ -1,10 +1,12 @@
 import { Explainable } from "../components/explain/Explain";
 import { Outside } from "../pay/parts";
 import { Money } from "../ui/Money";
-import { FilterList, ReportPage, type Cell } from "../ui/templates";
+import { FilterList, KeyValues, ReportPage, type Cell }
+  from "../ui/templates";
 import { payeeWhy } from "./explain";
 import {
   inBookReceived, LINE_WORD, PAYEE_WORD, payeeStatements, rateText,
+  splitTie,
   type Payee, type ShareLine,
 } from "./model";
 import { useChecks } from "./use";
@@ -22,6 +24,7 @@ export function Splits() {
   const rows: Cell[][] = payees.map((p) => [PAYEE_WORD(p.payee),
     p.lines.length, { fils: p.total }]);
   const total = inBookReceived(checks);
+  const tie = splitTie(checks, payees);
   return (
     <ReportPage title={W.splitsTitle} period={MONTH_TEXT}
       figure={{ label: W.paidOnBook,
@@ -33,6 +36,21 @@ export function Splits() {
       explain={(r, c) => c === 2 && r < payees.length
         ? payeeWhy(payees[r]!, PAYEE_WORD(payees[r]!.payee)) : undefined}
       rowHref={(r) => href("splits", payees[r]!.payee)}
+      chart={(
+        <div>
+          <h3>{W.tieHead}</h3>
+          <KeyValues items={[
+            { label: W.receivedThisMonth, value: <Money
+              value={tie.received} size="sm" /> },
+            { label: W.heldLine, value: <Money value={tie.held}
+              size="sm" /> },
+            { label: W.paidOnBook, value: <Money value={tie.inBook}
+              size="sm" /> },
+            { label: W.peopleShare, value: <Money value={tie.people}
+              size="sm" /> },
+            { label: W.houseShare, value: <Money value={tie.house}
+              size="sm" /> }]} />
+        </div>)}
       note={`${DEMO_LINE} A line on a policy that is not in the book pays ` +
         "nobody."}
       csvName="broker-producer-commission-2026-10" crumbs={[]} />

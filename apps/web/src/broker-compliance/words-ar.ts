@@ -47,6 +47,7 @@ export const AR: Record<WordKey, string> = {
   "docs.document": "المستند",
   "docs.expires": "تاريخ الانتهاء",
   "docs.status": "الحالة",
+  "docs.left.one": "{date} (يوم واحد)",
   "docs.left": "{date} ({n} يوماً)",
   "signin.title": "تسجيل الدخول",
   "signin.lede": "الخطوة الثانية عند تسجيل الدخول لكل مقعد في الوسيط.",

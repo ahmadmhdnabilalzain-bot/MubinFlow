@@ -45,6 +45,17 @@ export function useSteps() {
   };
   const unsign = (c: StatementCheck): void =>
     dispatch({ type: "broker-com-unsign", statementId: c.statement.id });
+  const received = (c: StatementCheck): boolean =>
+    state.brokerComRecv[c.statement.id] !== undefined;
+  const receive = (c: StatementCheck): void => {
+    dispatch({ type: "broker-com-receive", statementId: c.statement.id,
+      stamp });
+    toast.show("Marked as received. The journal is in the ledger. " +
+      "Nothing was paid or sent: this is the Demo", () => dispatch({
+      type: "broker-com-unreceive", statementId: c.statement.id }));
+  };
+  const unreceive = (c: StatementCheck): void =>
+    dispatch({ type: "broker-com-unreceive", statementId: c.statement.id });
   return { can, canSign: can && maySign(state), signed, resolve,
-    unresolve, sign, unsign };
+    unresolve, sign, unsign, received, receive, unreceive };
 }

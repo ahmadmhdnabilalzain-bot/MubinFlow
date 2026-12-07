@@ -1,4 +1,6 @@
+import { byWorkforce } from "../demo/data/by-workforce";
 import { sampleIban } from "../demo/data/governance";
+import { brokerSuppliers } from "./seed-broker";
 import type { PayAcct, BankChange, Batch, Bill, StatementLine, Supplier }
   from "./model";
 
@@ -21,7 +23,7 @@ const sup = (n: number, name: string, nameAr: string, trn: string,
   address: string): Supplier => ({ id: `sup-s${n}`, name, nameAr, trn,
   address, by: MAKER, on: "2026-08-03" });
 
-export const SEED_SUPPLIERS: readonly Supplier[] = [
+const BANK_SUPPLIERS: readonly Supplier[] = [
   sup(1, "Gulf Peak Technology Trading LLC",
     "الخليج بيك لتجارة التقنية ذ.م.م", "100234567800003",
     "Office 1204, Business Tower, Khalifa Street"),
@@ -35,6 +37,11 @@ export const SEED_SUPPLIERS: readonly Supplier[] = [
   sup(5, "Tamkeen Training Institute", "معهد تمكين للتدريب",
     "100890123400003", "Floor 3, Training Centre, Al Reem"),
 ];
+
+/** The broker's suppliers: the bank's rows, the garage named as a
+ * fictional "Demo" company (seed-broker.ts). */
+export const SEED_SUPPLIERS: readonly Supplier[] = byWorkforce(
+  BANK_SUPPLIERS, () => brokerSuppliers(BANK_SUPPLIERS));
 
 const acct = (n: number, name: string): PayAcct =>
   ({ iban: sampleIban(n), bankName: name });
