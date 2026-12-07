@@ -1,7 +1,7 @@
 import type {
   HomeNotice, HomeNotification, HomeTask,
 } from "../../demo/data/home-types";
-import { addDays, diffDays } from "../../broker-insights/source";
+import { addDays, daysBetween as diffDays } from "@payroll/engine";
 import { shortDate } from "../inbox/session-rows";
 import type { Facts } from "./facts";
 import { N } from "./words";

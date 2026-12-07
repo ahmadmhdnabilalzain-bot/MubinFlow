@@ -1,7 +1,6 @@
 import type {
   BrokerBook, Claim, Policy, Quote,
 } from "../broker-clients/source";
-import { acceptedOppId } from "../crm/issue-accept";
 import type { Ref } from "./targets";
 
 /**
@@ -195,9 +194,11 @@ export function oppOfCrm(b: BrokerBook, crmId: string): Opp | null {
 }
 
 /** The opportunity the sales desk makes when a new prospect's quotation
- * is accepted (there is none in the data set before that). */
+ * is accepted (there is none in the data set before that): the same id
+ * rule as the desk's acceptedOppId (crm/issue-accept), written here
+ * because nothing outside the crm folder may import it. */
 export const deskOppId = (quoteId: string): string =>
-  acceptedOppId({ oppId: null, quoteId });
+  `bq-opp-${quoteId}`;
 
 /** Where that opportunity's page is (the desk's own id, no "b-"). */
 export const deskOppHref = (id: string): string =>
