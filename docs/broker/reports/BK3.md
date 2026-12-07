@@ -70,8 +70,8 @@ Variable pay on the person's EDR line, and the readable total:
 | Saeed Al Ketbi (PR-01, line 15) | 2,363.64 | 14,113.64 |
 | Mouza Al Dhaheri (PR-02) | 1,830.50 | 9,880.50 |
 | Nadia Siddiqui (PR-03) | 1,611.59 | 6,611.59 |
-| Fatima Al Zaabi (AH-01) | 814.00 | |
-| Sheikha Al Nuaimi (AH-02) | 927.71 | |
+| Fatima Al Zaabi (AH-01) | 814.00 | see unit test |
+| Sheikha Al Nuaimi (AH-02) | 927.71 | see unit test |
 
 Control line: 911403.51 becomes 918950.95. Lines: 61 before and after.
 
@@ -113,7 +113,17 @@ spec: 911,403.51 again).
 
 ## Checks (real exit codes)
 
-CHECKS_TABLE
+| Check | Result |
+|---|---|
+| `pnpm lines` | 0, "line length ok (max 80)" |
+| `pnpm -r typecheck` | 0 |
+| unit batch (broker-*, pay-*, payfx*, payslip*, module-boundary, module-state, kernel-registry, boundaries, arabic-audit, arabic-surfaces, style-rules, crm-removal, tenant-*, server-parity*, bankchan-*, with `broker-bk3`) | 0, 113 files, 1,475 passed, 1 skipped. First two runs failed `tenant-inline` and `tenant-say` on my own words file; fixed by saying the file word through `say.ts` inside a function |
+| `E2E_PORT=4481 ... golden` (no GOLDEN_WRITE) | 0, 2 passed |
+| `E2E_PORT=4484 ... ledger` | 0, 67 passed, 5 skipped (includes the new spec) |
+| `E2E_PORT=4486 ... pay` | 0, 154 passed, 18 skipped |
+| `E2E_COMPANY=broker E2E_PORT=4482 ... broker` | first run: exit 1, hit the default 15-minute limit (228 passed, 34 not run, no failure) on this slow machine; rerun with `--timeout=45`: 0, 261 passed, 1 skipped |
+
+The merge of `origin/claude/broker-int` was a no-op (already up to date).
 
 ## What the presenter clicks (about two minutes)
 
@@ -136,3 +146,14 @@ CHECKS_TABLE
 Screenshots (1440x900 and 390x844, scale 1, each looked at): 
 `docs/broker/look/bk3/` `pay-file-*`, `pay-file-line-*` (the lines with
 Saeed's), `pay-file-text-*` (the file text). No sideways scroll.
+
+## Asked after the brief, not done here
+
+The controller session sent a request (not from the user) to widen BK3:
+every page reading the same run (Home, Check, Sign-off, Reconciliation,
+variance and trend), masking the commission reason lines under Hide
+amounts, the HR link to split lines, commission in the payslip and
+person-page net, and renaming "Commission paid" on Producer performance.
+That is a larger change than this brief and was left for the user to
+confirm; the headline wrapper here already moves Home, Check, Sign-off
+and Pay totals.
