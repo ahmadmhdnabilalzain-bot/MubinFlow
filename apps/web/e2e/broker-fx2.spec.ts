@@ -45,15 +45,16 @@ async function carDetails(page: Page): Promise<void> {
 
 /** Every address a link on the page opens. */
 const hrefs = (page: Page): Promise<string[]> =>
-  page.locator("a[href]").evaluateAll((as) =>
-    as.map((a) => a.getAttribute("href") ?? ""));
+  page.locator("a[href]").evaluateAll((as) => as.map((a) =>
+    a.getAttribute("href") ?? ""));
 
 /** A visitor's link may open the start screen or another quote link,
  * a client invite, or a file made on the page: never a sign-in page or
  * a staff route. An empty address is the app's own "Reload" link: it
  * opens the page already open. */
 const allowed = (to: string): boolean =>
-  to === "" || /^#\/(get-quote\/.*)?$/.test(to) || /^#\/client-invite\//.test(to) ||
+  to === "" || /^#\/(get-quote\/.*)?$/.test(to) ||
+  /^#\/client-invite\//.test(to) ||
   to.startsWith("data:") || to.startsWith("blob:");
 
 async function toDone(page: Page): Promise<void> {
