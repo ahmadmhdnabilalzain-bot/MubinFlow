@@ -46,6 +46,7 @@ describe("boundaries", () => {
       "src/broker-docs/source.ts",
       "src/broker-renewals/source.ts",
       "src/broker-comms/source.ts",
+      "src/broker-campaigns/source.ts",
       "src/broker-compliance/source.ts",
       "src/broker-portal/source.ts",
       "src/broker-medical-claims/source.ts",
