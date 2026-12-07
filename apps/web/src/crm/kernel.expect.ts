@@ -3,7 +3,7 @@ export default {
   areas: [
     "crm.overview", "crm.leads", "crm.contacts", "crm.pipeline",
     "crm.activities", "crm.quotes", "crm.renewals", "crm.nudges",
-    "crm.reports", "crm.issue", "setup.crm-templates",
+    "crm.reports", "broker.bind-issue", "setup.crm-templates",
   ],
   sections: [
     "crm",
