@@ -23,7 +23,8 @@ export function ActivityTab() {
     <FilterList<ActivityRow> title={say("activity.title")}
       lede={say("activity.lede")} meta={<span>{say("demo")}</span>}
       rows={rows} rowKey={(r) => r.id}
-      searchText={(r) => `${clientLabel(book, r.clientId)} ${r.what} ${whoName(r.who)}`}
+      searchText={(r) => `${clientLabel(book, r.clientId)} ${r.what} ` +
+        whoName(r.who)}
       searchPlaceholder={say("activity.search")}
       columns={[
         { key: "at", label: say("col.when"),

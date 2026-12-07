@@ -45,7 +45,8 @@ export function TasksPage(p: { tone?: string | undefined }) {
     { label: t("inbox.tasksDone"), value: done }]
     .filter((x) => x.value > 0);
   return (
-    <FilterList title={t("inbox.tasksTitle")} lede={inboxLede("tasks", isBrokerCompany(), lang,
+    <FilterList title={t("inbox.tasksTitle")}
+      lede={inboxLede("tasks", isBrokerCompany(), lang,
         t("inbox.tasksLede"))}
       crumbs={[{ label: t("inbox.backHome"), href: hrefOf("home") }]}
       rows={rows} rowKey={(x) => x.id}
@@ -83,7 +84,8 @@ export function NoticesPage() {
   const { data, state } = useDemo();
   const rows = inboxNotices(data, state);
   return (
-    <FilterList title={t("inbox.notices")} lede={inboxLede("notices", isBrokerCompany(), lang,
+    <FilterList title={t("inbox.notices")}
+      lede={inboxLede("notices", isBrokerCompany(), lang,
         t("inbox.noticesLede"))}
       crumbs={[{ label: t("inbox.backHome"), href: hrefOf("home") }]}
       rows={rows} rowKey={(x) => x.id} rowHref={(x) => x.href}

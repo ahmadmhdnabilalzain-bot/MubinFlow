@@ -84,12 +84,13 @@ describe("the wording gate: broker against bank", () => {
     const all = [...IT, ...FLEET];
     const hidden = all.filter((a) => BROKER_HIDDEN.has(a.id));
     expect(hidden.map((a) => a.label.en).sort()).toEqual([
-      "Company cars", "Equipment records", "IT stock", "Traffic fines"]);
+      "Company cars", "Equipment records", "Fleet reminders", "IT stock",
+      "Traffic fines"]);
     use("zarqan");
     for (const a of hidden) expect(placeArea(a)).toBe(a);
     use("sahra");
     for (const a of hidden) expect(placeArea(a).roles).toEqual([]);
-    const team = all.find((a) => a.id === "fleet.reminders")!;
-    expect(placeArea(team).roles).toEqual(team.roles);
+    const req = all.find((a) => a.id === "it.requests")!;
+    expect(placeArea(req).roles).toEqual(req.roles);
   });
 });

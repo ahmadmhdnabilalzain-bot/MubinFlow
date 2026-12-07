@@ -78,11 +78,13 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
 };
 
 /** Office-running areas a broker's office does not have (IT stock,
- * equipment records, company cars, traffic fines). The broker company
- * lists them for no seat, so the Home chip row keeps only what a broker
- * office also has. Any other company still lists them. */
+ * equipment records, company cars, traffic fines, fleet reminders).
+ * The broker company lists them for no seat, so the Home chip row
+ * keeps only what a broker office also has. Any other company still
+ * lists them. */
 export const BROKER_HIDDEN: ReadonlySet<string> = new Set([
   "it.stock", "it.assets", "fleet.vehicles", "fleet.fines",
+  "fleet.reminders",
 ]);
 
 /** The area as this company lists it: in the broker company, an area in
