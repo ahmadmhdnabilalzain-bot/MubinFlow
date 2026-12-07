@@ -46,6 +46,9 @@ export function InvoicePage(p: { id: string }) {
   return (
     <div className={s.stack}>
       <PageHead title={inv.invoiceNo} crumbs={crumbs}
+        state={{ word: t(WORD[st] as "bkPrem.stPaid"),
+          tone: st === "paid" ? "success" : st === "overdue"
+            ? "danger" : "neutral" }}
         lede={`${client.get(inv.clientId) ?? ""}, ${policy.get(
           inv.policyId ?? "") ?? ""}`} />
       <Card><KeyValues items={[
