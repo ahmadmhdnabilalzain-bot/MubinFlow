@@ -73,7 +73,7 @@ export interface OpenRequest {
 }
 
 const GM_STAND: Record<GmStatus, [string, string]> = {
-  requested: ["Requested", "Your account handler will see it."],
+  requested: ["Requested", "Your account handler checks it today."],
   "sent-to-insurer": ["Sent to the insurer (demo)",
     "We will tell you when the insurer replies."],
   confirmed: ["Confirmed by the insurer (demo)",
@@ -101,7 +101,7 @@ export function openRequests(gm: BrokerGmSlice, fleet: readonly FleetRequest[],
       const step = fleetSteps.find((e) => e.id === x.endorsementId);
       if (step === undefined) {
         return { id: x.id, what, stand: "Requested",
-          next: "Your account handler will see it." };
+          next: "Your account handler checks it today." };
       }
       if (step.undone) {
         return { id: x.id, what, stand: "Not going ahead",

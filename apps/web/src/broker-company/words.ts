@@ -50,7 +50,7 @@ const EN = {
   "send": "Send the request",
   "request": "Request a quotation",
   "request.none": "This request form is not available.",
-  "fleet.sent": "Requested: {what}. Your account handler will see it.",
+  "fleet.sent": "Requested: {what}. Your account handler takes it up.",
   "reg.ends": "registration ends",
   "certificate": "Certificate",
   "certificate.title": "Insurance certificate",
@@ -86,9 +86,10 @@ const EN = {
   "gm.card.sample": "SAMPLE - fictional",
   "gm.joining.one": "{n} joiner waiting",
   "gm.joining.many": "{n} joiners waiting",
-  "ask.sent": "Request sent: {name}. Your account handler will see it.",
+  "ask.sent": "Request sent: {name}. Your account handler checks it " +
+    "today.",
   "ask.sent.leaver": "Request sent: {name} leaves. Your account handler " +
-    "will see it.",
+    "checks it today.",
   "leaver.kin": "Their dependants leave cover on the same day: {names}.",
   "ov.policies": "Policies in force",
   "ov.due": "Invoices due",

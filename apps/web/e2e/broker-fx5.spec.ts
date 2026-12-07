@@ -96,6 +96,7 @@ test.describe("documents and certificates are SAMPLE PDFs", () => {
     async ({ page }) => {
       await page.goto(`${BROKER}#/client/documents`);
       const buttons = page.getByRole("button", { name: /Open the sample/ });
+      await expect(buttons.first()).toBeVisible();
       expect(await buttons.count()).toBeGreaterThanOrEqual(3);
       const got = page.waitForEvent("download");
       await buttons.first().click();
@@ -123,6 +124,7 @@ test.describe("registrations that have ended are tagged", () => {
     async ({ page }) => {
       await page.goto(`${BROKER}#/client/fleet`);
       const tags = page.getByTestId("reg-tag");
+      await expect(tags.first()).toBeVisible();
       expect(await tags.count()).toBeGreaterThan(0);
       await expect(page.locator('[data-reg="expired"]').first())
         .toContainText("Expired");
