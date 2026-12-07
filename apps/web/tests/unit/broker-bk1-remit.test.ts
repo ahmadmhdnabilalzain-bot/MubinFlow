@@ -36,12 +36,20 @@ const stamp = { by: "p1", role: "finance_officer" as never,
   on: "2026-10-27" };
 
 describe("remittance arithmetic", () => {
-  it("every line is collected minus commission minus VAT", () => {
-    expect(lines.length).toBeGreaterThan(20);
-    for (const l of lines) {
-      expect(l.net, l.id).toBe(l.collected - l.commission - l.vat);
-    }
-  });
+  // BK1F, corrected requirement: insurers pay commission on their
+  // statements, so nothing is netted off a line. The line carries the
+  // commission and VAT as a reference only.
+  it("a line carries the commission as a reference, not a deduction",
+    () => {
+      expect(lines.length).toBeGreaterThan(20);
+      for (const l of lines) {
+        expect("net" in l, l.id).toBe(false);
+        expect(l.commission, l.id).toBe(
+          commissionOn(l.collected, l.rateBps).commission);
+        expect(l.vat, l.id).toBe(
+          commissionOn(l.collected, l.rateBps).vat);
+      }
+    });
 
   it("a fully paid invoice collects exactly its net premium", () => {
     const by = new Map<string, bigint>();
@@ -73,14 +81,14 @@ describe("remittance arithmetic", () => {
     expect(commissionOn(fils(1_001n), 650n).commission).toBe(65n);
   });
 
-  it("per insurer: to remit = collected - kept - remitted", () => {
+  // BK1F, corrected requirement: the premium is remitted in full.
+  it("per insurer: to remit = collected - remitted", () => {
     const accounts = accountsOf(lines, []);
     expect(accounts.length).toBeGreaterThanOrEqual(3);
     for (const a of accounts) {
-      expect(a.toRemit, a.insurer.id)
-        .toBe(a.collected - a.kept - a.remitted);
-      expect(a.kept).toBe(a.commission + a.vat);
-      expect(a.net).toBe(a.collected - a.kept);
+      expect(a.toRemit, a.insurer.id).toBe(a.collected - a.remitted);
+      expect("kept" in a).toBe(false);
+      expect("net" in a).toBe(false);
     }
   });
 
@@ -97,14 +105,15 @@ describe("remittance arithmetic", () => {
     const prepared = accountsOf(lines, s.bkRemit.list)
       .find((a) => a.insurer.id === ins)!;
     expect(prepared.remitted).toBe(a0!.remitted);
-    expect(prepared.waiting).toBe(s.bkRemit.list[0]!.net);
+    expect(prepared.waiting).toBe(s.bkRemit.list[0]!.collected);
     expect(prepared.months).not.toContain(month);
     s = reduceBkRemit(s, { type: "bkremit-release", id: "rm-001",
       stamp: { ...stamp, by: "p2" } });
     const done = accountsOf(lines, s.bkRemit.list)
       .find((a) => a.insurer.id === ins)!;
-    expect(done.remitted).toBe(a0!.remitted + s.bkRemit.list[0]!.net);
-    expect(done.toRemit).toBe(done.collected - done.kept - done.remitted);
+    expect(done.remitted).toBe(a0!.remitted +
+      s.bkRemit.list[0]!.collected);
+    expect(done.toRemit).toBe(done.collected - done.remitted);
     expect(done.waiting).toBe(0n);
   });
 
@@ -140,8 +149,7 @@ describe("remittance arithmetic", () => {
 describe("remittance journals", () => {
   const fig = (collected: bigint, rate: bigint) => {
     const { commission, vat } = commissionOn(fils(collected), rate);
-    return { collected: fils(collected), commission, vat,
-      net: fils(collected - commission - vat) };
+    return { collected: fils(collected), commission, vat };
   };
   const balanced = (ls: { debit: bigint; credit: bigint }[]) =>
     ls.reduce((n, l) => n + l.debit, 0n) ===
@@ -157,10 +165,16 @@ describe("remittance journals", () => {
     }
   });
 
-  it("uses the ledger's own accounts", () => {
-    const codes = remittanceLines(fig(1_000_000n, 1200n))
-      .map((l) => l.account).sort();
-    expect(codes).toEqual(["1010", "2010", "2310", "4010"]);
+  // BK1F, corrected requirement: a remittance is Dr 2010 / Cr 1010 and
+  // nothing else (the insurer pays the commission on its statement).
+  it("is Dr 2010 premium payable, Cr 1010 bank, the same amount", () => {
+    expect(remittanceLines(fig(1_000_000n, 1200n))).toEqual([
+      { account: "2010", debit: 1_000_000n, credit: 0n },
+      { account: "1010", debit: 0n, credit: 1_000_000n }]);
+    // A credit note: the sides swap and it still balances.
+    expect(remittanceLines(fig(-7_777n, 1200n))).toEqual([
+      { account: "2010", debit: 0n, credit: 7_777n },
+      { account: "1010", debit: 7_777n, credit: 0n }]);
   });
 
   const src = buildDemoSource();
@@ -221,14 +235,17 @@ describe("release rule and the payment file", () => {
     expect(r.reason).toMatch(/prepared/);
   });
 
-  it("the file says it is a Demo and carries the net", () => {
+  it("the file says it is a Demo and carries the full premium", () => {
     const f = bankFile({ id: "rm-001", no: "REM-001",
       insurerId: "ins-najma", month: "2026-10", lineIds: [],
       collected: fils(100_000n), commission: fils(12_000n),
-      vat: fils(600n), net: fils(87_400n), preparedBy: "p1",
+      vat: fils(600n), preparedBy: "p1",
       preparedOn: "2026-10-27", releasedBy: null, releasedOn: null }, 3);
     expect(f.split("\n")[0]).toBe(FILE_FIRST);
     expect(f).toContain("Najma Demo Insurance");
-    expect(f).toContain("874.00");
+    // Corrected requirement (BK1F): the full 1,000.00, not net of
+    // commission (874.00 before).
+    expect(f).toContain("1,000.00");
+    expect(f).not.toContain("874.00");
   });
 });

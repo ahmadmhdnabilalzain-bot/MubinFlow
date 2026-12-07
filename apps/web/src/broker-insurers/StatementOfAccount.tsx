@@ -29,7 +29,7 @@ export function StatementOfAccount(p: { id: string }) {
   return (
     <div className={s.page}>
       <PageHead title={`${W.statement}, ${a.insurer.name}`}
-        lede={DEMO_LINE} crumbs={[HOME_CRUMB,
+        lede={`${W.fullNote} ${DEMO_LINE}`} crumbs={[HOME_CRUMB,
           { label: a.insurer.name, href: href("insurer", a.insurer.id) }]}
         actions={<button type="button" className={`${b.btn} ${b.primary}`}
           onClick={() => window.print()}>{W.print}</button>} />
@@ -41,25 +41,22 @@ export function StatementOfAccount(p: { id: string }) {
           <table className={s.stmt}>
             <thead><tr><th>{W.date}</th><th>{W.policyCol}</th>
               <th>{W.reference}</th>
-              <th className={s.end}>{W.collected}</th>
-              <th className={s.end}>{W.kept}</th>
-              <th className={s.end}>{W.net}</th></tr></thead>
+              <th className={s.end}>{W.collected}</th></tr></thead>
             <tbody>
-              <tr><td colSpan={5}>{W.earlier}</td>
-              <td className={s.end}><Money value={a.history.net}
+              <tr><td colSpan={3}>{W.earlier}</td>
+              <td className={s.end}><Money value={a.history.collected}
                 size="sm" /></td></tr>
               {open.map((l) => (
                 <tr key={l.id}><td>{formatDate(l.date, lang)}</td>
                   <td>{l.policyNo}</td><td>{l.refNo}</td>
                   <td className={s.end}><Amt v={l.collected} /></td>
-                  <td className={s.end}><Amt v={fils(l.commission + l.vat)} />
-                  </td>
-                  <td className={s.end}><Amt v={l.net} /></td></tr>))}
+                  </tr>))}
               {released.map((r) => (
                 <tr key={r.id}><td>{formatDate(r.releasedOn ?? "", lang)}
-                </td><td colSpan={4}>{`${W.remittedWord}: ${r.no}`}</td>
-                <td className={s.end}><Amt v={fils(-r.net)} /></td></tr>))}
-              <tr><th colSpan={5}>{W.balance}</th>
+                </td><td colSpan={2}>{`${W.remittedWord}: ${r.no}`}</td>
+                <td className={s.end}><Amt v={fils(-r.collected)} /></td>
+              </tr>))}
+              <tr><th colSpan={3}>{W.balance}</th>
                 <th className={s.end}><Money value={a.toRemit}
                   size="sm" /></th></tr>
             </tbody>

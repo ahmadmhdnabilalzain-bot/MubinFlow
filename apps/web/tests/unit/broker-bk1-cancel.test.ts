@@ -136,9 +136,11 @@ describe("cancelling through the premium book", () => {
     expect(l.commission).toBe(-f.clawback);
     expect(l.vat).toBe(-f.clawbackVat);
     expect(after.collected).toBe(before.collected - f.refundNet);
-    expect(after.kept).toBe(before.kept - f.clawback - f.clawbackVat);
-    expect(after.toRemit).toBe(after.collected - after.kept -
-      after.remitted);
+    // Corrected requirement (BK1F): the commission is reference only, so
+    // it is not deducted: what is to remit is collected less remitted.
+    expect(after.commission + after.vat).toBe(before.commission +
+      before.vat - f.clawback - f.clawbackVat);
+    expect(after.toRemit).toBe(after.collected - after.remitted);
   });
 
   it("a cancellation with nothing unused raises no credit note", () => {

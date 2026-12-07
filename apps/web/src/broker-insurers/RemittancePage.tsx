@@ -14,8 +14,7 @@ import { useRemit, useRemitSteps } from "./use";
 import { DEMO_LINE, HOME_CRUMB, href, monthWords, W } from "./words";
 
 const ACCOUNT_WORD: Record<string, string> = {
-  "2010": "Premium payable to the insurer", "1010": "Bank",
-  "4010": "Commission income kept", "2310": "Output VAT" };
+  "2010": "Premium payable to the insurer", "1010": "Bank" };
 
 function download(name: string, body: string): void {
   const url = URL.createObjectURL(new Blob([body],
@@ -41,7 +40,8 @@ export function RemittancePage(p: { id: string }) {
   const file = bankFile(r, mine.length);
   return (
     <RecordTabs title={`${r.no}, ${ins.name}`}
-      lede={`${monthWords(r.month)} premium remittance. ${DEMO_LINE}`}
+      lede={`${monthWords(r.month)} premium remittance. ${W.fullNote} ${
+        DEMO_LINE}`}
       crumbs={[HOME_CRUMB, { label: ins.name,
         href: href("insurer", ins.id) }]}
       status={released ? { word: "Released", tone: "done" }
@@ -52,9 +52,8 @@ export function RemittancePage(p: { id: string }) {
       stats={[
         { label: W.collected, value: <Money value={r.collected}
           size="md" /> },
-        { label: W.kept, value: <Money value={fils(r.commission + r.vat)}
-          size="md" /> },
-        { label: W.net, value: <Money value={r.net} size="md" /> }]}
+        { label: W.ref, value: <Money value={fils(r.commission + r.vat)}
+          size="md" /> }]}
       actions={<>
         {rule.show && (
           <button type="button" className={`${b.btn} ${b.primary}`}
@@ -80,8 +79,7 @@ export function RemittancePage(p: { id: string }) {
                   {l.refNo}, {formatDate(l.date, lang)}</p>
                 <div className={s.figures}>
                   <span>{W.collected} <Amt v={l.collected} /></span>
-                  <span>{W.kept} <Amt v={fils(l.commission + l.vat)} /></span>
-                  <span>{W.net} <Amt v={l.net} />
+                  <span>{W.ref} <Amt v={fils(l.commission + l.vat)} />
                   </span>
                 </div>
               </li>))}</ul>) },
@@ -96,6 +94,7 @@ export function RemittancePage(p: { id: string }) {
           </div>) },
         { id: "journal", label: W.journal, render: () => (
           <div>
+            <p className={s.hint}>{W.fullNote}</p>
             <p className={s.hint}>{released
               ? W.postedWhenReleased : W.postedOnRelease}
             </p>

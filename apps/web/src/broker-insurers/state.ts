@@ -24,7 +24,7 @@ export interface BkRemitSlice {
 }
 
 type Figures = Pick<Remittance, "lineIds" | "collected" | "commission" |
-  "vat" | "net">;
+  "vat">;
 
 export type BkRemitAction =
   | { type: "bkremit-prepare"; insurerId: string; month: string;
