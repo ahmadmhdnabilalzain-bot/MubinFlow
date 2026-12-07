@@ -4,8 +4,9 @@ import { hrefOf } from "../../demo/route";
 import type { Fils } from "@payroll/engine";
 import type { KitTone } from "../../ui/kit";
 import {
-  type LucideIcon, AlarmClock, Banknote, Briefcase, CalendarCheck, CircleAlert, CreditCard,
-  FileText, Inbox, MessageCircleQuestion, ShieldCheck, Users, Wallet,
+  type LucideIcon, AlarmClock, Banknote, Briefcase, CalendarCheck,
+  CircleAlert, CreditCard, FileText, Inbox, MessageCircleQuestion,
+  ShieldCheck, Users, Wallet,
 } from "../../ui/kit/icons";
 import { Money } from "../../ui/Money";
 import type { Facts } from "./facts";

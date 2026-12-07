@@ -27,27 +27,31 @@ export interface Place {
  * and renewals, which the sales team manager and the producers work. */
 const SALES: readonly Role[] = ["hr", "gm", "manager", "employee"];
 
+/** A CRM page in the Sales group, opened to the sales seats. */
+const crm = (group: string, label?: string): Place =>
+  ({ group, roles: SALES, ...(label === undefined ? {} : { label }) });
+
 export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   // Clients: who they are, what we hold of theirs, how we reach them.
   "broker-clients.list": { group: "clients" },
-  "crm.contacts": { group: "clients", roles: SALES, label: "Contacts and companies" },
+  "crm.contacts": crm("clients", "Contacts and companies"),
   "broker-docs.onboarding": { group: "clients" },
   "broker-docs.scan": { group: "clients" },
   "broker-comms.inbox": { group: "clients" },
   "broker-comms.templates": { group: "clients" },
   "broker-client.access": { group: "clients" },
   // Sales: pipeline, quotations, renewals, binding.
-  "crm.overview": { group: "sales", roles: SALES, label: "Sales overview" },
-  "crm.leads": { group: "sales", roles: SALES },
-  "crm.pipeline": { group: "sales", roles: SALES, label: "Pipeline" },
+  "crm.overview": crm("sales", "Sales overview"),
+  "crm.leads": crm("sales"),
+  "crm.pipeline": crm("sales", "Pipeline"),
   "broker-quotes.list": { group: "sales" },
   "broker-quotes.new": { group: "sales" },
-  "crm.quotes": { group: "sales", roles: SALES, label: "Pipeline quotations" },
-  "crm.renewals": { group: "sales", roles: SALES, label: "Renewals" },
-  "broker.bind-issue": { group: "sales", roles: SALES },
-  "crm.activities": { group: "sales", roles: SALES, label: "Follow-ups and calls" },
-  "crm.nudges": { group: "sales", roles: SALES },
-  "crm.reports": { group: "sales", roles: SALES },
+  "crm.quotes": crm("sales", "Pipeline quotations"),
+  "crm.renewals": crm("sales", "Renewals"),
+  "broker.bind-issue": crm("sales"),
+  "crm.activities": crm("sales", "Follow-ups and calls"),
+  "crm.nudges": crm("sales"),
+  "crm.reports": crm("sales"),
   // Claims.
   "broker-motorclaims.list": { group: "claims", label: "Motor claims" },
   "broker-motorclaims.intake": { group: "claims" },
