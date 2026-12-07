@@ -59,3 +59,7 @@ export function activateFor(c: TenantConfig | null): void {
 /** The prefix of staff numbers and references ("ZB"), taken from the
  * tenant's name by the data package; read when shown. */
 export { codeInitials, codePrefix };
+
+/** The place-of-work words of the active workforce (DB7): `branch` for
+ * the bank, `office` for the broker. Used by the i18n catalogue. */
+export { officeWords, officeWordsAr } from "@payroll/demo-data/office-words";

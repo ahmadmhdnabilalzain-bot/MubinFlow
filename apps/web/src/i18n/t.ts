@@ -1,7 +1,7 @@
 import { ar } from "./ar";
 import { en, type EnCatalog } from "./en";
-import { officeWords } from "@payroll/demo-data/office-words";
 import { wordVars, wpsShown } from "../tenant/tenant";
+import { officeWords, officeWordsAr } from "../tenant/workforce";
 import type { Lang } from "./types";
 
 type Value = string | Readonly<Record<string, string>>;
@@ -51,8 +51,13 @@ export function hasMessage(key: string): key is MessageKey {
 }
 
 /** The place-of-work words of the active workforce: a bank's
- * `{office}` is "branch", a broker's is "office" (DB7). */
-function officeVars(): Record<string, string> {
+ * `{office}` is "branch", a broker's is "office" (DB7). Arabic has no
+ * article to fill `{a}`. */
+function officeVars(lang: Lang): Record<string, string> {
+  if (lang === "ar") {
+    const [one, many] = officeWordsAr();
+    return { office: one, offices: many, Office: one, Offices: many, a: "" };
+  }
   const w = officeWords();
   return { office: w.office, offices: w.offices, Office: w.Office,
     Offices: w.Offices, a: w.a };
@@ -65,7 +70,7 @@ export function createT(lang: Lang): T {
     // The tenant words fill `{theEmployer}`-style placeholders; a
     // variable the caller passes wins.
     return fill(pick(value, lang, vars),
-      { ...officeVars(), ...wordVars(lang), ...vars });
+      { ...officeVars(lang), ...wordVars(lang), ...vars });
   };
 }
 

@@ -10,7 +10,7 @@ import {
 } from "../src/shifts-seed";
 import { shifts } from "../src/time";
 import { OPS_ITEM_TYPES } from "../src/intel-ops";
-import { itOptions, itTargets } from "../src/wpg-it";
+import { IT_TARGETS, itOptions } from "../src/wpg-it";
 import { officeWords } from "../src/office-words";
 import { activateWorkforce, type WorkforceIdentity } from "../src/workforce";
 
@@ -98,8 +98,8 @@ describe("uniform and IT wording", () => {
     activateWorkforce("bank", who);
     expect(OPS_ITEM_TYPES.find((t) => t.id === "ty-blazer")!.name)
       .toBe("Branch blazer");
-    expect(itTargets()).toContain("Payments desk");
-    expect(itTargets()).toContain("Core banking (read only)");
+    expect(IT_TARGETS()).toContain("Payments desk");
+    expect(IT_TARGETS()).toContain("Core banking (read only)");
     expect(itOptions("reason", "it-equipment")).toContain(
       "Working from the branch");
   });
@@ -110,10 +110,10 @@ describe("uniform and IT wording", () => {
       .toBe("Office blazer");
     expect(OPS_ITEM_TYPES.find((t) => t.id === "ty-scarf")!.name)
       .toBe("Office scarf or tie");
-    expect(itTargets()).toContain("Premium desk");
-    expect(itTargets()).toContain("Shared folder: Office forms");
-    expect(itTargets()).toContain("Placement workflow");
-    expect(itTargets()).not.toContain("Payments desk");
+    expect(IT_TARGETS()).toContain("Premium desk");
+    expect(IT_TARGETS()).toContain("Shared folder: Office forms");
+    expect(IT_TARGETS()).toContain("Placement workflow");
+    expect(IT_TARGETS()).not.toContain("Payments desk");
     expect(itOptions("reason", "it-equipment")).toContain(
       "Working from the office");
   });

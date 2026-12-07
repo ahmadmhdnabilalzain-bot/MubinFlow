@@ -158,9 +158,10 @@ export const IT_FAULTS: readonly string[] = ["Does not switch on",
   "Screen fault", "Battery or charger fault", "Slow or freezing",
   "Physical damage", "Keys or buttons not working"];
 
-/** The shared folders and systems a request can name. Read when used:
- * the broker's words differ from the bank's (DB7). */
-export const itTargets = (): readonly string[] => [
+/** The shared folders and systems a request can name, as a function:
+ * the broker's words differ from the bank's, so they are read when used
+ * (DB7). Kept under its old name so the barrel's export list is stable. */
+export const IT_TARGETS = (): readonly string[] => [
   "Shared folder: Finance", "Shared folder: Operations",
   content("db7.it.folder-credit", "Shared folder: Credit"),
   `Shared folder: ${officeWords().Office} forms`,
@@ -199,7 +200,7 @@ export function itOptions(field: ItField, type: string): string[] {
     case "site": return [...IT_SITES()];
     case "fault": return [...IT_FAULTS];
     case "held": return [];
-    case "target": return [...itTargets()];
+    case "target": return [...IT_TARGETS()];
     case "rights": return [...IT_RIGHTS];
     case "topic": return [...IT_TOPICS];
     case "note": return [];

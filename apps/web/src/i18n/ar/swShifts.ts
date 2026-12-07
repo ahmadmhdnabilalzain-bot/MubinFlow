@@ -7,10 +7,10 @@ export const swShifts: ArOf<typeof en> = {
   // ---- BranchPay.tsx ----
   bpTitle: "رواتب الفروع",
   bpLede:
-    "دورة رواتب أكتوبر بحسب كل فرع. هي الدورة نفسها: لا يُعاد احتساب شيء، " +
+    "دورة رواتب أكتوبر بحسب كل {office}. هي الدورة نفسها: لا يُعاد احتساب شيء، " +
     "ومجموع الصفوف يساوي أرقام الشركة. يبقى {file} ملفًا واحدًا.",
   bpCalHead: "تقويم الرواتب",
-  bpCalCaption: "مواعيد الرواتب المخططة وتوقيع كل فرع",
+  bpCalCaption: "مواعيد الرواتب المخططة وتوقيع كل {office}",
   bpColStep: "الخطوة",
   bpColPlanned: "التاريخ المخطط",
   bpStepCut: "إغلاق التعديلات",
@@ -23,9 +23,9 @@ export const swShifts: ArOf<typeof en> = {
   bpCalNote:
     "التواريخ المخططة أمثلة وليست مواعيد نهائية رسمية. يوقّع مديرو الفروع " +
     "قبل المدير العام.",
-  bpRunHead: "دورة الرواتب بحسب الفرع",
-  bpRunAria: "دورة الرواتب بحسب الفرع، تمرير أفقي",
-  bpColBranch: "الفرع",
+  bpRunHead: "دورة الرواتب بحسب ال{office}",
+  bpRunAria: "دورة الرواتب بحسب ال{office}، تمرير أفقي",
+  bpColBranch: "ال{Office}",
   bpColPeople: "الموظفون",
   bpColGross: "الإجمالي",
   bpColOt: "العمل الإضافي والإضافات",
@@ -40,7 +40,7 @@ export const swShifts: ArOf<typeof en> = {
   bpTieHead: "يساوي أرقام الشركة",
   bpTieOk: "يساوي رقم الشركة",
   bpTieNo: "المجموع لا يساوي",
-  bpConHead: "دمج الفروع",
+  bpConHead: "دمج ال{offices}",
   bpConDone: "دمج {name} الفروع بتاريخ {date}.",
   bpConDoneWhy:
     "دمج {name} الفروع بتاريخ {date}. تمت المتابعة مع فرع لم يوقّع؛ السبب في " +
@@ -53,7 +53,7 @@ export const swShifts: ArOf<typeof en> = {
   // ---- Coverage.tsx ----
   cvTitle: "التغطية",
   cvLede:
-    "كل ساعة من كل يوم مقابل الحد الأدنى والأقصى للأشخاص الذي طلبه الفرع. " +
+    "كل ساعة من كل يوم مقابل الحد الأدنى والأقصى للأشخاص الذي طلبه ال{office}. " +
     "تُكتب الفجوات والتغطية الزائدة بالكلمات والحدود لا بالألوان.",
   cvCaption: "{role}: عدد الموظفين في الوردية مقابل الحد الأدنى",
   cvAria: "{role}، الساعات بحسب اليوم",
@@ -132,7 +132,7 @@ export const swShifts: ArOf<typeof en> = {
     "لها. يُفحص التبديل مقابل الراحة والساعات والأجر قبل إرساله. يوقّع " +
     "المدير أو يرفض.",
   osOpenHead: "الورديات المفتوحة",
-  osNoneBranch: "لا يوجد لهذا الفرع.",
+  osNoneBranch: "لا يوجد لهذا ال{office}.",
   osSwapsHead: "التبديلات",
   osNoSwaps: "لا طلبات تبديل.",
   // ---- Patterns.tsx ----
@@ -148,7 +148,7 @@ export const swShifts: ArOf<typeof en> = {
   ptFri: "الجمعة",
   ptAssignHead: "إسناد نمط",
   ptAssignHelp:
-    "إلى موظف واحد أو مجموعة (كل من له الدور نفسه في فرع). يُنشأ منه جدول 8 " +
+    "إلى موظف واحد أو مجموعة (كل من له الدور نفسه في {a}{office}). يُنشأ منه جدول 8 " +
     "أسابيع ابتداءً من {date}. في المجموعة يبدأ كل موظف بعد الأول بعد عدد من " +
     "الأسابيع، فيغطي بعضهم بعضًا.",
   ptFPattern: "النمط",
@@ -185,7 +185,7 @@ export const swShifts: ArOf<typeof en> = {
   ptNoEdit:
     "تغيّر الموارد البشرية ومديرو الفروع الأنماط وتواريخ رمضان والإعدادات.",
   // ---- PayParts.tsx ----
-  ppSplitHead: "{file} بحسب الفرع",
+  ppSplitHead: "{file} بحسب ال{office}",
   ppSplitHelp:
     "يُرسل ملف واحد إلى {bank}. هنا من يشمله الملف، تحت الفرع التابع له. " +
     "مجاميع الفروع تساوي إجمالي الملف، ومجموع المحتجزين يساوي المبلغ المحتجز.",
@@ -197,11 +197,11 @@ export const swShifts: ArOf<typeof en> = {
   ppHeldOut: "المحتجز خارج الملف",
   ppLoansHead: "إعارة الموظفين ونقلهم",
   ppLoansHelp:
-    "يبقى الموظف المُعار إلى فرع آخر على رواتب فرعه الأصلي؛ وتُوزَّع التكلفة " +
+    "يبقى الموظف المُعار إلى {office} آخر على رواتب {office}ه الأصلي؛ وتُوزَّع التكلفة " +
     "بحسب أيام العمل في الشهر. لا يتغير الراتب.",
   ppLoansCaption:
-    "تكلفة العمالة بحسب الفرع، أكتوبر، مع توزيع الإعارات بحسب الأيام",
-  ppColBranch: "الفرع",
+    "تكلفة العمالة بحسب ال{office}، أكتوبر، مع توزيع الإعارات بحسب الأيام",
+  ppColBranch: "ال{Office}",
   ppColOwn: "موظفو الفرع",
   ppColOut: "المُعارون إلى فروع أخرى",
   ppColIn: "المُعارون من فروع أخرى",
@@ -217,19 +217,19 @@ export const swShifts: ArOf<typeof en> = {
   // ---- Reports.tsx ----
   rpTitle: "تقارير الفروع",
   rpLede:
-    "تكلفة العمالة مقابل الميزانية، والعمل الإضافي بحسب الفرع، والتغطية " +
+    "تكلفة العمالة مقابل الميزانية، والعمل الإضافي بحسب ال{office}، والتغطية " +
     "مقابل التكلفة. يمكن تنزيل كل منها بصيغة PDF أو CSV أو جدول بيانات.",
   rpScrolls: "{title}، تمرير أفقي",
   rpBudgetTitle: "تكلفة العمالة مقابل الميزانية",
   rpBudgetNote:
     "أكتوبر، مع توزيع إعارات الموظفين بحسب الأيام. الميزانيات أمثلة وضعتها " +
     "الشركة.",
-  rpColBranch: "الفرع",
+  rpColBranch: "ال{Office}",
   rpColBudget: "الميزانية",
   rpColCost: "تكلفة العمالة",
   rpColLeft: "المتبقي",
   rpColUsed: "المستخدم",
-  rpOtTitle: "العمل الإضافي والإضافات بحسب الفرع",
+  rpOtTitle: "العمل الإضافي والإضافات بحسب ال{office}",
   rpOtNote:
     "المدفوع في أكتوبر والمخطط في جدول 8 أسابيع (يحتسبه المحرك من كشف اليوم " +
     "وقسيمة الراتب).",
@@ -299,7 +299,7 @@ export const swShifts: ArOf<typeof en> = {
   rtNoGap: "لا فجوة يمكن سدّها دون أجر إضافي.",
   rtTakes: "{name} يأخذ وردية {shift} ({mode}).",
   rtLoan: "إعارة",
-  rtSame: "الفرع نفسه",
+  rtSame: "ال{office} نفسه",
   rtUnfilled:
     "تعذّر سدّ {n} دون أجر إضافي أو فجوة جديدة: {days}. تبقى في القائمة " +
     "أدناه مع اقتراحات.",
@@ -312,7 +312,7 @@ export const swShifts: ArOf<typeof en> = {
   // ---- ShiftFix.tsx ----
   sfMoveGap: "انقل موظفًا إلى فجوة من صفحة التغطية.",
   sfTake: "إزالة {name} من {day}",
-  sfNoAccess: "يغيّر مدير الفرع أو الموارد البشرية الجدول.",
+  sfNoAccess: "يغيّر مدير ال{office} أو الموارد البشرية الجدول.",
   // ---- Suggestions.tsx ----
   sgAria: "ما يفعله هذا التغيير",
   sgNone: "لا تنبيه جديد ولا أجر إضافي ولا فجوة جديدة.",
@@ -326,8 +326,8 @@ export const swShifts: ArOf<typeof en> = {
     many: "تبقى {count} فجوة تغطية في ذلك اليوم.",
     other: "تبقى {count} فجوة تغطية في ذلك اليوم.",
   },
-  sgModeSame: "الفرع نفسه",
-  sgModeLoan: "إعارة من فرع آخر",
+  sgModeSame: "ال{office} نفسه",
+  sgModeLoan: "إعارة من {office} آخر",
   sgModeRest: "عمل في يوم راحة",
   sgModeStay: "يبقى وقتًا أطول، عمل إضافي",
   sgNoOne: "لا أحد يستطيع سدّها دون مخالفة قاعدة أو ترك فجوة أخرى.",
@@ -347,7 +347,7 @@ export const swShifts: ArOf<typeof en> = {
   },
   // ---- parts.tsx and tabs ----
   paShiftsAria: "الورديات",
-  paBranchAria: "الفرع",
+  paBranchAria: "ال{Office}",
   paPublished: "منشور",
   paDraft: "مسودة",
   paPrev: "الأسبوع السابق",

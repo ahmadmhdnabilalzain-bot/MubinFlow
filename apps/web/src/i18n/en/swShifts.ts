@@ -1,9 +1,10 @@
 /** Arabic sweep: texts moved out of components (swShifts). */
 export const swShifts = {
   // ---- BranchPay.tsx ----
-  bpTitle: "{Office} pay",
+  bpTitle: "Branch pay",
   bpLede:
-    "October's pay run seen {office} by {office}. It is the same run: nothing is " +
+    "October's pay run seen {office} by {office}. It is the same run: " +
+    "nothing is " +
     "recomputed, and the rows add up to the company figures. The {file} " +
     "stays one file.",
   bpCalHead: "Pay calendar",
@@ -11,14 +12,14 @@ export const swShifts = {
   bpColStep: "Step",
   bpColPlanned: "Planned date",
   bpStepCut: "Cut-off for changes",
-  bpStepBranch: "{Office} managers sign off",
+  bpStepBranch: "Branch managers sign off",
   bpStepHr: "HR consolidates",
   bpStepGm: "General manager signs off",
   bpStepFile: "{file} sent",
   bpStepPay: "Payday",
   bpConsolidated: "Consolidated",
   bpCalNote:
-    "Planned dates are samples, not legal deadlines. {Office} managers sign " +
+    "Planned dates are samples, not legal deadlines. Branch managers sign " +
     "off before the General manager.",
   bpRunHead: "Pay run by {office}",
   bpRunAria: "Pay run by {office}, scrolls sideways",
@@ -40,10 +41,10 @@ export const swShifts = {
   bpConHead: "Consolidate the {offices}",
   bpConDone: "Consolidated by {name} on {date}.",
   bpConDoneWhy:
-    "Consolidated by {name} on {date}. It went ahead with {a} {office} not " +
+    "Consolidated by {name} on {date}. It went ahead with a branch not " +
     "signed off; the reason is in the audit trail.",
   bpConHelp:
-    "HR consolidates when every {office} has signed off. If {a} {office} has not, " +
+    "HR consolidates when every branch has signed off. If a branch has not, " +
     "say why it goes ahead; the reason is kept in the audit trail.",
   bpConWhy: "{name} has not signed off. Why go ahead?",
   bpConBtn: "Consolidate",
@@ -147,7 +148,8 @@ export const swShifts = {
   ptFri: "Fri",
   ptAssignHead: "Assign a pattern",
   ptAssignHelp:
-    "To one person or a group (everyone with the same role at {a} {office}). The " +
+    "To one person or a group (everyone with the same role at {a} " +
+    "{office}). The " +
     "roster for 8 weeks from {date} is made from it. In a group, each person " +
     "after the first starts a number of weeks on, so they cover each other.",
   ptFPattern: "Pattern",
@@ -183,12 +185,12 @@ export const swShifts = {
     "Fixed, rotating, split and night patterns make the roster for 8 weeks. " +
     "Ramadan dates and the company's own limits are set here.",
   ptNoEdit:
-    "HR and {office} managers change patterns, Ramadan dates and settings.",
+    "HR and branch managers change patterns, Ramadan dates and settings.",
   // ---- PayParts.tsx ----
   ppSplitHead: "The {file}, by {office}",
   ppSplitHelp:
-    "One file goes to {bank}. Here is who is in it, under the {office} they " +
-    "belong to. The {office} totals add up to the file total, and the people " +
+    "One file goes to {bank}. Here is who is in it, under the branch they " +
+    "belong to. The branch totals add up to the file total, and the people " +
     "held out add up to the held amount.",
   ppSumInFile: ": in the file",
   ppSumHeld: ", held",
@@ -198,7 +200,8 @@ export const swShifts = {
   ppHeldOut: "Held out",
   ppLoansHead: "Loans and transfers of staff",
   ppLoansHelp:
-    "A person lent to another {office} is still paid by their home {office}; the " +
+    "A person lent to another {office} is still paid by their home " +
+    "{office}; the " +
     "cost is shared by working days in the month. Pay does not change.",
   ppLoansCaption: "Labour cost by {office}, October, with loans split by days",
   ppColBranch: "{Office}",
@@ -215,7 +218,7 @@ export const swShifts = {
   ppFTo: "To",
   ppRecord: "Record the loan",
   // ---- Reports.tsx ----
-  rpTitle: "{Office} reports",
+  rpTitle: "Branch reports",
   rpLede:
     "Labour cost against budget, overtime by {office}, and coverage against " +
     "cost. Each can be downloaded as PDF, CSV or Excel.",
@@ -247,7 +250,7 @@ export const swShifts = {
   rpColCovered: "Covered",
   rpColExtra: "Planned extra pay",
   rpChgTitle: "October against September",
-  rpChgNote: "Net pay by {office}. The {office} changes add up to the company's.",
+  rpChgNote: "Net pay by branch. The branch changes add up to the company's.",
   rpColSep: "September",
   rpColOct: "October",
   rpColChange: "Change",
@@ -357,7 +360,7 @@ export const swShifts = {
   paTabCoverage: "Coverage",
   paTabOpen: "Open shifts and swaps",
   paTabPatterns: "Patterns and rules",
-  paTabPay: "{Office} pay",
+  paTabPay: "Branch pay",
   paTabReports: "Reports",
   // ---- Against.tsx ----
   agTitle: "Attendance against shifts",
