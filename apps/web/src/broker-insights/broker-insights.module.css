@@ -50,6 +50,15 @@ div.tabs {
       right center / 14px 100% scroll no-repeat;
 }
 
+/* Each view tab is a full 44 px target, clear of the tiles above. */
+div.tabs [role="radio"] {
+  min-block-size: 44px;
+}
+
+div.tabs {
+  margin-block-start: var(--space-2);
+}
+
 div.tabs:dir(rtl) {
   background:
     linear-gradient(to left, var(--color-surface) 30%, transparent)
