@@ -93,6 +93,32 @@ export type CrmCoreAction =
   | { type: "crm-renewal-close"; id: string; verdict: "renewed" | "lost";
     by: string; on: string };
 
+/** A client accepted a broker quotation (W12b): it joins the desk. */
+export interface AcceptAction {
+  type: "broker-desk-accept";
+  /** The data set's opportunity id (opp-025), or null for a prospect. */
+  oppId: string | null;
+  quoteId: string;
+  clientName: string;
+  offerType: string;
+  offerLabel: string;
+  insurerName: string;
+  planName: string;
+  /** Accepted option's premium with add-ons, before VAT, in fils. */
+  premiumFils: number;
+  feeFils: number;
+  validUntil: string;
+  by: string;
+  on: string;
+}
+export interface UnacceptAction {
+  type: "broker-desk-unaccept";
+  oppId: string | null;
+  quoteId: string;
+  by: string;
+  on: string;
+}
+
 /** Binding and issue (broker edition): steps that compose the CRM's. */
 export type IssueAction =
   | { type: "crm-broker-place"; oppId: string; insurerId: string;
@@ -102,7 +128,9 @@ export type IssueAction =
   | { type: "crm-broker-issue"; id: string; insurer: string; by: string;
     on: string }
   /** The premium is paid: W9b's paid-link event dispatches this too. */
-  | { type: "crm-broker-paid"; id: string; by: string; on: string };
+  | { type: "crm-broker-paid"; id: string; by: string; on: string }
+  | AcceptAction | UnacceptAction;
+
 
 export type CrmAction = CrmCoreAction | IssueAction;
 
@@ -115,4 +143,5 @@ export const CRM_TYPES = ["crm-template-set", "crm-template-edit",
   "crm-quote-takeback", "crm-quote-send", "crm-quote-answer",
   "crm-quote-revise", "crm-quote-convert", "crm-nudge-send",
   "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
-  "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid"] as const;
+  "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid",
+  "broker-desk-accept", "broker-desk-unaccept"] as const;

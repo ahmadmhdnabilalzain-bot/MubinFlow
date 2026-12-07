@@ -34,7 +34,14 @@ export function Results(p: { q: Quotation; asOfYear: number;
   }
   rated.sort((x, y) => Number(!y.eligible) - Number(!x.eligible) ||
     Number(total(x) - total(y)));
-  const lowest = rated.find((r) => r.eligible);
+  const first = rated.find((r) => r.eligible);
+  // "Lowest price" is shown only when one option is cheaper than the
+  // rest; options sharing the lowest total read "Same price" instead.
+  const tied = first === undefined ? [] : rated.filter((r) =>
+    r.eligible && total(r) === total(first));
+  const priceTag = (r: Rated): string | null =>
+    !r.eligible || first === undefined || total(r) !== total(first)
+      ? null : tied.length > 1 ? W.samePrice : W.lowest;
   const full = q.options.length >= MAX_OPTIONS;
   const idFor = (r: MotorRating | MedicalRating): string =>
     `${q.id}-${r.eligible && r.line === "medical" ? r.planId
@@ -57,7 +64,7 @@ export function Results(p: { q: Quotation; asOfYear: number;
               aria-label={r.insurerName}>
               <div className={s.cardTop}>
                 <strong>{r.insurerName}</strong>
-                {r === lowest && <small>{W.lowest}</small>}
+                {priceTag(r) !== null && <small>{priceTag(r)}</small>}
               </div>
               {!r.eligible ? (
                 <p className={s.muted}>{

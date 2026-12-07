@@ -18,6 +18,7 @@ export default {
     "crm-quote-revise", "crm-quote-convert", "crm-nudge-send",
     "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
     "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid",
+    "broker-desk-accept", "broker-desk-unaccept",
   ],
   stateKeys: [
     "crm",

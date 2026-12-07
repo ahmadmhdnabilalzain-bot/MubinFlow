@@ -80,6 +80,17 @@ const ADD_ON_MODES: Record<string, string> = {
   "ins-ofuq": "IOOOOO", "ins-mizan": "OOIONO",
 };
 
+/**
+ * Each insurer's own minimum premium (dirhams) for comprehensive
+ * cover. Fictional demo rating: a low-value or older car is priced
+ * at the insurer's floor, so the floors differ per insurer and the
+ * panel never collapses to one figure.
+ */
+const MINIMUM_PREMIUM_AED: Record<string, number> = {
+  "ins-najma": 1500, "ins-wahat": 1420, "ins-sadaf": 1640,
+  "ins-ofuq": 1360, "ins-mizan": 1560,
+};
+
 const EXCESS_AED: Record<string, number> = {
   "ins-najma": 500, "ins-wahat": 750, "ins-sadaf": 500,
   "ins-ofuq": 1000, "ins-mizan": 500,
@@ -108,7 +119,7 @@ function motorFor(insurerId: string): MotorRating {
     tp[cls] = fils(scale(BigInt(BASE_THIRD_PARTY_AED[cls]) * 100n, s));
   }
   return { insurerId, bands, thirdPartyFils: tp,
-    minimumPremiumFils: aed(1500),
+    minimumPremiumFils: aed(MINIMUM_PREMIUM_AED[insurerId]!),
     driverAge: DRIVER_AGE, noClaimsYears: NO_CLAIMS_YEARS,
     excessFils: aed(EXCESS_AED[insurerId]!),
     addOns: addOnsFor(insurerId, s) };
