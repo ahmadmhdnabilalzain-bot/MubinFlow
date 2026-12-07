@@ -105,7 +105,36 @@ export function splitPlan(total: Fils, n: number, first: string):
       : each }));
 }
 
-export function booksOf(book: BrokerBook, s: BkPrem): Books {
+/** The last number the data set's invoices carry (the sequence the
+ * story's own invoices continue). */
+const lastNo = (book: BrokerBook): number => Math.max(0, ...book.invoices
+  .map((i) => Number(/(\d+)$/.exec(i.invoiceNo)?.[1] ?? 0)));
+
+/**
+ * The data set with the story's endorsement invoices added: a charge
+ * is an `INV-2026-` invoice, a refund a `CN-2026-` credit note, in the
+ * data set's own sequence, due in 30 days (a credit is never due).
+ * Returns the book itself when there are none. Every reader of the
+ * premium book goes through `booksOf`, so one place feeds them all.
+ */
+export function withEndorsed(book: BrokerBook, s: BkPrem): BrokerBook {
+  if (s.endorsed.length === 0) return book;
+  const first = lastNo(book);
+  const own: PremiumInvoice[] = s.endorsed.map((e, i) => {
+    const credit = e.totalFils < 0n;
+    const no = String(first + i + 1).padStart(5, "0");
+    return { id: e.id, invoiceNo: `${credit ? "CN" : "INV"}-2026-${no}`,
+      clientId: e.clientId, policyId: e.policyId,
+      endorsementId: e.endorsementId, kind: "endorsement",
+      issuedOn: e.issuedOn, dueOn: credit ? e.issuedOn
+        : addDays(e.issuedOn, 30), netFils: e.netFils, vatFils: e.vatFils,
+      totalFils: e.totalFils, status: credit ? "credited" : "invoiced" };
+  });
+  return { ...book, invoices: [...book.invoices, ...own] };
+}
+
+export function booksOf(base: BrokerBook, s: BkPrem): Books {
+  const book = withEndorsed(base, s);
   const pol = new Map(book.policies.map((p) => [p.id, p]));
   const receipts: Receipt[] = s.links.filter((l) => l.paidOn !== null)
     .map((l, i) => ({ no: `RC-L-${String(i + 1).padStart(4, "0")}`,
@@ -172,7 +201,7 @@ export function booksOf(book: BrokerBook, s: BkPrem): Books {
 }
 
 /** No premium activity yet: the data set alone. */
-export const NO_PREM: BkPrem = { links: [], plans: [] };
+export const NO_PREM: BkPrem = { links: [], plans: [], endorsed: [] };
 
 /**
  * THE past-due rule, used by Home, Insights, Client 360 and the
