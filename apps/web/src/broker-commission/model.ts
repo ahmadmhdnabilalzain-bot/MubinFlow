@@ -14,6 +14,7 @@ import {
   type Insurer,
   type InsurerStatement,
   type Policy,
+  type PremiumInvoice,
   type ReconPeriod,
   type ReconResult,
   type StaffSlot,
@@ -33,7 +34,8 @@ import {
 
 export type ExceptionKind =
   "missing_policy" | "wrong_rate" | "clawback" | "not_in_book" | "duplicate";
-export type ResolutionKind = "chase" | "dispute" | "accept" | "hold";
+export type ResolutionKind = "chase" | "dispute" | "accept" | "hold" |
+  "refund";
 
 export const LINE_WORD: Record<StatementLineKind, string> = {
   new_business: "New business", renewal: "Renewal",
@@ -49,13 +51,36 @@ export const EXCEPTION_WORD: Record<ExceptionKind, string> = {
 export const RESOLUTION_WORD: Record<ResolutionKind, string> = {
   chase: "Asked the insurer to pay", dispute: "Disputed with the insurer",
   accept: "Accepted the insurer's figure", hold: "Held for a closer look",
+  refund: "Overpayment to refund or carry forward",
 };
 
 /** The button that takes each step. */
 export const RESOLUTION_ACTION: Record<ResolutionKind, string> = {
   chase: "Ask the insurer to pay", dispute: "Dispute with the insurer",
   accept: "Accept their figure", hold: "Hold for a look",
+  refund: "Refund or carry forward the overpayment",
 };
+
+/** True when the insurer paid more than we expected on the line. */
+export const overpaid = (e: { difference: Fils }): boolean =>
+  e.difference < 0n;
+
+const ALL_STEPS: readonly ResolutionKind[] = ["chase", "dispute", "accept",
+  "hold"];
+
+/**
+ * The steps offered on a line, the proposed one first. Asking the
+ * insurer to pay makes no sense when it paid too much: that line offers
+ * to refund or carry forward the overpayment instead.
+ */
+export function stepsFor(e: { difference: Fils; proposed: ResolutionKind })
+  : ResolutionKind[] {
+  const all = ALL_STEPS.map((k): ResolutionKind =>
+    k === "chase" && overpaid(e) ? "refund" : k);
+  const first = e.proposed === "chase" && overpaid(e) ? "refund"
+    : e.proposed;
+  return [first, ...all.filter((k) => k !== first)];
+}
 
 export const rateText = (bps: bigint): string =>
   `${(Number(bps) / 100).toFixed(2)}%`;
@@ -381,6 +406,30 @@ export function payeeStatements(book: BrokerBook,
       total: fils(lines.reduce((n, l) => n + l.share, 0n)) }));
 }
 
+export interface SplitTie {
+  /** What the insurers paid on the month's statements. */
+  received: Fils;
+  /** Paid on a policy that is not in the book: nobody is paid from it. */
+  held: Fils;
+  /** Paid on the broker's policies: the shares add to this. */
+  inBook: Fils;
+  /** The producers and handlers. */
+  people: Fils;
+  /** The agency's own share, the remainder. */
+  house: Fils;
+}
+
+/** How the producer shares tie to the commission the insurers paid. */
+export function splitTie(cs: readonly StatementCheck[],
+  payees: readonly PayeeStatement[]): SplitTie {
+  const received = fils(cs.reduce((n, c) => n + c.received, 0n));
+  const inBook = inBookReceived(cs);
+  const house = payees.find((p) => p.payee === "HOUSE")?.total ?? fils(0n);
+  const people = fils(payees.filter((p) => p.payee !== "HOUSE")
+    .reduce((n, p) => n + p.total, 0n));
+  return { received, held: fils(received - inBook), inBook, people, house };
+}
+
 /** What the insurers paid on policies in the book: the shares add to it. */
 export function inBookReceived(cs: readonly StatementCheck[]): Fils {
   return fils(cs.flatMap((c) => c.lines).reduce((n, l) =>
@@ -414,6 +463,8 @@ export interface IncomeSummary {
   commissionVat: Fils;
   feeNet: Fils;
   feeVat: Fils;
+  /** The fee invoices the fee income is made of (each has its page). */
+  feeInvoices: readonly PremiumInvoice[];
   net: Fils;
   vat: Fils;
   total: Fils;
@@ -433,16 +484,23 @@ export function incomeSummary(book: BrokerBook,
   const feeNet = sum(fees.map((i) => i.netFils));
   const feeVat = sum(fees.map((i) => i.vatFils));
   return { commissionNet, commissionVat, feeNet, feeVat,
+    feeInvoices: fees,
     net: fils(commissionNet + feeNet), vat: fils(commissionVat + feeVat),
     total: fils(commissionNet + feeNet + commissionVat + feeVat) };
 }
 
-/** The month's journal: each invoice, then the producer shares. */
+/**
+ * The month's journal: each invoice to an insurer, each fee invoice to a
+ * client (given as `fees`), then the producer shares. Its VAT lines add
+ * up to the month's VAT.
+ */
 export function monthJournal(cs: readonly StatementCheck[],
-  payees: readonly PayeeStatement[]): JournalLine[] {
+  payees: readonly PayeeStatement[],
+  fees: readonly PremiumInvoice[] = []): JournalLine[] {
   const shares = payees.filter((p) => p.payee !== "HOUSE")
     .reduce((n, p) => n + p.total, 0n);
   return [...brokerageInvoices(cs).flatMap((i) =>
     invoiceLines(i.no, i.net, i.vat)),
+  ...fees.flatMap((f) => invoiceLines(f.invoiceNo, f.netFils, f.vatFils)),
   ...sharesLines("Producer and handler shares", fils(shares))];
 }

@@ -97,7 +97,7 @@ export interface AccrualPosting extends Omit<OtherPosting, "lines"> {
 }
 
 /** A journal a books module asks for: plain lines, balanced. */
-export interface BooksPosting extends OtherPosting {
+export interface BooksPosting extends Omit<OtherPosting, "source"> {
   source: "sales" | "stock" | "assets" | "purchase" | "pos";
   /** The module's own rule id, kept on the journal for the trace. */
   ruleId: string;
@@ -133,6 +133,8 @@ export interface OtherPosting {
   by: string;
   detail: string;
   lines: readonly { account: string; debit: bigint; credit: bigint }[];
+  /** A broker journal's own source; left out: a supplier journal. */
+  source?: BrokerSource;
 }
 
 export interface JLine {
@@ -148,7 +150,18 @@ export type Origin = "system" | "manual" | "reversal";
 export type SourceKey = "pay-run" | "salary-file" | "stmt-match" |
   "final-settlement" | "expense-claim" | "expense-paid" | "manual" |
   "reversal" | "other-payment" | "supplier" | "gratuity-accrual" |
-  "sales" | "stock" | "assets" | "purchase" | "pos" | "opening";
+  "sales" | "stock" | "assets" | "purchase" | "pos" | "opening" |
+  BrokerSource;
+
+/**
+ * The broker's journals (broker sector only), each with its own plain
+ * source word: a premium invoice to a client, a credit note, premium
+ * received, commission earned from an insurer, the producer shares of
+ * it, and commission received.
+ */
+export type BrokerSource = "broker-invoice" | "broker-credit" |
+  "broker-receipt" | "broker-commission" | "broker-shares" |
+  "broker-commission-received";
 
 export interface Journal {
   id: string;
@@ -207,6 +220,15 @@ export interface Ledger {
 const SERIES = { manual: "MJ", reversal: "RV", file: "PF", stmt: "BM",
   other: "OP", supplier: "AP", gratuity: "GA", sales: "SI", stock: "IM",
   assets: "FA", purchase: "GR", pos: "PS", opening: "OB" };
+
+/** The series of each broker journal, gapless in its own series. */
+export const BROKER_SERIES: Record<BrokerSource, string> = {
+  "broker-invoice": "BI", "broker-credit": "BN", "broker-receipt": "BR",
+  "broker-commission": "CM", "broker-shares": "CS",
+  "broker-commission-received": "CR" };
+
+/** The broker's rule id: one rule per source, kept on the journal. */
+export const brokerRule = (k: BrokerSource): string => `broker-${k.slice(7)}`;
 
 const TERM_OF_DEBIT: readonly [RegExp, PostingTerm][] = [
   [/^basic salary$|^back pay/i, "earnings.basic"],
@@ -524,16 +546,27 @@ export function buildLedger(src: Sources): Ledger {
   }
 
   // Supplier bills and payments: payables' own events, one journal each.
+  // A broker's journals come the same way, each with its own source.
+  const brokerCount = new Map<BrokerSource, number>();
   for (const o of src.supplier ?? []) {
     const p = dated(o.id, o.date, "system", statusFor(src.log, o.id));
     if (p === null) continue;
-    add(seal({ ...base(o.id, SERIES.supplier, "system", "supplier"),
-      detail: o.detail, entryDate: o.date, postingDate: p.postingDate,
+    const own = o.source;
+    const made = add(seal({ ...base(o.id, own === undefined ? SERIES.supplier
+      : BROKER_SERIES[own], "system", own ?? "supplier"),
+    detail: o.detail, entryDate: o.date, postingDate: p.postingDate,
       period: periodOf(p.postingDate), originalPeriod: p.originalPeriod,
-      postedBy: o.by, ruleId: "supplier-payables", ruleVersion: 1,
+      postedBy: o.by, ruleId: own === undefined ? "supplier-payables"
+        : brokerRule(own), ruleVersion: 1,
       rolledUp: false, lines: o.lines.map((l, i) => lineOf(i + 1,
         l.account, l.debit, l.credit, null)) }, count), o.id,
     "unbalanced");
+    if (own !== undefined && made !== null) {
+      brokerCount.set(own, (brokerCount.get(own) ?? 0) + 1);
+    }
+  }
+  for (const [event, posted] of brokerCount) {
+    standing.push({ event, posted, waiting: null });
   }
 
   // The gratuity accrual of the signed-off run, when posting is on.
