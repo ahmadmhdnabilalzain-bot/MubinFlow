@@ -5,7 +5,8 @@ import type {
   PolicyKind, PremiumInvoice, Quote, Vehicle,
 } from "./source";
 import { IN_FORCE } from "./source";
-import { NO_PREM, pastDueRows } from "../broker-premiums/world";
+import { NO_PREM, pastDueRows, type Books, type InvoiceView } from
+  "../broker-premiums/world";
 import type { BkPrem } from "../broker-premiums/state";
 
 /** Cover is in force: live, or live and due for renewal. */
@@ -93,6 +94,20 @@ export function pastDueOf(b: BrokerBook, scope: ReadonlySet<string>,
   lines.sort((x, y) => y.daysLate - x.daysLate);
   return lines.length === 0 ? null : { total: fils(total), lines };
 }
+
+// ------------------------------------------------------------- invoices
+
+/**
+ * The premium invoices and credit notes of the clients in scope, read
+ * from the premium books themselves (broker-premiums `booksOfState`):
+ * the seed invoices, the endorsement charges and credits raised in the
+ * story and the policies issued in Bind and issue. One list, so this
+ * page and the premium book never disagree on count or numbers.
+ * Payments are the books' own (no receipt overlay is added here).
+ */
+export const invoicesOfScope = (books: Books,
+  scope: ReadonlySet<string>): InvoiceView[] =>
+  books.invoices.filter((v) => scope.has(v.inv.clientId));
 
 // ------------------------------------------------------------ cross-sell
 
