@@ -2,6 +2,8 @@ import { addDays, daysBetween } from "@payroll/engine";
 import { AS_OF } from "./calendar";
 import { displayDate, plural } from "./display";
 import type { DemoCompany, DemoEmployee } from "./types";
+import type { BrokerPaper } from "./broker-content/expiry";
+import { content } from "./workforce";
 import { dependantFeedEntries } from "./intel-pay-dependants";
 import { FLEET_VEHICLES, plateText, vehicleName } from "./wpg-fleet";
 
@@ -192,6 +194,14 @@ export function expiryFeed(c: DemoCompany): ExpiryRow[] {
   for (const [id, kind, days, masked] of COMPANY) {
     out.push(row(id, kind, null, c.company.name, masked,
       addDays(AS_OF, days), null));
+  }
+  // A broker's own papers (its licence, its indemnity cover): rows
+  // only for a workforce that registers them, none for the bank.
+  for (const [id, days, masked, word] of content<readonly BrokerPaper[]>(
+    "expiry.company", [])) {
+    const r = row(id, "trade-licence", null, c.company.name, masked,
+      addDays(AS_OF, days), null);
+    out.push({ ...r, display: { ...r.display, kind: word } });
   }
   out.push(row("lic-003", "medical-insurance", null, GROUP_POLICY,
     "DEMO-GM-****08", GROUP_COVER_ENDS, null));
