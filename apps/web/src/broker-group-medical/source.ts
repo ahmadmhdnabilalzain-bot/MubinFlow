@@ -36,7 +36,8 @@ export interface GroupCompany {
 
 export function groupCompanies(b: BrokerBook = book()): GroupCompany[] {
   return b.policies.filter((p) => p.kind === "medical_group" &&
-    p.status === "live").map((policy) => ({
+    (p.status === "live" || p.status === "renewal-due"))
+    .map((policy) => ({
     client: b.clients.find((c) => c.id === policy.clientId)!,
     policy,
     insurer: b.insurers.find((i) => i.id === policy.insurerId)!,
