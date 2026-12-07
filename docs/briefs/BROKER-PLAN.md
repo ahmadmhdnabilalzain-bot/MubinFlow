@@ -11,6 +11,9 @@
   direct link, never shown to the client.
 - No freeze and no deadline: work continues until the owner says
   stop. Deploy only on the owner's word.
+- The broker's own clients get the app too (owner, 7 December): a
+  client seat with only client buttons, an account invite after
+  payment, and their cover, network, benefits and terms (W15a, W15b).
 - Order of work: what the broker sees first lands first: the de-bank
   pass on Home, People, Pay and Hiring, then the quotation builder,
   client 360, motor claims, renewals and commissions.
@@ -46,7 +49,12 @@ hard-coded bank words). Each gives its seeds a broker variant through
 the existing per-workforce mechanism, so the bank fixture is unchanged
 and the broker reads as a broker.
 
-## Phase 1: feature builders (parallel, once phase 0 is merged)
+## Phase 1: feature builders (started early: they merge the phase 0
+## branches; full briefs in docs/briefs/BROKER-PHASE1.md)
+
+Phase 1 IDs now: W1, W2, W3, W4, W5, W6, W7, W8, W9a, W9b, W10, W11,
+W12b, W13a, W13b, W14, W15a, W15b (W9 split into a and b; W15 is the
+client portal).
 
 | ID | Model | Owner features |
 |---|---|---|
