@@ -157,10 +157,18 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
   // the broker CRM's opportunity pages and applies its access rule, so a
   // client copy without the crm module removes the whole folder.
   "apps/web/src/broker-links/model.ts": "reads a crm opportunity id",
+  "apps/web/src/broker-premiums/hooks.ts": "the premium book reads " +
+    "the crm placements issued in Bind and issue",
+  "apps/web/src/broker-premiums/issued.ts": "issued crm placements " +
+    "become premium invoices",
+  "apps/web/src/home/broker/facts.ts": "broker Home facts read the " +
+    "crm slice for issued placements",
   "apps/web/src/broker-links/targets.ts": "link targets in the crm " +
     "pages and the crm access rule",
   "apps/web/tests/unit/broker-links.test.ts": "checks the crm access rule",
   "apps/web/e2e/broker-links.spec.ts": "opens crm pages from broker pages",
+  "apps/web/e2e/broker-client.spec.ts": "checks a client is refused the " +
+    "crm pages",
   "apps/web/tests/unit/boundaries.test.ts": "allows @payroll/engine/crm",
   "apps/web/tests/unit/helpers/optional-ids.ts": "id list the boundary " +
     "test scans; a missing folder is skipped, so harmless to leave",

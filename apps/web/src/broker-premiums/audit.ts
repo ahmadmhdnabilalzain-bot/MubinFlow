@@ -25,6 +25,11 @@ export function bkPremAudit(a: BkPremAction, c: AuditCtx):
         subject(a.invoiceId, "Premium invoice"),
         `${c.who} paid a premium invoice in the app (Demo payment); a ` +
         "receipt was raised.");
+    case "bkprem-endorsement-invoice":
+      return c.make("pay.broker-endorsement-invoiced", "pay",
+        subject(a.endorsementId, "Premium invoice"),
+        `${c.who} raised ${a.netFils < 0n ? "a credit note" : "an invoice"
+        } for a group medical endorsement (Demo).`);
     case "bkprem-plan-new":
       return c.make("pay.broker-plan-created", "pay",
         subject(a.invoiceId, "Premium invoice"),

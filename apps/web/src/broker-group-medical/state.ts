@@ -124,6 +124,10 @@ export type BrokerGmAction =
     members: GmAdded[]; endorsements: GmBody[] }
   | { type: "broker-gm-upload-undo"; id: string };
 
+/** Once a charge or credit is in the accounts it is not undone here. */
+const UNDOABLE: readonly GmStatus[] = ["requested", "sent-to-insurer",
+  "confirmed"];
+
 const eid = (n: number): string => `bgm-end-${String(n).padStart(3, "0")}`;
 const uid = (n: number): string => `bgm-up-${String(n).padStart(3, "0")}`;
 
@@ -150,8 +154,8 @@ export function reduceBrokerGm<S extends BrokerGmSlice>(s: S,
     }
     case "broker-gm-undo":
       return { ...s, gmEndorsements: s.gmEndorsements.map((e) =>
-        e.id === a.id && e.status !== "applied" ? { ...e, undone: true }
-          : e) };
+        e.id === a.id && UNDOABLE.includes(e.status)
+          ? { ...e, undone: true } : e) };
     case "broker-gm-advance":
       return { ...s, gmEndorsements: s.gmEndorsements.map((e) =>
         e.id === a.id && !e.undone &&

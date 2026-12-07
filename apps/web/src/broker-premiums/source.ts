@@ -5,5 +5,6 @@
  */
 export { addDays, buildBrokerBook, diffDays, vatOf } from
   "@payroll/demo-data/broker-book";
-export type { BrokerBook, Instalment, Policy, PremiumInvoice } from
+export type { BrokerBook, Instalment, Payment, Policy, PremiumInvoice }
+  from
   "@payroll/demo-data/broker-book";

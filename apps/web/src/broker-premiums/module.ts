@@ -24,6 +24,7 @@ addPostingHook((s) => brokerHook(s));
 const TYPES = {
   "bkprem-link-new": true, "bkprem-link-pay": true,
   "bkprem-plan-new": true, "bkprem-client-pay": true,
+  "bkprem-endorsement-invoice": true,
 } as const;
 
 /**

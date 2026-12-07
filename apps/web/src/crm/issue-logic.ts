@@ -29,6 +29,13 @@ export interface Placement {
   certificateNo: string | null;
   /** Premium and fee with VAT, in fils, as quoted. */
   totalFils: number;
+  /** The same split into net and VAT (fils), for the premium invoice
+   * the premium book raises when the policy is issued. */
+  netFils?: number;
+  vatFils?: number;
+  /** The opportunity's cover and company, for the premium book. */
+  offerType?: string;
+  companyId?: string | null;
 }
 
 /** BROKER-STATES: placing (sent to the insurer, not accepted by it),
@@ -79,9 +86,16 @@ export function readyToPlace(w: World, placed: readonly Placement[]):
 
 /** The quotation total (fils), VAT on the sum at the template's rate. */
 export function quoteTotalFils(q: CrmQuote, vatPercent: number): number {
-  return quoteTotals(q.current.lines.map((l) => ({ id: l.id,
+  return quoteSplitFils(q, vatPercent).total;
+}
+
+/** Net, VAT and total (fils) of a quotation, from the engine. */
+export function quoteSplitFils(q: CrmQuote, vatPercent: number):
+  { net: number; vat: number; total: number } {
+  const t = quoteTotals(q.current.lines.map((l) => ({ id: l.id,
     qtyMilli: l.qtyMilli, unit: l.unit, discountBp: l.discountBp })),
-  vatPercent).total;
+  vatPercent);
+  return { net: t.net, vat: t.vat, total: t.total };
 }
 
 const LINE_CODE: Readonly<Record<string, string>> = {

@@ -1,6 +1,7 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
 import { addDays, diffDays, vatOf, type BrokerBook, type Instalment,
   type Policy, type PremiumInvoice } from "./source";
+import type { IssuedInvoice } from "./issued";
 import type { BkPrem } from "./state";
 
 /**
@@ -105,35 +106,108 @@ export function splitPlan(total: Fils, n: number, first: string):
       : each }));
 }
 
-export function booksOf(book: BrokerBook, s: BkPrem): Books {
-  const pol = new Map(book.policies.map((p) => [p.id, p]));
-  const receipts: Receipt[] = s.links.filter((l) => l.paidOn !== null)
-    .map((l, i) => ({ no: `RC-L-${String(i + 1).padStart(4, "0")}`,
-      invoiceId: l.invoiceId, amount: l.amount, on: l.paidOn ?? "",
+/** The last number the data set's invoices carry (the sequence the
+ * story's own invoices continue). */
+const lastNo = (book: BrokerBook): number => Math.max(0, ...book.invoices
+  .map((i) => Number(/(\d+)$/.exec(i.invoiceNo)?.[1] ?? 0)));
+
+/**
+ * The data set with the story's endorsement invoices added: a charge
+ * is an `INV-2026-` invoice, a refund a `CN-2026-` credit note, in the
+ * data set's own sequence, due in 30 days (a credit is never due).
+ * Returns the book itself when there are none. Every reader of the
+ * premium book goes through `booksOf`, so one place feeds them all.
+ */
+export function withEndorsed(book: BrokerBook, s: BkPrem): BrokerBook {
+  if (s.endorsed.length === 0) return book;
+  const first = lastNo(book);
+  const own: PremiumInvoice[] = s.endorsed.map((e, i) => {
+    const credit = e.totalFils < 0n;
+    const no = String(first + i + 1).padStart(5, "0");
+    return { id: e.id, invoiceNo: `${credit ? "CN" : "INV"}-2026-${no}`,
+      clientId: e.clientId, policyId: e.policyId,
+      endorsementId: e.endorsementId, kind: "endorsement",
+      issuedOn: e.issuedOn, dueOn: credit ? e.issuedOn
+        : addDays(e.issuedOn, 30), netFils: e.netFils, vatFils: e.vatFils,
+      totalFils: e.totalFils, status: credit ? "credited" : "invoiced" };
+  });
+  return { ...book, invoices: [...book.invoices, ...own] };
+}
+
+/**
+ * Receipts as the books count them. A paid link pays at most what is
+ * still owed on its invoice and never an instalment already paid, so
+ * Paid + Owed always equals the total, to the fil.
+ */
+function effectiveReceipts(book: BrokerBook, s: BkPrem): Receipt[] {
+  const total = new Map(book.invoices.map((i) => [i.id, i.totalFils]));
+  const paidBy = new Map<string, bigint>();
+  const rowsPaid = new Set<string>();
+  for (const p of book.payments) {
+    paidBy.set(p.invoiceId, (paidBy.get(p.invoiceId) ?? 0n) +
+      p.amountFils);
+  }
+  for (const pl of book.instalmentPlans) {
+    for (const i of pl.instalments) {
+      if (i.paymentId !== undefined) rowsPaid.add(`${pl.invoiceId}:${i.n}`);
+    }
+  }
+  const out: Receipt[] = [];
+  s.links.filter((l) => l.paidOn !== null).forEach((l, i) => {
+    const key = `${l.invoiceId}:${l.instalmentN}`;
+    const left = (total.get(l.invoiceId) ?? 0n) -
+      (paidBy.get(l.invoiceId) ?? 0n);
+    const twice = l.instalmentN !== null && rowsPaid.has(key);
+    const amount = twice || left <= 0n ? 0n
+      : l.amount < left ? l.amount : left;
+    if (amount <= 0n) return;
+    if (l.instalmentN !== null) rowsPaid.add(key);
+    paidBy.set(l.invoiceId, (paidBy.get(l.invoiceId) ?? 0n) + amount);
+    out.push({ no: `RC-L-${String(i + 1).padStart(4, "0")}`,
+      invoiceId: l.invoiceId, amount: fils(amount), on: l.paidOn ?? "",
       method: l.method ?? "card", linkId: l.id,
-      instalmentN: l.instalmentN }));
+      instalmentN: l.instalmentN });
+  });
+  return out;
+}
+
+export function booksOf(base: BrokerBook, s: BkPrem,
+  issued: readonly IssuedInvoice[] = []): Books {
+  const own = withEndorsed(base, s);
+  const book: BrokerBook = issued.length === 0 ? own : { ...own,
+    invoices: [...own.invoices, ...issued.map((x) => x.inv)],
+    payments: [...own.payments, ...issued.flatMap((x) =>
+      x.payment === null ? [] : [x.payment])] };
+  const issuedLine = new Map(issued.map((x) => [x.inv.id, x.line]));
+  const pol = new Map(book.policies.map((p) => [p.id, p]));
+  const receipts = effectiveReceipts(book, s);
   const paidBy = new Map<string, bigint>();
   for (const p of book.payments) {
     paidBy.set(p.invoiceId, (paidBy.get(p.invoiceId) ?? 0n) +
       p.amountFils);
   }
+  const datasetPaid = new Map(paidBy);
   for (const r of receipts) {
     paidBy.set(r.invoiceId, (paidBy.get(r.invoiceId) ?? 0n) + r.amount);
   }
+  const rowPaid = (invoiceId: string, n: number): boolean =>
+    receipts.some((r) => r.invoiceId === invoiceId && r.instalmentN === n);
   const plans = new Map<string, PlanView>();
   for (const pl of book.instalmentPlans) {
     plans.set(pl.invoiceId, { id: pl.id, invoiceId: pl.invoiceId,
       own: false, instalments: pl.instalments.map((i) =>
-        ({ ...i, paid: i.paymentId !== undefined })) });
+        ({ ...i, paid: i.paymentId !== undefined ||
+          rowPaid(pl.invoiceId, i.n) })) });
   }
   for (const pl of s.plans) {
     const inv = book.invoices.find((i) => i.id === pl.invoiceId);
     if (inv === undefined || plans.has(inv.id)) continue;
-    const owed = inv.totalFils - (paidBy.get(inv.id) ?? 0n);
+    /** Cut once, from the balance when the plan was set up. */
+    const base = pl.base ?? fils(inv.totalFils -
+      (datasetPaid.get(inv.id) ?? 0n));
     plans.set(inv.id, { id: pl.id, invoiceId: inv.id, own: true,
-      instalments: splitPlan(fils(owed), pl.n, pl.firstDue).map((i) =>
-        ({ ...i, paid: receipts.some((r) => r.invoiceId === inv.id
-          && r.instalmentN === i.n) })) });
+      instalments: splitPlan(fils(base), pl.n, pl.firstDue).map((i) =>
+        ({ ...i, paid: rowPaid(inv.id, i.n) })) });
   }
   const today = book.today;
   const invoices: InvoiceView[] = book.invoices.map((inv) => {
@@ -155,7 +229,9 @@ export function booksOf(book: BrokerBook, s: BkPrem): Books {
         due = missed[0]?.dueOn ?? inv.dueOn;
       }
     }
-    return { inv, line: p === undefined ? "medical" : lineOf(p), paid,
+    const line = issuedLine.get(inv.id) ??
+      (p === undefined ? "medical" : lineOf(p));
+    return { inv, line, paid,
       owed: fils(owed), plan, pastDue: fils(pastDue), credit,
       daysLate: pastDue > 0n ? diffDays(due, today) : 0 };
   });
@@ -172,7 +248,7 @@ export function booksOf(book: BrokerBook, s: BkPrem): Books {
 }
 
 /** No premium activity yet: the data set alone. */
-export const NO_PREM: BkPrem = { links: [], plans: [] };
+export const NO_PREM: BkPrem = { links: [], plans: [], endorsed: [] };
 
 /**
  * THE past-due rule, used by Home, Insights, Client 360 and the

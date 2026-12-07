@@ -10,7 +10,7 @@ export default {
   fixKinds: [],
   reducers: [
     "bkprem-link-new", "bkprem-link-pay", "bkprem-plan-new",
-    "bkprem-client-pay",
+    "bkprem-client-pay", "bkprem-endorsement-invoice",
   ],
   stateKeys: [
     "bkPrem",

@@ -87,6 +87,38 @@ test.describe("the principal broker", () => {
     await noSideways(page);
   });
 
+  test("Raise the charge makes a premium invoice in the book", async ({
+    page }) => {
+    await page.goto("/?tenant=sahra#/broker-group-medical/cli-001/add");
+    await page.getByLabel("Full name").fill("Dana Demo-Karam");
+    await page.getByLabel("Date of birth (year-month-day)")
+      .fill("1992-03-04");
+    await page.getByLabel(/^Emirates ID/).fill("784-1992-1234567-1");
+    await page.getByLabel("Visa ends (year-month-day)").fill("2027-06-01");
+    await page.getByLabel("Cover starts (year-month-day)")
+      .fill("2026-11-01");
+    await page.getByRole("button",
+      { name: /Work out and record the endorsement/ }).click();
+    await go(page, "#/broker-group-medical/cli-001/endorsements");
+    for (const step of [/Send to the insurer \(demo\)/,
+      /Record the insurer's reply \(demo\)/, /Raise the charge/]) {
+      await page.getByRole("button", { name: step }).first().click();
+    }
+    const link = page.getByRole("link", { name: /^INV-2026-\d{5}$/ });
+    await expect(link).toBeVisible();
+    const no = (await link.textContent()) ?? "";
+    await link.click();
+    await expect(page).toHaveURL(/#\/bkprem\/invoice\/inv-own-001/);
+    await expect(h1(page)).toContainText(no);
+    await go(page, "#/bkprem/premiums");
+    await expect(page.getByText(no).first()).toBeVisible();
+    await go(page, "#/ledger/journals/broker:prem:issue:inv-own-001");
+    await expect(page.getByText(/1310 Trade receivables/).first())
+      .toBeVisible();
+    await expect(page.getByText(/2310 Output VAT/).first()).toBeVisible();
+    await noSideways(page);
+  });
+
   test("a census upload names every problem, then applies", async ({
     page }) => {
     await page.goto("/?tenant=sahra#/broker-group-medical/cli-001/upload");

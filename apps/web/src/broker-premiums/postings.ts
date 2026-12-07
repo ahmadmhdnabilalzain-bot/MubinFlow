@@ -1,8 +1,8 @@
 import { fils, type Fils } from "@payroll/engine";
 import type { OtherPosting } from "../ledger/derive";
 import { tenantConfig } from "../tenant/tenant";
-import { booksOf, lineOf, type Books } from "./world";
-import type { BkPrem } from "./state";
+import { lineOf, type Books } from "./world";
+import { booksOfState, type BooksState } from "./issued";
 import { buildBrokerBook } from "./source";
 
 /**
@@ -95,7 +95,7 @@ export const isBroker = (): boolean =>
   tenantConfig().sector.profile === "broker";
 
 /** The ledger's posting hook: [] unless the tenant is a broker. */
-export function brokerHook(s: { bkPrem: BkPrem }): readonly OtherPosting[] {
+export function brokerHook(s: BooksState): readonly OtherPosting[] {
   if (!isBroker()) return [];
-  return brokerPostings(booksOf(buildBrokerBook(), s.bkPrem));
+  return brokerPostings(booksOfState(buildBrokerBook(), s));
 }
