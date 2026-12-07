@@ -2,6 +2,8 @@
 .stack {
   display: grid;
   gap: var(--space-4);
+  padding-block-end: calc(var(--phone-bar-h, 0px) + var(--phone-nav-h, 0px) +
+    env(safe-area-inset-bottom));
 }
 
 .muted {

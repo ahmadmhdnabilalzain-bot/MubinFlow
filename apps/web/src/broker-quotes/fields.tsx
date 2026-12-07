@@ -67,7 +67,7 @@ export function SelectField<T extends string>(p: { label: string;
   onChange: (v: T) => void }) {
   return (
     <label className={s.field}>{p.label}
-      <select value={p.value}
+      <select value={p.value} aria-label={p.label}
         onChange={(e) => p.onChange(e.target.value as T)}>
         {p.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select></label>
