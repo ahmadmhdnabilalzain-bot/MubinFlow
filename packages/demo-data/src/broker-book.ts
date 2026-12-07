@@ -1,11 +1,11 @@
 /**
- * One import path for the broker data set and the few pure helpers the
- * web app reads with it (the web app's boundary test allows one path
- * segment after the package name). Re-exports only: no data here.
+ * One-segment import path for the broker data set, so the web app's
+ * import-boundary test (which allows `@payroll/demo-data/<one-name>`)
+ * can read it: `@payroll/demo-data/broker-book`. A re-export only; the
+ * data is built in ./broker/ (session F0b).
  */
 export { buildBrokerBook } from "./broker/book";
+export { STAFF_SLOTS } from "./broker/reference";
 export { addDays, diffDays } from "./broker/dates";
 export { vatOf } from "./broker/util";
-export type {
-  BrokerBook, Instalment, Policy, PremiumInvoice,
-} from "./broker/types";
+export * from "./broker/types";

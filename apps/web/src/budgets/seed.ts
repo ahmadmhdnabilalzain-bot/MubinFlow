@@ -1,3 +1,5 @@
+import { byWorkforce } from "../demo/data/by-workforce";
+import { brokerMonthly } from "./seed-broker";
 import { keyOf, type Budget, type Row } from "./model";
 
 /**
@@ -11,6 +13,8 @@ import { keyOf, type Budget, type Row } from "./model";
 const MAKER = "emp-027";
 const CHECKER = "emp-026";
 
+export type MonthlyLine = readonly [string, string, number, number?];
+
 /**
  * Cost centre (a department's English name), account, AED a month, and
  * for a one-off cost the month (1 to 12) it falls in. Pay is budgeted
@@ -22,8 +26,7 @@ const CHECKER = "emp-026";
  * actual reads plausibly (G5): mixed favourable and adverse lines, and
  * "No actuals yet" where nothing is posted.
  */
-export const SEED_MONTHLY: readonly (readonly [string, string, number,
-  number?])[] = [
+const BANK_MONTHLY: readonly MonthlyLine[] = [
   ["Executive office", "6610", 8000], ["Executive office", "6540", 1500],
   ["Retail and branches", "5010", 95000],
   ["Retail and branches", "5020", 48000],
@@ -59,9 +62,17 @@ const rowOf = (aed: number, month?: number): Row =>
   Array.from({ length: 12 }, (_, i) =>
     month === undefined || i === month - 1 ? aed * 100 : 0);
 
-export const SEED_BUDGETS: readonly Budget[] = [{
+/** The bank's lines, or the broker's (seed-broker.ts): the same
+ * accounts and amounts under the broker's own department names. */
+export const SEED_MONTHLY: readonly MonthlyLine[] = byWorkforce(
+  BANK_MONTHLY, () => brokerMonthly(BANK_MONTHLY));
+
+const budgetOf = (lines: readonly MonthlyLine[]): Budget => ({
   id: "bud-s1", year: 2026, version: 1, state: "signed-off",
-  cells: Object.fromEntries(SEED_MONTHLY.map(([cc, a, aed, month]) =>
+  cells: Object.fromEntries(lines.map(([cc, a, aed, month]) =>
     [keyOf(cc, a), rowOf(aed, month)])),
   by: MAKER, on: "2026-01-05", submittedBy: MAKER, decidedBy: CHECKER,
-  decidedOn: "2026-01-12", decideReason: "" }];
+  decidedOn: "2026-01-12", decideReason: "" });
+
+export const SEED_BUDGETS: readonly Budget[] = byWorkforce(
+  [budgetOf(BANK_MONTHLY)], () => [budgetOf(SEED_MONTHLY)]);
