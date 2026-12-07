@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pastStart } from "./broker-start-helpers";
 
 /* The corporate side of the broker edition (CO1): a company contact
  * signs in and sees only their company, asks for a joiner and a vehicle
@@ -26,6 +27,7 @@ const noSideways = async (page: Page) => {
 async function signInAsStaff(page: Page): Promise<void> {
   const out = page.getByRole("button", { name: "Sign out" });
   if (await out.count() > 0) await out.click();
+  await pastStart(page, /Yousef Al Hammadi/);
   await page.getByRole("button", { name: /Yousef Al Hammadi/ }).click();
 }
 
@@ -36,6 +38,7 @@ test.describe("sign-in", () => {
       localStorage.removeItem("signedIn");
     });
     await page.goto(BROKER);
+    await pastStart(page, /Noura Al Ketbi/);
     const group = page.getByTestId("company-contacts");
     await expect(group.getByRole("button")).toHaveCount(3);
     await expect(group).toContainText("Noura Al Ketbi");

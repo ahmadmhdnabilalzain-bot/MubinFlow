@@ -16,7 +16,8 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { brokerBook, companyContactsOffered } from "../broker-client/viewer";
 import { SignIn } from "../shell/SignIn";
 import {
-  CUSTOMERS, DOORS, JOURNEYS, contactSignIn, customerSignIn, journeyReady, staffSeats, type DoorId,
+  CUSTOMERS, DOORS, JOURNEYS, contactSignIn, customerSignIn, journeyReady,
+  staffSeats, type DoorId,
 } from "./start";
 import { useStart, type StartKey } from "./words";
 import s from "./start.module.css";
