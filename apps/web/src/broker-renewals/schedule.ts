@@ -59,8 +59,6 @@ export interface RenewalRow {
   reminders: readonly Reminder[];
   /** Motor only: the earliest registration expiry among the vehicles. */
   registrationDue: IsoDate | null;
-  /** Renewal this policy already has (a later term), if any. */
-  renewedByPolicyId: string | undefined;
 }
 
 /** The group a policy falls in, or null when it is not on the list. */
@@ -125,8 +123,7 @@ export function renewalRows(book: BrokerBook, today: IsoDate = book.today)
       channel: c.preferredChannel,
       reminders: remindersFor(p, c.preferredChannel, today),
       registrationDue: LINE(p) === "motor"
-        ? registrationOf(p, book.vehicles) : null,
-      renewedByPolicyId: p.renewedByPolicyId });
+        ? registrationOf(p, book.vehicles) : null });
   }
   return rows.sort((a, b) => a.daysLeft - b.daysLeft
     || a.policyNo.localeCompare(b.policyNo));
