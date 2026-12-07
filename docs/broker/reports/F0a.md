@@ -135,3 +135,74 @@ text changed, and only one other file touched shared UI (the CSS line).
 6. `commissions` is on in the broker LAYER (the insurer layer keeps it
    off until the company enters its plan terms, register IN01). Revert
    to pack-only if you prefer the insurer's rule.
+
+# Controller changes (7 December, second round)
+
+**Default company.** The deployed app now opens on the broker.
+`apps/web/src/tenant/tenant.ts`: `tenantIdOf` falls back to
+`defaultCompany()` = `VITE_DEFAULT_COMPANY` if set, else `sahra`.
+`?tenant=zarqan` is the bank's direct link (internal). The app has no
+company picker, so there is nothing to hide from the client. The data
+package keeps the bank as its default (`DEFAULT_TENANT`, workforce).
+
+**Bank pinned for the existing suite, no spec edited.** Two places:
+- unit tests: `apps/web/vitest.config.ts` sets
+  `env.VITE_DEFAULT_COMPANY = "zarqan"`;
+- browser suite: `scripts/e2e-shard.mjs` builds with
+  `VITE_DEFAULT_COMPANY = zarqan`, or `sahra` when
+  `E2E_COMPANY=broker` (helper `companyOfEnv` in `build-stamp.mjs`,
+  which also puts `~sahra` in the source id so a bank build is never
+  reused for a broker run).
+Deviation from the brief: it asked for the pin in
+`playwright.config.ts`. A storage-state pin would be lost by the 12
+specs that replace `storageState` (seats, opening, failopen and so
+on), so the pin is in the build the shard script makes. Against an
+already-running preview (`E2E_BASE_URL`) the build's own company
+applies. Proof, run against the bank build: `no-dead-bell` and `pos`
+14 passed; golden shard passed (2 passed, 636 s), no `GOLDEN_WRITE`.
+Proof of the switch: a build made with `E2E_COMPANY=broker` lands on
+Sahra (`broker-company.spec.ts`, default-company test, 2 passed). For
+phase 3: `E2E_COMPANY=broker node scripts/e2e-shard.mjs <shard>`.
+
+**Sector gate.** The scout finding is not correct: one reader already
+decides (`enabledIn` in `packages/tenant/src/registry.ts`, called by
+`apps/web/src/tenant/modules.ts`), and nav, search, reports list, Home
+tiles, inbox, item pages and the routes all ask it. A module-owned
+section answers "not on for your company"; an area-only module
+(sales commission) is refused inside its page. Proof:
+- unit: `tests/unit/tenant-broker.test.tsx` (a `["broker"]` module is
+  off for bank and a `["bank"]` module off for the broker; areas,
+  sections, item pages follow); existing T9 in `tenants-three.test.tsx`
+  covers tiles and inbox;
+- browser (desktop and phone): `#/commissions/statements` opens for the
+  broker and says "not on for your company" for the bank;
+  `#/pay-run/commission` shows for the bank and is refused for the
+  broker.
+Every module has an explicit broker answer in `docs/broker/SECTORS.md`
+(199 modules). One behaviour change: `pos` (a retail till) now has
+`sectors: ["bank","insurer","sme"]`, so it is off for the broker and
+unchanged for the other three.
+
+**Positions.** Titles: principal broker, sales team manager, motor
+producer, client service officer, head of medical accounts, (senior)
+medical account handler, claims manager, claims officer, premium
+collections officer, policy servicing officer, records clerk,
+compliance officer, client checks analyst, and the generic finance, HR
+and IT titles. No teller, branch, relationship manager or loan role.
+Offices: head office (Dubai), Abu Dhabi office, Dubai sales office.
+
+**Regulator.** `tenant/say.ts` returns "the regulator" for a broker (and
+sme); "the Central Bank" only for bank and insurer.
+
+**Content mechanism.** `workforce-broker.ts` holds staff, labels, grades
+and terms only; no content tables.
+
+**Checks after these changes:** `pnpm lines` exit 0; `pnpm -r
+typecheck` exit 0; tenant, demo-data (earlier) pass;
+`apps/web` unit folder: 771 files passed, **2 failed (4 tests)**:
+`crm-boundary.test.ts` and `crm-removal.test.ts`, both because
+`apps/web/src/quotebuilder/quotation.ts` (W12a, merged from
+broker-main) imports the crm folder. Not from F0a; W12a owns it.
+Skills: the sector gate skill named in the brief
+(soundcheck:broken-access-control) is not listed in this session, so it
+was not loaded.
