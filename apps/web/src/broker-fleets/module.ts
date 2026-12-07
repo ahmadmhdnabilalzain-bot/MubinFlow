@@ -17,6 +17,9 @@ declare module "../demo/state" {
 const TYPES = {
   "broker-fleet-renew": true,
   "broker-fleet-renew-undo": true,
+  "broker-fleet-endorse": true,
+  "broker-fleet-advance": true,
+  "broker-fleet-endorse-undo": true,
 } as const;
 
 /**

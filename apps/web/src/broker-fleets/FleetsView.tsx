@@ -1,25 +1,22 @@
 import { useMemo } from "react";
+import { FleetPage } from "./FleetPage";
 import { useDemo } from "../demo/state";
 import { PhoneLabel } from "../broker-shell/PhoneLabel";
 import { Outside } from "../pay/parts";
-import { Button } from "../ui/Button";
 import { Money } from "../ui/Money";
 import { FilterList, StatusPill } from "../ui/templates";
 import type { ViewProps } from "../views";
 import {
   brokerBookIfBroker,
-  IN_FORCE,
   type BrokerBook,
 } from "../demo/data/adapter";
 import { FLEET_ROLES } from "./areas";
 import {
   buildFleetGroups,
-  fleetByKey,
   multiCarWords,
   type FleetGroup,
 } from "./rules";
-import { renewalOf } from "./state";
-import { fleetOfText, W } from "./words";
+import { W } from "./words";
 import { hrefOf } from "../demo/route";
 
 /**
@@ -69,47 +66,6 @@ function FleetList({ book }: { book: BrokerBook }) {
             <Money value={g.motorPremiumFils} /></PhoneLabel> },
         { key: "discount", label: W.multiCar, render:
           (g: FleetGroup) => multiCarWords(g.vehicleIds.length) },
-      ]} />
-  );
-}
-
-function FleetPage({ book, fleetKey }: { book: BrokerBook;
-  fleetKey: string }) {
-  const { state, dispatch } = useDemo();
-  const g = fleetByKey(book, fleetKey);
-  if (g === null) return <Outside />;
-  const started = renewalOf(state, g.key);
-  const count = g.vehicleIds.length;
-  const rows = book.vehicles.filter((v) => g.vehicleIds.includes(v.id));
-  const policyOf = (vehicleId: string): string =>
-    book.policies.find((p) => IN_FORCE.includes(p.status) &&
-      p.vehicleIds.includes(vehicleId))?.policyNo ?? W.noLivePolicy;
-  return (
-    <FilterList title={g.name}
-      lede={`${fleetOfText(KIND_WORD[g.kind], count)} ` +
-        `${multiCarWords(count)}.`}
-      back={{ label: W.allFleets, href: fleetHref() }}
-      meta={<span>{W.motorPremium} <Money value={g.motorPremiumFils} />
-        {" "}· {W.discountAtRenewal} <Money value={g.discountFils} /></span>}
-      actions={started === null
-        ? <Button variant="primary" onClick={() => dispatch({
-          type: "broker-fleet-renew", renewal: { groupKey: g.key,
-            vehicleCount: count, startedOn: book.today,
-            role: state.role } })}>{W.startRenewal}</Button>
-        : <span>{W.renewalStarted} {started.startedOn}{" "}
-          <Button variant="quiet" onClick={() => dispatch({
-            type: "broker-fleet-renew-undo", groupKey: g.key })}>
-            {W.takeBack}</Button></span>}
-      rows={rows} rowKey={(v) => v.id}
-      searchText={(v) => `${v.plate} ${v.make} ${v.model} ${v.year}`}
-      summary={[]} empty={W.noVehicles}
-      columns={[
-        { key: "plate", label: W.plate, render: (v) => v.plate },
-        { key: "vehicle", label: W.vehicle, render: (v) =>
-          `${v.year} ${v.make} ${v.model}` },
-        { key: "reg", label: W.registrationEnds, render: (v) =>
-          v.registrationExpiry },
-        { key: "policy", label: W.policy, render: (v) => policyOf(v.id) },
       ]} />
   );
 }

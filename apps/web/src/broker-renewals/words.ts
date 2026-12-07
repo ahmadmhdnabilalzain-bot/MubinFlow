@@ -30,7 +30,8 @@ export const PAGE_LEDE = "Policies ending in the next 90 days, and the " +
   "ones that have lapsed. Demo: reminders are simulated.";
 
 export const GROUP_LEDE: Record<RenewalGroup, string> = {
-  d45: "Ends in 31 to 45 days. The 45-day reminder has gone out.",
+  d45: "Ends in 31 to 45 days. The 45-day reminder has gone out or is " +
+    "due today.",
   d30: "Ends in 16 to 30 days.",
   d15: "Ends in 15 days or less.",
   later: "Ends in 46 to 90 days. The first reminder is still to come.",
@@ -87,6 +88,8 @@ export const W = {
   daysBefore: (n: number, date: string): string =>
     `${n} days before, ${date}`,
   startRenewal: "Start renewal quotation",
+  closedLine: (renewed: number, lost: number): string =>
+    `Closed here: ${renewed} renewed, ${lost} lost.`,
 };
 
 /** "Ends 11 Dec 2026, 45 days to go" or "Lapsed 15 days ago". */

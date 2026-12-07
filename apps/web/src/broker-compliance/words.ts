@@ -1,7 +1,8 @@
 import { useLocale } from "../i18n/LocaleProvider";
 import { AR } from "./words-ar";
-import type { ConsentPurpose } from "./source";
-import type { Channel, ConsentStatus, DocFlag } from "./model";
+import type {
+  Channel, ConsentStatus, DocFlag, StoredPurpose,
+} from "./model";
 
 /**
  * Every word this page shows. The English constants and `EN` are here;
@@ -33,10 +34,13 @@ export const TABS = [
 ] as const satisfies readonly { id: string; label: string;
   title: WordKey }[];
 
-export const PURPOSE_WORD: Record<ConsentPurpose, string> = {
+export const PURPOSE_WORD: Record<StoredPurpose, string> = {
   marketing: "marketing",
   call_recording: "call recording",
   data_sharing: "data sharing",
+  channel_whatsapp: "WhatsApp messages",
+  channel_sms: "SMS messages",
+  channel_email: "email messages",
 };
 
 export const CHANNEL_WORD: Record<Channel | "in_person" | "web_form",

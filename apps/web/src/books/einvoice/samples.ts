@@ -3,6 +3,8 @@
  * invoice element shape the reader follows. They are examples to try,
  * not copies of any real document.
  */
+import { supplierName } from "../../payables/names-broker";
+
 const party = (tag: string, name: string, trn: string, street: string) =>
   `  <${tag}><Party>\n` +
   `    <PartyLegalEntity><RegistrationName>${name}</RegistrationName>` +
@@ -43,18 +45,30 @@ function build(o: { supplier: string; trn: string; street: string;
     "</Invoice>\n";
 }
 
-/** A known supplier (its TRN is on file in the demo), totals tie. */
-export const DEMO_FILE = build({ supplier: "Gulf Peak Technology " +
-  "Trading LLC", trn: "100234567800003",
-street: "Office 1204, Business Tower, Khalifa Street",
-number: "GP-DEMO-2041", currency: "AED", net: "1500.00", vat: "75.00",
-gross: "1575.00" });
+const KNOWN = "Gulf Peak Technology Trading LLC";
+const FRESH = "Oasis Print Works LLC";
 
-/** A supplier not on file: it is offered as a new supplier draft. */
-export const DEMO_FILE_NEW = build({ supplier: "Oasis Print Works LLC",
+const known = (name: string): string => build({ supplier: name,
+  trn: "100234567800003",
+  street: "Office 1204, Business Tower, Khalifa Street",
+  number: "GP-DEMO-2041", currency: "AED", net: "1500.00", vat: "75.00",
+  gross: "1575.00" });
+
+const fresh = (name: string): string => build({ supplier: name,
   trn: "100311122200003", street: "Unit 9, Print Row, Mussafah",
   number: "OPW-DEMO-77", currency: "AED", net: "1500.00", vat: "75.00",
   gross: "1575.00" });
+
+/** A known supplier (its TRN is on file in the demo), totals tie. */
+export const DEMO_FILE = known(KNOWN);
+
+/** A supplier not on file: it is offered as a new supplier draft. */
+export const DEMO_FILE_NEW = fresh(FRESH);
+
+/** The same two files, named as the company in force names them (the
+ * broker's carry "Demo"); read where the page is drawn, not at load. */
+export const demoFile = (): string => known(supplierName(KNOWN));
+export const demoFileNew = (): string => fresh(supplierName(FRESH));
 
 export const DEMO_NAME = "demo-invoice-file.xml";
 export const DEMO_NAME_NEW = "demo-invoice-file-new-supplier.xml";

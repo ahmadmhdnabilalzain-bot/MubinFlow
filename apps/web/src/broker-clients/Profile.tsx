@@ -23,6 +23,7 @@ import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
 import { FileDocuments } from "../broker-docread/FileDocuments";
 import { CLIENT_KINDS, COMPANY_KINDS } from "../broker-docread/kinds";
+import { ClientRenewals } from "../broker-renewals/ClientRenewals";
 import s from "./clients.module.css";
 import {
   Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
@@ -45,7 +46,8 @@ export function Profile(p: { id: string }) {
   const link = useLinks();
   const book = brokerBook();
   const { state } = useDemo();
-  const pr = profileOf(book, p.id, state.bkPrem);
+  const pr = profileOf(book, p.id, state.bkPrem,
+    state.brokerConsentAdded);
   if (pr === null) return <Missing />;
   const c = pr.client;
   const scope = new Set(scopeOf(book, c).map((x) => x.id));
@@ -90,6 +92,7 @@ export function Profile(p: { id: string }) {
           items={pr.policies.map((x) => policyItem(c.id, x, say,
             lang))} />}
       </Panel>
+      <ClientRenewals scope={scope} />
       {invoices.length === 0 ? null : (
         <Panel title={say("sec.invoices")} count={invoices.length}>
           <Items label={say("sec.invoices")} items={invoices.map((i) => ({
