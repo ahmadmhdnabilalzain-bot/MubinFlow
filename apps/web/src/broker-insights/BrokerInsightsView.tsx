@@ -18,6 +18,7 @@ import { Lists } from "./Lists";
 import {
   cashExplain,
   growthExplain,
+  newBusinessExplain,
   inForceExplain,
   retentionExplain,
 } from "./explain";
@@ -72,15 +73,25 @@ export function BrokerInsightsView(_p: ViewProps) {
           <Lists say={say} ids={["clients"]} />
         </li>
         <li className={s.tile}>
-          <StatTile flat informational={false}
-            label={say("bi.tile.growth")}
-            sub={say("bi.tile.growthSub", { n: bk.yearAgoCount })}
-            value={
-              <Explainable explanation={growthExplain(say, bk)}
-                className={s.hit}>
-                {bk.growthBps === null ? say("bi.dash")
-                  : pctText(bk.growthBps, true)}
-              </Explainable>} />
+          {bk.growthComparable && bk.growthBps !== null ? (
+            <StatTile flat informational={false}
+              label={say("bi.tile.growth")}
+              sub={say("bi.tile.growthSub", { n: bk.yearAgoCount })}
+              value={
+                <Explainable explanation={growthExplain(say, bk)}
+                  className={s.hit}>
+                  {pctText(bk.growthBps, true)}
+                </Explainable>} />
+          ) : (
+            <StatTile flat informational={false}
+              label={say("bi.tile.newBiz")}
+              sub={say("bi.tile.newBizSub", { n: bk.newCount })}
+              value={
+                <Explainable explanation={newBusinessExplain(say, bk)}
+                  className={s.hit}>
+                  <Money value={bk.newFils} />
+                </Explainable>} />
+          )}
           <Lists say={say} ids={["clients"]} />
         </li>
         <li className={s.tile}>
@@ -110,6 +121,7 @@ export function BrokerInsightsView(_p: ViewProps) {
         </li>
       </ul>
       <Segmented<Tab> label={say("bi.viewLabel")} value={tab}
+        className={s.tabs}
         onChange={setTab}
         options={TABS.map((v) => ({ value: v,
           label: say(`bi.tab.${v}` as WordKey) }))} />

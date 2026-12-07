@@ -18,7 +18,50 @@
 }
 
 .tile {
+  display: grid;
+  align-content: start;
   min-inline-size: 0;
+}
+
+/* The links under a tile keep whole phrases together and wrap between
+   them, never one word to a line. */
+.tile nav {
+  gap: 0 var(--space-3);
+}
+
+.tile nav a {
+  text-wrap: balance;
+}
+
+/* The view tabs scroll sideways on a phone, with an edge shadow that
+   says there are more. */
+div.tabs {
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to right, var(--color-surface) 30%, transparent)
+      left center / 32px 100% local no-repeat,
+    linear-gradient(to left, var(--color-surface) 30%, transparent)
+      right center / 32px 100% local no-repeat,
+    radial-gradient(farthest-side at 0 50%,
+      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+      left center / 14px 100% scroll no-repeat,
+    radial-gradient(farthest-side at 100% 50%,
+      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+      right center / 14px 100% scroll no-repeat;
+}
+
+div.tabs:dir(rtl) {
+  background:
+    linear-gradient(to left, var(--color-surface) 30%, transparent)
+      right center / 32px 100% local no-repeat,
+    linear-gradient(to right, var(--color-surface) 30%, transparent)
+      left center / 32px 100% local no-repeat,
+    radial-gradient(farthest-side at 100% 50%,
+      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+      right center / 14px 100% scroll no-repeat,
+    radial-gradient(farthest-side at 0 50%,
+      color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+      left center / 14px 100% scroll no-repeat;
 }
 
 .stack {

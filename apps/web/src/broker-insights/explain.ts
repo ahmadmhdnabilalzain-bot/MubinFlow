@@ -79,13 +79,27 @@ export function growthExplain(say: Say, book: BookView): Explanation {
   input(say("bi.ex.growth.ago"), money(book.yearAgoFils),
     say("bi.ex.from.policies"))],
   rules: [rule(say, say("bi.ex.growth.rule")), rule(say,
-    say("bi.ex.rule.bps"))],
+    say("bi.ex.growth.base")), rule(say, say("bi.ex.rule.bps"))],
   steps: [{ text: say("bi.ex.growth.now"), value: money(book.nowFils),
     op: "add" },
   { text: say("bi.ex.growth.less"), value: money(book.yearAgoFils),
     op: "less" },
   { text: say("bi.ex.growth.diff"), value: money(diff), op: "total" }],
   notComputed: [say("bi.book.thin"), say("bi.ex.left.future")] };
+}
+
+/** The headline when the year-ago base is too small to compare with. */
+export function newBusinessExplain(say: Say, book: BookView): Explanation {
+  return { ...base(say, "newbiz", say("bi.ex.new.title"),
+    say("bi.tile.newBiz"), say("bi.ex.new.summary")),
+  result: { label: say("bi.ex.new.total"), value: money(book.newFils) },
+  inputs: [input(say("bi.col.policies"), count(book.newCount,
+    String(book.newCount)), say("bi.ex.from.policies"))],
+  rules: [rule(say, say("bi.ex.new.rule")),
+    rule(say, say("bi.ex.growth.base")), sample(say)],
+  steps: [{ text: say("bi.ex.new.step", { n: book.newCount }),
+    value: money(book.newFils), op: "total" }],
+  notComputed: [say("bi.ex.new.why"), say("bi.ex.left.vat")] };
 }
 
 export function monthExplain(say: Say, month: string, label: string,
