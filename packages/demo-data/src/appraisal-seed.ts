@@ -16,6 +16,7 @@ import type { DemoCompany, DemoEmployee } from "./types";
 import { appraisalViews, goalViews, type AppraisalView } from "./wp2";
 import { managerIdFor } from "./wp3";
 import { personGrade } from "./grades";
+import { apprTrainingChoices } from "./appraisal-training";
 import { content } from "./workforce";
 
 /**
@@ -116,11 +117,6 @@ const WISHES = [
   "Chances to coach a new joiner.",
   "A certificate course in my field.",
 ];
-const SHIPPED_TRAINING = ["Excel for reporting", "Customer conversations",
-  "Risk and controls refresher", "Leading a small team",
-  "Presenting to managers"];
-const TRAINING = (): readonly string[] =>
-  content("apprTraining", SHIPPED_TRAINING);
 const NOTES = ["Check the workload before the new year.",
   "Raise the training request with HR.", "Talk about the next grade.",
   "Keep the same pace into Q1."];
@@ -141,7 +137,7 @@ function selfOf(c: DemoCompany, e: DemoEmployee, overall: number)
   const n = hash(e.id) % 3;
   return { ...apprPrefillSelf(goals, apprPace(APPR_YEAR_START, AS_OF)),
     ratings, comments, wishes: WISHES[hash(e.id) % WISHES.length]!,
-    training: TRAINING().slice(n, n + (hash(e.id + "t") % 3)) };
+    training: apprTrainingChoices().slice(n, n + (hash(e.id + "t") % 3)) };
 }
 
 /** A manager review sent: competencies a step off the person's own,
