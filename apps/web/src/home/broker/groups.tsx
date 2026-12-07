@@ -79,7 +79,7 @@ const gm = (f: Facts): BrokerGroup[] => [
         `to resolve, ${f.commission.readyToSign} ready to sign off`,
       area: "broker-commission.statements", icon: ShieldCheck,
       tone: alert(f.commission.mismatches) },
-    { id: "expiry", label: "Documents expiring",
+    { id: "expiry", label: "Client documents expiring",
       value: f.expiry.soon,
       sub: `${N(f.expiry.expired, "expired", "expired")}, ` +
         `${f.expiry.reminded} reminded (Demo)`,
@@ -123,7 +123,7 @@ const handler = (f: Facts): BrokerGroup[] => [
       sub: `${f.windowsMine.d45} within 45 days`,
       area: "broker-renewals.list", icon: CalendarCheck,
       tone: f.windowsMine.d15 > 0 ? "attention" : "info" },
-    { id: "my-expiry", label: "Documents expiring",
+    { id: "my-expiry", label: "Client documents expiring",
       value: f.expiryMine.soon,
       sub: `${N(f.expiryMine.expired, "expired", "expired")}, ` +
         `${f.expiryMine.reminded} reminded (Demo)`,

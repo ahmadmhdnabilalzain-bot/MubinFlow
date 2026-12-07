@@ -83,7 +83,7 @@ function expiring(f: Facts, mine: boolean): Item[] {
   return n === 0 ? [] : [{ key: mine ? "expiry-mine" : "expiry",
     title: `${N(n, "document", "documents")} expiring or expired`,
     detail: `${e.soon} within 30 days, ${e.expired} expired. Open ` +
-      "Documents expiring.",
+      "Client documents expiring.",
     area: "broker-expiry.list", urgency: e.expired > 0 ? "overdue"
       : "soon" }];
 }

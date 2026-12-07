@@ -58,6 +58,7 @@ test("the back office prepares a remittance, the principal broker " +
   await expect(h1(page, "Prepare a remittance")).toBeVisible();
   await page.getByRole("button", { name: /^Prepare remittance \(back /})
     .click();
+  await page.getByRole("tab", { name: /Remittances/ }).click();
   await expect(page.getByRole("link", { name: "REM-001" })).toBeVisible();
   await page.getByRole("link", { name: "REM-001" }).click();
   // The back office may not release: the button says who may, and why.
@@ -113,7 +114,7 @@ test("documents expiring lists the window and makes a task and a " +
   "reminder", async ({ page }) => {
   await signInAs(page, HANDLER);
   await go(page, "#/broker-expiry/list");
-  await expect(h1(page, "Documents expiring")).toBeVisible();
+  await expect(h1(page, "Client documents expiring")).toBeVisible();
   await expect(page.getByRole("button", { name: /Expiring in 30 days/ }))
     .toBeVisible();
   await page.getByRole("button", { name: "Make a task for the handler" })
@@ -135,7 +136,7 @@ test("the back office and the bank have no insurer account or expiry " +
     .toBeVisible();
   await expect(h1(page, "Insurer accounts")).toHaveCount(0);
   await page.goto("/?tenant=zarqan#/broker-expiry/list");
-  await expect(h1(page, "Documents expiring")).toHaveCount(0);
+  await expect(h1(page, "Client documents expiring")).toHaveCount(0);
 });
 
 test("Hide amounts masks the insurer pages", async ({ page }, info) => {

@@ -8,7 +8,8 @@ import type { Area } from "../nav/types";
  */
 export const AREAS: readonly Area[] = [
   { id: "broker-expiry.list", section: "people", group: "team",
-    label: { en: "Documents expiring", ar: "Documents expiring" },
+    label: { en: "Client documents expiring",
+      ar: "Client documents expiring" },
     status: "live", archetype: "LF",
     roles: ["gm", "manager", "employee"],
     route: { section: "broker-expiry", rest: ["list"] },

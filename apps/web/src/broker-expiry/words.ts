@@ -3,7 +3,7 @@ export const DEMO_LINE = "Demo: dates are sample data. Reminders are " +
   "drafted here and not sent.";
 
 export const W = {
-  title: "Documents expiring",
+  title: "Client documents expiring",
   soon: "Expiring in 30 days",
   expired: "Expired",
   document: "Document",
