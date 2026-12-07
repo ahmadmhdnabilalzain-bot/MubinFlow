@@ -1,4 +1,6 @@
+import { byWorkforce, isBrokerNow } from "../demo/data/by-workforce";
 import { isoValid } from "./dates";
+import { BROKER_DEALS, brokerStage } from "./sales-broker";
 import {
   rowOn,
   type Batch,
@@ -28,10 +30,12 @@ export const SALES_MAPPING: readonly MapRow[] = [
   { id: "owner", from: "Sales owner", to: "Owner", on: true },
 ];
 
-interface Revision { readonly from: string; readonly value?: number;
+export interface Revision { readonly from: string; readonly value?: number;
   readonly stage?: string }
 
-interface Deal extends OppRow { readonly revisions?: readonly Revision[] }
+export interface Deal extends OppRow {
+  readonly revisions?: readonly Revision[];
+}
 
 /**
  * Fictional deals of a fictional company, in whole fils. The stages are
@@ -39,7 +43,7 @@ interface Deal extends OppRow { readonly revisions?: readonly Revision[] }
  * a date, so a later run has something to update. The last deal names a
  * stage the template does not have: a problem row for the log.
  */
-const DEALS: readonly Deal[] = [
+const BANK_DEALS: readonly Deal[] = [
   { ext: "S-1001", name: "Meridian Foods cash-management bundle",
     value: 18500000, stage: "new", closeBy: "2027-01-31", owner: "hr",
     revisions: [{ from: "2026-11-17", stage: "contacted",
@@ -60,6 +64,10 @@ const DEALS: readonly Deal[] = [
     value: 5000000, stage: "pending-review", closeBy: "2027-01-10",
     owner: "manager" },
 ];
+
+/** The bank's deals, or the broker's (sales-broker.ts). */
+const DEALS: readonly Deal[] = byWorkforce(BANK_DEALS,
+  () => BROKER_DEALS);
 
 /** The deal as the sales system holds it on a day. */
 function asOn(d: Deal, now: string): OppRow {
@@ -97,7 +105,8 @@ function plan(batch: Batch, s: ConnStore): Plan {
   const problems: Problem[] = [];
   if (batch.kind !== "opps") return { create, update, skip, problems };
   const seen = new Set<string>();
-  for (const row of batch.rows) {
+  for (const given of batch.rows) {
+    const row = isBrokerNow() ? brokerStage(given, s.stages) : given;
     if (seen.has(row.ext)) {
       problems.push({ ext: row.ext, code: "duplicate" });
       continue;
