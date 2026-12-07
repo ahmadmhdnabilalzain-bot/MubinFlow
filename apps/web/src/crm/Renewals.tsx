@@ -4,7 +4,7 @@ import { Card, StatusChip } from "../ui/kit";
 import type { KitTone } from "../ui/kit";
 import { Face, Figures, Page, Panel } from "./bits";
 import { useRowLink } from "../ui/RowLink";
-import { brokerBook } from "../broker-clients/source";
+import { brokerBookIfBroker } from "../demo/data/adapter";
 import { oppOfCrm, policyOfRenewal } from "../broker-links/model";
 import { ActionLink } from "../broker-links/RecordLink";
 import {
@@ -94,7 +94,8 @@ export function RenewalList(p: { crm: Crm }) {
  */
 function BrokerLinks(p: { crm: Crm; oppId: string; open: boolean }) {
   if (p.crm.state.crm.sector !== "broker") return null;
-  const book = brokerBook();
+  const book = brokerBookIfBroker();
+  if (book === null) return null;
   const opp = oppOfCrm(book, p.oppId);
   if (opp?.clientId === undefined) return null;
   const policy = policyOfRenewal(book, opp.id);

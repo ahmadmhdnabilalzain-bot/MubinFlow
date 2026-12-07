@@ -1,5 +1,5 @@
-import type { Channel, IsoDate } from "@payroll/demo-data/broker/types";
-import type { RenewalState } from "@payroll/demo-data/broker/types";
+import type { Channel, IsoDate } from "./source";
+import type { RenewalState } from "./source";
 import type { StatusTone } from "../ui/templates";
 import type { Reminder, RenewalGroup, RenewalRow } from "./schedule";
 
@@ -70,6 +70,23 @@ export const NEXT_WORD: Record<RenewalState, string> = {
   renewed: "Renewed: nothing waits.",
   lapsed: "Waiting for the producer: contact the client about renewing. " +
     "Cover has ended.",
+};
+
+/**
+ * The page's own lines (headings, labels, the reminder log). English
+ * only for now; a sentence that carries a date or count is a function.
+ */
+export const W = {
+  title: "Renewals",
+  byGroup: "Renewals by group",
+  noneInGroup: "No policies in this group.",
+  vehicleDue: (date: string): string =>
+    `Vehicle registration due ${date}`,
+  remindersBy: "Reminders by",
+  reminderLog: "Reminder log",
+  daysBefore: (n: number, date: string): string =>
+    `${n} days before, ${date}`,
+  startRenewal: "Start renewal quotation",
 };
 
 /** "Ends 11 Dec 2026, 45 days to go" or "Lapsed 15 days ago". */

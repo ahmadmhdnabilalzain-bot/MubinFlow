@@ -1,4 +1,4 @@
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { buildBrokerBook } from "./source";
 import type { DemoData } from "../demo/data/types";
 import type { DemoState } from "../demo/state";
 import { meOf } from "../payrun/flow/view";
