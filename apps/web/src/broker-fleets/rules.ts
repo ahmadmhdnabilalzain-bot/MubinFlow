@@ -1,6 +1,6 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
-import type { BrokerBook, Household } from
-  "@payroll/demo-data/broker/types";
+import type { BrokerBook, Household } from "../demo/data/adapter";
+import { discountText, W } from "./words";
 
 /**
  * Fleets for the broker edition (W8): a company's vehicles, or the
@@ -39,10 +39,9 @@ export function multiCarBps(count: number): bigint {
 
 /** Plain words for a band, shown beside the group. */
 export function multiCarWords(count: number): string {
-  const pct = (bps: bigint): string => `${Number(bps) / 100}%`;
   const bps = multiCarBps(count);
-  return bps === 0n ? "No multi-car discount"
-    : `${pct(bps)} multi-car discount at renewal`;
+  return bps === 0n ? W.none
+    : discountText(`${Number(bps) / 100}%`);
 }
 
 export type FleetKind = "company" | "family";
