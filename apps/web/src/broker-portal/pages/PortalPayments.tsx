@@ -154,11 +154,13 @@ export function PortalPayments(p: { scope: ClientScope;
                   </span>
                   <Money value={x.amountFils} />
                 </div>
-                <span className={s.sub}>{say("pay.receiptNo",
-                  { no: receiptNo(x) })}</span>
-                <DownloadPdf doc={() => receiptDoc(x, sc)} menu={false}
-                  label={say("pay.receipt")}
-                  filename={`${receiptNo(x)}.sample.pdf`} />
+                <div className={s.item}>
+                  <span className={s.sub}>{say("pay.receiptNo",
+                    { no: receiptNo(x) })}</span>
+                  <DownloadPdf doc={() => receiptDoc(x, sc)} menu={false}
+                    label={say("pay.receipt")}
+                    filename={`${receiptNo(x)}.sample.pdf`} />
+                </div>
               </Card>
             </li>
           ))}
