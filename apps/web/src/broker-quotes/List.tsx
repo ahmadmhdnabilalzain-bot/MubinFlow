@@ -22,8 +22,11 @@ export function List() {
   const rows = allQuotes(bq);
   const waiting = (r: QuoteRow): boolean => r.q.status === "issued" ||
     r.q.status === "shared";
+  // Open: not closed out. A draft, a waiting one and an accepted one
+  // (the producer still places its cover) are open; expired and
+  // declined are not.
   const isOpen = (r: QuoteRow): boolean => waiting(r) ||
-    r.q.status === "draft";
+    r.q.status === "draft" || r.q.status === "accepted";
   const nWaiting = rows.filter(waiting).length;
   const nOpen = rows.filter(isOpen).length;
   const seg = (id: string, label: string,
@@ -32,8 +35,9 @@ export function List() {
     <FilterList title={W.quotations}
       lede={`${DEMO_PANEL} Compare insurers, pick up to three, and ` +
         `share one quotation with the client. ${nWaiting} waiting for ` +
-        `the client. Showing ${W.openQuotes.toLowerCase()}: ${nOpen} of ` +
-        `${rows.length}. Choose "${W.allQuotes}" to see every one.`}
+        `the client. Showing open quotations (drafts, waiting and ` +
+        `accepted): ${nOpen} of ${rows.length}. Choose "${W.allQuotes}" ` +
+        "to see every one."}
       rows={rows} rowKey={(r) => r.q.id}
       searchPlaceholder="Search by client or number"
       searchText={(r) => `${r.q.id} ${r.clientName} ${r.q.risk.line} ` +

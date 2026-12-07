@@ -1,4 +1,3 @@
-import { SLOT_EMP } from "../crm/broker-seed";
 import { staffNames } from "../demo/data/by-workforce";
 import { formatDate } from "../i18n/format";
 import type { Lang } from "../i18n/types";
@@ -28,15 +27,20 @@ export function whenWords(iso: string, lang: Lang = "en"): string {
 export const countOf = (n: number, one: string, many: string): string =>
   `${n} ${n === 1 ? one : many}`;
 
+/** A staff slot to the roster number (emp-0NN) of the person whose seat
+ * holds it: the same people the sales desk lists as owners (a test in
+ * broker-links.test.ts keeps the two maps equal). */
+export const SLOT_ROSTER: Readonly<Record<string, number>> = {
+  "PB-01": 1, "SM-01": 16, "PR-01": 17, "PR-02": 17, "PR-03": 16,
+  "AH-01": 17, "AH-02": 16, "BO-01": 26, "BO-02": 27 };
+
 /**
  * The person who holds a staff slot (PR-01, AH-01): the roster person
  * the slot's seat signs in as. A slot nobody holds reads as itself.
  */
 export function staffName(slot: string): string {
-  const emp = (SLOT_EMP as Readonly<Record<string, string>>)[slot];
-  if (emp === undefined) return slot;
-  const at = Number(emp.slice(4)) - 1;
-  return staffNames()[at] ?? slot;
+  const no = SLOT_ROSTER[slot];
+  return no === undefined ? slot : staffNames()[no - 1] ?? slot;
 }
 
 /** A sample document's title with the word "sample" in lower case:

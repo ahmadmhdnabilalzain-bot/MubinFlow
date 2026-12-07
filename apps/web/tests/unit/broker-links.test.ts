@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { PACKS, resolvePack, type TenantConfig } from "@payroll/tenant";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { brokerBook } from "../../src/broker-clients/source";
 import {
-  claimRef, oppOfCrm, policyOfRenewal, relatedOfClaim, relatedOfDocument,
+  claimRef, deskOppHref, deskOppId, oppOfCrm, policyOfRenewal, relatedOfClaim, relatedOfDocument,
   relatedOfInvoice, relatedOfPolicy, relatedOfQuote, relatedOfVehicle,
   type Group,
 } from "../../src/broker-links/model";
@@ -11,6 +12,14 @@ import {
   KINDS, LISTS, whereOf, type RecordKind, type Ref,
 } from "../../src/broker-links/targets";
 import { linkFor, listLinkFor } from "../../src/broker-links/useLinks";
+import { oppLine } from "../../src/broker-quotes/opp";
+import { SLOT_ROSTER } from "../../src/broker-links/text";
+import { SLOT_EMP } from "../../src/crm/broker-seed";
+import type { IssueAction } from "../../src/crm/actions";
+import { reduceCrm, type CrmHost } from "../../src/crm/state";
+import { crmStart } from "../../src/crm/start";
+import { setTenantConfig } from "../../src/tenant/tenant";
+import { GM } from "../helpers/crm-walk";
 import { mayOpenMedicalClaims } from "../../src/broker-medical-claims/access";
 import { crmAccess } from "../../src/crm/access";
 import type { Role } from "../../src/demo/state";
@@ -247,4 +256,65 @@ describe("related records", () => {
       expect(found).toBeGreaterThan(0);
       expect(oppOfCrm(book, "nope")).toBeNull();
     });
+});
+
+describe("the opportunity line of a quotation", () => {
+  beforeEach(() => {
+    const r = resolvePack(PACKS["sahra"]!);
+    if (!r.ok) throw new Error(JSON.stringify(r.problems));
+    setTenantConfig(r.config as TenantConfig);
+  });
+  afterEach(() => setTenantConfig(null));
+  const accept: IssueAction = { type: "broker-desk-accept", oppId: null,
+    quoteId: "bq-0001", clientName: "Test Prospect",
+    offerType: "motor-comprehensive", offerLabel: "Motor",
+    insurerName: "Najma Demo Insurance", planName: "Comprehensive",
+    premiumFils: 142_000, feeFils: 15_000, validUntil: "2026-11-12",
+    by: "emp-012", on: "2026-10-28" };
+
+  it("a data-set opportunity reads as client, line and stage", () => {
+    const o = book.opportunities.find((x) => x.clientId !== undefined)!;
+    const line = oppLine({ book, oppId: o.id, quoteId: "x", desk: [] });
+    const name = book.clients.find((c) => c.id === o.clientId)!.name;
+    expect(line.kind).toBe("data-set");
+    expect(line.id).toBe(o.id);
+    expect(line.text.startsWith(`${name}, ${o.line}, `)).toBe(true);
+    expect(line.text).not.toContain(o.id);
+  });
+
+  it("a new prospect's quotation has no opportunity until accepted", () => {
+    const before = oppLine({ book, oppId: null, quoteId: "bq-0001",
+      desk: [] });
+    expect(before).toEqual({ text: "", kind: "none", id: null });
+  });
+
+  it("after acceptance it names the opportunity the desk made", () => {
+    const s: CrmHost = reduceCrm({ ...GM, crm: crmStart() }, accept);
+    const line = oppLine({ book, oppId: null, quoteId: "bq-0001",
+      desk: s.crm.opps });
+    expect(line.kind).toBe("desk");
+    expect(line.id).toBe("bq-opp-bq-0001");
+    expect(line.text).toBe("Test Prospect: Motor, bind and issue");
+  });
+
+  it("taking the acceptance back removes the line again", () => {
+    const s1 = reduceCrm({ ...GM, crm: crmStart() }, accept);
+    const s2 = reduceCrm(s1, { type: "broker-desk-unaccept", oppId: null,
+      quoteId: "bq-0001", by: "emp-012", on: "2026-10-28" });
+    expect(oppLine({ book, oppId: null, quoteId: "bq-0001",
+      desk: s2.crm.opps }).kind).toBe("none");
+  });
+
+  it("the desk's id and page follow the quotation number", () => {
+    expect(deskOppId("bq-0001")).toBe("bq-opp-bq-0001");
+    expect(deskOppHref("bq-opp-bq-0001"))
+      .toBe("#/crm/opportunities/bq-opp-bq-0001");
+  });
+
+  it("each staff slot's person is the one the desk lists", () => {
+    for (const [slot, emp] of Object.entries(SLOT_EMP)) {
+      expect(`emp-${String(SLOT_ROSTER[slot]).padStart(3, "0")}`)
+        .toBe(emp);
+    }
+  });
 });

@@ -5,7 +5,7 @@ import {
   type Channel, type Quotation, type QuotationVersion,
 } from "../quotebuilder";
 import { brokerBook } from "../broker-clients/source";
-import { oppRef } from "../broker-links/model";
+import { deskOppHref, deskOppsOf, oppRef } from "../broker-links/model";
 import { dayWords } from "../broker-links/text";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useLinks } from "../broker-links/useLinks";
@@ -56,10 +56,10 @@ export function Detail(p: { id: string }) {
   const opp = meta.oppId === null ? undefined
     : brokerBook().opportunities.find((o) => o.id === meta.oppId);
   const oppOn = oppLine({ book: brokerBook(), oppId: meta.oppId,
-    quoteId: cur.id, desk: bqx.state.crm.opps });
+    quoteId: cur.id, desk: deskOppsOf(bqx.state) });
   const deskHref = oppOn.kind === "desk" && oppOn.id !== null
     && link({ kind: "opportunity", id: "x", lead: false }) !== null
-    ? `#/crm/opportunities/${oppOn.id}` : null;
+    ? deskOppHref(oppOn.id) : null;
   const deskOf = (qt: Quotation, o: Quotation["options"][number]): Desk => {
     const t = totals(qt).find((x) => x.optionId === o.id)!;
     const motor = qt.risk.line === "motor";

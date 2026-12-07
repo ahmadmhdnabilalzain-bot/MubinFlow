@@ -1,5 +1,5 @@
 import type { BrokerBook } from "../broker-clients/source";
-import { acceptedOppId } from "../crm/issue-accept";
+import { deskOppId } from "../broker-links/model";
 
 /**
  * The opportunity a quotation is on, in the words a producer reads
@@ -7,7 +7,7 @@ import { acceptedOppId } from "../crm/issue-accept";
  * leads. Pure: the book and the accepted desk rows are passed in.
  * A quotation for a new prospect has no data-set opportunity; once the
  * client accepts it, the desk makes one at Bind and issue
- * (`acceptedOppId`), and that is the one named here.
+ * (`deskOppId`), and that is the one named here.
  */
 export interface OppLine {
   /** "Rania Demo, motor, quote comparison". */
@@ -24,7 +24,7 @@ export const STAGE_WORD: Readonly<Record<string, string>> = {
   quote_comparison: "quote comparison", binding: "bind and issue",
   issued: "issued" };
 
-/** A CRM stage id (lead-intake) as words; unknown ids read as written. */
+/** A sales-desk stage id (lead-intake) as words; unknown ids read as written. */
 const stageWords = (stage: string): string =>
   STAGE_WORD[stage.replace(/-/g, "_")] ?? stage.replace(/[-_]/g, " ");
 
@@ -32,7 +32,7 @@ export interface DeskOpp { id: string; name: string; stage: string }
 
 export function oppLine(p: {
   book: BrokerBook; oppId: string | null; quoteId: string;
-  /** Opportunities the desk holds (state.crm.opps). */
+  /** Opportunities the desk holds (deskOppsOf). */
   desk: readonly DeskOpp[];
 }): OppLine {
   if (p.oppId !== null) {
@@ -45,7 +45,7 @@ export function oppLine(p: {
       kind: "data-set", id: o.id };
   }
   const made = p.desk.find((x) =>
-    x.id === acceptedOppId({ oppId: null, quoteId: p.quoteId }));
+    x.id === deskOppId(p.quoteId));
   return made === undefined ? { text: "", kind: "none", id: null }
     : { text: `${made.name}, ${stageWords(made.stage)}`, kind: "desk",
       id: made.id };

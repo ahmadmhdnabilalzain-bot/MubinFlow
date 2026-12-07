@@ -89,7 +89,7 @@ export const W = {
   openQuotes: "Open quotations", allQuotes: "All quotations",
   waiting: "Waiting for the client", drafts: "Drafts", accepted: "Accepted",
   atBinding: (opp: string, ins: string, pick: string, on: string)
-    : string => `${opp}: now at bind and issue. Next: the ` +
+    : string => `This opportunity (${opp}) is now at binding. Next: the ` +
     `producer places the cover with ${ins}. The client sees: "You ` +
     `chose ${pick} on ${on}. We are arranging your cover with the ` +
     "insurer.\"",
