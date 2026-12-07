@@ -1,4 +1,6 @@
+import { byWorkforce } from "../../demo/data/by-workforce";
 import type { Localized } from "../../demo/data/types";
+import { brokerZones } from "./seed-broker";
 
 /**
  * FICTIONAL sample data for the office-space page, standing for what a
@@ -13,7 +15,7 @@ export interface Zone {
   desks: number;
 }
 
-export const ZONES: readonly Zone[] = [
+const BANK_ZONES: readonly Zone[] = [
   { id: "z-ho-2e", site: "Head office, Abu Dhabi",
     name: { en: "Floor 2, east", ar: "الطابق الثاني، شرق" }, desks: 12 },
   { id: "z-ho-2w", site: "Head office, Abu Dhabi",
@@ -25,6 +27,10 @@ export const ZONES: readonly Zone[] = [
   { id: "z-ai", site: "Al Ain branch",
     name: { en: "Branch floor", ar: "طابق الفرع" }, desks: 4 },
 ];
+
+/** The floors in force: the bank's, or the broker's offices. */
+export const ZONES: readonly Zone[] = byWorkforce(BANK_ZONES,
+  () => brokerZones(BANK_ZONES));
 
 /** The spare share kept on top of the peak, in per cent. */
 export const SAMPLE_BUFFER = 10;

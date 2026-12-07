@@ -1,6 +1,8 @@
 import { maySucc, refusal, replay, type Payload, type Stamp, type SuccEvent,
   type View } from "./model";
+import { isBrokerNow } from "../../demo/data/by-workforce";
 import { SEED, SEED_BASE } from "./seed";
+import { brokerSucc } from "./seed-broker";
 
 /**
  * The succession slice: one append-only log, newest first. Every step
@@ -32,8 +34,9 @@ interface Host extends SuccSlice {
  */
 export function succView(s: SuccSlice & { talentOn?: Flags }): View {
   const ext = s.talentOn?.succext === true;
-  const seed = s.talentOn?.succession !== true ? []
+  const bank = s.talentOn?.succession !== true ? []
     : ext ? SEED : SEED_BASE;
+  const seed = isBrokerNow() ? brokerSucc(bank) : bank;
   return replay(seed, s.succEvents, ext);
 }
 

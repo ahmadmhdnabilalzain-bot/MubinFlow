@@ -7,6 +7,7 @@ import { AR_QUOTES, EN_QUOTES } from "./words-quotes";
 import { AR_REN, EN_REN } from "./words-renewals";
 import { AR_REP, EN_REP } from "./words-reports";
 import { AR_SETUP, EN_SETUP } from "./words-setup";
+import { clientWords } from "../tenant/clientword";
 
 /**
  * Every word on the CRM screens, English and Arabic, in one file per
@@ -33,7 +34,7 @@ function fill(text: string, v: Vars): string {
 }
 
 export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
-  fill((lang === "ar" ? AR : EN)[k] ?? k, v);
+  lang === "ar" ? fill(AR[k] ?? k, v) : fill(clientWords(EN[k] ?? k), v);
 
 /** The module's words in the page's language. */
 export function useWords(): Say {
