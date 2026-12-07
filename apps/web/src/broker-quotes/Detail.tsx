@@ -4,6 +4,9 @@ import {
   QuoteBuilderError, accept, decline, expire, revise, share, totals,
   type Channel, type Quotation, type QuotationVersion,
 } from "../quotebuilder";
+import { brokerBook } from "../broker-clients/source";
+import { oppRef } from "../broker-links/model";
+import { RecordLink } from "../broker-links/RecordLink";
 import { DownloadDoc } from "../ui/DownloadDoc";
 import { Card } from "../ui/kit";
 import { PageHead, StatusPill } from "../ui/templates";
@@ -39,6 +42,10 @@ export function Detail(p: { id: string }) {
   const q: Quotation = { ...v, history: seen === null ? cur.history
     : [] };
   const meta = metaOf(bqx.bq, cur.id);
+  const renewed = meta.renewOf === null ? undefined
+    : brokerBook().policies.find((x) => x.id === meta.renewOf);
+  const opp = meta.oppId === null ? undefined
+    : brokerBook().opportunities.find((o) => o.id === meta.oppId);
   const open = cur.status === "issued" || cur.status === "shared";
   const live = !bqx.readOnly && !old;
   const step = (f: () => Quotation, step: Parameters<
@@ -78,14 +85,23 @@ export function Detail(p: { id: string }) {
           {W.pastValid(cur.validUntil)}</p>)}
       <Card as="section" container pad="md" ariaLabel="Quotation facts">
         <dl className={s.totals}>
-          <div><dt>{W.client}</dt><dd>{clientName(cur.clientRef)}</dd></div>
+          <div><dt>{W.client}</dt><dd>
+            {cur.clientRef.startsWith("prospect:")
+              ? clientName(cur.clientRef)
+              : <RecordLink to={{ kind: "client", id: cur.clientRef }}>
+                {clientName(cur.clientRef)}</RecordLink>}</dd></div>
           <div><dt>{W.validUntil}</dt><dd>{q.validUntil ?? W.notIssued}</dd>
           </div>
           <div><dt>{W.issuedOn}</dt><dd>{q.issuedOn ?? W.notIssued}</dd></div>
-          <div><dt>{W.opportunity}</dt><dd>{meta.oppId ?? W.noneLinked}</dd>
+          <div><dt>{W.opportunity}</dt><dd>{opp === undefined
+            ? meta.oppId ?? W.noneLinked
+            : <RecordLink to={oppRef(opp)}>{opp.id}</RecordLink>}</dd>
           </div>
           {meta.renewOf !== null && <div><dt>{W.renewsPolicy}</dt>
-            <dd>{meta.renewOf}</dd></div>}
+            <dd>{renewed === undefined ? meta.renewOf
+              : <RecordLink to={{ kind: "policy", id: renewed.id,
+                clientId: renewed.clientId }}>{renewed.policyNo}
+              </RecordLink>}</dd></div>}
           {q.shares.map((x, i) => (
             <div key={i}><dt>{W.shared}</dt><dd>{x.on} by{" "}
               {CHANNEL_WORD[x.channel] ?? x.channel}</dd></div>))}
