@@ -63,7 +63,7 @@ test("Hide amounts masks every premium on the renewals page",
 
 test("the bank company does not show the renewals link and refuses " +
   "the page", async ({ page }) => {
-  await signIn(page, "", BANK_HR, PAGE);
+  await signIn(page, "?tenant=zarqan", BANK_HR, PAGE);
   // The refusal page's own heading reads "Renewals is not on for your
   // company", so match the page heading exactly.
   await expect(page.getByRole("heading", { level: 1, name: "Renewals",

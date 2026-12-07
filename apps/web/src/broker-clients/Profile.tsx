@@ -18,7 +18,8 @@ import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import s from "./clients.module.css";
 import {
-  Face, Facts, Figures, Items, Page, Panel, Why, type ListItem,
+  Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
+  type ListItem,
 } from "./parts";
 
 const OPEN = new Set(["settled", "declined", "closed"]);
@@ -75,10 +76,10 @@ export function Profile(p: { id: string }) {
             href: link({ kind: "invoice", id: i.id })
               ?? here(c.id),
             sub: say("invoice.due", { date: i.dueOn }),
-            right: <span><Money value={i.totalFils} size="sm" />{" "}
+            end: <span><Money value={i.totalFils} size="sm" />{" "}
               <StatusChip tone={i.status === "overdue" ? "attention"
                 : i.status === "paid" ? "positive" : "neutral"}>
-                {i.status.replace("-", " ")}</StatusChip></span> }))} />
+                {say(`st.${i.status}`)}</StatusChip></span> }))} />
         </Panel>)}
       <div className={s.cols}>
         <Panel title={say("sec.claims")} count={pr.claims.length}>
@@ -89,7 +90,7 @@ export function Profile(p: { id: string }) {
               title: x.claimNo,
               sub: `${x.claimantName}, ${x.filedOn}`,
               end: <StatusChip tone={OPEN.has(x.status) ? "neutral"
-                : "attention"}>{x.status.replace("_", " ")}</StatusChip> }))}
+                : "attention"}>{say(`st.${x.status}`)}</StatusChip> }))}
           />}
         </Panel>
         <Panel title={say("sec.vehicles")} count={pr.vehicles.length}>
@@ -110,7 +111,8 @@ export function Profile(p: { id: string }) {
               ?? here(c.id, "quote", q.id),
             title: `${q.id}, version ${q.version}`,
             sub: `Valid until ${q.validUntil}`,
-            end: <StatusChip tone="info">{q.status}</StatusChip> }))} />}
+            end: <StatusChip tone="info">{say(`st.${q.status}`)}</StatusChip>
+              }))} />}
       </Panel>
       <div className={s.cols}>
         <Panel title={say("sec.messages")} count={pr.messageCount}
@@ -118,10 +120,12 @@ export function Profile(p: { id: string }) {
           {pr.messages.length === 0 ? <p className={s.muted}>
             {say("no.messages")}</p> : <>
             <MessageList messages={pr.messages} />
-            <a className={s.link} href={here(c.id, "messages")}>
-              {say("all.messages", { n: pr.messageCount })}</a>
-            <ActionLink to={{ kind: "thread", id: c.id }}
-              label={pick(OPEN_CONVERSATION, lang)} /></>}
+            <div className={s.linkRow}>
+              <a className={s.link} href={here(c.id, "messages")}>
+                {say("all.messages", { n: pr.messageCount })}</a>
+              <ActionLink to={{ kind: "thread", id: c.id }}
+                label={pick(OPEN_CONVERSATION, lang)} />
+            </div></>}
         </Panel>
         <Panel title={say("sec.consent")} informational>
           <ul className={s.list} aria-label={say("sec.consent")}>
@@ -131,7 +135,7 @@ export function Profile(p: { id: string }) {
                   {say(`consent.${x.purpose}`)}
                   {x.record === null ? null : <small>
                     {say("consent.on", { when: x.record.at.replace("T", " "),
-                      channel: x.record.channel.replace("_", " ") })}
+                      channel: say(`via.${x.record.channel}`) })}
                   </small>}</span>
                 <StatusChip tone={x.record === null ? "neutral"
                   : x.record.granted ? "positive" : "attention"}>
@@ -148,7 +152,7 @@ export function Profile(p: { id: string }) {
           items={pr.documents.map((d) => ({ key: d.id,
             href: here(c.id, "document", d.id), title: d.title,
             sub: `${d.fileName}, ${say("sample")}`,
-            right: d.expiresOn ?? "" }))} />}
+            end: d.expiresOn ?? "" }))} />}
       </Panel>
     </Page>
   );
@@ -160,7 +164,7 @@ function policyItem(clientId: string, x: Policy, say: Say): ListItem {
     title: `${x.policyNo}, ${KIND_WORD[x.kind]}`,
     sub: `${insurerName(book, x.insurerId)}, ${say("ends", { date: x.end })}`,
     end: <StatusChip tone={inForce(x) ? "positive"
-      : x.status === "renewed" ? "info" : "attention"}>{x.status}
+      : x.status === "renewed" ? "info" : "attention"}>{say(`st.${x.status}`)}
     </StatusChip> };
 }
 
@@ -191,9 +195,11 @@ function Banners(p: { pr: P; say: Say }) {
 
 function Contact(p: { c: BrokerClient; say: Say }) {
   const { c, say } = p;
-  const rows: [string, string][] = [
-    [say("phone"), c.phone], [say("email"), c.email],
-    [say("emirate"), c.emirate], [say("channel"), c.preferredChannel],
+  const rows: [string, Cell][] = [
+    [say("phone"), c.phone],
+    [say("email"), { node: <Breakable text={c.email} /> }],
+    [say("emirate"), c.emirate],
+    [say("channel"), say(`pref.${c.preferredChannel}`)],
     [say("since"), c.clientSince],
     [say("producer.is"), staff(c.producer)],
     [say("handler.is"), staff(c.handler)],
@@ -235,11 +241,11 @@ function Tree(p: { pr: P; say: Say }) {
   }
   if (pr.company !== null) {
     const co = pr.company;
-    const rows: [string, string][] = [];
+    const rows: [string, Cell][] = [];
     if (co.contact !== null && co.contact !== undefined) {
       rows.push([say("contact.person"), `${co.contact.name}, ` +
         `${co.contact.role}`], [say("phone"), co.contact.phone],
-      [say("email"), co.contact.email]);
+      [say("email"), { node: <Breakable text={co.contact.email} /> }]);
     }
     rows.push([say("employees"), String(co.covered.length)]);
     for (const f of co.fleets) {

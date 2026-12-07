@@ -120,7 +120,7 @@ const PREMIER: Facility[] = [
 const STANDARD: Facility[] = [
   f("net-standard", 1, "Nakhla Demo Hospital", "hospital", "Dubai"),
   f("net-standard", 2, "Safa Demo Polyclinic", "clinic", "Dubai"),
-  f("net-standard", 3, "Reem Demo Hospital", "hospital", "Abu Dhabi"),
+  f("net-standard", 3, "Rawan Demo Hospital", "hospital", "Abu Dhabi"),
   f("net-standard", 4, "Wadi Demo Family Clinic", "clinic", "Abu Dhabi"),
   f("net-standard", 5, "Yasmin Demo Hospital", "hospital", "Sharjah"),
   f("net-standard", 6, "Qasba Demo Medical Clinic", "clinic", "Sharjah"),
@@ -130,7 +130,7 @@ const ESSENTIAL: Facility[] = [
   f("net-essential", 2, "Dana Demo Medical Clinic", "clinic", "Dubai"),
   f("net-essential", 3, "Lulwa Demo Day Clinic", "clinic", "Abu Dhabi"),
   f("net-essential", 4, "Shams Demo Polyclinic", "clinic", "Abu Dhabi"),
-  f("net-essential", 5, "Noor Demo Health Point", "clinic", "Sharjah"),
+  f("net-essential", 5, "Nadra Demo Care Point", "clinic", "Sharjah"),
   f("net-essential", 6, "Bahar Demo Hospital", "hospital", "Sharjah"),
 ];
 

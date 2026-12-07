@@ -12,13 +12,17 @@ const lineOf = (m: BrokerMessage): string => {
   return text.length > 110 ? `${text.slice(0, 107)}...` : text;
 };
 
-const callWord = (m: BrokerMessage): string => {
+type Say = ReturnType<typeof useWords>;
+
+/** A call's length and consent, in words; "" for any other channel. */
+const callWord = (m: BrokerMessage, say: Say): string => {
   if (m.durationSec === undefined) return "";
-  const mins = Math.floor(m.durationSec / 60);
-  const rec = m.recordingConsent === true
-    ? (m.recorded === true ? ", recorded with consent" : ", consent given")
-    : ", no recording consent";
-  return ` ${mins} min ${m.durationSec % 60} s${rec}`;
+  const duration = say("tl.duration", { m: Math.floor(m.durationSec / 60),
+    s: m.durationSec % 60 });
+  const consent = m.recordingConsent === true
+    ? (m.recorded === true ? say("tl.recorded") : say("tl.consent"))
+    : say("tl.noConsent");
+  return `, ${duration}${consent}`;
 };
 
 /** The message timeline: channel, direction, time and a one-line summary
@@ -29,8 +33,8 @@ export function MessageList(p: { messages: readonly BrokerMessage[] }) {
     <Timeline dense label={say("sec.messages")} items={p.messages.map((m) => ({
       id: m.id, date: m.at.replace("T", " "), icon: ICON[m.channel],
       tone: (m.direction === "in" ? "info" : "neutral") as KitTone,
-      title: `${m.channel} ${m.direction === "in" ? "from client"
-        : "to client"}${callWord(m)}`,
+      title: `${say(`tl.${m.channel}`)} ${say(m.direction === "in"
+        ? "tl.in" : "tl.out")}${callWord(m, say)}`,
       body: lineOf(m), informational: true }))} />
   );
 }

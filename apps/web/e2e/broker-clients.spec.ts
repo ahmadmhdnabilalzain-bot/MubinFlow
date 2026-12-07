@@ -1,13 +1,36 @@
+import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import { expect, test, type Page } from "@playwright/test";
+import { pastDueOf, scopeOf } from "../src/broker-clients/model";
 
 /**
  * Broker client 360 (W1): the list, one profile, a record page and the
  * message timeline, as the seats that may open them, at desktop and phone.
  * The broker company is `?tenant=sahra`; a bank company never shows the
- * pages. Figures: Tariq Aziz (cli-021) has AED 2,058.00 overdue.
+ * pages. Tariq Aziz (cli-021) is the sample client for the record and
+ * message pages. The overdue client and its figure are read from the
+ * data set through the module's own selector (pastDueOf), never typed
+ * in: the invoice states move with the data.
  */
 const LIST = "/?tenant=sahra#/broker/clients";
 const TARIQ = "/?tenant=sahra#/broker/clients/cli-021";
+
+/** The first client (no household, so its page reads only itself) that
+ * the Client 360 selector says has money past due. */
+function overdueClient(): { id: string; name: string; money: string } {
+  const book = buildBrokerBook();
+  for (const c of book.clients) {
+    if (c.householdId !== undefined) continue;
+    const pd = pastDueOf(book, new Set(scopeOf(book, c).map((x) => x.id)));
+    if (pd === null) continue;
+    const money = new Intl.NumberFormat("en-AE", { minimumFractionDigits: 2,
+      maximumFractionDigits: 2 }).format(Number(pd.total) / 100);
+    return { id: c.id, name: c.name, money };
+  }
+  throw new Error("the data set has no client with a premium past due");
+}
+const OVERDUE = overdueClient();
+const OVERDUE_URL = `/?tenant=sahra#/broker/clients/${OVERDUE.id}`;
+const OVERDUE_FIGURE = new RegExp(OVERDUE.money.replace(/[.,]/g, "\\$&"));
 
 async function seat(page: Page, role: string): Promise<void> {
   await page.addInitScript((r) => localStorage.setItem("signedIn", r), role);
@@ -29,11 +52,15 @@ for (const role of ["gm", "manager", "employee", "hr"]) {
     await expect(page.getByRole("link", { name: /Tariq Aziz/ }).first())
       .toBeVisible();
     await noSideways(page);
+    await page.goto(OVERDUE_URL);
+    await expect(page.getByRole("heading", { level: 1,
+      name: OVERDUE.name })).toBeVisible();
+    await expect(page.getByText("Premium overdue")).toBeVisible();
+    await expect(page.getByText(OVERDUE_FIGURE).first()).toBeVisible();
+    await noSideways(page);
     await page.goto(TARIQ);
     await expect(page.getByRole("heading", { level: 1,
       name: "Tariq Aziz" })).toBeVisible();
-    await expect(page.getByText("Premium overdue")).toBeVisible();
-    await expect(page.getByText(/2,058\.00/).first()).toBeVisible();
     await expect(page.getByText(/Offer (medical|motor)/)).toBeVisible();
     await noSideways(page);
   });
@@ -77,18 +104,18 @@ test("the list searches by name",
 test("Hide amounts masks the overdue figure", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Hide amounts: top bar");
   await seat(page, "gm");
-  await page.goto(TARIQ);
-  await expect(page.getByText(/2,058\.00/).first()).toBeVisible();
+  await page.goto(OVERDUE_URL);
+  await expect(page.getByText(OVERDUE_FIGURE).first()).toBeVisible();
   await page.getByRole("button", { name: /Hide amounts/ }).first().click();
-  await expect(page.getByText(/2,058\.00/)).toHaveCount(0);
+  await expect(page.getByText(OVERDUE_FIGURE)).toHaveCount(0);
 });
 
 test("the IT seat is refused by link", async ({ page }) => {
   await seat(page, "it");
-  await page.goto(TARIQ);
-  await expect(page.getByRole("heading", { level: 1, name: "Tariq Aziz" }))
-    .toHaveCount(0);
-  await expect(page.getByText("2,058.00")).toHaveCount(0);
+  await page.goto(OVERDUE_URL);
+  await expect(page.getByRole("heading", { level: 1,
+    name: OVERDUE.name })).toHaveCount(0);
+  await expect(page.getByText(OVERDUE_FIGURE)).toHaveCount(0);
   await page.goto(LIST);
   await expect(page.getByRole("heading", { level: 1, name: "Clients" }))
     .toHaveCount(0);

@@ -8,7 +8,7 @@ import { instantMs } from "./clock";
 import { when } from "./format";
 import { inboxItems, inboxView } from "./inbox";
 import type { DeskRow } from "./rows";
-import { stateWord } from "./stage";
+import { stateKey } from "./stage";
 import type { Desk } from "./useDesk";
 import { useSay } from "./words";
 
@@ -34,7 +34,7 @@ export function ClaimTimeline(p: { row: DeskRow; d: Desk }) {
   };
   for (const h of c.history) {
     add(h.at, FileText, say("tl.history", { note: h.note }), undefined,
-      stateWord(h.status));
+      say(stateKey(h.status)));
   }
   const dsp = story.bcdDispatches[c.id];
   if (dsp !== undefined) {
