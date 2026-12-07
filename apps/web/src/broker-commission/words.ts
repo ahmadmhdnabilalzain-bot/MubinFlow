@@ -67,6 +67,7 @@ export const W = {
   invoiceTotal: "Invoice total",
   commissionNet: "Commission earned, net of VAT",
   feeNet: "Broker fees charged to clients, net of VAT",
+  feeLine: "Fee, net of VAT",
   incomeNet: "Brokerage income, net",
   vatAt5: "VAT at 5% on that income",
   incomeWithVat: "Income with VAT",

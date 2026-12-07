@@ -61,7 +61,7 @@ export function Vat() {
                       f.id)}`}>{`${f.invoiceNo}, ${formatDate(
                       f.issuedOn, lang)}`}</a>
                     <span className={s.figures}>
-                      <span>{W.commission} <Money value={f.netFils}
+                      <span>{W.feeLine} <Money value={f.netFils}
                         size="sm" /></span>
                       <span>{`VAT at 5%`} <Money value={f.vatFils}
                         size="sm" /></span>

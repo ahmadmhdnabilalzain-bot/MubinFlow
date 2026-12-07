@@ -58,7 +58,7 @@ function Panels(p: { api: LedgerApi; say: Say }) {
   const broker = isBrokerBooks();
   const stand = (event: string): { text: string; done: boolean } => {
     const x = api.ledger.standing.find((r) => r.event === event);
-    return x === undefined ? { text: "", done: false }
+    return x === undefined ? { text: say("next.none"), done: false }
       : x.waiting === null ? { done: true, text: say("next.posted",
         { n: formatNumber(x.posted, lang) }) }
         : { done: false, text: say(`wait.${x.waiting}` as WordKey) };

@@ -110,6 +110,7 @@ export const WORDS = {
   "next.sub": ["Each row is a line of the posting matrix and where it " +
     "stands now.", "كل صف سطر من مصفوفة الترحيل وحالته الآن."],
   "next.posted": ["Posted ({n})", "مرحَّل ({n})"],
+  "next.none": ["Nothing posted yet", "لم يُرحَّل شيء بعد"],
   "wait.run-unsigned": ["Waits for the General manager to sign off " +
     "the pay run", "بانتظار توقيع المدير العام على كشف الرواتب"],
   "wait.file-unpaid": ["Waits for HR to mark the {salaryFile} as paid",

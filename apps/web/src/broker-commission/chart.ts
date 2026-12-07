@@ -47,8 +47,18 @@ export const BROKER_ACCOUNTS: readonly BrokerAccount[] = [
     "commission."),
 ];
 
-export const accountName = (code: string): string =>
-  accountOf(code)?.name ?? code;
+/** What each code means for a broker, said beside the ledger's name. */
+const ROLE: Readonly<Record<string, string>> = {
+  [RECEIVABLE]: "commission and premium owed", [INCOME]: "commission " +
+    "and fee income", [OUTPUT_VAT]: "VAT on brokerage income",
+  [SHARE_COST]: "producer shares", [SHARE_OWED]: "producer shares owed",
+  [CASH]: "commission received" };
+
+/** The ledger's name for the code, with the broker's meaning of it. */
+export const accountName = (code: string): string => {
+  const name = accountOf(code)?.name ?? code;
+  return ROLE[code] === undefined ? name : `${name} (${ROLE[code]})`;
+};
 
 export interface JournalLine {
   entry: string;
