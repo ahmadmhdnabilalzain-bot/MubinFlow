@@ -118,7 +118,11 @@ shown on the General ledger page for the broker only.
 - `pnpm lines`: exit 1, but only on files I did not touch:
   `packages/demo-data/tests/broker-data.test.ts` lines 126, 127, 155, 161
   (F0b) and `apps/web/src/tenant/workforce.ts:15` (F0a). None in my files.
-- demo-data package, whole suite: 83 files, 866 tests passed.
+- demo-data package, whole suite (after merging DB1's positions, whose
+  index line I resolved together with mine): 84 files, 870 tests passed.
+- Note: my first push of the DB1 merge carried conflict markers in
+  `broker-content/index.ts`; fixed in the next commit (all three import
+  lines kept), then typecheck (exit 0) and the suites above re-run.
 - apps/web unit, 33 files (helpdesk, projects, billing, budgets,
   connectors, recurring, entities, forecast, expiry, module-state, my new
   test): passed after one fix (a module-level `let` that module-state
