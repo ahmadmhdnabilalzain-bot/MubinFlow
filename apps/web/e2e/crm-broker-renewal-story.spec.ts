@@ -95,6 +95,7 @@ test("the bank company shows none of it", async ({ page }) => {
   await signIn(page, "?tenant=zarqan", BANK_HR, "/crm/renewals");
   await expect(page.getByRole("button", { name: "Send reminder" }))
     .toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Mark lost" }))
+  await expect(page.getByRole("link", { name: "Open policy" }))
     .toHaveCount(0);
+  await expect(page.getByText("Renewals closed")).toHaveCount(0);
 });
