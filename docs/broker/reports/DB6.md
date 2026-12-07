@@ -136,7 +136,16 @@ shipped (no Arabic written).
   module id, a colour in `comms.module.css`; W12a `quotebuilder/
   quotation.ts` in the crm lists). My `broker-intel` test and the
   kernel-registry barrel test pass.
-- Golden shard (no GOLDEN_WRITE): see the last section.
+- Golden shard, `E2E_PORT=4391 node scripts/e2e-shard.mjs golden
+  --rebuild` (no GOLDEN_WRITE, own port, fresh build of this checkout):
+  exit 0, `shard golden: passed {"passed":2} in 646s` (hr and gm walks,
+  desktop). `apps/web/e2e/golden/*` is byte-identical (`git status`
+  clean, no diff under e2e/golden). So the bank is proven unchanged,
+  including the shell search, nav index and concierge keyword change.
+- Typecheck on this branch: exit 0 (run after merging broker-main at
+  2e6d6b31). Any broker-clients / broker-medical-claims typecheck
+  errors the controller mentions arrived later on broker-main and are
+  owned by X1; none is in a file I touched.
 - No browser spec added: DB6 adds no module or page. The unit tests
   prove "bank unchanged" (identity of every accessor result for
   default, bank, insurer, construction) and "broker changed" (no bank
