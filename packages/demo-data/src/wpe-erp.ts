@@ -1,10 +1,12 @@
 import { fils, formatAed, type Fils } from "@payroll/engine";
 import { displayDate } from "./display";
+import type { BrokerAccount } from "./broker-content/erp";
 import { demoLabel, isDemoLabelKey } from "./labels";
 import { payElements } from "./pay";
 import type { DemoCompany } from "./types";
 import { payrollJournal } from "./wpe-payroll-extras";
-import { codeInitials, emailDomain, salaryFile } from "./workforce";
+import { codeInitials, content, emailDomain, salaryFile }
+  from "./workforce";
 
 /**
  * WPE ERP, general ledger and Teams connections (S43, S35, S36).
@@ -58,8 +60,13 @@ const item = (key: string, label: string, value: string, help: string,
 export interface GlAccount {
   code: string;
   name: string;
-  kind: "expense" | "liability";
+  kind: "expense" | "liability" | "asset";
 }
+
+/** The accounts a workforce adds to the chart (a broker's premium trust
+ * and commission accounts); none for the shipped company. */
+const extraAccounts = (): readonly BrokerAccount[] =>
+  content<readonly BrokerAccount[]>("erp.accounts", []);
 
 /** Invented codes, for the demo only. */
 export const CHART_OF_ACCOUNTS: readonly GlAccount[] = [
@@ -97,7 +104,8 @@ export interface MappingRow {
 }
 
 const accountName = (code: string): string =>
-  CHART_OF_ACCOUNTS.find((a) => a.code === code)?.name ?? "";
+  [...CHART_OF_ACCOUNTS, ...extraAccounts()].find((a) =>
+    a.code === code)?.name ?? "";
 
 const mapRow = (source: string, kind: MappingRow["kind"], code: string)
   : MappingRow => ({ source, kind, code, account: accountName(code) });
@@ -333,6 +341,8 @@ function gl(c: DemoCompany): ErpPage {
         item("gl:codes", "Accounts", `${accountMapping().length} mapped`,
           "Each pay element and deduction has a sample account. Your " +
           "accountant changes them."),
+        ...extraAccounts().map((a) => item(`gl:acct-${a.code}`, a.name,
+          a.code, a.help)),
       ] },
     ] };
 }

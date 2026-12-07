@@ -60,7 +60,7 @@ for (const seat of SEATS) {
   });
 }
 
-test("broker people list: the broker's own staff and titles",
+test("broker people list: the broker's own staff and departments",
   async ({ page }) => {
     await page.goto(`${BROKER}#/people`);
     await expect(page.getByRole("heading", { level: 1 }).first())
@@ -68,9 +68,9 @@ test("broker people list: the broker's own staff and titles",
     await page.waitForTimeout(600);
     const body = await text(page);
     expect(body).toContain("Yousef Al Hammadi");
-    expect(body).toMatch(/Principal broker/);
-    expect(body).toMatch(/Motor producer/);
-    expect(body).not.toMatch(/Zarqan|Khalid Al Nuaimi|\bTeller\b/);
+    expect(body).toMatch(/Motor sales/);
+    expect(body).toMatch(/Medical accounts/);
+    expect(body).not.toMatch(/Zarqan|Khalid Al Nuaimi|Retail and branches/);
     const w = await widths(page);
     expect(w.doc).toBeLessThanOrEqual(w.win);
   });
