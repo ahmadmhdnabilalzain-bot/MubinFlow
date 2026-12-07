@@ -19,6 +19,7 @@ import type { BqBinding } from "./state";
 import { useBq, type Desk } from "./useBq";
 import { CHANNEL_WORD, DEMO_SEND, STATUS_WORD, W } from "./words";
 import s from "./bq.module.css";
+import tp from "../ui/templates/templates.module.css";
 
 const SHARE_VIA = [["email", "Email"], ["whatsapp", "WhatsApp"]] as const;
 const ACCEPT_VIA = [["email", "Email"], ["whatsapp", "WhatsApp"],
@@ -80,15 +81,16 @@ export function Detail(p: { id: string }) {
     : cur.options.find((o) => o.id === cur.acceptance!.optionId) ?? null;
   const versions = [cur, ...[...cur.history].reverse()];
   return (
-    <div className={s.stack}>
+    <div className={tp.page}>
       <PageHead title={`Quotation ${cur.id}, version ${q.version}`}
         lede={`For ${clientName(cur.clientRef)}. ${cur.risk.line ===
           "motor" ? "Motor" : "Medical"} cover. ${DEMO_SEND}`}
         badge={<StatusPill tone={cur.status === "accepted" ? "done"
           : "warn"} pill>{STATUS_WORD[cur.status]}</StatusPill>}
         back={{ label: W.quotations, href: hrefOf("broker", "quotes") }}
-        actions={<DownloadDoc menu={false}
-          doc={() => quotationDoc(q, bqx.today)} />} />
+        actions={<span className={s.downloads}><DownloadDoc
+          menu={false} doc={() => quotationDoc(q, bqx.today)} /></span>}
+        />
       {old && (
         <p className={s.banner} role="status">{W.looking(q.version)}{" "}
           <button type="button" className={`${b.btn} ${b.quiet}`}

@@ -12,6 +12,8 @@ export const W = {
   listLede: "Demo: police report, garages and messages are simulated " +
     "with sample data.",
   segAll: "All claims", segOpen: "Open", start: "Start a motor claim",
+  noVehicle: "No vehicle on file",
+  coverOf: (kind: string | undefined): string => `${kind ?? "Motor"} cover`,
   colClaim: "Claim", colVehicle: "Vehicle", colStage: "Stage",
   colClaimed: "Claimed", empty: "No motor claims yet.",
   stageIntake: "Intake in progress",

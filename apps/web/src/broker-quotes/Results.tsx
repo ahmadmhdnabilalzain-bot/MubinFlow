@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   QuoteBuilderError, MAX_OPTIONS, medicalOption, motorOption,
   planTerms, type AddOnCode, type MedicalRating, type MotorRating,
@@ -43,6 +44,10 @@ export function Results(p: { q: Quotation; asOfYear: number;
     !r.eligible || first === undefined || total(r) !== total(first)
       ? null : tied.length > 1 ? W.samePrice : W.lowest;
   const full = q.options.length >= MAX_OPTIONS;
+  const lineCount = Math.max(0, ...rated.map((r) => !r.eligible ? 0
+    : r.line === "motor" ? r.addOns.length : r.terms.length));
+  // Rows every card shares: head, price, note, the lines, the button.
+  const rows = 3 + lineCount + 1;
   const idFor = (r: MotorRating | MedicalRating): string =>
     `${q.id}-${r.eligible && r.line === "medical" ? r.planId
       : r.insurerId}`;
@@ -54,15 +59,16 @@ export function Results(p: { q: Quotation; asOfYear: number;
   return (
     <div className={s.stack}>
       <p className={s.honest}>{DEMO_PANEL}</p>
-      <div className={s.grid} role="list" aria-label={W.insurerResults}>
+      <div className={s.cmp} role="list" aria-label={W.insurerResults}
+        style={{ "--rows": rows } as CSSProperties}>
         {rated.map((r) => {
           const has = q.options.some((o) => o.id === idFor(r));
           const sameInsurer = q.options.find((o) =>
             o.insurerId === r.insurerId && q.risk.line === "motor");
           return (
-            <section key={idFor(r)} className={s.card} role="listitem"
+            <section key={idFor(r)} className={s.cmpCard} role="listitem"
               aria-label={r.insurerName}>
-              <div className={s.cardTop}>
+              <div className={s.cmpHead}>
                 <strong>{r.insurerName}</strong>
                 {priceTag(r) !== null && <small>{priceTag(r)}</small>}
               </div>
@@ -71,7 +77,7 @@ export function Results(p: { q: Quotation; asOfYear: number;
                   W.cannotQuote(r.reasons.join(" "))}</p>
               ) : (
                 <>
-                  <div className={s.cardTop}>
+                  <div className={s.cmpHead}>
                     <span>{r.line === "medical" ? r.planName
                       : r.cover === "comprehensive" ? COVER_WORD.comprehensive
                         : COVER_WORD.third_party}</span>
@@ -82,13 +88,13 @@ export function Results(p: { q: Quotation; asOfYear: number;
                     "motor" ? W.excess : W.deductible}{" "}
                     <Money value={r.excess} size="sm" />.</p>
                   {r.line === "motor" ? (
-                    <ul className={s.lines}>
+                    <ul className={s.cmpLines} role="list">
                       {r.addOns.map((a) => a.status === "not_offered" ? (
-                        <li key={a.code} className={s.line}>
+                        <li key={a.code}>
                           <span>{addOnWord(a.code)}</span>
                           <span className={s.muted}>{W.notOffered}</span></li>
                       ) : a.status === "included" ? (
-                        <li key={a.code} className={s.line}>
+                        <li key={a.code}>
                           <span>{addOnWord(a.code)}</span>
                           <span>{W.included}</span></li>
                       ) : (
@@ -102,10 +108,11 @@ export function Results(p: { q: Quotation; asOfYear: number;
                           </label></li>))}
                     </ul>
                   ) : (
-                    <ul className={s.lines}>
+                    <ul className={s.cmpLines} role="list">
                       {r.terms.map((t) => <li key={t}>{t}</li>)}
                     </ul>)}
                   <button type="button" className={`${b.btn} ${b.secondary}`}
+                    style={{ gridRow: rows }}
                     disabled={full && !has && sameInsurer === undefined}
                     onClick={() => p.onAdd(r.line === "motor"
                       ? motorOption(idFor(r), r)
