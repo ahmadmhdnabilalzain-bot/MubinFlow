@@ -3,6 +3,7 @@ import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Money } from "../ui/Money";
 import type { ClientButtonId } from "./access";
+import { PORTAL_PAGES } from "../broker-portal/mount";
 import { OWING, type ClientView } from "./scope";
 import { IN_FORCE } from "./source";
 import { useClientView } from "./useClientView";
@@ -150,11 +151,13 @@ function Profile(p: { v: ClientView }) {
   </>);
 }
 
-/** The page of each client button; W15b replaces the bodies. */
+/** The page of each client button; W15b's pages (broker-portal/
+ * mount.tsx) replace them. */
 export const CLIENT_PAGES: Record<ClientButtonId,
   (p: { v: ClientView }) => ReactElement> = {
   home: Home, cover: Cover, claims: Claims, payments: Payments,
   documents: Documents, messages: Messages, profile: Profile,
+  ...PORTAL_PAGES,
 };
 
 /** The page a client path names (its first segment), or null. */

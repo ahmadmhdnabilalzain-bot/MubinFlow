@@ -30,7 +30,7 @@ export function MedicalDetail({ id }: { id: string }) {
     ? L(W.CLIENT_PRE_AUTH_SENT) : L(W.CLIENT_WORDS[r.status]);
   const history: TimelineItem[] = r.history.map((h, i) => ({
     id: `${r.id}-h${i}`, date: formatDate(h.at.slice(0, 10), lang),
-    title: L(W.STATUS_WORD[h.status]), body: h.note,
+    title: L(W.statusWord(h.status)), body: h.note,
     meta: handlerWord(h.by), icon: Clock,
     informational: true,
   }));

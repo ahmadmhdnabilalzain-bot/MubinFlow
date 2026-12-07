@@ -274,7 +274,7 @@ const paidOn = (b: BrokerBook, inv: PremiumInvoice): Fils =>
       .map((p) => p.amountFils));
 
 export const isPastDue = (b: BrokerBook, inv: PremiumInvoice): boolean =>
-  (inv.status === "open" || inv.status === "part_paid") &&
+  ["invoiced", "link-sent", "part-paid", "overdue"].includes(inv.status) &&
   inv.dueOn < b.today;
 
 export function cashView(b: BrokerBook): CashView {
@@ -289,7 +289,8 @@ export function cashView(b: BrokerBook): CashView {
   const cm: CashMonth[] = months.map((m) => ({ month: m,
     collected: zero() }));
   const lines = LINES.map((line): CashLine => {
-    const invs = b.invoices.filter((i) => i.status !== "cancelled" &&
+    const invs = b.invoices.filter((i) =>
+      !["credited", "refunded"].includes(i.status) &&
       lineOfInvoice(i) === line);
     const billed = sum(invs.map((i) => i.totalFils));
     const collected = sum(invs.map((i) => paidOn(b, i)));
