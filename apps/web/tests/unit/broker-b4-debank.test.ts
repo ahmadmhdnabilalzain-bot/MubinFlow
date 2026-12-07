@@ -28,7 +28,7 @@ import { isBrokerNow } from "../../src/demo/data/by-workforce";
  */
 const WHO = { name: "Sahra Demo Insurance Brokers",
   nameAr: "x", emirate: "Dubai" };
-const broker = (): void => activateWorkforce("broker", WHO);
+const broker = (): void => { activateWorkforce("broker", WHO); };
 afterEach(() => { activateWorkforce("default"); });
 
 describe("B4 sign-in seat names", () => {
