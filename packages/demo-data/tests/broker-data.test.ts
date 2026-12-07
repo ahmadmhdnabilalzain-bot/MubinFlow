@@ -9,7 +9,11 @@ import {
   bookOfBusiness, clientProfile, crossSellGaps, lapsedPolicies,
   pastDueByClient, reconcileAll, reconcileStatement, renewalsDue,
 } from "../src/broker/selectors";
-import { BROKER_TODAY } from "../src/broker/types";
+import { BROKER_TODAY, IN_FORCE } from "../src/broker/types";
+import {
+  CLAIM_SETTINGS, motorClaimsPastTarget, PHOTO_ANGLES,
+} from "../src/broker/motor-claims";
+import { claimMessages, messagesToFile } from "../src/broker/selectors";
 
 /**
  * Pins the broker data set (docs/broker/DATA.md lists the same numbers).
@@ -134,7 +138,8 @@ describe("broker data: policies", () => {
   it("counts by status and kind", () => {
     expect(book.policies).toHaveLength(117);
     expect(count(book.policies, (p) => p.status)).toEqual(
-      { live: 82, lapsed: 8, cancelled: 5, renewed: 22 });
+      { live: 59, "renewal-due": 23, lapsed: 8, cancelled: 5,
+        renewed: 22 });
     expect(count(book.policies, (p) => p.kind)).toEqual({
       medical_group: 6, motor_comprehensive: 58, medical_individual: 21,
       medical_family: 20, motor_third_party: 12 });
@@ -146,7 +151,7 @@ describe("broker data: policies", () => {
       expect(p.totalFils).toBe(p.premiumFils + p.vatFils);
       expect(diffDays(p.start, p.end) + 1).toBeGreaterThanOrEqual(365);
     }
-    expect(total(book.policies.filter((p) => p.status === "live")
+    expect(total(book.policies.filter((p) => IN_FORCE.includes(p.status))
       .map((p) => p.premiumFils))).toBe(216635500n);
   });
 
@@ -212,14 +217,14 @@ describe("broker data: pipeline, claims, messages, documents", () => {
     expect(shared.at < acc[0]!.at).toBe(true);
   });
 
-  it("32 claims: motor, reimbursement and pre-authorisation", () => {
-    expect(book.claims).toHaveLength(32);
+  it("43 claims: motor, reimbursement and pre-authorisation", () => {
+    expect(book.claims).toHaveLength(43);
     expect(count(book.claims, (c) => c.kind)).toEqual({
-      motor: 14, medical_reimbursement: 10, pre_auth: 8 });
+      motor: 25, medical_reimbursement: 10, pre_auth: 8 });
     for (const c of book.claims.filter((x) => x.kind !== "motor")) {
       expect(c.tpaId).toBeDefined();
     }
-    expect(total(book.claims.map((c) => c.claimedFils))).toBe(54304000n);
+    expect(total(book.claims.map((c) => c.claimedFils))).toBe(120446000n);
   });
 
   it("605 messages; calls carry the recording-consent flag", () => {
@@ -242,8 +247,11 @@ describe("broker data: pipeline, claims, messages, documents", () => {
 });
 
 describe("broker data: premiums and commissions", () => {
-  it("132 invoices, instalments add up, past due by client", () => {
-    expect(book.invoices).toHaveLength(132);
+  it("127 invoices, instalments add up, past due by client", () => {
+    expect(book.invoices).toHaveLength(127);
+    expect(count(book.invoices, (i) => i.status)).toEqual({ paid: 101,
+      invoiced: 9, "part-paid": 3, overdue: 6, "link-sent": 1,
+      credited: 7 });
     for (const p of book.instalmentPlans) {
       const inv = book.invoices.find((i) => i.id === p.invoiceId)!;
       expect(total(p.instalments.map((x) => x.amountFils)))
@@ -309,5 +317,94 @@ describe("broker data: selectors", () => {
     expect(b.byLine.motor.premiumFils).toBe(18562400n);
     expect(b.byLine.medical.premiumFils).toBe(198073100n);
     expect(Object.keys(b.byInsurer).length).toBe(6);
+  });
+});
+
+describe("broker data: shared state vocabulary", () => {
+  const MOTOR = ["started", "submitted", "received", "sent-to-insurer",
+    "registered", "surveyor-inspection", "repair-order-issued",
+    "parts-ordered", "in-repair", "ready-for-collection",
+    "documents-needed", "documents-complete", "packet-sent",
+    "insurer-reviewing", "paid", "valuation", "checklist", "settled",
+    "declined", "closed"];
+  const MEDICAL = ["submitted", "received", "sent-to-tpa", "tpa-reviewing",
+    "accepted", "declined", "more-information-needed", "paid",
+    "authorised", "closed"];
+
+  it("claims, endorsements, commissions and renewals use the names", () => {
+    for (const c of book.claims) {
+      const ok = c.kind === "motor" ? MOTOR : MEDICAL;
+      expect(ok, c.id).toContain(c.status);
+      for (const h of c.history) expect(ok, c.id).toContain(h.status);
+    }
+    expect(count(book.endorsements, (e) => e.status)).toEqual({
+      applied: 22, "sent-to-insurer": 3, invoiced: 3, credited: 2,
+      confirmed: 2 });
+    expect(count(book.expectedCommissions, (x) => x.status)).toEqual(
+      { received: 78, mismatch: 3, matched: 51 });
+    expect(count(book.renewals, (r) => r.state)).toEqual({
+      "reminder-45": 6, "reminder-30": 5, "reminder-15": 4,
+      "renewal-quoted": 4, accepted: 2, paid: 2, lapsed: 8 });
+    expect(count(book.appInvites, (i) => i.state)).toEqual({
+      "signed-in": 9, "account-ready": 3, opened: 6, sent: 6, expired: 3,
+      "not-sent": 3 });
+    expect(JSON.stringify(book, (_, v) => typeof v === "bigint"
+      ? "n" : v)).not.toMatch(/approved|"part_paid"|"in_review"/);
+  });
+});
+
+describe("broker data: motor claims", () => {
+  const motor = book.claims.filter((c) => c.kind === "motor");
+
+  it("25 claims over three routes with police, photos, documents", () => {
+    expect(count(motor, (c) => c.motor!.route)).toEqual(
+      { garage: 11, reimbursement: 8, "total-loss": 6 });
+    for (const c of motor) {
+      expect(c.motor!.police.plate).toBe(book.vehicles.find((v) =>
+        v.id === c.motor!.vehicleId)!.plate);
+      expect(["green", "red", "white"]).toContain(c.motor!.police.faultSlip);
+      expect(c.motor!.photos.every((p) => PHOTO_ANGLES.includes(p.angle)))
+        .toBe(true);
+      const times = c.history.map((h) => h.at);
+      expect([...times].sort()).toEqual(times);
+      expect(times[times.length - 1]! <= "2026-10-27T10:00").toBe(true);
+    }
+    expect(motor.filter((c) => c.motor!.photos.length < 6)).toHaveLength(2);
+    expect(motor.filter((c) => c.motor!.documents.some((d) => !d.present)))
+      .toHaveLength(6);
+  });
+
+  it("terms per comprehensive policy; garages and targets per insurer", () => {
+    expect(book.motorTerms).toHaveLength(50);
+    expect(book.garages).toHaveLength(30);
+    expect(book.garages.every((g) => g.name.includes("Demo"))).toBe(true);
+    expect(CLAIM_SETTINGS).toHaveLength(5);
+    expect(book.claimSettings).toEqual(CLAIM_SETTINGS);
+  });
+
+  it("total loss payout = value - depreciation - excess, in fils", () => {
+    const tl = motor.filter((c) => c.motor!.payout);
+    expect(tl).toHaveLength(3);
+    for (const c of tl) {
+      const p = c.motor!.payout!;
+      expect(p.payoutFils).toBe(
+        p.insuredValueFils - p.depreciationFils - p.excessFils);
+    }
+  });
+
+  it("two claims are past their follow-up target on the demo clock", () => {
+    expect(motorClaimsPastTarget(book.claims, book.claimSettings)
+      .map((x) => [x.claimId, x.target, x.hoursOver])).toEqual([
+      ["clm-009", "repair-order", 88], ["clm-010", "register", 22]]);
+  });
+
+  it("the inbox: matched replies by reference, three to file", () => {
+    expect(book.insurerMessages).toHaveLength(42);
+    expect(messagesToFile(book)).toHaveLength(3);
+    for (const m of book.insurerMessages.filter((x) => x.claimId)) {
+      const c = book.claims.find((x) => x.id === m.claimId)!;
+      expect(m.reference).toBe(c.motor!.insurerReference);
+    }
+    expect(claimMessages(book, "clm-001").length).toBeGreaterThan(0);
   });
 });

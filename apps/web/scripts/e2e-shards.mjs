@@ -51,12 +51,12 @@ const quick = [
   q("time", 20), q("intel", 25), q("reports", 20),
   q("ui-conformance", 20), q("setup", 15), q("sweeps", 20),
   q("switched", 30),
+  q("broker-comms", 15),
   // Runs with the walks' settings (the later definition won before).
   shard("blank-ratchet", "walks", 40, spec("blank-pages"),
     { project: "desktop" }),
   q("session", 10), q("resign", 15), q("bulk", 15), q("ledger", 20),
   q("payables", 20), q("einvoice", 15), q("crm", 15), q("helpdesk", 15),
-  q("broker", 15),
   q("warnings", 15), q("contracts", 15), q("pos", 15),
   q("security-platform", 25), q("security-controls", 15),
   q("people-core", 25),
@@ -68,6 +68,8 @@ const quick = [
   q("scenarios", 20), q("pay-extras", 15),
   q("perf", 25),
   q("projects", 10), q("forecast", 10), q("demo-connectors", 10),
+  // The broker edition: its own specs, one shards.d/broker.json.
+  q("broker", 15),
   // LEDGER b7: the three finance features behind their Setup switches.
   shard("b7-finance", "quick", 25, spec("b7-finance-switch",
     "b7-finance-connectors", "b7-finance-filedrop", "b7-finance-einvx")),

@@ -14,9 +14,9 @@ import {
  * shipped demo company for the first sector, the insurer's own people
  * for an insurer, the broker's for a broker, the contractor's for a
  * small or medium company (the one field-heavy seed built so far; the
- * other sub-profiles use it
- * until their own seeds exist). The company's name and emirate come
- * from the tenant's identity, never from the data package.
+ * other sub-profiles use it until their own seeds exist). The
+ * company's name and emirate come from the tenant's identity, never
+ * from the data package.
  */
 export function workforceOf(c: TenantConfig): WorkforceId {
   const sector = c.sector.profile;
