@@ -132,6 +132,9 @@ describe("client portal pages render", () => {
     fireEvent.click(first);
     expect(screen.getByText(/card, wallet or instalments/i)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Card" }));
+    // CP1: a review comes first; nothing is recorded until confirmed.
+    expect(seen).toEqual(["portal-pay-link-open"]);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm payment" }));
     expect(seen).toEqual(["portal-pay-link-open", "portal-pay"]);
   });
 

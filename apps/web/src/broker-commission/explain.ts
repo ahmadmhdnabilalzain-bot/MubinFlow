@@ -1,6 +1,7 @@
 import { fils } from "@payroll/engine";
 import { count, money, text, type Explanation }
   from "../components/explain/types";
+import { lineCountWord } from "./counts";
 import {
   EXCEPTION_WORD, LINE_WORD, rateText, type BrokerageInvoice,
   type PayeeStatement, type StatementCheck,
@@ -56,7 +57,7 @@ export function differenceWhy(c: StatementCheck): Explanation {
     result: { label: "Difference", value: money(c.difference) },
     inputs: [
       { label: "Lines on the statement", value: count(
-        c.statement.lines.length, `${c.statement.lines.length} lines`),
+        c.statement.lines.length, lineCountWord(c.statement.lines.length)),
       from: "The insurer's statement" },
       { label: "Lines we expected", value: count(c.result.rows.length -
         c.exceptions.filter((e) => e.kind === "not_in_book").length,
@@ -84,7 +85,8 @@ export function payeeWhy(p: PayeeStatement, label: string): Explanation {
       "producer and the account handler, so each line adds up to the fils.",
     result: { label: "Total", value: money(p.total) },
     inputs: [{ label: "Lines", value: count(p.lines.length,
-      `${p.lines.length} lines`), from: "The insurers' October statements" }],
+      lineCountWord(p.lines.length)),
+    from: "The insurers' October statements" }],
     rules: [rule("Each line is split by the shares on file: the " +
       "producer, the account handler, and the agency for the rest.")],
     steps: [...p.lines.map((l) => ({ text: `${l.policyNo}, ` +

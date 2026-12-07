@@ -1,3 +1,5 @@
+import { whenWords } from "../broker-links/text";
+import { useLocale } from "../i18n/LocaleProvider";
 import { Timeline, type KitTone } from "../ui/kit";
 import { Clock, Mail, MessageCircleQuestion } from "../ui/kit/icons";
 import type { BrokerMessage } from "./source";
@@ -29,9 +31,10 @@ const callWord = (m: BrokerMessage, say: Say): string => {
  * (the fuller timeline belongs to the communications module). */
 export function MessageList(p: { messages: readonly BrokerMessage[] }) {
   const say = useWords();
+  const { lang } = useLocale();
   return (
     <Timeline dense label={say("sec.messages")} items={p.messages.map((m) => ({
-      id: m.id, date: m.at.replace("T", " "), icon: ICON[m.channel],
+      id: m.id, date: whenWords(m.at, lang), icon: ICON[m.channel],
       tone: (m.direction === "in" ? "info" : "neutral") as KitTone,
       title: `${say(`tl.${m.channel}`)} ${say(m.direction === "in"
         ? "tl.in" : "tl.out")}${callWord(m, say)}`,

@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { useDemo } from "../demo/state";
+import { dayWords } from "../broker-links/text";
+import { useLocale } from "../i18n/LocaleProvider";
 import { Money } from "../ui/Money";
 import { StatusChip } from "../ui/kit";
 import { FilterList } from "../ui/templates";
@@ -11,6 +13,7 @@ import s from "./clients.module.css";
 /** `#/broker/clients`: every client, searchable and filterable. */
 export function ClientList() {
   const say = useWords();
+  const { lang } = useLocale();
   const [producer, setProducer] = useState("all");
   const book = useClientsBook();
   const { state } = useDemo();
@@ -27,13 +30,15 @@ export function ClientList() {
             <small>{r.client.kind === "company" ? say("kind.company")
               : say("kind.person")}, {r.client.emirate}</small></span>) },
         { key: "cover", label: say("col.cover"), render: (r) => (
-          r.lines.length === 0 ? say("none")
+          r.lines.length === 0 ? <span className={s.quiet}>
+            {say("no.cover")}</span>
             : r.lines.map((l) => say(l === "motor" ? "seg.motor"
               : "seg.medical")).join(", ")) },
         { key: "next", label: say("col.next"), render: (r) =>
-          r.nextEnd ?? say("none") },
+          r.nextEnd === null ? <Dash say={say} />
+            : dayWords(r.nextEnd, lang) },
         { key: "due", label: say("col.due"), end: true, render: (r) =>
-          r.pastDue === null ? say("none") : (
+          r.pastDue === null ? <Dash say={say} /> : (
             <span><StatusChip tone="critical">{say("seg.pastdue")}
             </StatusChip> <Money value={r.pastDue} size="sm" /></span>) },
       ]}
@@ -67,3 +72,8 @@ export function ClientList() {
   );
 }
 
+
+/** A quiet "nothing here": a dash that still reads "None" aloud. */
+function Dash(p: { say: ReturnType<typeof useWords> }) {
+  return <span className={s.quiet} aria-label={p.say("none")}>-</span>;
+}

@@ -91,20 +91,29 @@ export function Results(p: { q: Quotation; asOfYear: number;
                     <ul className={s.cmpLines} role="list">
                       {r.addOns.map((a) => a.status === "not_offered" ? (
                         <li key={a.code}>
-                          <span>{addOnWord(a.code)}</span>
-                          <span className={s.muted}>{W.notOffered}</span></li>
+                          <span className={s.addRow}>
+                            <span className={s.addSlot} aria-hidden="true" />
+                            <span className={s.addText}>
+                              <span>{addOnWord(a.code)}</span>
+                              <small className={s.muted}>{W.notOffered}
+                              </small></span></span></li>
                       ) : a.status === "included" ? (
                         <li key={a.code}>
-                          <span>{addOnWord(a.code)}</span>
-                          <span>{W.included}</span></li>
+                          <span className={s.addRow}>
+                            <span className={s.addSlot} aria-hidden="true" />
+                            <span className={s.addText}>
+                              <span>{addOnWord(a.code)}</span>
+                              <small>{W.included}</small></span></span></li>
                       ) : (
                         <li key={a.code}>
-                          <label className={s.check}>
+                          <label className={`${s.check} ${s.addRow}`}>
                             <input type="checkbox" checked={a.selected}
                               onChange={(e) => toggle(r.insurerId, a.code,
                                 e.target.checked)} />
-                            <span>{addOnWord(a.code)}, <Money
-                              value={a.listPrice} size="sm" /></span>
+                            <span className={s.addText}>
+                              <span>{addOnWord(a.code)}</span>
+                              <small><Money value={a.listPrice}
+                                size="sm" /></small></span>
                           </label></li>))}
                     </ul>
                   ) : (
