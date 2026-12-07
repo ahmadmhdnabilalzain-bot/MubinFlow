@@ -83,7 +83,7 @@ for (const seat of SEATS) {
       await page.evaluate((h) => { location.hash = h; }, href);
       await expect(page.getByRole("heading", { level: 1 }).first())
         .toBeVisible();
-      const main = (await page.locator("main").innerText()).trim();
+      const main = (await page.locator("main").first().innerText()).trim();
       expect([href, /isn.t open to you|not on for your company/i
         .test(main)]).toEqual([href, false]);
       expect([href, await noSideways(page)]).toEqual([href, true]);
@@ -127,7 +127,7 @@ for (const seat of SEATS) {
         await page.evaluate((h) => { location.hash = h; }, href);
         await expect(page.getByRole("heading", { level: 1 }).first())
           .toBeVisible();
-        const main = (await page.locator("main").innerText()).trim();
+        const main = (await page.locator("main").first().innerText()).trim();
         expect([href, /This page is for|not on for your company/i
           .test(main)]).toEqual([href, false]);
         expect([href, await noSideways(page)]).toEqual([href, true]);
