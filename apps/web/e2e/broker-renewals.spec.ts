@@ -15,7 +15,7 @@ const noSidewaysScroll = (page: import("@playwright/test").Page) =>
 
 test("the principal broker sees the renewals page, grouped by days to go",
   async ({ page }) => {
-    await page.goto(`${BROKER}#/broker-renewals`);
+    await page.goto(`${BROKER}#/broker/renewals`);
     await expect(page.getByRole("heading", { level: 1, name: "Renewals" }))
       .toBeVisible();
     await expect(page.getByText(/Demo: reminders are simulated/)).toBeVisible();
@@ -35,7 +35,7 @@ test("the principal broker sees the renewals page, grouped by days to go",
 test("Hide amounts masks every premium on the renewals page",
   async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "Hide amounts: top bar");
-    await page.goto(`${BROKER}#/broker-renewals`);
+    await page.goto(`${BROKER}#/broker/renewals`);
     const main = page.locator("main");
     await expect(main.getByText(/\d{1,3}(,\d{3})+\.\d{2}/).first())
       .toBeVisible();
@@ -46,12 +46,12 @@ test("Hide amounts masks every premium on the renewals page",
 
 test("the bank company does not show the renewals link and refuses " +
   "the page", async ({ page }) => {
-  await page.goto("/#/broker-renewals");
+  await page.goto("/#/broker/renewals");
   // The refusal page's own heading reads "Renewals is not on for your
   // company", so match the page heading exactly.
   await expect(page.getByRole("heading", { level: 1, name: "Renewals",
     exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Start renewal quotation" }))
     .toHaveCount(0);
-  await expect(page.locator('a[href="#/broker-renewals"]')).toHaveCount(0);
+  await expect(page.locator('a[href="#/broker/renewals"]')).toHaveCount(0);
 });
