@@ -161,10 +161,10 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "the crm placements issued in Bind and issue",
   "apps/web/src/broker-premiums/issued.ts": "issued crm placements " +
     "become premium invoices",
-  "apps/web/src/broker-company/state.ts": "a company's quote request " +
-    "makes a crm opportunity and its task",
-  "apps/web/src/broker-funnel/corporate/Request.tsx": "the personal " +
-    "link fills the form from the crm lead",
+  "apps/web/tests/unit/broker-company.test.ts": "wires the crm pipeline " +
+    "port to check the opportunity a quote request makes",
+  "apps/web/e2e/broker-co1.spec.ts": "opens the crm pipeline to see " +
+    "the opportunity a company's quote request made",
   "apps/web/src/home/broker/facts.ts": "broker Home facts read the " +
     "crm slice for issued placements",
   "apps/web/src/broker-links/targets.ts": "link targets in the crm " +

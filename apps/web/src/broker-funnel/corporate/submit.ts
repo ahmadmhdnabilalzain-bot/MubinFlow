@@ -1,4 +1,5 @@
 import { fils, mulDiv } from "@payroll/engine";
+import type { QuoteLink } from "../link";
 import type { QuoteRequestIn } from "../../broker-company/state";
 import {
   fleetValue, type CensusSummary, type VehicleRow,
@@ -53,22 +54,30 @@ const common = (f: CompanyForm, today: string) => ({
   currentInsurer: f.currentInsurer, renewalOn: f.renewalOn, on: today,
   owner: DESK_OWNER });
 
+/** Where the visitor came from: a personal link names its lead and
+ * campaign; the open link of a line names neither. */
+const linkNote = (link: QuoteLink | null | undefined): string =>
+  link === null || link === undefined ? ""
+    : ` Opened from the personal link of lead ${link.leadId}${
+      link.campaignId === null ? "" : `, campaign ${link.campaignId}`}.`;
+
 const kv = (o: Record<string, number>): string =>
   Object.entries(o).map(([k, n]) => `${k} ${String(n)}`).join(", ");
 
 export function fleetRequestIn(f: CompanyForm, rows: readonly VehicleRow[],
-  fileName: string, today: string): QuoteRequestIn {
+  fileName: string, today: string, link?: QuoteLink | null)
+  : QuoteRequestIn {
   return { ...common(f, today), line: "fleet",
     offerType: "motor-comprehensive", valueFils: fleetEstimate(rows),
     summary: `Trade licence ${f.licenceFile} (SAMPLE). Vehicle list ` +
       `${fileName}: ${String(rows.length)} vehicles, insured value ` +
       `${String(fleetValue(rows) / 100n)} AED. Current insurer ` +
-      `${f.currentInsurer}.` };
+      `${f.currentInsurer}.${linkNote(link)}` };
 }
 
 export function groupMedicalRequestIn(f: CompanyForm,
-  s: CensusSummary, tier: string, fileName: string, today: string)
-  : QuoteRequestIn {
+  s: CensusSummary, tier: string, fileName: string, today: string,
+  link?: QuoteLink | null): QuoteRequestIn {
   return { ...common(f, today), line: "group-medical",
     offerType: "medical-group", valueFils: medicalEstimate(s.members),
     summary: `Trade licence ${f.licenceFile} (SAMPLE). Census ` +
@@ -76,5 +85,6 @@ export function groupMedicalRequestIn(f: CompanyForm,
       } employees, ${String(s.dependants)} dependants). Age bands: ` +
       `${kv(s.byAgeBand)}. Gender: female ${String(s.byGender.female)}, ` +
       `male ${String(s.byGender.male)}. Categories: ${kv(s.byCategory)}. ` +
-      `Wanted network: ${tier}. Current insurer ${f.currentInsurer}.` };
+      `Wanted network: ${tier}. Current insurer ${f.currentInsurer}.${
+      linkNote(link)}` };
 }

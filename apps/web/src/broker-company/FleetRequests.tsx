@@ -33,14 +33,16 @@ export function FleetRequests(p: { companyIds: readonly string[] }) {
                 {x.vehicle !== null && <>{x.vehicle.year} {x.vehicle.make}
                   {" "}{x.vehicle.model}, <Money value={x.vehicle.valueFils}
                     size="sm" />. </>}
-                {say("from")} {formatDate(x.effectiveOn, lang)}. {say("by", { name: x.by })}
+                {say("from")} {formatDate(x.effectiveOn, lang)}.{" "}
+                {say("by", { name: x.by })}
               </span></span>
             <span className={s["row"]}>
               <StatusPill tone={x.status === "requested" ? "warn"
                 : "neutral"}>{x.status === "requested"
                   ? say("wait.handler") : say("taken")}</StatusPill>
               {x.status === "requested" && (
-                <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
+                <button type="button"
+                  className={`${b["btn"]} ${b["secondary"]}`}
                   onClick={() => dispatch({ type: "bkco-fleet-take",
                     id: x.id })}>{say("take")}</button>)}
             </span>

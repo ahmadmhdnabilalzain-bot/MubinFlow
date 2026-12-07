@@ -100,7 +100,8 @@ function Row(p: { m: CompanyMember; onCard: () => void }) {
     <li className={s["member"]} data-member={m.id}>
       <span className={s["item"]}>
         <span className={s["name"]}>{m.name}</span>
-        <span className={s["sub"]}>{m.category} · {m.plan} · {say("gm.joined")}{" "}
+        <span className={s["sub"]}>{m.category} · {m.plan} ·{" "}
+          {say("gm.joined")}{" "}
           <Day iso={m.joinedOn} /></span>
       </span>
       <span className={s["row"]}>

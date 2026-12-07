@@ -94,7 +94,8 @@ export function Fleet(p: { v: ClientView }) {
         <Figure label={say("fleet.vehicles")} value={pol.vehicles.length} />
         <Figure label={say("fleet.ends")} value={formatDate(pol.end, lang)} />
       </dl>
-      <p className={s["note"]}>{say("fleet.cost")} <Money value={pol.totalFils} /></p>
+      <p className={s["note"]}>{say("fleet.cost")}{" "}
+        <Money value={pol.totalFils} /></p>
       <section aria-labelledby="co-vreq" className={s["stack"]}>
         <h2 id="co-vreq" className={s["name"]}>{say("ask")}</h2>
         <div className={s["tabs"]}>
@@ -150,10 +151,11 @@ export function Fleet(p: { v: ClientView }) {
                 <span className={s["item"]}>
                   <span className={s["name"]}>{say(x.kind === "fleet-add"
                     ? "add.vehicle" : "remove.vehicle")}: {x.plate}</span>
-                  <span className={s["sub"]}>{say("from")} <Day iso={x.effectiveOn} />
+                  <span className={s["sub"]}>{say("from")}{" "}
+                    <Day iso={x.effectiveOn} />
                   </span></span>
-                <Chip tone="info">{x.status === "requested" ? say("state.requested")
-                  : say("state.handler")}</Chip>
+                <Chip tone="info">{x.status === "requested"
+                  ? say("state.requested") : say("state.handler")}</Chip>
               </li>))}
           </ul>)}
       </section>

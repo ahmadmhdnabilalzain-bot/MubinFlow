@@ -7,7 +7,7 @@ import { withStoryClaims } from "../../broker-portal/scope";
 import { CLAIM_STATUS } from "../../broker-portal/words";
 import type { ClientView } from "../../broker-client/scope";
 import { useDemo } from "../../demo/state";
-import { useCompanyScope } from "../hooks";
+import { useMedicalCount, useCompanyScope } from "../hooks";
 import { CompanyPage } from "./Page";
 import s from "../company.module.css";
 import { say } from "../words";
@@ -19,6 +19,7 @@ import { say } from "../words";
  */
 export function Claims(p: { v: ClientView }) {
   const base = useCompanyScope(p.v);
+  const medical = useMedicalCount(p.v);
   const { state } = useDemo();
   const sc = useMemo(() => base === null ? null
     : withStoryClaims(base, state.brokerMc.cases), [base,
@@ -46,8 +47,9 @@ export function Claims(p: { v: ClientView }) {
       <section aria-labelledby="co-med" className={s["stack"]}>
         <SectionHeader id="co-med" title={say("claims.med")} />
         <Card informational pad="md">
-          <p data-testid="medical-count">{p.v.medicalClaimCount === 1 ? say("claims.med.one")
-            : say("claims.med.many", { n: p.v.medicalClaimCount })}</p>
+          <p data-testid="medical-count">
+            {medical === 1 ? say("claims.med.one")
+              : say("claims.med.many", { n: medical })}</p>
           <p className={s["note"]}>{say("claims.med.note")}</p>
         </Card>
       </section>

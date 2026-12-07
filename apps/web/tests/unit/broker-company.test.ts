@@ -4,7 +4,8 @@ import {
   clientIdOf, clientPathDecision, contactIdOf, clientWord,
 } from "../../src/broker-client/access";
 import { COMPANY_CONTACTS } from "../../src/broker-client/contacts";
-import { clientView } from "../../src/broker-client/scope";
+import { clientView, medicalClaimCount }
+  from "../../src/broker-client/scope";
 import {
   brokerBook, clientSeatOffered, clientViewerOf,
 } from "../../src/broker-client/viewer";
@@ -15,6 +16,8 @@ import { companyOf } from "../../src/broker-group-medical/source";
 import {
   BROKER_GM_INITIAL, reduceBrokerGm,
 } from "../../src/broker-group-medical/state";
+import { oppPortOfPipeline } from "../../src/crm/opp-port";
+import { setOppPort } from "../../src/kernel/opp-port";
 import { crmStart } from "../../src/crm/start";
 import { world } from "../../src/crm/world";
 import {
@@ -36,11 +39,15 @@ const TODAY = "2026-10-27";
 const book = brokerBook();
 
 beforeEach(() => {
+  setOppPort(oppPortOfPipeline);
   const r = resolvePack(PACKS["sahra"]!);
   if (!r.ok) throw new Error(JSON.stringify(r.problems));
   setTenantConfig(r.config as TenantConfig);
 });
-afterEach(() => setTenantConfig(null));
+afterEach(() => {
+  setTenantConfig(null);
+  setOppPort(null);
+});
 
 describe("a company contact sees only its company", () => {
   const v = clientView(book, "cli-001", "ctc-001-hr");
@@ -61,8 +68,10 @@ describe("a company contact sees only its company", () => {
     }
     expect(v.claims.every((c) => c.kind === "motor")).toBe(true);
     const all = book.claims.filter((c) => c.clientId === "cli-001");
-    expect(v.medicalClaimCount).toBe(all.filter((c) =>
+    expect(medicalClaimCount(book, v.scope)).toBe(all.filter((c) =>
       c.kind !== "motor").length);
+    expect(medicalClaimCount(book, clientView(book, "cli-053").scope))
+      .toBe(0);
   });
   it("another company's contact reads another company", () => {
     const w = clientView(book, "cli-002", "ctc-002-adm");

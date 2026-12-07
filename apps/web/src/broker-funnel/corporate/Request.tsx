@@ -1,8 +1,6 @@
 import { useState, type ReactNode } from "react";
 import b from "../../ui/button.module.css";
 import { useDemo } from "../../demo/state";
-import { world } from "../../crm/world";
-import type { QuoteLink } from "../link";
 import type { QuoteRequestIn } from "../../broker-company/state";
 import {
   InsurerSelect, Licence, Text, Field,
@@ -13,15 +11,10 @@ import s from "./corporate.module.css";
 
 const EMIRATES = ["Dubai", "Abu Dhabi", "Sharjah"] as const;
 
-/** The company part every request starts with, filled from the lead
- * when the visitor came from a personal link. */
-export function useCompanyForm(link: QuoteLink | null) {
-  const { state } = useDemo();
-  const lead = link === null ? undefined
-    : world(state.crm).leads.find((l) => l.id === link.leadId);
+/** The company part every request starts with. */
+export function useCompanyForm() {
   const [f, setF] = useState<CompanyForm>({
-    company: lead?.name ?? "", contact: lead?.contactName ?? "",
-    email: lead?.email ?? "", phone: lead?.phone ?? "",
+    company: "", contact: "", email: "", phone: "",
     emirate: "Dubai", licenceFile: "",
     currentInsurer: say("insurer.none"), renewalOn: "" });
   const set = (k: keyof CompanyForm) => (v: string): void =>

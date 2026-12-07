@@ -43,7 +43,7 @@ function Summary(p: { c: CensusSummary }) {
  */
 export function GroupMedicalRequest(p: { link: QuoteLink | null }) {
   const today = brokerBook().today;
-  const { f, set } = useCompanyForm(p.link);
+  const { f, set } = useCompanyForm();
   const [file, setFile] = useState({ text: "", name: "" });
   const [tier, setTier] = useState<(typeof TIERS)[number]>("standard");
   const read = useMemo(() => file.text === "" ? null
@@ -54,7 +54,7 @@ export function GroupMedicalRequest(p: { link: QuoteLink | null }) {
     <RequestPage title={say("gm.title")} lede={say("gm.lede")} f={f}
       today={today} missing={rows.length === 0 ? say("needCensus") : null}
       build={() => groupMedicalRequestIn(f, sum,
-        say(`tier.${tier}` as WKey), file.name, today)}>
+        say(`tier.${tier}` as WKey), file.name, today, p.link)}>
       <CompanyFields f={f} set={set} today={today} />
       <fieldset className={s["group"]}>
         <legend>{say("census")}</legend>

@@ -18,7 +18,7 @@ import s from "./corporate.module.css";
  */
 export function FleetRequest(p: { link: QuoteLink | null }) {
   const today = brokerBook().today;
-  const { f, set } = useCompanyForm(p.link);
+  const { f, set } = useCompanyForm();
   const [file, setFile] = useState({ text: "", name: "" });
   const read = useMemo(() => file.text === "" ? null
     : readVehicles(file.text, today), [file.text, today]);
@@ -27,7 +27,8 @@ export function FleetRequest(p: { link: QuoteLink | null }) {
     <RequestPage title={say("fleet.title")} lede={say("fleet.lede")}
       f={f} today={today}
       missing={rows.length === 0 ? say("needFile") : null}
-      build={() => fleetRequestIn(f, rows, file.name, today)}>
+      build={() => fleetRequestIn(f, rows, file.name, today,
+        p.link)}>
       <CompanyFields f={f} set={set} today={today} />
       <fieldset className={s["group"]}>
         <legend>{say("vehicles")}</legend>

@@ -55,7 +55,8 @@ export function Documents(p: { v: ClientView }) {
                 <span className={s["sub"]}>{say("docs.census.note",
                   { n: members.length })}</span></span>
               <a className={`${b["btn"]} ${b["secondary"]}`} href={href}
-                download="member-census-sample.csv">{say("docs.download")}</a></li>)}
+                download="member-census-sample.csv">
+                {say("docs.download")}</a></li>)}
         </ul>
       </section>
       <section aria-labelledby="co-d2" className={s["stack"]}>

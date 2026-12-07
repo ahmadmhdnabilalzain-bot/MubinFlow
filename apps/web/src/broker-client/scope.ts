@@ -128,9 +128,6 @@ export interface ClientView {
   documents: readonly ClientDocumentView[];
   messages: readonly ClientMessage[];
   consents: readonly ClientConsent[];
-  /** A company's staff medical claims are private to the employee: the
-   * company sees how many, never which. 0 for a household. */
-  medicalClaimCount: number;
 }
 
 const PERSON_KEYS = ["id", "name", "relation", "dob", "nationality",
@@ -169,10 +166,15 @@ export function clientView(book: BrokerBook, clientId: string,
     messages: book.messages.filter((m) => mine.has(m.clientId))
       .map(({ staff: _s, ...rest }) => rest),
     consents: book.consents.filter((c) => mine.has(c.clientId))
-      .map(({ recordedBy: _r, ...rest }) => rest),
-    medicalClaimCount: !scope.isCompany ? 0 : book.claims.filter((c) =>
-      scope.claimIds.has(c.id) && c.kind !== "motor").length };
+      .map(({ recordedBy: _r, ...rest }) => rest) };
 }
+
+/** A company's staff medical claims are private to the employee: the
+ * company is told how many there are, never which (the view above
+ * leaves them out). 0 for a household. */
+export const medicalClaimCount = (book: BrokerBook, scope: ClientScope)
+  : number => !scope.isCompany ? 0 : book.claims.filter((c) =>
+  scope.claimIds.has(c.id) && c.kind !== "motor").length;
 
 const premiumsOf = (book: BrokerBook, clientId: string) => {
   const own = clientScope(book, clientId);

@@ -1,8 +1,6 @@
 import type { Fils } from "@payroll/engine";
 import type { DemoState } from "../demo/state";
-import { reduceCrm } from "../crm/state";
-import { peek } from "../crm/state-util";
-import type { CrmAction } from "../crm/actions";
+import { oppPort, withOppState } from "../kernel/opp-port";
 
 /**
  * What a company's people ask for in the client app, and what a company
@@ -90,12 +88,9 @@ const rid = (n: number, p: string): string =>
 
 /** The sales desk's seat: a public visitor and a client are never
  * staff, so the request is taken by the desk (the same step a client's
- * own acceptance takes, crm/state.ts). */
+ * own acceptance takes). */
 const asDesk = (s: DemoState): DemoState => ({ ...s, role: "manager",
   seatGrants: [], readOnly: false, clientId: null });
-
-const EMIRATE_VALUE: Readonly<Record<string, string>> = {
-  Dubai: "dubai", "Abu Dhabi": "abu-dhabi", Sharjah: "sharjah" };
 
 const addDays = (iso: string, days: number): string => {
   const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
@@ -103,42 +98,33 @@ const addDays = (iso: string, days: number): string => {
     .slice(0, 10);
 };
 
-/** The CRM company, contact, opportunity and "Prepare the quotation"
- * task for one request; null when the desk refused any step. */
-export function crmRecordsFor(s: DemoState, r: QuoteRequestIn)
+/** The opportunity, company, contact and "Prepare the quotation" task
+ * of one request, made through the pipeline port; null when the
+ * pipeline refused or is not there. */
+export function pipelineRecordsFor(s: DemoState, r: QuoteRequestIn)
   : { s: DemoState; oppId: string } | null {
-  let cur = asDesk(s);
-  const step = (a: CrmAction): boolean => {
-    const next = reduceCrm(cur, a);
-    if (next === cur) return false;
-    cur = next;
-    return true;
-  };
-  const companyId = peek(cur.crm, "company");
-  const contactId = peek(cur.crm, "contact");
-  const oppId = peek(cur.crm, "opp");
-  const by = r.owner;
   const day = r.on;
   const closeBy = r.renewalOn >= day ? r.renewalOn : addDays(day, 30);
   const line = r.line === "fleet" ? "Motor fleet" : "Group medical";
-  const ok = step({ type: "crm-company-save", by, on: day,
-    company: { id: "", name: r.company, nameAr: "", trn: "",
-      city: r.emirate } }) &&
-    step({ type: "crm-contact-save", by, on: day, contact: { id: "",
-      name: r.contact, title: "Company contact", companyId,
-      email: r.email, phone: r.phone } }) &&
-    step({ type: "crm-opp-save", by, on: day, opp: { id: "",
-      name: `${r.company}: ${line}`, companyId, contactId,
-      offerType: r.offerType, value: r.valueFils, closeBy,
-      values: EMIRATE_VALUE[r.emirate] === undefined ? {}
-        : { emirate: EMIRATE_VALUE[r.emirate] as string },
-      note: r.summary, termMonths: 12 } }) &&
-    step({ type: "crm-activity-add", by, on: day, activity: {
-      type: "follow-up", kind: "task", subject: "Prepare the quotation",
-      note: r.summary, recordKind: "opportunity", recordId: oppId,
-      owner: by, due: addDays(day, 1) } });
-  return ok ? { s: { ...s, crm: cur.crm }, oppId } : null;
+  const out = withOppState(asDesk(s), () => oppPort()?.addOpportunity({
+    externalId: r.summary, note: r.summary, name: `${r.company}: ${line}`,
+    stage: "lead-intake", amountFils: r.valueFils, closeBy,
+    owner: r.owner, by: r.owner, on: day, offerType: r.offerType,
+    emirate: EMIRATE_VALUE[r.emirate] ?? "",
+    company: { name: r.company, city: r.emirate },
+    contact: { name: r.contact, title: "Company contact",
+      email: r.email, phone: r.phone },
+    task: { subject: "Prepare the quotation", note: r.summary,
+      due: addDays(day, 1) } }) ?? null);
+  const made = out.value;
+  const port = oppPort();
+  if (made === null || port === null) return null;
+  return { s: { ...s, ...port.takeState(out.state) } as DemoState,
+    oppId: made.id };
 }
+
+const EMIRATE_VALUE: Readonly<Record<string, string>> = {
+  Dubai: "dubai", "Abu Dhabi": "abu-dhabi", Sharjah: "sharjah" };
 
 export function reduceBrokerCompany(s: DemoState, a: BrokerCompanyAction)
   : DemoState {
@@ -157,7 +143,7 @@ export function reduceBrokerCompany(s: DemoState, a: BrokerCompanyAction)
         x.id === a.id && x.status === "requested"
           ? { ...x, status: "taken" } : x) };
     case "bkco-quote-request": {
-      const made = crmRecordsFor(s, a.request);
+      const made = pipelineRecordsFor(s, a.request);
       if (made === null) return s;
       const { offerType: _o, valueFils: _v, phone: _p, owner: _w,
         ...keep } = a.request;

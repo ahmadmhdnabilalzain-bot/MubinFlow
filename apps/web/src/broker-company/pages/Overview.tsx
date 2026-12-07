@@ -9,7 +9,7 @@ import { KIND_WORD } from "../../broker-portal/words";
 import { useDemo } from "../../demo/state";
 import type { ClientView } from "../../broker-client/scope";
 import { useQuotes } from "../../broker-portal/mount";
-import { useCompanyScope, useContact } from "../hooks";
+import { useMedicalCount, useCompanyScope, useContact } from "../hooks";
 import { openRequests } from "../view";
 import { CompanyPage, Figure } from "./Page";
 import s from "../company.module.css";
@@ -23,6 +23,7 @@ import { say } from "../words";
  */
 export function Overview(p: { v: ClientView }) {
   const sc = useCompanyScope(p.v);
+  const medical = useMedicalCount(p.v);
   const contact = useContact();
   const { state } = useDemo();
   const { quotes } = useQuotes(p.v);
@@ -40,7 +41,7 @@ export function Overview(p: { v: ClientView }) {
         <Figure label={say("ov.due")} value={due.length} />
         <Figure label={say("ov.requests")} value={asks.length} />
         <Figure label={say("claims.med")}
-          value={p.v.medicalClaimCount} />
+          value={medical} />
       </dl>
       <section aria-labelledby="co-pol" className={s["stack"]}>
         <SectionHeader id="co-pol" title={say("ov.yours")} />
@@ -110,7 +111,8 @@ function Due(p: { sc: ClientScope }) {
           <li key={i.id} className={s["member"]}>
             <span className={s["item"]}>
               <span className={s["name"]}>{i.invoiceNo}</span>
-              <span className={s["sub"]}>{say("ov.due.item")} <Day iso={i.dueOn} /></span>
+              <span className={s["sub"]}>{say("ov.due.item")}{" "}
+                <Day iso={i.dueOn} /></span>
             </span>
             <Money value={i.dueFils} size="sm" />
           </li>))}
