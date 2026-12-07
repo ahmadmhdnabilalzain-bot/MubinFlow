@@ -76,6 +76,71 @@ test("a medical claim and a payment write the client's audit trail",
       .toBeVisible();
   });
 
+/**
+ * The client's quotation, end to end in one tab (the demo story is kept
+ * across the sign-in changes): the handler shares a quotation with the
+ * client, the client sees it on Home and on the quotation page, accepts
+ * option B in their own app, and the producer finds it on Bind and
+ * issue. The words never promise a policy.
+ */
+test("the handler shares, the client accepts, the producer binds",
+  async ({ page }) => {
+    await page.goto(BROKER);
+    await expect(page.getByRole("heading", { level: 1 }).first())
+      .toBeVisible();
+    await page.getByRole("button", { name: /Signed in as/ }).first()
+      .click();
+    await page.getByRole("menuitemradio", { name: /^Account handler/ })
+      .first().click({ timeout: 5000 });
+    const staff = await page.evaluate(() =>
+      localStorage.getItem("signedIn"));
+    await page.evaluate(() => { location.hash = "#/broker/quotes/new"; });
+    await page.locator("select[aria-label=\"Client\"]").selectOption(CLIENT);
+    const add = page.getByRole("button", { name: "Add to the quotation" });
+    await expect(add.first()).toBeVisible({ timeout: 10_000 });
+    for (let i = 0; i < 3; i++) await add.first().click();
+    await page.getByRole("button", { name: "Issue quotation" }).click();
+    await page.getByRole("button", { name: "Share with the client" })
+      .click();
+    await expect(page.getByText(/Nothing was sent/)).toBeVisible();
+    // Let the kept story write, then sign in as the client.
+    await page.waitForTimeout(700);
+    await page.evaluate((id) => localStorage.setItem("signedIn",
+      `client:${id}`), CLIENT);
+    await page.goto(`${BROKER}#/client`);
+    await page.reload();
+    await expect(page.getByText(/Your quotation: 3 options, valid until/))
+      .toBeVisible({ timeout: 10_000 });
+    await page.getByRole("link", { name: "Quotation" }).first().click();
+    await expect(page.locator("main h1")).toHaveText("Your quotation");
+    await expect(page.getByRole("heading", { name: /^Option [ABC]$/ }))
+      .toHaveCount(3);
+    expect(await noSideways(page)).toBe(true);
+    const body = await page.locator("main").innerText();
+    for (const w of [/commission/i, /producer/i, /approved/i,
+      /policy is ready/i]) expect(body).not.toMatch(w);
+    expect(findMoney(body).length).toBeGreaterThan(0);
+    const press = page.getByRole("button", { name: /^Accept option B/ });
+    expect((await press.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await press.click();
+    await expect(page.getByTestId("quote-chosen")).toContainText(
+      /You chose option B on .+\. We are arranging your cover with the insurer\./);
+    await expect(page.getByRole("button", { name: /^Accept option/ }))
+      .toHaveCount(0);
+    expect(await page.locator("main").innerText())
+      .not.toMatch(/policy is ready/i);
+    await page.getByRole("button", { name: /Hide amounts/ }).click();
+    expect(findMoney(await page.locator("body").innerText())).toEqual([]);
+    // The producer sees the accepted quotation on Bind and issue.
+    await page.waitForTimeout(700);
+    await page.evaluate((w) => localStorage.setItem("signedIn", w!),
+      staff);
+    await page.goto(`${BROKER}#/${"cr"}${"m"}/issue`);
+    await page.reload();
+    await expect(page.getByText(/Faisal Barakat/).first())
+      .toBeVisible({ timeout: 10_000 });
+  });
+
 test("the bank has no client page", async ({ page }) => {
   await page.goto("/?tenant=zarqan#/client/cover");
   await expect(page.getByText(/is not on for your company/).first())

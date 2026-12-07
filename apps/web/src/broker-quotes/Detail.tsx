@@ -13,6 +13,7 @@ import { PageHead, StatusPill } from "../ui/templates";
 import b from "../ui/button.module.css";
 import { quotationDoc } from "./docs";
 import { SelectField } from "./fields";
+import { deskOf } from "./desk";
 import { clientName, metaOf, pastDay, quoteOf } from "./model";
 import { Picked } from "./Picked";
 import type { BqBinding } from "./state";
@@ -47,19 +48,8 @@ export function Detail(p: { id: string }) {
     : brokerBook().policies.find((x) => x.id === meta.renewOf);
   const opp = meta.oppId === null ? undefined
     : brokerBook().opportunities.find((o) => o.id === meta.oppId);
-  const deskOf = (qt: Quotation, o: Quotation["options"][number]): Desk => {
-    const t = totals(qt).find((x) => x.optionId === o.id)!;
-    const motor = qt.risk.line === "motor";
-    const base = { oppId: meta.oppId, quoteId: qt.id, by: bqx.by,
-      on: bqx.today };
-    return { accept: { type: "broker-desk-accept", ...base,
-      clientName: clientName(qt.clientRef).replace(" (prospect)", ""),
-      offerType: motor ? "motor-comprehensive" : "medical-individual",
-      offerLabel: motor ? "Motor" : "Medical", insurerName: o.insurerName,
-      planName: o.product, premiumFils: Number(t.premium + t.addOns),
-      feeFils: Number(qt.brokerFee), validUntil: qt.validUntil ?? bqx.today },
-    undo: { type: "broker-desk-unaccept", ...base } };
-  };
+  const desk = (qt: Quotation, o: Quotation["options"][number]): Desk =>
+    deskOf(qt, o, meta, bqx.by, bqx.today);
   const open = cur.status === "issued" || cur.status === "shared";
   const live = !bqx.readOnly && !old;
   const step = (f: () => Quotation, step: Parameters<
@@ -196,7 +186,7 @@ export function Detail(p: { id: string }) {
                       ? undefined : { oppId: meta.oppId, quoteId: cur.id,
                         optionId: o.id, insurerId: o.insurerId,
                         at: `${bqx.today}T09:00`, channel: takeVia },
-                    o === undefined ? undefined : deskOf(cur, o));
+                    o === undefined ? undefined : desk(cur, o));
                   }}>{W.recordAcceptance}</button>
               </div>)}
             {open && (

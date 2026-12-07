@@ -155,8 +155,8 @@ function Profile(p: { v: ClientView }) {
  * mount.tsx) replace them. */
 export const CLIENT_PAGES: Record<ClientButtonId,
   (p: { v: ClientView }) => ReactElement> = {
-  home: Home, cover: Cover, claims: Claims, payments: Payments,
-  documents: Documents, messages: Messages, profile: Profile,
+  home: Home, quotes: Home, cover: Cover, claims: Claims,
+  payments: Payments, documents: Documents, messages: Messages, profile: Profile,
   ...PORTAL_PAGES,
 };
 

@@ -20,10 +20,11 @@ export const CLIENT_SECTION = "client";
 /** The invite page opens outside the shell (the link is the access). */
 export const CLIENT_INVITE_SECTION = "client-invite";
 
-/** The seven client buttons, in order. `rest` is the route after
+/** The client buttons, in order. `rest` is the route after
  * `#/client`; the label key is in broker-client/words.ts. */
 export const CLIENT_BUTTONS = [
   { id: "home", rest: [] },
+  { id: "quotes", rest: ["quotes"] },
   { id: "cover", rest: ["cover"] },
   { id: "claims", rest: ["claims"] },
   { id: "payments", rest: ["payments"] },
@@ -51,10 +52,13 @@ const WORDS: Readonly<Record<string, readonly string[]>> = {
   documents: ["download"],
   messages: [],
   profile: [],
+  quotes: [],
 };
 
 /** A segment that looks like a record id ("pol-003", "inv-0012"). */
 const RECORD_ID = /^[a-z]{2,4}-[a-z0-9-]+$/;
+/** A quotation id: the data set's ("qt-012") or the desk's ("bq-0003"). */
+const QUOTE_ID = /^(qt|bq)-\d{3,4}$/;
 const MAX_DEPTH = 4;
 
 /** The viewer a client seat signs in as (nav/seats.ts `Seat.client`). */
@@ -88,6 +92,12 @@ export function clientPathDecision(v: ClientViewer, path: AreaRoute)
     return { allowed: false, reason: "TOO_DEEP" };
   }
   for (const seg of deeper) {
+    if (root === "quotes" && QUOTE_ID.test(seg)) {
+      // The store, not the book, says whose a quotation is: the page
+      // shows only the client's own (broker-portal/quotes.ts) and
+      // answers "not found" for any other id.
+      continue;
+    }
     if (RECORD_ID.test(seg)) {
       const kind = Object.hasOwn(RECORD_KIND, seg.split("-")[0] ?? "") ?
         RECORD_KIND[seg.split("-")[0] ?? ""] : undefined;

@@ -9,6 +9,7 @@ export const EN = {
   "app.name": "Client app",
   "nav.label": "Your account",
   "nav.home": "Home",
+  "nav.quotes": "Quotation",
   "nav.cover": "My cover",
   "nav.claims": "Claims",
   "nav.payments": "Payments",
