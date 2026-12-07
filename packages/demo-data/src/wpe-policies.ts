@@ -1,6 +1,6 @@
 import { addDays } from "@payroll/engine";
 import { AS_OF } from "./calendar";
-import { salaryFile } from "./workforce";
+import { content, salaryFile, term } from "./workforce";
 
 /**
  * WPE policy library (H15). FICTIONAL company policies, written for the
@@ -34,10 +34,12 @@ export interface Policy {
   sections: PolicySection[];
 }
 
-type Seed = [number: string, heading: string, text: string,
+export type Seed = [number: string, heading: string, text: string,
   note?: string];
 
-interface PolicySeed {
+/** One policy as the library holds it (the shipped seeds and any
+ * workforce's extra policies share this shape). */
+export interface PolicySeed {
   id: string;
   title: string;
   owner: string;
@@ -172,19 +174,21 @@ const SEEDS: readonly PolicySeed[] = [
   { id: "conduct", title: "Dress and conduct policy", owner: "HR manager",
     version: "2.1", daysAgo: 200,
     summary: "How we dress, behave and speak up.",
-    sections: [
+    get sections(): Seed[] {
+      return [
       ["1.1", "Dress", "Dress neatly and modestly for the office and " +
         "for client visits. Where a team has a uniform, wear it on duty."],
       ["1.2", "Behaviour", "Treat colleagues, clients and visitors " +
         "with respect. Harassment, threats and bullying are not allowed " +
         "and lead to disciplinary action."],
-      ["2.1", "Confidential information", "Do not share customer or " +
-        "colleague information outside work. Do not copy it to personal " +
+      ["2.1", "Confidential information", `Do not share ${term("client")} ` +
+        "or colleague information outside work. Do not copy it to personal " +
         "devices or accounts."],
       ["2.2", "Speaking up", "If you see something wrong, tell your " +
         "manager or HR. Nobody is treated unfairly for raising a concern " +
         "in good faith."],
-    ] },
+      ];
+    } },
   { id: "hiring", title: "Hiring policy", owner: "Talent lead",
     version: "1.3", daysAgo: 73,
     summary: "Opening a job, choosing a person, making an offer.",
@@ -208,7 +212,10 @@ const SEEDS: readonly PolicySeed[] = [
 
 /** The library, in the order shown. Pure: same list every time. */
 export function policyLibrary(): Policy[] {
-  return SEEDS.map((p): Policy => ({ id: p.id, title: p.title,
+  // A workforce may add its own policies after the shipped ones (the
+  // bank adds none, so its library is unchanged).
+  const extra = content<readonly PolicySeed[]>("policy.library.extra", []);
+  return [...SEEDS, ...extra].map((p): Policy => ({ id: p.id, title: p.title,
     owner: p.owner, version: p.version,
     reviewed: addDays(AS_OF, -p.daysAgo), summary: p.summary,
     sections: p.sections.map(([number, heading, text, note]) =>

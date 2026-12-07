@@ -10,7 +10,7 @@ import { jobTitleText, movesDataOf, offerViews, requisitionViews,
 import { askSeeds } from "./wpe-exit-files";
 import { exitFlows } from "./wpe-exit";
 import { policies } from "./wpe-safety";
-import { emailDomain, payrollBank } from "./workforce";
+import { emailDomain, payrollBank, term } from "./workforce";
 
 /**
  * D5 electronic signing across the demo. FICTIONAL sample data. Each
@@ -550,7 +550,7 @@ export function joiningPack(c: DemoCompany, j: Joiner,
     "Pay, hours and leave as the offer letter sets out."],
     [company(c, 2, gm)]),
     one("confidentiality", [...head(c, "Confidentiality agreement",
-      ref("CA"), on), `I, ${j.name}, will keep customer and company ` +
+      ref("CA"), on), `I, ${j.name}, will keep ${term("client")} and company ` +
       "information private, during my work and after it ends."]),
     one("code-of-conduct", [...head(c, "Code of conduct", ref("CC"), on),
       `I, ${j.name}, have read the code of conduct and will follow it.`]),

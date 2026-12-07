@@ -13,6 +13,10 @@
  * word are built inside a function (tests/words-lazy.test.ts).
  */
 import "./learning";
+import "./gov";
+import "./messages";
+import "./policies";
+import "./safety";
 
 export {};
 import "./positions";
