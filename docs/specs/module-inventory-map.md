@@ -219,6 +219,7 @@ owns a state slice.
 | `broker-funnel` | broker-funnel | - | broker | get-quote | - | yes |
 | `broker-insurers` | broker-insurers | - | broker | same | - | yes |
 | `broker-paycom` | broker-paycom | - | broker | broker-performance | - | yes |
+| `broker-book` | broker-book | - | broker | - | - | yes |
 | `regulated-roles` | same | - | insurer, broker | same | 1 | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |
 | `okr` | okr | - | all | okr | 1 | yes |

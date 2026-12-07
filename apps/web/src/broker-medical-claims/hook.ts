@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { storyMedicalClaims } from "../broker-claimdesk/story";
+import { useBook } from "../broker-book/hook";
 import { useDemo } from "../demo/state";
 import { buildBrokerBook } from "./source";
 import { medicalClaimRows, type MedicalClaimRow } from "./source";
@@ -15,9 +16,10 @@ export function useMedicalRows(): MedicalClaimRow[] {
   const { state } = useDemo();
   const mine = state.brokerPortalClaims;
   const steps = state.brokerMedical;
+  const { scoped } = useBook();
   return useMemo(() => {
     const book = buildBrokerBook();
     const claims = [...book.claims, ...storyMedicalClaims(book, mine)];
-    return medicalClaimRows({ ...book, claims }, [], steps);
-  }, [mine, steps]);
+    return medicalClaimRows(scoped({ ...book, claims }), [], steps);
+  }, [mine, steps, scoped]);
 }

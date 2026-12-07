@@ -4,7 +4,6 @@ import type {
 } from "../api/contract";
 import type { FunnelLeadAction, FunnelPaidAction } from "./actions";
 import type { Placement } from "./issue-logic";
-import { SLOT_EMP } from "./broker-seed";
 import type { CrmHost } from "./state";
 import { put } from "./state-util";
 
@@ -23,7 +22,9 @@ import { put } from "./state-util";
  *         placement (so Bind and issue and the premium book show it) and
  *         the handler's "Check the documents for <policy>" task.
  */
-const HANDLER = SLOT_EMP["AH-01"];
+/** Nobody owns an online lead or buyer until the sales team manager
+ * gives it out (broker-book, OB1): it waits in "New leads to assign". */
+const HANDLER = "";
 const SOURCE = "online-quote";
 
 export const leadIdOf = (key: string): string => `b-lead-fn-${key}`;

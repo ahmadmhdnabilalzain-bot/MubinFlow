@@ -5,6 +5,8 @@ import { seatRole } from "./seats";
 import {
   clientIdOf, clientWord, contactIdOf,
 } from "../broker-client/access";
+import { isBrokerNow } from "./data/by-workforce";
+import { SIGN_IN_SALESPEOPLE } from "../broker-book/staff";
 import { clientSeatOffered } from "../broker-client/viewer";
 import type { Role } from "./state";
 
@@ -88,7 +90,8 @@ export function leaversToSignIn(d: DemoData): string[] {
 
 /** Everyone who may sign in as themselves, not as a persona. */
 export const signInStaff = (d: DemoData): string[] =>
-  [...otherStaff(d), ...leaversToSignIn(d)];
+  [...otherStaff(d), ...leaversToSignIn(d),
+    ...(isBrokerNow() ? SIGN_IN_SALESPEOPLE.map((x) => x.emp) : [])];
 
 /** The stored word as a sign-in, or null (unknown, or none). `seats`
  * maps a person id to the grants they hold (demo/seats.ts). */

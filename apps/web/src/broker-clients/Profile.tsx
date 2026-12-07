@@ -1,3 +1,4 @@
+import { AssignPanel } from "../broker-book/AssignPanel";
 import { fils } from "@payroll/engine";
 import type { ReactNode } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -20,10 +21,10 @@ import { useBooks } from "../broker-premiums/hooks";
 import { premiumStateOf, type PremiumState } from
   "../broker-premiums/world";
 import { brokerBook, STAFF_SLOTS } from "./source";
-import { useClientsBook } from "./live";
+import { useClientRefusal, useClientsBook } from "./live";
 import type { BrokerBook, BrokerClient, Claim, Policy } from "./source";
 import { useWords, type Say } from "./words";
-import { Missing } from "./Missing";
+import { Missing, Refused } from "./Missing";
 import { SCAN_TITLE } from "../broker-docs/sample";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
@@ -57,10 +58,12 @@ export function Profile(p: { id: string }) {
   const { lang } = useLocale();
   const link = useLinks();
   const book = useClientsBook();
+  const refused = useClientRefusal(p.id);
   const { state } = useDemo();
   const books = useBooks();
   const pr = profileOf(book, p.id, state.bkPrem,
     state.brokerConsentAdded, state.brokerSent);
+  if (refused !== null) return <Refused text={refused} />;
   if (pr === null) return <Missing />;
   const c = pr.client;
   const scope = new Set(scopeOf(book, c).map((x) => x.id));
@@ -108,6 +111,7 @@ export function Profile(p: { id: string }) {
             lang))} />}
       </Panel>
       <ClientRenewals scope={scope} />
+      <AssignPanel clientId={c.id} />
       {invoices.length === 0 ? null : (
         <Panel title={say("sec.invoices")} count={invoices.length}>
           <Items label={say("sec.invoices")} items={invoices.map((v) => {

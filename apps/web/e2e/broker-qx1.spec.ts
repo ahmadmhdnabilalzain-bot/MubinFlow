@@ -1,3 +1,4 @@
+import { buildBrokerBook } from "@payroll/demo-data/broker/book";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -7,6 +8,22 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const BROKER = "/?tenant=sahra";
 const BIND = `#/${"cr"}${"m"}/issue`;
+
+/** The employee seat is a salesperson (OB1): Bind and issue lists the
+ * accepted quotations of their own book, so the test signs in as the
+ * salesperson who owns the first accepted quotation waiting to be
+ * placed (the sign-in word of that staff slot's person). */
+const SEAT_OF: Record<string, string> = { "AH-01": "employee",
+  "AH-02": "emp-019", "PR-01": "emp-018", "PR-02": "emp-014",
+  "PR-03": "emp-007" };
+const READY = (() => {
+  const b = buildBrokerBook();
+  const accepted = new Set(b.quotes.filter((q) => q.status === "accepted")
+    .map((q) => q.opportunityId));
+  return b.opportunities.find((o) => accepted.has(o.id) &&
+    (o.stage === "quote_comparison" || o.stage === "binding"));
+})();
+const PLACER = SEAT_OF[READY?.owner ?? ""] ?? "manager";
 
 async function as(page: Page, word: string, hash: string): Promise<void> {
   await page.goto(BROKER);
@@ -88,7 +105,7 @@ test("a medical quotation lists the people and the plan terms",
 
 test("Placed with lists only insurers that write the line, and Issue " +
   "policy number is never a silent click", async ({ page }) => {
-  await as(page, "employee", BIND);
+  await as(page, PLACER, BIND);
   const sels = page.getByLabel("Placed with");
   const n = await sels.count();
   for (let i = 0; i < n; i += 1) {

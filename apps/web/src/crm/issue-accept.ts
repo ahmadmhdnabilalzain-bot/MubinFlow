@@ -35,7 +35,7 @@ export function acceptOnDesk<S extends CrmHost>(s: S, a: AcceptAction,
   const opp: CrmOpportunity = known === undefined ? { id,
     name: `${a.clientName}: ${a.offerLabel}`, companyId: null,
     contactId: null, leadId: null, offerType: a.offerType, stage: "binding",
-    value: a.premiumFils, closeBy: a.on, owner: s.crm.opps[0]?.owner ?? "",
+    value: a.premiumFils, closeBy: a.on, owner: a.by,
     on: a.on, values: {}, note: "", lostReason: "", closedOn: null,
     termMonths: null, renewsOppId: null } : { ...known, stage: "binding" };
   const n = Math.max(0, ...w.quotes.filter((q) => q.oppId === id)

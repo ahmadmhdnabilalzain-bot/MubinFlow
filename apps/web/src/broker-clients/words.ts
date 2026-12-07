@@ -11,6 +11,9 @@ export const EN = {
   "title": "Clients",
   "lede": "Every client of the agency: people, households and " +
     "companies, with their cover. Demo: all data is fictional.",
+  "lede.own": "Your clients: people, households and companies, with " +
+    "their cover. The sales team manager gives out and moves accounts. " +
+    "Demo: all data is fictional.",
   "search": "Search by name, phone or email",
   "seg.all": "All clients",
   "seg.motor": "Motor",
@@ -131,6 +134,7 @@ export const EN = {
   "doc.expires": "Expires {date}",
   "detail.back": "Back to {name}",
   "detail.missing": "This record is not on this client's page.",
+  "refused.title": "Not in your book",
   "notfound.title": "Client not found",
   "notfound.body": "No client has this reference.",
 } as const;

@@ -9,11 +9,16 @@ import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
 import { deskNow } from "../../broker-claimdesk/clock";
 import { deskRowsOf, type DeskWorld } from "../../broker-claimdesk/world";
 import { BROKER_NOW } from "../../broker-claimdesk/source";
+import { quoteInBook } from "../../broker-quotes/model";
+import { bookOf, scopeBook, withStaffing, type Book, type Staffing }
+  from "../../broker-book/rule";
+import { unassignedLeads } from "../../broker-book/queue";
+import { useBook } from "../../broker-book/hook";
 import { useDemo } from "../../demo/state";
 import type { DemoState } from "../../demo/state";
 import {
-  bookGlance, clientsOf, commissionWait, crossSellCount, linksOut,
-  deskToCall, messagesWaiting, MY_SLOT, openClaims,
+  bookGlance, commissionWait, crossSellCount, linksOut,
+  deskToCall, messagesWaiting, openClaims,
   overdueOwed, pipelineByStage, premiumsDue, quoteWait, renewalWindows,
   renewalsAtRisk,
 } from "./model";
@@ -43,7 +48,7 @@ type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
  * medical endorsements. A seat's own figures are the producer slot
  * MY_SLOT's. Pure: the same state gives the same facts.
  */
-function work(state: FactState) {
+function work(state: FactState, view: View) {
   // A client who bought from the public quote journey is in the book.
   const raw = withFunnelBase(dataBook(), state.brokerFunnel);
   const book = withCancelled(raw, state.bkPrem);
@@ -51,7 +56,11 @@ function work(state: FactState) {
   // in the story already has its credit note in the book's own steps.
   const books = booksOfState(raw, state);
   const checks = checkAll(book, state.brokerComRes);
-  const mine = clientsOf(book, MY_SLOT);
+  // "Mine" is the seat's own book (broker-book, OB1): the clients it
+  // holds and what hangs off them. A seat that sees all holds all.
+  const own = scopeBook(withStaffing(book, view.staffing), view.book,
+    view.staffing);
+  const mine = new Set(own.clients.map((c) => c.id));
   // Claims past the insurer target: the claims desk's own "To call".
   const desk = deskToCall(deskRowsOf(state, deskNow(BROKER_NOW, 0)));
   const gm = state.gmEndorsements === undefined ? undefined
@@ -69,7 +78,7 @@ function work(state: FactState) {
     expiryMine: expiry(true),
     glance: bookGlance(book),
     windows: renewalWindows(book, undefined, state.brokerRenewal),
-    windowsMine: renewalWindows(book, MY_SLOT, state.brokerRenewal),
+    windowsMine: renewalWindows(own, undefined, state.brokerRenewal),
     owed: overdueOwed(books),
     owedMine: overdueOwed(books, mine),
     due: premiumsDue(books),
@@ -78,10 +87,13 @@ function work(state: FactState) {
     medicalLate: desk.medical,
     openMine: openClaims(book, mine).length,
     commission: commissionWait(checks, state.brokerComSign),
-    cross: crossSellCount(book),
+    cross: crossSellCount(own),
     stages: pipelineByStage(book),
     quotes: quoteWait(state.brokerQuotes, book.today),
-    quotesMine: quoteWait(state.brokerQuotes, book.today, MY_SLOT, book),
+    quotesMine: quoteWait(state.brokerQuotes, book.today, undefined, book,
+      (r) => quoteInBook(view.book, view.staffing, r)),
+    /** Leads nobody owns yet: the sales team manager hands them out. */
+    newLeads: unassignedLeads(state.crm.leads).length,
     atRisk: renewalsAtRisk(book, undefined, state.brokerRenewal).length,
     messagesMine: messagesWaiting(book, mine),
     // The sample book's own group medical changes, by who acts next:
@@ -96,13 +108,26 @@ function work(state: FactState) {
 
 export type Facts = ReturnType<typeof work>;
 
-export function factsOf(state: FactState): Facts {
-  return work(state);
+/** The seat's book and the assignments the figures are read through. */
+export interface View { book: Book; staffing: Staffing }
+
+/** Everything seen: the sales team manager's and the principal broker's
+ * view, and the one a caller with no seat reads. */
+const ALL_VIEW: View = { book: bookOf({ role: "gm", grants: [], emp: null },
+  { clientStaff: () => ({ producer: null, handler: null }),
+    oppOwner: () => null }),
+staffing: { clientStaff: () => ({ producer: null, handler: null }),
+  oppOwner: () => null } };
+
+export function factsOf(state: FactState, view: View = ALL_VIEW): Facts {
+  return work(state, view);
 }
 
 export function useFacts(): Facts {
   const { state } = useDemo();
-  return useMemo(() => factsOf(state), [state.bkPrem, state.crm,
+  const { book, staffing } = useBook();
+  return useMemo(() => factsOf(state, { book, staffing }), [book, staffing,
+    state.bkPrem, state.crm,
     state.brokerFunnel, state.brokerComRes,
     state.brokerComSign, state.brokerQuotes, state.gmEndorsements,
     state.bkExp, state.brokerRenewal,

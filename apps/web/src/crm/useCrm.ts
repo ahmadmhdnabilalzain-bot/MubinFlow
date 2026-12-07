@@ -1,11 +1,13 @@
 import { fils } from "@payroll/engine";
 import type { CrmStage, CrmVocabulary } from "../api/contract";
 import { useMemo } from "react";
+import { useBook } from "../broker-links/book";
 import { useDemo } from "../demo/state";
 import { formatDate, formatMoney } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { meOf } from "../payrun/flow/view";
 import { useMaskText } from "../ui/mask";
+import { restrictWorld } from "./book-world";
 import { crmAccess, mayManage, mayWork, seatOfState } from "./access";
 import type { CrmAction } from "./actions";
 import { resolveTemplate } from "./templates";
@@ -30,7 +32,10 @@ export function useCrm() {
   const me = meOf(data, state);
   const seat = seatOfState(state);
   const access = crmAccess(seat);
-  const w = useMemo(() => world(state.crm), [state.crm]);
+  const { book } = useBook();
+  // A salesperson sees their own book on every desk page (OB1).
+  const w = useMemo(() => restrictWorld(world(state.crm), book),
+    [state.crm, book]);
   const tpl = useMemo(() => resolveTemplate(state.crm), [state.crm]);
   const today = data.payCalendar().asOf;
   return {

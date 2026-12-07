@@ -1,3 +1,4 @@
+import { buildBrokerBook } from "@payroll/demo-data/broker/book";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -12,6 +13,15 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const BROKER = "/?tenant=sahra";
 const DESK = `#/${"cr"}${"m"}`;
+
+/** The employee seat is a salesperson (OB1) and sees only their own
+ * opportunities, so for an opportunity the employee is the salesperson
+ * who owns it: the sign-in word of that staff slot's person. */
+const SEAT_OF: Record<string, string> = { "AH-01": "employee",
+  "AH-02": "emp-019", "PR-01": "emp-018", "PR-02": "emp-014",
+  "PR-03": "emp-007" };
+const OWNER_SEAT = SEAT_OF[buildBrokerBook().opportunities
+  .find((o) => o.id === "opp-018")!.owner] ?? "manager";
 
 async function open(page: Page, hash: string, seat = "gm"): Promise<void> {
   await page.addInitScript((s) => localStorage.setItem("signedIn", s), seat);
@@ -47,7 +57,8 @@ test("templates: the broker's own pipeline only, never the bank's",
 for (const seat of ["gm", "manager", "employee"]) {
   test(`new quotation on an opportunity links it (${seat})`,
     async ({ page }) => {
-      await open(page, `${DESK}/pipeline`, seat);
+      await open(page, `${DESK}/pipeline`,
+        seat === "employee" ? OWNER_SEAT : seat);
       await page.getByRole("link", { name: /Aisha Sabbagh/ }).first()
         .click();
       const main = page.locator("main");

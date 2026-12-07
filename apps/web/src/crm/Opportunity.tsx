@@ -1,3 +1,4 @@
+import { AssignBox, ASSIGN_WORDS as W } from "../broker-links/book";
 import { useState, type ReactNode } from "react";
 import { addDays, isoValid, renewalDates } from "@payroll/engine/crm";
 import type { CrmField, CrmOpportunity, CrmValues } from
@@ -317,6 +318,12 @@ export function OppPage(p: { crm: Crm; id: string }) {
               <Amt n={open ? Math.round(opp.value * chance / 100) : 0} />
             </Explainable></Fact>
         </dl>
+        {open && (
+          <section aria-label={W.assignTo}>
+            <h2 className={s.h2}>{W.assignTo}</h2>
+            <AssignBox kind="opportunity" recordId={opp.id}
+              heldBy={crm.who(opp.owner)} />
+          </section>)}
         {st?.kind === "lost" ? (
           <p>{say("opp.progressLost", { reason: lostWhy === undefined
             ? "-" : crm.label(lostWhy.label) })}</p>

@@ -25,9 +25,9 @@ export const capital = (s: string): string =>
  * desk's own table (crm/broker-seed.ts SLOT_EMP) by a unit test; this
  * module may not import the CRM, which a client copy removes. */
 export const SLOT_PERSON: Readonly<Record<StaffSlot, string>> = {
-  "PB-01": "emp-001", "SM-01": "emp-016", "PR-01": "emp-017",
-  "PR-02": "emp-017", "PR-03": "emp-016", "AH-01": "emp-017",
-  "AH-02": "emp-016", "BO-01": "emp-026", "BO-02": "emp-027",
+  "PB-01": "emp-001", "SM-01": "emp-016", "PR-01": "emp-018",
+  "PR-02": "emp-014", "PR-03": "emp-007", "AH-01": "emp-017",
+  "AH-02": "emp-019", "BO-01": "emp-026", "BO-02": "emp-027",
 };
 
 /** The staff slot a `who` value stands for: a slot ("AH-01") as is, or

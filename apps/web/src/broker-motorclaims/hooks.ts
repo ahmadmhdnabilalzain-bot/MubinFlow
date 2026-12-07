@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useBook as useMyBook } from "../broker-book/hook";
 import { useToast } from "../ui/Toast";
 import { useDemo } from "../demo/state";
 import {
@@ -12,12 +13,14 @@ import { withMotorSent } from "./sent";
 /** The broker data set, built once per screen (pure, about 30 ms). */
 export function useBook(): BrokerBook {
   const { state } = useDemo();
+  const { scoped } = useMyBook();
   const cases = state.brokerMc.cases;
   return useMemo(() => {
     const book = buildBrokerBook();
-    // A send from the claims desk is on the claim's own record.
-    return { ...book, claims: withMotorSent(book.claims, cases) };
-  }, [cases]);
+    // A send from the claims desk is on the claim's own record. A
+    // salesperson reads the claims of their own clients (OB1).
+    return scoped({ ...book, claims: withMotorSent(book.claims, cases) });
+  }, [cases, scoped]);
 }
 
 export interface Loaded {

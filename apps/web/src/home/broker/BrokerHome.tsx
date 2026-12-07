@@ -5,6 +5,7 @@ import { areasFor } from "../../nav/registry";
 import { seatOf } from "../../nav/seats";
 import { SectionHeader, StatTile } from "../../ui/kit";
 import { isBrokerCompany } from "../../broker-client/viewer";
+import { NewLeads } from "../../broker-book/NewLeads";
 import { Inbox } from "../inbox/Inbox";
 import { useFacts } from "./facts";
 import { areaHref, GROUPS_FOR, sentenceFor, type BrokerSeat }
@@ -71,6 +72,8 @@ export function BrokerHome(p: { seat: BrokerSeat }) {
           </section>
         );
       })}
+      {(p.seat === "manager" || p.seat === "gm") && (
+        <NewLeads leads={state.crm.leads} />)}
       <p className={self.date}>{W.foot}</p>
       <Inbox />
     </div>

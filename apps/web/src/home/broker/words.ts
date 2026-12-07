@@ -23,6 +23,7 @@ export const W = {
     commission: "Commission",
     cross: "Cross-sell",
     pipeline: "Team pipeline by stage",
+    newLeads: "New leads",
     quotes: "Quotations and renewals",
     risk: "Renewals at risk",
     attention: "Needs your attention",
@@ -36,6 +37,7 @@ export const W = {
   },
   /** The tile labels on the Homes (the words a figure is read by). */
   tiles: {
+    newLeads: "New leads to assign",
     policies: "Policies in force",
     expiry: "Client documents expiring",
     premium: "Annual premium in force",

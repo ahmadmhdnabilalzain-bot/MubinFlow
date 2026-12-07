@@ -1,6 +1,7 @@
 import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import { expect, test, type Page } from "@playwright/test";
-import { pastDueOf, scopeOf } from "../src/broker-clients/model";
+import { crossSellOf, pastDueOf, policiesOf, scopeOf }
+  from "../src/broker-clients/model";
 
 /**
  * Broker client 360 (W1): the list, one profile, a record page and the
@@ -15,11 +16,13 @@ const LIST = "/?tenant=sahra#/broker/clients";
 const TARIQ = "/?tenant=sahra#/broker/clients/cli-021";
 
 /** The first client (no household, so its page reads only itself) that
- * the Client 360 selector says has money past due. */
-function overdueClient(): { id: string; name: string; money: string } {
+ * the Client 360 selector says has money past due. `mine` narrows to a
+ * salesperson's own clients (OB1). */
+function overdueClient(mine: (c: { handler: string }) => boolean =
+  () => true): { id: string; name: string; money: string } {
   const book = buildBrokerBook();
   for (const c of book.clients) {
-    if (c.householdId !== undefined) continue;
+    if (c.householdId !== undefined || !mine(c)) continue;
     const pd = pastDueOf(book, new Set(scopeOf(book, c).map((x) => x.id)));
     if (pd === null) continue;
     const money = new Intl.NumberFormat("en-AE", { minimumFractionDigits: 2,
@@ -31,6 +34,20 @@ function overdueClient(): { id: string; name: string; money: string } {
 const OVERDUE = overdueClient();
 const OVERDUE_URL = `/?tenant=sahra#/broker/clients/${OVERDUE.id}`;
 const OVERDUE_FIGURE = new RegExp(OVERDUE.money.replace(/[.,]/g, "\\$&"));
+
+/** The employee seat is a salesperson (OB1): Jerome Castillo, the
+ * account handler AH-01, sees only his own clients, so his sample
+ * client, his overdue client and his figure come from his own book. */
+const MINE = (c: { handler: string }): boolean => c.handler === "AH-01";
+const MY_OVERDUE = overdueClient(MINE);
+const MY_FIGURE = new RegExp(MY_OVERDUE.money.replace(/[.,]/g, "\\$&"));
+/** A client of theirs with a cross-sell offer, like Tariq Aziz. */
+const MY_SAMPLE = (() => {
+  const book = buildBrokerBook();
+  return book.clients.find((c) => MINE(c) && c.householdId === undefined
+    && crossSellOf(policiesOf(book, new Set(scopeOf(book, c)
+      .map((x) => x.id)))).length > 0)!;
+})();
 
 async function seat(page: Page, role: string): Promise<void> {
   await page.addInitScript((r) => localStorage.setItem("signedIn", r), role);
@@ -45,22 +62,29 @@ const noSideways = async (page: Page): Promise<void> => {
 
 for (const role of ["gm", "manager", "employee", "hr"]) {
   test(`${role} opens the client list and a profile`, async ({ page }) => {
+    const own = role === "employee";
+    const sample = own ? MY_SAMPLE.name : "Tariq Aziz";
+    const sampleUrl = own ? `/?tenant=sahra#/broker/clients/${MY_SAMPLE.id}`
+      : TARIQ;
+    const overdue = own ? MY_OVERDUE : OVERDUE;
     await seat(page, role);
     await page.goto(LIST);
     await expect(page.getByRole("heading", { level: 1, name: "Clients" }))
       .toBeVisible();
-    await expect(page.getByRole("link", { name: /Tariq Aziz/ }).first())
+    await expect(page.getByRole("link", { name: sample }).first())
       .toBeVisible();
     await noSideways(page);
-    await page.goto(OVERDUE_URL);
+    await page.goto(own ? `/?tenant=sahra#/broker/clients/${overdue.id}`
+      : OVERDUE_URL);
     await expect(page.getByRole("heading", { level: 1,
-      name: OVERDUE.name })).toBeVisible();
+      name: overdue.name })).toBeVisible();
     await expect(page.getByText("Premium overdue")).toBeVisible();
-    await expect(page.getByText(OVERDUE_FIGURE).first()).toBeVisible();
+    await expect(page.getByText(own ? MY_FIGURE : OVERDUE_FIGURE).first())
+      .toBeVisible();
     await noSideways(page);
-    await page.goto(TARIQ);
+    await page.goto(sampleUrl);
     await expect(page.getByRole("heading", { level: 1,
-      name: "Tariq Aziz" })).toBeVisible();
+      name: sample })).toBeVisible();
     await expect(page.getByText(/Offer (medical|motor)/)).toBeVisible();
     await noSideways(page);
   });

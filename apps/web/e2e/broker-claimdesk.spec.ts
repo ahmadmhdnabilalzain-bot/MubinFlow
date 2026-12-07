@@ -1,4 +1,9 @@
+import { buildBrokerBook } from "@payroll/demo-data/broker/book";
 import { expect, test, type Page } from "@playwright/test";
+import { deskNow } from "../src/broker-claimdesk/clock";
+import { countsOf, rowsOf } from "../src/broker-claimdesk/rows";
+import { BROKER_NOW, deskBook } from "../src/broker-claimdesk/source";
+import { DESK_INITIAL } from "../src/broker-claimdesk/state";
 
 /**
  * The broker claims desk (W14): the board, one claim, the claims inbox
@@ -26,8 +31,17 @@ const noSideways = async (page: Page): Promise<void> => {
 const heading = (page: Page, name: string) =>
   page.getByRole("heading", { level: 1, name });
 
+/** The employee seat is a salesperson (OB1): the desk shows the claims
+ * of their own clients. Jerome Castillo is the account handler AH-01;
+ * his figures are worked out from the same rows the page reads. */
+const MINE = new Set(buildBrokerBook().clients
+  .filter((c) => c.handler === "AH-01").map((c) => c.id));
+const OWN_ROWS = rowsOf(deskBook(), DESK_INITIAL, deskNow(BROKER_NOW, 0))
+  .filter((r) => MINE.has(r.claim.clientId));
+const OWN = countsOf(OWN_ROWS);
+
 test.describe("the board", () => {
-  for (const seat of ["gm", "manager", "employee"]) {
+  for (const seat of ["gm", "manager"]) {
     test(`${seat} sees the claims, a figure and no sideways scroll`,
       async ({ page }) => {
         await open(page, seat, "board");
@@ -39,6 +53,19 @@ test.describe("the board", () => {
         await noSideways(page);
       });
   }
+
+  test("employee sees the claims of their own clients, a figure and no " +
+    "sideways scroll", async ({ page }) => {
+    expect(OWN.open).toBeGreaterThan(0);
+    expect(OWN.open).toBeLessThan(28);
+    await open(page, "employee", "board");
+    await expect(heading(page, "Claims desk")).toBeVisible();
+    await expect(page.getByText(`Open claims: ${OWN.open}`)).toBeVisible();
+    await expect(page.getByText(`To call: ${OWN.red}`)).toBeVisible();
+    await expect(page.getByText(OWN_ROWS[0]!.claim.claimNo).first())
+      .toBeVisible();
+    await noSideways(page);
+  });
 
   test("Hide amounts masks every claimed amount",
     async ({ page }, info) => {

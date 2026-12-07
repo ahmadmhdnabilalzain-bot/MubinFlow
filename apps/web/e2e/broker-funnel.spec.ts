@@ -85,7 +85,9 @@ test.describe("the staff side, in the same books", () => {
     page }) => {
     await visitor(page);
     await buyOnline(page);
-    await asStaff(page, "employee", "crm/issue");
+    // A lead and a buyer from the online journey have no owner until the
+    // sales team manager gives them out (OB1), so the manager reads them.
+    await asStaff(page, "manager", "crm/issue");
     expect(await mainText(page)).toContain("PN-MOT-2026-F0001");
     await page.goto(`${BROKER}#/crm/activities`);
     expect(await mainText(page)).toContain(
@@ -113,7 +115,8 @@ test.describe("the staff side, in the same books", () => {
     await page.getByRole("button", { name: "Send me a payment link" })
       .click();
     await expect(page.getByTestId("pay-link")).toContainText("https://");
-    await asStaff(page, "employee", "broker/online-quotes");
+    // Nobody owns the lead yet (OB1): the manager reads the list.
+    await asStaff(page, "manager", "broker/online-quotes");
     expect(await mainText(page)).toContain("Quotes not finished");
     expect(await mainText(page)).toContain("Mariam Al Demo");
     await page.goto(`${BROKER}#/crm/activities`);

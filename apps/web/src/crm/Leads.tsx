@@ -1,3 +1,5 @@
+import { AssignBox, ASSIGN_WORDS as W, NewLeads }
+  from "../broker-links/book";
 import { useState } from "react";
 import type { CrmField, CrmLead, CrmValues } from "../api/contract";
 import { navigate } from "../demo/route";
@@ -66,6 +68,7 @@ export function LeadList(p: { crm: Crm }) {
     <Page title={crm.word("leads")}>
       <Tabs at="leads" />
       <p className={s.muted}>{say("lead.intro")}</p>
+      <NewLeads leads={all} />
       {crm.canWork && (
         <div className={s.actions}>
           <a className={`${b.btn} ${b.primary}`} href={crmHref("leads", "new")}>
@@ -397,6 +400,12 @@ export function LeadPage(p: { crm: Crm; id: string }) {
               x.oppId)}>{say("lead.openOpp",
               { thing: crm.mid("opportunity") })}</a></li>}
           </ul>
+        </section>)}
+      {open && (
+        <section aria-label={W.assignTo}>
+          <h2 className={s.h2}>{W.assignTo}</h2>
+          <AssignBox kind="lead" recordId={x.id}
+            heldBy={x.owner === "" ? "" : crm.who(x.owner)} />
         </section>)}
       {work && (
         <section aria-label={say("lead.moveTitle")}>
