@@ -53,6 +53,7 @@ describe("panel quotation linked to an opportunity (AW8 #9)", () => {
     const opp = early(s0);
     const before = moveCheck(s0.crm, opp.id, "quote-comparison");
     expect(before.ok).toBe(false);
+    if (before.ok) throw new Error("the move should be refused");
     expect(before.missingAttachments).toContain("panel-quotation");
     const s1 = go(s0, { type: "broker-desk-link", oppId: opp.id,
       quoteId: "bq-0001", ...base });
