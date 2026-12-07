@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { useDemo } from "../demo/state";
 import { grantsOpen, type GrantId } from "../nav/seats";
 import { Outside } from "../shell/Outside";
+import { withTap44 } from "../ui/Tap44";
 import { Loading } from "../ui/templates";
 import { FeedPage } from "../bankfeed/FeedPage";
 import { ExportPage } from "../gexport/ExportPage";
@@ -44,7 +45,7 @@ function Routed(p: { rest: string[] }) {
 
 /** `#/ledger/...`: journals, accounts, the trial balance, the posting
  * matrix and the periods. */
-export function LedgerView(p: ViewProps) {
+function LedgerPage(p: ViewProps) {
   const { state } = useDemo();
   const say = useSay();
   if (!maySee(state)) return <Outside />;
@@ -54,3 +55,6 @@ export function LedgerView(p: ViewProps) {
     </Suspense>
   );
 }
+
+/** The view, with 44 px targets on a phone (broker only). */
+export const LedgerView = withTap44(LedgerPage);

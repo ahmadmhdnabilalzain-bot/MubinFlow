@@ -1,6 +1,9 @@
 import { hrefOf } from "../demo/route";
 import { StatTile } from "../ui/kit";
+import { Tap44 } from "../ui/Tap44";
 import type { ViewProps } from "../kernel/ui";
+import { AgedPremiumPage } from "../broker-premiums/AgedPremiumPage";
+import { isBrokerCompany } from "../broker-client/viewer";
 import { Aging } from "./Aging";
 import { Page, Tabs } from "./Bits";
 import { CustomerForm, CustomerList } from "./Customers";
@@ -87,6 +90,11 @@ export function SalesView(p: ViewProps) {
     return b === undefined ? <ReceiptList sal={sal} />
       : <ReceiptPage sal={sal} id={b} />;
   }
-  if (a === "aging") return <Aging sal={sal} />;
+  // The broker's clients owe premium, not sales invoices: its aging
+  // reads the premium invoices (the bank keeps the sales aging).
+  if (a === "aging") {
+    return isBrokerCompany() ? <Tap44><AgedPremiumPage /></Tap44>
+      : <Aging sal={sal} />;
+  }
   return <Overview sal={sal} />;
 }

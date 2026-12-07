@@ -62,7 +62,8 @@ export function InsurerPage(p: { id: string }) {
   if (a === undefined) return <Outside />;
   return (
     <RecordTabs title={a.insurer.name}
-      lede={`Premium account. ${W.fullNote} ${DEMO_LINE}`}
+      lede={`Premium account. ${W.fullNote} ${W.inBooksNote} ${
+        DEMO_LINE}`}
       crumbs={[HOME_CRUMB]}
       status={{ word: a.toRemit > 0n ? "To remit" : "Settled",
         tone: a.toRemit > 0n ? "warn" : "done" }}
@@ -72,7 +73,9 @@ export function InsurerPage(p: { id: string }) {
       stats={[
         { label: W.collected, value: <Money value={a.collected}
           size="md" /> },
-        { label: W.remitted, value: <Money value={a.remitted}
+        { label: W.historyCol, value: <Money value={a.history.collected}
+          size="md" /> },
+        { label: W.inBooksCol, value: <Money value={a.inBooks}
           size="md" /> },
         { label: W.toRemit, value: <Explainable
           explanation={why(a)}><Money value={a.toRemit}

@@ -164,6 +164,8 @@ export interface InsurerAccount extends Totals {
   history: Totals;
   /** Paid out: the history and the released remittances. */
   remitted: Fils;
+  /** Only the released remittances: what these books carry (2010). */
+  inBooks: Fils;
   /** Prepared and waiting for the principal broker's release. */
   waiting: Fils;
   /** collected - remitted (the prepared ones are still to be released). */
@@ -184,15 +186,15 @@ export function accountOf(insurer: Insurer, all: readonly RemitLine[],
   const history = totalsOf(old);
   const released = mine.filter((r) => r.releasedBy !== null);
   const t = totalsOf(lines);
-  const remitted = fils(history.collected +
-    released.reduce((n, r) => n + r.collected, 0n));
+  const inBooks = fils(released.reduce((n, r) => n + r.collected, 0n));
+  const remitted = fils(history.collected + inBooks);
   const waiting = fils(mine.filter((r) => r.releasedBy === null)
     .reduce((n, r) => n + r.collected, 0n));
   const used = taken(mine);
   const months = [...new Set(lines.filter((l) =>
     monthOf(l.date) >= openFrom() && !used.has(l.id))
     .map((l) => monthOf(l.date)))].sort();
-  return { ...t, insurer, lines, history, remitted, waiting,
+  return { ...t, insurer, lines, history, remitted, inBooks, waiting,
     toRemit: fils(t.collected - remitted), remittances: mine, months };
 }
 

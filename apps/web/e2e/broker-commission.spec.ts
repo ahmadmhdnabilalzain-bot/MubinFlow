@@ -45,7 +45,7 @@ test("the principal broker reads every page, with no sideways scroll",
       expect([rest, wide]).toEqual([rest, false]);
     }
     await go(page, "overview");
-    await expect(page.getByText("Commission received this month"))
+    await expect(page.getByText("Commission on the statements"))
       .toBeVisible();
     await expect(page.getByRole("main")).toContainText(/AED\s*12,315\.18/);
   });

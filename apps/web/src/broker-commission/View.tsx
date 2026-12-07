@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { navigate } from "../demo/route";
 import { useDemo } from "../demo/state";
 import { Outside } from "../pay/parts";
+import { withTap44 } from "../ui/Tap44";
 import type { ViewProps } from "../views";
 import { mayUse } from "./access";
 import { Expected, ExpectedPage } from "./Expected";
@@ -17,7 +18,7 @@ import { Vat } from "./Vat";
  * payee), brokerage income and VAT. The principal broker and the back
  * office only; every other seat is refused.
  */
-export function BrokerCommissionView(p: ViewProps) {
+function BrokerCommissionViewPage(p: ViewProps) {
   const { state } = useDemo();
   const [page, id] = p.rest;
   const allowed = mayUse(state);
@@ -40,3 +41,6 @@ export function BrokerCommissionView(p: ViewProps) {
     default: return <Outside />;
   }
 }
+
+/** The view, with 44 px targets on a phone (broker only). */
+export const BrokerCommissionView = withTap44(BrokerCommissionViewPage);

@@ -12,7 +12,8 @@ export function why(a: InsurerAccount): Explanation {
       "remitted. The premium is remitted in full: the insurer pays our " +
       "commission on its statement.",
     result: { label: "Still to remit", value: money(a.toRemit) },
-    inputs: [{ label: "Months already remitted (Demo history)",
+    inputs: [{ label: "Remitted before October: Demo history, " +
+      "not in these books",
       value: money(a.history.collected),
       from: "Earlier months, simulated" }],
     rules: [rule("The premium is remitted in full. The insurer pays " +
@@ -22,8 +23,10 @@ export function why(a: InsurerAccount): Explanation {
     steps: [
       { text: "Premium collected from clients", value: money(a.collected),
         op: "add" },
-      { text: "Less: already remitted", value: money(a.remitted),
-        op: "less" },
+      { text: "Less: Demo history before October",
+        value: money(a.history.collected), op: "less" },
+      { text: "Less: released remittances in these books",
+        value: money(a.inBooks), op: "less" },
       { text: "Still to remit", value: money(a.toRemit), op: "total" }],
     notComputed: ["VAT on the premium itself stays with the premium " +
       "invoices.", "Commission and its VAT are earned from the insurer's " +

@@ -5,6 +5,7 @@ import type {
   ReportAccountClass,
   ReportAccountType,
 } from "@payroll/engine";
+import { tenantConfig } from "../tenant/tenant";
 
 /**
  * The chart of accounts the demo ledger posts to: Appendix A of the
@@ -291,8 +292,24 @@ export const ACCOUNTS: readonly LedgerAccount[] = [
 const BY_CODE: ReadonlyMap<string, LedgerAccount> = new Map(
   ACCOUNTS.map((x) => [x.code, x]));
 
-export const accountOf = (code: string): LedgerAccount | undefined =>
-  BY_CODE.get(code);
+/**
+ * The broker's own name for an account: its income is commission and
+ * fees, not "Sales". Only the broker company reads it; every other
+ * company (the bank included) keeps the plain name.
+ */
+const BROKER_NAMES: ReadonlyMap<string, string> = new Map([
+  ["4010", "Commission and fee income"]]);
+
+const named = (x: LedgerAccount): LedgerAccount => {
+  const n = BROKER_NAMES.get(x.code);
+  return n === undefined || tenantConfig().sector.profile !== "broker"
+    ? x : { ...x, name: n, nameAr: n };
+};
+
+export const accountOf = (code: string): LedgerAccount | undefined => {
+  const x = BY_CODE.get(code);
+  return x === undefined ? undefined : named(x);
+};
 
 /**
  * The accounts open in a mode (S has no 1010, B has no 1095). An
@@ -300,7 +317,7 @@ export const accountOf = (code: string): LedgerAccount | undefined =>
  */
 export const accountsFor = (mode: Mode): LedgerAccount[] =>
   ACCOUNTS.filter((x) => x.profile === undefined &&
-    (x.only === undefined || x.only === mode));
+    (x.only === undefined || x.only === mode)).map(named);
 
 /** The engine's facts about the open accounts (for the reports). */
 export function factsOf(mode: Mode): AccountFact[] {

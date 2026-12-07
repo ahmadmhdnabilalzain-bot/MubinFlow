@@ -33,6 +33,12 @@ export const W = {
   statementsLink: "Insurer statements",
   statementsHref: "#/broker-commissions/statements",
   remitted: "Remitted",
+  /** The simulated history, plainly: not in the ledger. */
+  historyCol: "Remitted before October: Demo history, not in these books",
+  inBooksCol: "Remitted in these books",
+  inBooksNote: "Released remittances are journals in the ledger " +
+    "(Dr 2010 premium payable, Cr 1010 bank). The history before " +
+    "October is Demo history and is not in these books.",
   toRemit: "Still to remit",
   waiting: "Prepared, waiting for release",
   prepare: "Prepare a remittance",
@@ -68,7 +74,7 @@ export const W = {
   date: "Date",
   policyCol: "Policy",
   reference: "Reference",
-  earlier: "Remitted in earlier months (Demo history)",
+  earlier: "Remitted before October: Demo history, not in these books",
   balance: "Balance still to remit",
   remittedWord: "Remitted",
 } as const;
