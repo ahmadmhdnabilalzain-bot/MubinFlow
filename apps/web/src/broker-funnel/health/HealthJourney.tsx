@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { world } from "../../crm/world";
 import { useDemo } from "../../demo/state";
 import { inviteHref, inviteToken } from "../../broker-client/invite";
 import type { QuoteLink } from "../link";
+import { leadOf } from "./lead.crm";
 import { StepCompare } from "./StepCompare";
 import { StepDeclare } from "./StepDeclare";
 import { StepDone } from "./StepDone";
@@ -29,12 +29,9 @@ const STEPS: readonly Step[] = ["who", "compare", "declare", "pay", "done"];
 export function HealthJourney(p: { link: QuoteLink | null }) {
   const { state, dispatch } = useDemo();
   const lead = useMemo(() => p.link === null ? undefined :
-    world(state.crm).leads.find((l) => l.id === p.link?.leadId),
-  [p.link, state.crm]);
+    leadOf(state, p.link.leadId), [p.link, state.crm]); // eslint-disable-line
   const [step, setStep] = useState<Step>("who");
-  const [form, setForm] = useState<Form>(() => emptyForm(lead === undefined
-    ? {} : { name: lead.contactName === "" ? lead.name : lead.contactName,
-      email: lead.email, phone: lead.phone }));
+  const [form, setForm] = useState<Form>(() => emptyForm(lead ?? {}));
   const [problem, setProblem] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [planId, setPlanId] = useState<string | null>(null);

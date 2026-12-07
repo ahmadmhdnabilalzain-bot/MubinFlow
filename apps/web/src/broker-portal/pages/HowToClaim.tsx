@@ -28,12 +28,14 @@ const STEPS: readonly { id: string; head: string; text: string;
     href: "#/client/messages", go: "Message your handler" },
 ];
 
+const TITLE = "How to claim and ask for pre-approval";
+const SUB = "Demo: the insurer and administrator are samples.";
+
 export function HowToClaim() {
   return (
     <section aria-labelledby="pt-how" className={s.stack}
       data-testid="how-to-claim">
-      <SectionHeader id="pt-how" title="How to claim and ask for pre-approval"
-        sub="Demo: the insurer and administrator are samples." />
+      <SectionHeader id="pt-how" title={TITLE} sub={SUB} />
       <Card informational pad="md">
         <ol className={s.list}>
           {STEPS.map((x) => (

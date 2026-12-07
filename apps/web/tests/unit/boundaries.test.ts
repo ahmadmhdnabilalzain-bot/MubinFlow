@@ -164,6 +164,8 @@ describe("boundaries", () => {
       "src/broker-premiums/source.ts",
       // Broker claims desk (W14): its one file that reads the data.
       "src/broker-claimdesk/source.ts",
+      // Online health journey (PF2): its one file that reads the data.
+      "src/broker-funnel/health/source.ts",
       "src/broker-group-medical/source.ts",
       "src/regulated-roles/source.ts",
       "src/reports/builder/clock.ts",

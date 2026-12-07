@@ -156,6 +156,18 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
   // Broker links (the broker edition's cross-module links): it points at
   // the broker CRM's opportunity pages and applies its access rule, so a
   // client copy without the crm module removes the whole folder.
+  "apps/web/src/broker-client/useClientView.ts": "the client app's book " +
+    "reads the crm placements for an online buyer's policy number",
+  "apps/web/src/broker-funnel/Journey.tsx": "the public quote route reads " +
+    "the crm leads through lead.crm.ts (a crm-named file)",
+  "apps/web/src/broker-funnel/health/HealthJourney.tsx": "reads the issued " +
+    "placement's policy number from the crm slice",
+  "apps/web/src/broker-funnel/health/state.ts": "the health slice writes " +
+    "the crm slice through staff.crm.ts",
+  "apps/web/src/broker-funnel/health/useBook.ts": "reads the crm " +
+    "placements for the staff book",
+  "apps/web/tests/unit/broker-funnel-health.test.ts": "walks the crm " +
+    "story of an online purchase",
   "apps/web/src/broker-links/model.ts": "reads a crm opportunity id",
   "apps/web/src/broker-premiums/hooks.ts": "the premium book reads " +
     "the crm placements issued in Bind and issue",

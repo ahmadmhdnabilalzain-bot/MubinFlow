@@ -2,7 +2,7 @@ import type { DemoState } from "../../demo/state";
 import type { Contact, Draft, OnlineSale } from "./model";
 import { insurerName } from "./plans";
 import { buildSale, emailOk, phoneOk, type BuyInput } from "./sale";
-import { captureLead, sellOnline } from "./staff";
+import { captureLead, sellOnline } from "./staff.crm";
 
 /**
  * The health journey's slice: unfinished quotes (one per email, with

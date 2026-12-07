@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { world } from "../crm/world";
+import { knownLinks } from "./health/lead.crm";
 import { useDemo } from "../demo/state";
 import { HealthJourney } from "./health/HealthJourney";
 import { say } from "./health/words";
@@ -18,9 +18,8 @@ export function Journey(p: { rest: string[] }) {
   const key = p.rest[0] ?? "";
   const open = (QUOTE_LINES as readonly string[]).includes(key)
     ? key as QuoteLine : null;
-  const known = useMemo<QuoteLink[]>(() => open !== null ? [] :
-    world(state.crm).leads.flatMap((l) => QUOTE_LINES.map((line) =>
-      ({ leadId: l.id, campaignId: null, line }))), [open, state.crm]);
+  const known = useMemo<QuoteLink[]>(() => open !== null ? []
+    : knownLinks(state), [open, state.crm]); // eslint-disable-line
   const link = open !== null ? null : linkOfToken(key, known);
   const line = open ?? link?.line ?? null;
   if (line === null) {
