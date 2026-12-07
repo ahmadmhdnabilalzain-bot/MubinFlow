@@ -102,9 +102,10 @@ Appraisal
 - `packages/demo-data`: `npx tsc --noEmit` 0; `npx vitest run` 83 files, 866 tests pass (includes okr, wp2, appraisal, words-lazy, content-mechanism and the new test).
 - `apps/web`: `npx tsc --noEmit` 0; the appraisal, okr, boundaries, module-state, kernel-registry tests pass. The full `tests/unit` run (773 files) had 5 failures, none from DB2: `crm-boundary` x3 and `crm-removal` x1 (the offending path is `apps/web/src/quotebuilder/quotation.ts` importing `@payroll/engine/crm`, W12's file; DB2 touches no CRM file) and `kernel-registry` "barrel is frozen" (mine: fixed by moving the export to its own file; re-run passes).
 - `pnpm lines`: no line of DB2's files is over 80. It fails on others' files already on the branch: `packages/demo-data/tests/broker-data.test.ts:155,161` and `apps/web/src/tenant/workforce.ts:15` (F0a/F0b).
-GOLDEN_PLACEHOLDER
+- Golden shard (`node scripts/e2e-shard.mjs golden`, no GOLDEN_WRITE, golden files untouched): exit 0, 2 passed, run twice (before and after merging DB1's positions commit and the latest `claude/broker-main`). No golden line added.
+- Merged state: demo-data 84 files, 870 tests pass; web `tsc` 0; the web unit files above pass again.
 
 ## Open
 
-- `tenant/say.ts` still gives the broker "the Central Bank"? Not checked (DB6/F0a).
+- No "Central Bank" text was found under `packages/tenant`; DB6 should still check `tenant/say.ts` if it exists on its branch.
 - Arabic for the changed OKR, goal and course strings is not written (Arabic is parked).
