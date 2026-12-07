@@ -1,0 +1,97 @@
+STATUS: DONE
+
+# PF2: the health journey (individuals and families)
+
+Link `#/get-quote/health` (open link) or `#/get-quote/<token>` (personal
+link, name, email and phone prefilled). Outside the shell, no sign-in.
+
+## What was built
+
+- `apps/web/src/broker-funnel/health/` exports `HealthJourney({ link })`.
+  Steps: who to cover (me, spouse, children, parents; nationality group;
+  visa emirate; salary band; contact), compare plans (one card per plan
+  per Demo insurer with the administrator; filter by insurer, level,
+  area, maternity; sort by price or limit; compare up to three; "Why
+  this price"), health declaration (five yes/no questions), review and
+  pay ("Pay by card (Demo)" or payment link), done (issued or "With the
+  insurer for review", receipt, SAMPLE member cards, "Set up your app").
+- Pricing is pure (`pricing.ts`): age band per member (demo day
+  27 Oct 2026), maternity loading for a woman aged 18 to 45 on a plan
+  with maternity, emirate factor, VAT 5% half up, integer fils through
+  the engine. The reducer recomputes the price from plan and family.
+- Plans (`packages/demo-data/src/broker/health-online.ts`): new file,
+  4 levels (Basic, Essential, Enhanced, Premier) x 5 Demo insurers = 20
+  plans. Lower salary band (up to AED 4,000) sees Basic only; others see
+  the three richer levels. No existing plan, policy or figure changed.
+- Staff story, one chain through the CRM's own reducers
+  (`staff.crm.ts`): lead with source "Online quote" (new source in the
+  broker template), follow-up task for an unfinished quote, on payment
+  lead converted, opportunity through the stages, proposal form,
+  quotation sent and accepted, placement, insurer reply, policy number,
+  premium paid (issued placement -> premium invoice and receipt in the
+  premium book via PR1's path). A "yes" stops at the placement and makes
+  the handler task "Send the declaration to the insurer".
+- Book overlay (`book.ts`): the buyer becomes a client with household,
+  policy, paid invoice, payment, policy schedule and welcome message, in
+  the client app (`useLiveBook`, sign-in scope, invite page) and in
+  Client 360, the clients list, premium book and Home (staff side, with
+  no money in the overlay because the placement carries it).
+- Client app: members, cards, benefits table, network search by emirate
+  and specialty, and a new "How to claim and ask for pre-authorisation"
+  panel on My cover (medical policies).
+- Route switch (PF1's shell was not on broker-int): `broker-funnel/`
+  has the smallest `Journey.tsx`, `module.ts`, `module.ui.tsx`,
+  `kernel.expect.ts`, the shared `link.ts` (exact contract) and an
+  `isPrivateLink` entry in `b3/links.ts`. The controller joins this with
+  PF1's files.
+
+## Edits to files outside the folder
+
+`b3/links.ts`, `broker-client/{useClientView,viewer,InvitePage}`,
+`broker-portal/{mount.tsx,pages/MyCover.tsx,pages/HowToClaim.tsx}`,
+`broker-clients/{ClientList,Detail,Messages,Profile}`,
+`broker-premiums/hooks.ts`, `home/broker/facts.ts`,
+`packages/contract/src/crm-templates.ts` (lead source `online-quote`),
+`crm-removal` manifest, `boundaries` allowed list, `e2e/shards.d/broker.json`.
+
+## Realism facts relied on (no names)
+
+- Public basic-plan rate sheets: adult basic premiums near AED 1,000 a
+  year for ages 18 to 40, about 1,500 for 41 to 59, and many times that
+  at 60 and over; a federal-level basic package is far lower still.
+- Basic plans carry a 150,000 annual limit, a restricted network and
+  visible co-pay; the Abu Dhabi equivalent has a higher limit.
+- Comparison-site ranges: basic family plans from about AED 2,600 a
+  year; mid and comprehensive family plans from about AED 8,000 up to
+  17,000 and more.
+- Hence: Basic 640 (child) to 5,200 (61+) per adult-band; Essential and
+  richer tiers scale up; consultation co-pay 20% on Basic to 0% on
+  Premier. These are demo figures, not market quotes.
+
+## Checks
+
+- `pnpm -r typecheck`: exit 0. `pnpm lines`: ok.
+- demo-data vitest: 96 files, 945 tests passed.
+- Unit (broker-*, crm-*, module-state, arabic-audit, arabic-surfaces,
+  style-rules, rtl-css, boundaries, kernel-registry, tenant-*,
+  wiring-crm): see "Results" below.
+- Browser: see "Results" below.
+
+## What the presenter clicks
+
+1. Open `#/get-quote/health` (the campaign link). Say: demo panel.
+2. Type name, email, phone; add date of birth; "Add a spouse" and "Add a
+   child"; leave salary mid; "See plans".
+3. Read the cards; filter "With maternity"; tick three plans; "Why this
+   price" on one; "Compare 3 plans side by side"; "Choose this plan".
+4. Answer No to every question (or Yes to one to show the review path);
+   "Review and pay"; "Pay AED ... (Demo)".
+5. Done: policy issued, receipt, three SAMPLE cards; "Set up your app".
+6. Invite page: any 8-character password, code 482913, "Sign in".
+7. Client app: My cover (benefits table, cards, how to claim, network by
+   emirate), Payments (paid), Documents, Messages.
+8. Sign out, sign in as the principal broker: Leads (source Online
+   quote), Bind and issue (issued, paid), Clients (the family), Premium
+   book, Home.
+9. For the review path: Activities shows "Send the declaration to the
+   insurer".
