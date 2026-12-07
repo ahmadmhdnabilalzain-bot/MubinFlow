@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: phone-clock-bar shard running
+STATUS: INCOMPLETE: ui-conformance shard running
 
 R5f test run against 7c0ddf5f9. Shards pending.
 
@@ -66,5 +66,11 @@ first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-
 - exit code: 0
 - counts: passed 24, failed 0, skipped 0
 - duration: 51s
+- failures: none
+
+### phone-clock-bar
+- exit code: 0
+- counts: passed 6, failed 0, skipped 0
+- duration: 15s
 - failures: none
 
