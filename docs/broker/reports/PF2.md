@@ -47,6 +47,14 @@ link, name, email and phone prefilled). Outside the shell, no sign-in.
   keeps its own CRM chain (`staff.crm.ts`) because PF1's
   `broker-funnel-lead/paid` actions are motor-shaped; it also attaches
   the new "panel-quotation" gate PF1 added.
+- Boundary fix (controller): the funnel no longer imports the crm
+  folder. It dispatches plain actions `broker-health-lead` and
+  `broker-health-sale` (`health/actions.ts`); the crm owns the steps in
+  `src/crm/broker-health.ts` (registered in actions.ts, issue-state.ts,
+  audit.ts, kernel.expect.ts, model.ts) and records the ids of each
+  sale (`crm.healthLeads`, `crm.healthSales`), which `bfh-buy` reads
+  back. No boundary-test change or exception entry. Module inventory
+  row added for `broker-health-funnel`.
 
 ## Edits to files outside the folder
 
@@ -88,8 +96,15 @@ link, name, email and phone prefilled). Outside the shell, no sign-in.
   another client's invite link"), which fail identically on a clean
   checkout of origin/claude/broker-int (verified in a worktree): not
   caused by PF2.
-- After the PF1 merge: unit batch 106 files pass; my spec 8 pass;
-  broker shard 207 passed; golden shard 2 passed (no GOLDEN_WRITE);
+- Final run after the last broker-int merge (DOC2, AI1 included):
+  `pnpm -r typecheck` exit 0; `pnpm lines` exit 0; vitest on
+  module-boundary, crm-removal, crm-boundary, module-wiring-doc,
+  kernel-registry, module-state, boundaries, arabic-audit/surfaces,
+  style-rules, rtl-css, tenant-*, broker-*, crm-*, wiring-crm: 113
+  files, 1552 tests pass; my spec 8 pass; broker shard (port 4482)
+  237 passed, exit 0; golden shard (port 4481, no GOLDEN_WRITE) 2
+  passed, exit 0. Earlier, after the PF1 merge: broker-portal and
+  broker-client specs;
   broker-portal/broker-client specs: same 3 pre-existing failures (6
   with the phone runs), none in PF2 code.
 - Screenshots: `docs/broker/look/pf2/` (d- = 1440x900, m- = 390x844),
