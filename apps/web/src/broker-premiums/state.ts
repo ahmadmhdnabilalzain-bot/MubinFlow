@@ -1,4 +1,4 @@
-import type { Fils } from "@payroll/engine";
+import { fils, type Fils } from "@payroll/engine";
 import type { Role } from "../demo/state";
 import type { LinkMethod } from "./provider";
 
@@ -39,9 +39,25 @@ export interface BkPlan {
   by: string;
 }
 
+/** An invoice (or a credit note, when negative) raised for a group
+ * medical endorsement. Its figures are the endorsement's own, in fils;
+ * its number follows the data set's last (see `withEndorsed`). */
+export interface BkEndorsed {
+  id: string;
+  endorsementId: string;
+  clientId: string;
+  policyId: string;
+  issuedOn: string;
+  netFils: Fils;
+  vatFils: Fils;
+  totalFils: Fils;
+  by: string;
+}
+
 export interface BkPrem {
   links: BkLink[];
   plans: BkPlan[];
+  endorsed: BkEndorsed[];
 }
 
 export interface BkPremSlice {
@@ -55,6 +71,11 @@ export type BkPremAction =
     stamp: Stamp }
   | { type: "bkprem-plan-new"; invoiceId: string; n: number;
     firstDue: string; base?: Fils; stamp: Stamp }
+  /** A group medical endorsement was confirmed: its pro-rata charge
+   * becomes a premium invoice, or its refund a credit note. */
+  | { type: "bkprem-endorsement-invoice"; endorsementId: string;
+    clientId: string; policyId: string; netFils: Fils; vatFils: Fils;
+    stamp: Stamp }
   /** A client paid in the app (simulated): the open link of that
    * invoice and instalment is paid, or a link is made and paid at
    * once. One receipt follows, as for a staff payment. */
@@ -63,7 +84,7 @@ export type BkPremAction =
     stamp: Stamp };
 
 export const BKPREM_INITIAL: BkPremSlice = {
-  bkPrem: { links: [], plans: [] } };
+  bkPrem: { links: [], plans: [], endorsed: [] } };
 
 export const MAX_INSTALMENTS = 6;
 
@@ -105,6 +126,16 @@ export function reduceBkPrem<S extends BkPremSlice>(s: S,
       invoiceId: a.invoiceId, amount: a.amount,
       instalmentN: a.instalmentN, url: a.url, createdOn: a.stamp.on,
       createdBy: a.stamp.by, paidOn: a.stamp.on, method: a.method }] });
+    }
+    case "bkprem-endorsement-invoice": {
+      const total = a.netFils + a.vatFils;
+      if (total === 0n || st.endorsed.some((x) =>
+        x.endorsementId === a.endorsementId)) return s;
+      return put({ endorsed: [...st.endorsed, { id:
+        `inv-own-${String(st.endorsed.length + 1).padStart(3, "0")}`,
+      endorsementId: a.endorsementId, clientId: a.clientId,
+      policyId: a.policyId, issuedOn: a.stamp.on, netFils: a.netFils,
+      vatFils: a.vatFils, totalFils: fils(total), by: a.stamp.by }] });
     }
     case "bkprem-plan-new": {
       if (st.plans.some((p) => p.invoiceId === a.invoiceId) ||

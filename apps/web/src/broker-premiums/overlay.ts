@@ -1,7 +1,7 @@
 import type { Fils } from "@payroll/engine";
 import type { BrokerBook, Instalment } from "./source";
 import type { BkPrem } from "./state";
-import { booksOf, premiumStateOf } from "./world";
+import { booksOf, premiumStateOf, withEndorsed } from "./world";
 
 /**
  * The broker book as it stands after the story's own payments: each
@@ -15,11 +15,12 @@ import { booksOf, premiumStateOf } from "./world";
  * It is the one door through which the client's app, Client 360 and
  * "Send app invite" see a payment made in the demo.
  */
-export function withReceipts(book: BrokerBook, s: BkPrem): BrokerBook {
+export function withReceipts(base: BrokerBook, s: BkPrem): BrokerBook {
+  const book = withEndorsed(base, s);
   if (s.links.every((l) => l.paidOn === null) && s.plans.length === 0) {
     return book;
   }
-  const b = booksOf(book, s);
+  const b = booksOf(base, s);
   const touched = new Set([...b.receipts.map((r) => r.invoiceId),
     ...s.plans.map((p) => p.invoiceId)]);
   const clientOf = new Map(book.invoices.map((i) => [i.id, i.clientId]));

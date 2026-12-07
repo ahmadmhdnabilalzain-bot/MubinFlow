@@ -106,6 +106,34 @@ export function splitPlan(total: Fils, n: number, first: string):
       : each }));
 }
 
+/** The last number the data set's invoices carry (the sequence the
+ * story's own invoices continue). */
+const lastNo = (book: BrokerBook): number => Math.max(0, ...book.invoices
+  .map((i) => Number(/(\d+)$/.exec(i.invoiceNo)?.[1] ?? 0)));
+
+/**
+ * The data set with the story's endorsement invoices added: a charge
+ * is an `INV-2026-` invoice, a refund a `CN-2026-` credit note, in the
+ * data set's own sequence, due in 30 days (a credit is never due).
+ * Returns the book itself when there are none. Every reader of the
+ * premium book goes through `booksOf`, so one place feeds them all.
+ */
+export function withEndorsed(book: BrokerBook, s: BkPrem): BrokerBook {
+  if (s.endorsed.length === 0) return book;
+  const first = lastNo(book);
+  const own: PremiumInvoice[] = s.endorsed.map((e, i) => {
+    const credit = e.totalFils < 0n;
+    const no = String(first + i + 1).padStart(5, "0");
+    return { id: e.id, invoiceNo: `${credit ? "CN" : "INV"}-2026-${no}`,
+      clientId: e.clientId, policyId: e.policyId,
+      endorsementId: e.endorsementId, kind: "endorsement",
+      issuedOn: e.issuedOn, dueOn: credit ? e.issuedOn
+        : addDays(e.issuedOn, 30), netFils: e.netFils, vatFils: e.vatFils,
+      totalFils: e.totalFils, status: credit ? "credited" : "invoiced" };
+  });
+  return { ...book, invoices: [...book.invoices, ...own] };
+}
+
 /**
  * Receipts as the books count them. A paid link pays at most what is
  * still owed on its invoice and never an instalment already paid, so
@@ -145,9 +173,10 @@ function effectiveReceipts(book: BrokerBook, s: BkPrem): Receipt[] {
 
 export function booksOf(base: BrokerBook, s: BkPrem,
   issued: readonly IssuedInvoice[] = []): Books {
-  const book: BrokerBook = issued.length === 0 ? base : { ...base,
-    invoices: [...base.invoices, ...issued.map((x) => x.inv)],
-    payments: [...base.payments, ...issued.flatMap((x) =>
+  const own = withEndorsed(base, s);
+  const book: BrokerBook = issued.length === 0 ? own : { ...own,
+    invoices: [...own.invoices, ...issued.map((x) => x.inv)],
+    payments: [...own.payments, ...issued.flatMap((x) =>
       x.payment === null ? [] : [x.payment])] };
   const issuedLine = new Map(issued.map((x) => [x.inv.id, x.line]));
   const pol = new Map(book.policies.map((p) => [p.id, p]));
@@ -219,7 +248,7 @@ export function booksOf(base: BrokerBook, s: BkPrem,
 }
 
 /** No premium activity yet: the data set alone. */
-export const NO_PREM: BkPrem = { links: [], plans: [] };
+export const NO_PREM: BkPrem = { links: [], plans: [], endorsed: [] };
 
 /**
  * THE past-due rule, used by Home, Insights, Client 360 and the
