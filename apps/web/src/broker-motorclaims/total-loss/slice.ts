@@ -13,7 +13,7 @@ declare module "../../demo/state" {
 export const TL_TYPES = {
   "broker-tl-financed": true, "broker-tl-doc": true,
   "broker-tl-refund": true, "broker-tl-settle": true,
-  "broker-tl-unsettle": true,
+  "broker-tl-close": true, "broker-tl-unsettle": true,
 } as const;
 
 /** For the module that owns the folder (W13a's module.ts): spread this

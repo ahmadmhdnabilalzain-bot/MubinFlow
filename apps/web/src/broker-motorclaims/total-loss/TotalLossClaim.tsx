@@ -1,4 +1,5 @@
 import { CircleCheck } from "lucide-react";
+import { todayOf } from "../../clock/model";
 import { useDemo } from "../../demo/state";
 import { formatDate } from "../../i18n/format";
 import { useLocale } from "../../i18n/LocaleProvider";
@@ -7,11 +8,12 @@ import { Button } from "../../ui/Button";
 import { Money } from "../../ui/Money";
 import { Card, SectionHeader, StatusChip } from "../../ui/kit";
 import { PageHeader } from "../../ui/templates";
-import { motorCase, type MotorBook } from "../reimburse/case";
+import { motorCase, type LoadedIn } from "../reimburse/case";
 import { ROLE_WORD, useSay } from "../reimburse/words";
 import s from "../reimburse/reimburse.module.css";
 import { buildSettlement, figures, vehicleLabel } from "./settle";
-import { tlCaseOf } from "./state";
+import { tlCaseOf, tlState } from "./state";
+import { TL_NEXT } from "./status";
 
 /**
  * Scenario C, total loss, for one motor claim. Mounted by the module
@@ -20,24 +22,20 @@ import { tlCaseOf } from "./state";
  * settle button; settling creates the replacement vehicle lead and
  * works out the unused premium of the old policy.
  */
-export function TotalLossClaim(p: { claimId: string;
-  /** The broker data set (or any value of its shape). */
-  book: MotorBook;
+export function TotalLossClaim(p: { loaded: LoadedIn;
   /** Where the crumb "Motor claims" goes. */
   listHref?: string }) {
   const say = useSay();
   const { lang } = useLocale();
-  const { state, dispatch } = useDemo();
-  const book = p.book;
-  const k = motorCase(book, p.claimId);
-  if (k === null) {
-    return <Card informational><p>{say("not.found")}</p></Card>;
-  }
-  const cs = tlCaseOf(state, p.claimId);
+  const { state, dispatch, data } = useDemo();
+  const today = todayOf(data);
+  const k = motorCase(p.loaded, today);
+  const id = k.id;
+  const cs = tlCaseOf(state, id);
   const stamp = { by: state.meId ?? state.role, role: state.role,
-    on: book.today };
+    on: today };
   const canAct = state.role !== "it" && cs.settled === null;
-  const fig = figures(k, cs.settled === null ? book.today
+  const fig = figures(k, cs.settled === null ? today
     : cs.settled.on);
   const financed = cs.financed === true;
   const list = totalLossChecklist(financed, cs.docs);
@@ -45,21 +43,32 @@ export function TotalLossClaim(p: { claimId: string;
   const asked = cs.financed !== null;
   const ready = asked && missing.length === 0;
   const done = cs.settled;
+  const st = tlState(cs);
   const blockedText = !asked ? say("tl.blocked", { list: say("tl.fin.q") })
     : say("tl.blocked", { list: missing.map((m) => m.label).join(", ") });
   return (
-    <div className={s.page} data-broker-total-loss={p.claimId}>
-      <PageHeader title={`${say("tl.title")}: ${k.claim.claimNo}`}
+    <div className={s.page} data-broker-total-loss={id}>
+      <PageHeader title={`${say("tl.title")}: ${k.claimNo}`}
         crumbs={[{ label: say("tl.crumb"), ...(p.listHref === undefined
           ? {} : { href: p.listHref }) }]} />
       <p className={s.demo}>{say("demo.line")}</p>
       {state.role === "it" && <p className={s.note}>{say("view.only")}</p>}
 
+      <Card as="section" labelledBy="tl-next" container>
+        <SectionHeader id="tl-next" level={2} title={say("tl.next.h")} />
+        <div className={s.stack}>
+          <StatusChip tone={st === "closed" ? "positive" : "attention"}>
+            <span data-tl-state={st}>{say(`tl.state.${st}`)}</span>
+          </StatusChip>
+          <p data-tl-next="">{say(TL_NEXT[st].key)}</p>
+        </div>
+      </Card>
+
       <Card as="section" labelledBy="tl-facts" container>
         <SectionHeader id="tl-facts" level={2} title={say("tl.facts.h")} />
         <dl className={s.facts}>
-          <div><dt>{k.client.name}</dt><dd>{k.policy.policyNo}</dd></div>
-          <div><dt>{k.insurer.name}</dt><dd>{vehicleLabel(k)}</dd></div>
+          <div><dt>{k.client.name}</dt><dd>{k.policyNo}</dd></div>
+          <div><dt>{k.insurerName}</dt><dd>{vehicleLabel(k)}</dd></div>
           <div><dt>{say("tl.age")}</dt><dd>{say("tl.ageYears", {
             n: k.ageYears, year: k.vehicle?.year ?? "-" })}</dd></div>
         </dl>
@@ -94,14 +103,14 @@ export function TotalLossClaim(p: { claimId: string;
               : "secondary"} disabled={!canAct}
             aria-pressed={cs.financed === true}
             onClick={() => dispatch({ type: "broker-tl-financed",
-              claimId: p.claimId, value: true, stamp })}>
+              claimId: id, value: true, stamp })}>
               {say("tl.fin.yes")}
             </Button>
             <Button variant={cs.financed === false ? "primary"
               : "secondary"} disabled={!canAct}
             aria-pressed={cs.financed === false}
             onClick={() => dispatch({ type: "broker-tl-financed",
-              claimId: p.claimId, value: false, stamp })}>
+              claimId: id, value: false, stamp })}>
               {say("tl.fin.no")}
             </Button>
           </div>
@@ -116,7 +125,7 @@ export function TotalLossClaim(p: { claimId: string;
                 </span>
                 <Button variant="secondary" disabled={!canAct}
                   onClick={() => dispatch({ type: "broker-tl-doc",
-                    claimId: p.claimId, key: i.key, present: !i.present,
+                    claimId: id, key: i.key, present: !i.present,
                     stamp })}>
                   {i.present ? say("tl.unmark") : say("tl.mark")}
                 </Button>
@@ -142,14 +151,14 @@ export function TotalLossClaim(p: { claimId: string;
               : "secondary"} disabled={!canAct}
             aria-pressed={cs.refund === "refund"}
             onClick={() => dispatch({ type: "broker-tl-refund",
-              claimId: p.claimId, value: "refund", stamp })}>
+              claimId: id, value: "refund", stamp })}>
               {say("tl.refund.refund")}
             </Button>
             <Button variant={cs.refund === "transfer" ? "primary"
               : "secondary"} disabled={!canAct}
             aria-pressed={cs.refund === "transfer"}
             onClick={() => dispatch({ type: "broker-tl-refund",
-              claimId: p.claimId, value: "transfer", stamp })}>
+              claimId: id, value: "transfer", stamp })}>
               {say("tl.refund.transfer")}
             </Button>
           </div>
@@ -166,7 +175,7 @@ export function TotalLossClaim(p: { claimId: string;
                 <Button variant="primary" data-tl-settle=""
                   disabled={!ready || state.role === "it"}
                   onClick={() => dispatch({ type: "broker-tl-settle",
-                    claimId: p.claimId,
+                    claimId: id,
                     settlement: buildSettlement(k, stamp, cs.refund) })}>
                   {say("tl.settle")}
                 </Button>
@@ -189,11 +198,25 @@ export function TotalLossClaim(p: { claimId: string;
               <div className={s.row}>
                 <a href={`#/broker/clients/${k.client.id}`}>
                   {say("tl.lead.open")}</a>
-                <Button variant="quiet" disabled={state.role === "it"}
-                  onClick={() => dispatch({ type: "broker-tl-unsettle",
-                    claimId: p.claimId, stamp })}>
-                  {say("tl.undo")}
-                </Button>
+                {cs.closed === null ? (
+                  <>
+                    <Button variant="secondary"
+                      disabled={state.role === "it"}
+                      onClick={() => dispatch({ type: "broker-tl-close",
+                        claimId: id, stamp })}>
+                      {say("tl.close")}
+                    </Button>
+                    <Button variant="quiet" disabled={state.role === "it"}
+                      onClick={() => dispatch({ type: "broker-tl-unsettle",
+                        claimId: id, stamp })}>
+                      {say("tl.undo")}
+                    </Button>
+                  </>
+                ) : (
+                  <span data-tl-closed="">{say("tl.closed", {
+                    date: formatDate(cs.closed.on, lang),
+                    who: ROLE_WORD[cs.closed.role] })}</span>
+                )}
               </div>
             </>
           )}

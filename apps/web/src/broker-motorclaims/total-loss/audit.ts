@@ -37,6 +37,8 @@ export function tlAudit(a: TlAction, c: AuditCtx): AuditAddition | null {
     case "broker-tl-settle":
       return make("pay", "settled", "marked the total loss settled " +
         "and created a high priority lead for the replacement vehicle.");
+    case "broker-tl-close":
+      return make("people", "closed", "closed the total loss claim.");
     case "broker-tl-unsettle":
       return make("pay", "unsettled", "took back the total loss " +
         "settlement and its replacement vehicle lead.");

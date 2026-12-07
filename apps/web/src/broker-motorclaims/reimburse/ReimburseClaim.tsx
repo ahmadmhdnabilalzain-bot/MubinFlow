@@ -1,4 +1,5 @@
 import { CircleCheck, CircleX } from "lucide-react";
+import { todayOf } from "../../clock/model";
 import { useDemo } from "../../demo/state";
 import { formatDate } from "../../i18n/format";
 import { useLocale } from "../../i18n/LocaleProvider";
@@ -9,9 +10,10 @@ import { Button } from "../../ui/Button";
 import { Money } from "../../ui/Money";
 import { Card, SectionHeader, StatusChip } from "../../ui/kit";
 import { PageHeader } from "../../ui/templates";
-import { motorCase, type MotorBook } from "./case";
+import { motorCase, type LoadedIn } from "./case";
 import { packetDoc } from "./packet";
-import { caseOf, packetRef } from "./state";
+import { reimbState, REIMB_NEXT } from "./status";
+import { caseOf, packetRef, type ReimbReply } from "./state";
 import { ROLE_WORD, useSay } from "./words";
 import s from "./reimburse.module.css";
 
@@ -21,21 +23,18 @@ import s from "./reimburse.module.css";
  * the claim id. Order on the page: the eligibility check first, then
  * the document list that blocks the submit button, then the packet.
  */
-export function ReimburseClaim(p: { claimId: string;
-  /** The broker data set (or any value of its shape). */
-  book: MotorBook;
+export function ReimburseClaim(p: { loaded: LoadedIn;
   /** Where the crumb "Motor claims" goes. */
   listHref?: string }) {
   const say = useSay();
   const { lang } = useLocale();
-  const { state, dispatch } = useDemo();
-  const book = p.book;
-  const k = motorCase(book, p.claimId);
-  if (k === null) {
-    return <Card informational><p>{say("not.found")}</p></Card>;
-  }
-  const cs = caseOf(state, p.claimId);
-  const stamp = { by: state.meId ?? state.role, role: state.role, on: book.today };
+  const { state, dispatch, data } = useDemo();
+  const today = todayOf(data);
+  const k = motorCase(p.loaded, today);
+  const id = k.id;
+  const cs = caseOf(state, id);
+  const stamp = { by: state.meId ?? state.role, role: state.role,
+    on: today };
   const canAct = state.role !== "it";
   const elig = eligibility(k.terms, cs.agreement === true);
   const docs = cs.docs;
@@ -43,25 +42,44 @@ export function ReimburseClaim(p: { claimId: string;
   const missing = blockers(docs);
   const ready = elig.eligible && canSubmit(docs);
   const sent = cs.submitted;
-  const refNow = packetRef(k.claim.claimNo, cs.sends);
+  const refNow = packetRef(k.claimNo, cs.sends);
   const block = !elig.eligible ? say("rb.ineligible")
     : say("rb.blocked", { list: missing.map((m) => m.label).join(", ") });
   const who = sent === null ? "" : ROLE_WORD[sent.role];
+  const st = reimbState(cs);
+  const answer = (value: ReimbReply): void => dispatch({
+    type: "broker-reimb-reply", claimId: id,
+    answer: { ...stamp, state: value } });
   return (
-    <div className={s.page} data-broker-reimburse={p.claimId}>
-      <PageHeader title={`${say("rb.title")}: ${k.claim.claimNo}`}
+    <div className={s.page} data-broker-reimburse={id}>
+      <PageHeader title={`${say("rb.title")}: ${k.claimNo}`}
         crumbs={[{ label: say("rb.crumb"), ...(p.listHref === undefined
           ? {} : { href: p.listHref }) }]} />
       <p className={s.demo}>{say("demo.line")}</p>
       {!canAct && <p className={s.note}>{say("view.only")}</p>}
 
+      <Card as="section" labelledBy="rb-next" container>
+        <SectionHeader id="rb-next" level={2} title={say("rb.next.h")} />
+        <div className={s.stack}>
+          <StatusChip tone={st === "paid" ? "positive"
+            : st === "declined" ? "critical" : "attention"}>
+            <span data-reimb-state={st}>{say(`rb.state.${st}`)}</span>
+          </StatusChip>
+          <p data-reimb-next="">{say(REIMB_NEXT[st].key)}</p>
+        </div>
+      </Card>
+
       <Card as="section" labelledBy="rb-facts" container>
         <SectionHeader id="rb-facts" level={2} title={say("rb.facts.h")} />
         <dl className={s.facts}>
-          <div><dt>{k.client.name}</dt><dd>{k.policy.policyNo}</dd></div>
-          <div><dt>{k.insurer.name}</dt><dd>{k.claim.summary}</dd></div>
-          <div><dt>{formatDate(k.claim.incidentOn, lang)}</dt>
-            <dd><Money value={k.claim.claimedFils} size="sm" /></dd></div>
+          <div><dt>{k.client.name}</dt><dd>{k.policyNo}</dd></div>
+          <div><dt>{k.insurerName}</dt><dd>{k.summary ?? "-"}</dd></div>
+          <div>
+            <dt>{k.lossDate === null ? "-" : formatDate(k.lossDate, lang)}
+            </dt>
+            <dd>{k.claimed === null ? "-"
+              : <Money value={k.claimed} size="sm" />}</dd>
+          </div>
         </dl>
       </Card>
 
@@ -82,14 +100,14 @@ export function ReimburseClaim(p: { claimId: string;
                   : "secondary"} disabled={!canAct}
                 aria-pressed={cs.agreement === true}
                 onClick={() => dispatch({ type: "broker-reimb-agreement",
-                  claimId: p.claimId, value: true, stamp })}>
+                  claimId: id, value: true, stamp })}>
                   {say("rb.agreement.yes")}
                 </Button>
                 <Button variant={cs.agreement === false ? "primary"
                   : "secondary"} disabled={!canAct}
                 aria-pressed={cs.agreement === false}
                 onClick={() => dispatch({ type: "broker-reimb-agreement",
-                  claimId: p.claimId, value: false, stamp })}>
+                  claimId: id, value: false, stamp })}>
                   {say("rb.agreement.no")}
                 </Button>
               </div>
@@ -113,7 +131,7 @@ export function ReimburseClaim(p: { claimId: string;
               <Button variant="secondary" disabled={!canAct
                 || sent !== null}
               onClick={() => dispatch({ type: "broker-reimb-doc",
-                claimId: p.claimId, key: i.key, present: !i.present,
+                claimId: id, key: i.key, present: !i.present,
                 stamp })}>
                 {i.present ? say("rb.unmark") : say("rb.mark")}
               </Button>
@@ -131,15 +149,14 @@ export function ReimburseClaim(p: { claimId: string;
         <SectionHeader id="rb-packet" level={2}
           title={say("rb.packet.h")} sub={say("rb.packet.lede")} />
         <div className={s.stack}>
-          <p className={s.note}>{say("rb.desk")}: {
-            k.insurer.claimsContact.name}</p>
+          <p className={s.note}>{say("rb.desk")}: {k.claimsDesk}</p>
           {sent === null ? (
             <>
               <div className={s.row}>
                 <Button variant="primary" disabled={!ready || !canAct}
                   data-reimb-submit=""
                   onClick={() => dispatch({ type: "broker-reimb-submit",
-                    claimId: p.claimId,
+                    claimId: id,
                     submission: { ...stamp, ref: refNow } })}>
                   {say("rb.submit")}
                 </Button>
@@ -150,7 +167,7 @@ export function ReimburseClaim(p: { claimId: string;
           ) : (
             <>
               <StatusChip tone="positive" icon={CircleCheck}>
-                {say("rb.sent", { insurer: k.insurer.name })}
+                {say("rb.sent", { insurer: k.insurerName })}
               </StatusChip>
               <p data-reimb-ref="">{say("rb.ref")}: <strong>{sent.ref}
               </strong></p>
@@ -162,7 +179,7 @@ export function ReimburseClaim(p: { claimId: string;
                     sent.ref, sent.on)} />
                 <Button variant="quiet" disabled={!canAct}
                   onClick={() => dispatch({ type: "broker-reimb-unsubmit",
-                    claimId: p.claimId, stamp })}>
+                    claimId: id, stamp })}>
                   {say("rb.undo")}
                 </Button>
               </div>
@@ -170,6 +187,34 @@ export function ReimburseClaim(p: { claimId: string;
           )}
         </div>
       </Card>
+
+      {sent !== null && (
+        <Card as="section" labelledBy="rb-reply" container>
+          <SectionHeader id="rb-reply" level={2}
+            title={say("rb.reply.h")} sub={say("rb.reply.lede")} />
+          <div className={s.stack}>
+            {cs.reply !== null && (
+              <p data-reimb-reply="">{say("rb.reply.on", {
+                state: say(`rb.state.${cs.reply.state}`),
+                date: formatDate(cs.reply.on, lang) })}</p>
+            )}
+            <div className={s.row}>
+              <Button variant="secondary" disabled={!canAct}
+                onClick={() => answer("insurer-reviewing")}>
+                {say("rb.reply.reviewing")}
+              </Button>
+              <Button variant="secondary" disabled={!canAct}
+                onClick={() => answer("paid")}>
+                {say("rb.reply.paid")}
+              </Button>
+              <Button variant="secondary" disabled={!canAct}
+                onClick={() => answer("declined")}>
+                {say("rb.reply.declined")}
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

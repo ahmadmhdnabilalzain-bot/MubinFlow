@@ -1,3 +1,4 @@
+import type { Fils } from "@payroll/engine";
 import type { PdfDoc } from "../../pdf";
 import {
   checklist, eligibility, type ClaimDocs, type MotorPolicyTerms,
@@ -21,20 +22,20 @@ export function packetDoc(k: MotorCase, docs: ClaimDocs,
     reference: ref,
     meta: [
       ["Tracking reference", ref],
-      ["Claims desk", k.insurer.claimsContact.name],
+      ["Claims desk", k.claimsDesk],
       ["Sent on", sentOn],
     ],
     sections: [
       { heading: "The claim", kvs: [
-        ["Claim", k.claim.claimNo],
+        ["Claim", k.claimNo],
         ["Client", k.client.name],
-        ["Driver", k.claim.claimantName],
-        ["Policy", k.policy.policyNo],
-        ["Insurer", k.insurer.name],
+                ["Policy", k.policyNo],
+        ["Insurer", k.insurerName],
         ["Vehicle", k.vehicle === null ? "Not on file"
           : `${k.vehicle.make} ${k.vehicle.model} ${k.vehicle.plate}`],
-        ["Loss date", k.claim.incidentOn],
-        ["Claimed", { fils: k.claim.claimedFils }],
+        ["Loss date", k.lossDate ?? "Not recorded"],
+        ...(k.claimed === null ? [] : [["Claimed",
+          { fils: k.claimed }] as [string, { fils: Fils }]]),
         ["Excess", { fils: t.excess }],
       ] },
       { heading: "Cash settlement", paragraphs: [elig.reason] },

@@ -30,6 +30,9 @@ export function reimbAudit(a: ReimbAction, c: AuditCtx)
     case "broker-reimb-submit":
       return make("submitted", `sent the claim packet ${a.submission.ref
       } to the insurer's claims desk (simulated).`);
+    case "broker-reimb-reply":
+      return make("reply", `recorded the insurer's answer: ${
+        a.answer.state.replace("-", " ")} (simulated).`);
     case "broker-reimb-unsubmit":
       return make("unsubmitted", "took back the claim packet submission.");
   }

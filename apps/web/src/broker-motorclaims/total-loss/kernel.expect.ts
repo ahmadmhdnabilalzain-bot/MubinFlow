@@ -2,7 +2,7 @@
 export default {
   reducers: [
     "broker-tl-financed", "broker-tl-doc", "broker-tl-refund",
-    "broker-tl-settle", "broker-tl-unsettle",
+    "broker-tl-settle", "broker-tl-close", "broker-tl-unsettle",
   ],
   stateKeys: [
     "brokerTotalLoss",

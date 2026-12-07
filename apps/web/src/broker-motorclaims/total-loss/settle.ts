@@ -17,14 +17,14 @@ export function figures(k: MotorCase, settledOn: string): TotalLossFigures {
 }
 
 export const vehicleLabel = (k: MotorCase): string =>
-  k.vehicle === null ? k.claim.claimNo
+  k.vehicle === null ? k.claimNo
     : `${k.vehicle.make} ${k.vehicle.model} ${k.vehicle.plate}`;
 
 /** The high priority lead to insure the replacement vehicle. */
 export function replacementLead(k: MotorCase, on: string): ReplacementLead {
-  return { id: `broker-lead-${k.claim.id}`, clientId: k.client.id,
+  return { id: `broker-lead-${k.id}`, clientId: k.client.id,
     vehicle: vehicleLabel(k), priority: "high", createdOn: on,
-    sourceClaimId: k.claim.id };
+    sourceClaimId: k.id };
 }
 
 /** The settlement record: the money as worked out today, and the lead. */

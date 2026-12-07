@@ -2,7 +2,7 @@
 export default {
   reducers: [
     "broker-reimb-agreement", "broker-reimb-doc", "broker-reimb-submit",
-    "broker-reimb-unsubmit",
+    "broker-reimb-reply", "broker-reimb-unsubmit",
   ],
   stateKeys: [
     "brokerReimb",

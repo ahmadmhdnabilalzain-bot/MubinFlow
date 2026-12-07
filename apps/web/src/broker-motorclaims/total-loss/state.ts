@@ -37,12 +37,18 @@ export interface TlSettlement extends TlStamp {
   lead: ReplacementLead;
 }
 
+/** The states of a total loss, named as in the shared broker vocabulary
+ * (docs/briefs/BROKER-STATES.md, "Motor claim"). */
+export type TlState = "valuation" | "checklist" | "settled" | "closed";
+
 export interface TlCase {
   /** Null: not asked yet. */
   financed: boolean | null;
   docs: Readonly<Partial<Record<DocKey, boolean>>>;
   refund: RefundChoice;
   settled: TlSettlement | null;
+  /** The handler closed the claim after settling it. */
+  closed: TlStamp | null;
 }
 
 export interface TlSlice {
@@ -58,15 +64,26 @@ export type TlAction =
     stamp: TlStamp }
   | { type: "broker-tl-settle"; claimId: string;
     settlement: TlSettlement }
+  | { type: "broker-tl-close"; claimId: string; stamp: TlStamp }
   | { type: "broker-tl-unsettle"; claimId: string; stamp: TlStamp };
 
 export const TL_INITIAL: TlSlice = { brokerTotalLoss: {} };
 
 export const EMPTY_TL: TlCase = { financed: null, docs: {},
-  refund: "refund", settled: null };
+  refund: "refund", settled: null, closed: null };
 
 export const tlCaseOf = (s: TlSlice, claimId: string): TlCase =>
   s.brokerTotalLoss[claimId] ?? EMPTY_TL;
+
+/** Valuation until something is recorded, then the checklist, then
+ * settled, then closed. Never "done" before the handler closes it. */
+export function tlState(c: TlCase): TlState {
+  if (c.closed !== null) return "closed";
+  if (c.settled !== null) return "settled";
+  const touched = c.financed !== null
+    || Object.values(c.docs).some((v) => v === true);
+  return touched ? "checklist" : "valuation";
+}
 
 /** Every lead the settled total losses created, oldest claim first. */
 export const replacementLeads = (s: TlSlice): ReplacementLead[] =>
@@ -82,7 +99,8 @@ const put = (s: TlSlice, id: string, c: TlCase): TlSlice =>
  * back; settling twice changes nothing. */
 export function reduceTl<S extends TlSlice>(s: S, a: TlAction): S {
   const cur = tlCaseOf(s, a.claimId);
-  const locked = cur.settled !== null && a.type !== "broker-tl-unsettle";
+  const locked = cur.settled !== null && a.type !== "broker-tl-unsettle"
+    && a.type !== "broker-tl-close";
   if (locked) return s;
   switch (a.type) {
     case "broker-tl-financed":
@@ -97,8 +115,12 @@ export function reduceTl<S extends TlSlice>(s: S, a: TlAction): S {
     case "broker-tl-settle":
       return { ...s, ...put(s, a.claimId, { ...cur,
         settled: a.settlement }) };
+    case "broker-tl-close":
+      if (cur.settled === null || cur.closed !== null) return s;
+      return { ...s, ...put(s, a.claimId, { ...cur,
+        closed: a.stamp }) };
     case "broker-tl-unsettle":
-      if (cur.settled === null) return s;
+      if (cur.settled === null || cur.closed !== null) return s;
       return { ...s, ...put(s, a.claimId, { ...cur, settled: null }) };
   }
 }

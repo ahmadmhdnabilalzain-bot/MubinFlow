@@ -9,7 +9,6 @@ import { useLocale } from "../../i18n/LocaleProvider";
 export const EN = {
   "demo.line": "Demo: the claims desk, the PDF packet and the " +
     "messages are simulated with fictional data.",
-  "not.found": "This claim is not a motor claim in the sample data.",
   "view.only": "This seat can read the claim but not change it.",
 
   "rb.title": "Cash reimbursement",
@@ -43,7 +42,47 @@ export const EN = {
   "rb.desk": "Claims desk",
   "rb.facts.h": "The claim",
 
+  "rb.state.documents-needed": "Documents needed",
+  "rb.state.documents-complete": "Documents complete",
+  "rb.state.packet-sent": "Packet sent",
+  "rb.state.insurer-reviewing": "Insurer reviewing",
+  "rb.state.paid": "Paid",
+  "rb.state.declined": "Declined",
+  "rb.next.h": "Next step",
+  "rb.next.documents-needed": "The claims officer collects the missing " +
+    "documents.",
+  "rb.next.documents-complete": "The claims officer sends the packet " +
+    "to the insurer's claims desk.",
+  "rb.next.packet-sent": "Waiting for the insurer's claims desk to " +
+    "answer (simulated).",
+  "rb.next.insurer-reviewing": "Waiting for the insurer's decision " +
+    "(simulated).",
+  "rb.next.paid": "The insurer paid the claim. Tell the client.",
+  "rb.next.declined": "The insurer declined. The claims officer tells " +
+    "the client why; the history stays on the claim.",
+  "rb.reply.h": "The insurer's answer",
+  "rb.reply.lede": "Demo: record what the insurer's desk answered. " +
+    "It is its own step, with its own date.",
+  "rb.reply.reviewing": "Insurer is reviewing",
+  "rb.reply.paid": "Insurer paid",
+  "rb.reply.declined": "Insurer declined",
+  "rb.reply.on": "{state} on {date}",
+
   "tl.title": "Total loss",
+  "tl.state.valuation": "Valuation",
+  "tl.state.checklist": "Checklist",
+  "tl.state.settled": "Settled",
+  "tl.state.closed": "Closed",
+  "tl.next.h": "Next step",
+  "tl.next.valuation": "The claims officer checks the valuation and " +
+    "starts the checklist.",
+  "tl.next.checklist": "The claims officer finishes the checklist, " +
+    "then settles.",
+  "tl.next.settled": "The claims officer follows up the replacement " +
+    "vehicle lead and closes the claim.",
+  "tl.next.closed": "The claim is closed.",
+  "tl.close": "Close the claim",
+  "tl.closed": "Closed {date} by {who}",
   "tl.crumb": "Motor claims",
   "tl.calc.h": "Payout calculator",
   "tl.calc.lede": "Insured value, less depreciation for the vehicle's " +

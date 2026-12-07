@@ -19,11 +19,21 @@ export interface ReimbSubmission extends ReimbStamp {
   ref: string;
 }
 
+/** What the insurer's desk answered (simulated): its own step, with
+ * its own date, never merged into the request. */
+export type ReimbReply = "insurer-reviewing" | "paid" | "declined";
+
+export interface ReimbAnswer extends ReimbStamp {
+  state: ReimbReply;
+}
+
 export interface ReimbCase {
   /** Did the insurer agree before the repair? Null: not asked yet. */
   agreement: boolean | null;
   docs: Readonly<Partial<Record<DocKey, boolean>>>;
   submitted: ReimbSubmission | null;
+  /** The insurer's answer to the packet, or null while none came. */
+  reply: ReimbAnswer | null;
   /** Packets sent so far, undone ones included (for the reference). */
   sends: number;
 }
@@ -39,12 +49,13 @@ export type ReimbAction =
     present: boolean; stamp: ReimbStamp }
   | { type: "broker-reimb-submit"; claimId: string;
     submission: ReimbSubmission }
+  | { type: "broker-reimb-reply"; claimId: string; answer: ReimbAnswer }
   | { type: "broker-reimb-unsubmit"; claimId: string; stamp: ReimbStamp };
 
 export const REIMB_INITIAL: ReimbSlice = { brokerReimb: {} };
 
 export const EMPTY_CASE: ReimbCase = { agreement: null, docs: {},
-  submitted: null, sends: 0 };
+  submitted: null, reply: null, sends: 0 };
 
 /** The case of a claim (empty when nothing was done yet). */
 export const caseOf = (s: ReimbSlice, claimId: string): ReimbCase =>
@@ -73,8 +84,12 @@ export function reduceReimb<S extends ReimbSlice>(s: S, a: ReimbAction): S {
       if (cur.submitted !== null) return s;
       return { ...s, ...put(s, a.claimId, { ...cur,
         submitted: a.submission, sends: cur.sends + 1 }) };
+    case "broker-reimb-reply":
+      if (cur.submitted === null) return s;
+      return { ...s, ...put(s, a.claimId, { ...cur, reply: a.answer }) };
     case "broker-reimb-unsubmit":
       if (cur.submitted === null) return s;
-      return { ...s, ...put(s, a.claimId, { ...cur, submitted: null }) };
+      return { ...s, ...put(s, a.claimId, { ...cur, submitted: null,
+        reply: null }) };
   }
 }

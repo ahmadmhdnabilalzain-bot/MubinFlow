@@ -12,7 +12,8 @@ declare module "../../demo/state" {
 
 export const REIMB_TYPES = {
   "broker-reimb-agreement": true, "broker-reimb-doc": true,
-  "broker-reimb-submit": true, "broker-reimb-unsubmit": true,
+  "broker-reimb-submit": true, "broker-reimb-reply": true,
+  "broker-reimb-unsubmit": true,
 } as const;
 
 /** For the module that owns the folder (W13a's module.ts): spread this
