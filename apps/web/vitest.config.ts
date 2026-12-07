@@ -12,7 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    setupFiles: ["tests/helpers/clear-storage.ts"],
+    setupFiles: ["tests/helpers/clear-storage.ts",
+      "tests/helpers/pin-default-company.ts"],
     include: ["tests/**/*.test.ts?(x)"],
   },
 });

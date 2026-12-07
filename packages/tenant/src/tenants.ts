@@ -27,6 +27,11 @@ export const PACKS: Readonly<Record<string, TenantPack>> = {
   elnilein: ELNILEIN,
 };
 
+/**
+ * The data package's own default company: the bank fixture, so package
+ * tests and the bank seeds stay valid. The deployed app opens the
+ * broker (apps/web/src/tenant/tenant.ts, APP_DEFAULT_TENANT).
+ */
 export const DEFAULT_TENANT = "zarqan";
 
 /** The layers a pack extends, lowest first, then the pack itself. */

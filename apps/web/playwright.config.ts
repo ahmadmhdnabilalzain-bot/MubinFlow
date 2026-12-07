@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { e2eBuildEnv } from "./scripts/e2e-company.mjs";
 
 /**
  * Chromium only (the preinstalled browser; downloads are disabled).
@@ -40,6 +41,8 @@ export default defineConfig({
     { name: "phone", use: { viewport: { width: 360, height: 740 } } },
   ],
   ...(BASE !== undefined ? {} : { webServer: {
+    // The build opens the bank unless E2E_COMPANY=broker (e2e-company.mjs).
+    env: { ...process.env as Record<string, string>, ...e2eBuildEnv() },
     command: "pnpm exec vite build && pnpm exec vite preview --port 4173",
     url: DEFAULT,
     // E2E_REUSE=1: use a server that already answers on 4173.

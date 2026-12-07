@@ -1,5 +1,4 @@
 import {
-  DEFAULT_TENANT,
   PACKS,
   resolvePack,
   type TenantConfig,
@@ -20,15 +19,40 @@ import { activateFor } from "./workforce";
  */
 let current: TenantConfig | null = null;
 
+/**
+ * The company a page opens when the address names none (owner's
+ * decision, 7 December: the insurance broker, never the bank). The
+ * bank stays reachable at `?tenant=zarqan` and is the fixture of the
+ * existing test suite: a test build or run pins it with
+ * `VITE_DEFAULT_TENANT=zarqan` (the e2e runner, e2e-company.mjs) or
+ * `setDefaultTenant("zarqan")` (the unit setup file). A public build
+ * sets neither.
+ */
+export const APP_DEFAULT_TENANT = "sahra";
+
+function pinnedDefault(): string {
+  const env = import.meta.env as Record<string, string | undefined>;
+  const id = env["VITE_DEFAULT_TENANT"];
+  return id !== undefined && Object.hasOwn(PACKS, id)
+    ? id : APP_DEFAULT_TENANT;
+}
+
+let defaultTenant = pinnedDefault();
+
+/** Tests only: the company an address with no `?tenant=` opens. */
+export function setDefaultTenant(id: string | null): void {
+  defaultTenant = id ?? pinnedDefault();
+}
+
 /** The tenant id the address asks for; the default when unknown. */
 export function tenantIdOf(search: string): string {
   const id = new URLSearchParams(search).get("tenant");
-  return id !== null && Object.hasOwn(PACKS, id) ? id : DEFAULT_TENANT;
+  return id !== null && Object.hasOwn(PACKS, id) ? id : defaultTenant;
 }
 
 function resolveFromUrl(): TenantConfig {
   const search = typeof location === "undefined" ? "" : location.search;
-  const pack = PACKS[tenantIdOf(search)] ?? PACKS[DEFAULT_TENANT];
+  const pack = PACKS[tenantIdOf(search)];
   if (pack === undefined) throw new Error("no default tenant pack");
   const r = resolvePack(pack);
   if (!r.ok) throw new Error("tenant pack: " + JSON.stringify(r.problems));

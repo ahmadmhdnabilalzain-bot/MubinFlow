@@ -32,6 +32,7 @@ import { appendFileSync, createWriteStream, existsSync, mkdirSync,
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkShards, GROUPS, SHARDS } from "./e2e-shards.mjs";
+import { e2eBuildEnv, e2eCompany } from "./e2e-company.mjs";
 import { compareStamps, foreignServerMessage, parseStamp, sourceId,
   STAMP_FILE } from "./build-stamp.mjs";
 
@@ -118,10 +119,14 @@ export function hashDir(dir) {
  * Why dist/ cannot be trusted for this source, or null. It was built
  * from the stamped source, and its bytes are the ones stamped.
  */
-export function staleReason({ stamp, source, dist }) {
+export function staleReason({ stamp, source, dist, company }) {
   if (dist === null) return "there is no dist/";
   if (stamp === null) return "dist/ was not built by this runner";
   if (stamp.source !== source) return "dist/ was built from other code";
+  if (company !== undefined && stamp.company !== company) {
+    return `dist/ was built for the ${stamp.company ?? "bank"} ` +
+      `company, this run wants the ${company}`;
+  }
   if (stamp.dist !== dist) return "dist/ changed since it was built";
   return null;
 }
@@ -151,19 +156,21 @@ function readLocalStamp() {
  */
 function build(rebuild) {
   const source = sourceId();
+  const company = e2eCompany();
   const dir = join(WEB, "dist");
   const why = rebuild ? "--rebuild" : readLocalStamp() === null
     ? "dist/ has no build stamp" : staleReason({ stamp: readStamp(),
-      source, dist: hashDir(dir) });
+      source, dist: hashDir(dir), company });
   if (why !== null) {
     console.log(`server: building the app (vite build): ${why}`);
     const b = spawnSync("pnpm", ["exec", "vite", "build"],
       { cwd: WEB, stdio: "inherit",
-        env: { ...process.env, E2E_BUILD_STAMP: "1" } });
+        env: { ...process.env, ...e2eBuildEnv(),
+          E2E_BUILD_STAMP: "1" } });
     if (b.status !== 0) throw new Error("vite build failed");
     // Pretty-printed so the line-length check (pnpm lines) stays green.
     writeFileSync(STAMP,
-      JSON.stringify({ source, dist: hashDir(dir) }, null, 2) + "\n");
+      JSON.stringify({ source, dist: hashDir(dir), company }, null, 2) + "\n");
   }
   return { source, dist: hashDir(dir) };
 }
