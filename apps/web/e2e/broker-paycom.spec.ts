@@ -32,7 +32,7 @@ test("HR adds the commission to the pay run, the payslip shows it, undo " +
   const card = page.getByTestId("broker-paycom");
   await expect(card).toContainText("5 people");
   await expect(card).toContainText(/AED\s*7,547\.44/);
-  await expect(card).toContainText("Saeed Al Ketbi");
+  await expect(card).toContainText("Rakib Uddin");
   const main = page.getByRole("main");
   await expect(main).toContainText(/AED\s*936,803\.51/);
   await page.getByTestId("bpc-add").click();
@@ -40,7 +40,7 @@ test("HR adds the commission to the pay run, the payslip shows it, undo " +
   // The run's totals moved by exactly the commission.
   await expect(main).toContainText(/AED\s*944,350\.95/);
   expect(await noSideways(page)).toBe(true);
-  await go(page, "#/people/emp-008/payslip");
+  await go(page, "#/people/emp-018/payslip");
   const slip = page.getByTestId("commission-slip");
   await expect(slip).toContainText("Commission");
   await expect(slip).toContainText(/AED\s*2,363\.64/);
@@ -64,7 +64,7 @@ for (const who of ["Yousef", "Noura"]) {
     await expect(page.getByRole("heading", { level: 1,
       name: "Producer performance" })).toBeVisible();
     await expect(page.getByRole("main")).toContainText(/AED\s*305,214\.00/);
-    await expect(page.getByRole("main")).toContainText("Saeed Al Ketbi");
+    await expect(page.getByRole("main")).toContainText("Rakib Uddin");
     expect(await noSideways(page)).toBe(true);
   });
 }
