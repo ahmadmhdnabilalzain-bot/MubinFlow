@@ -28,7 +28,8 @@ const RULES = [
 const ALLOWED = /^#\/($|home|broker|bkprem|crm|client|get-quote)/;
 const SEATS = [
   { who: "gm", signedIn: "gm", start: ["#/", "#/broker/clients"] },
-  { who: "client", signedIn: "client:cli-053", start: ["#/client", "#/client/cover", "#/client/claims",
+  { who: "client", signedIn: "client:cli-053",
+    start: ["#/client", "#/client/cover", "#/client/claims",
     "#/client/payments", "#/client/documents", "#/client/messages",
     "#/client/profile"] },
 ];

@@ -80,10 +80,10 @@ export function Detail(p: { clientId: string; kind: DetailKind;
       </StatusChip></p>
       {file === undefined ? null : (
         <p className={s.linkRow}>
-          <PrintPdf doc={() => clientDocFile(file)} label="Open"
+          <PrintPdf doc={() => clientDocFile(file)} label={say("doc.open")}
             filename={file.fileName} />
           <DownloadPdf doc={() => clientDocFile(file)} menu={false}
-            label="Download" filename={file.fileName} />
+            label={say("doc.download")} filename={file.fileName} />
         </p>)}
       <Panel title={d.title} informational>
         <Facts rows={d.facts.map((f) => [f.label, f.value])} />

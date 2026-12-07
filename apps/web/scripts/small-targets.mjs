@@ -3,13 +3,13 @@
  * Lists what is pressed under 44 px on the phone (390 wide) on the
  * broker pages: links, buttons and fields. Prints one line per hit.
  *
- *   E2E_PORT=4561 node scripts/small-targets.mjs
+ *   E2E_PORT=4561 node scripts/small-targets.mjs [extra routes...]
  */
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = `http://localhost:${process.env.E2E_PORT ?? "4561"}`;
-const PAGES = ["#/", "#/broker/clients", "#/broker/clients/cli-001",
-  "#/broker/clients/cli-021", "#/crm", "#/crm/pipeline", "#/crm/leads",
+const PAGES = [...process.argv.slice(2), "#/", "#/broker/clients",
+  "#/broker/clients/cli-001", "#/broker/clients/cli-021",
   "#/broker-fleets", "#/broker-group-medical",
   "#/broker-group-medical/cli-001", "#/broker/premiums"];
 const browser = await chromium.launch();

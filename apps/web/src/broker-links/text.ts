@@ -74,3 +74,8 @@ export function slotWord(slot: string): string {
   const n = Number(slot.slice(3));
   return `${role} ${n}, ${staffName(slot)}`;
 }
+
+/** The small label above a PDF's title, for each kind of file. */
+export const PDF_LABEL = { quotation: "Quotation", certificate:
+  "Certificate", invoice: "Invoice", receipt: "Receipt",
+  document: "Document" } as const;
