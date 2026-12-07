@@ -78,7 +78,7 @@ test("link to policy, client app and staff story", async ({ page }) => {
   await expect(page.getByText("Annual limit per person")).toBeVisible();
   await expect(page.getByText("Huda Demo").first()).toBeVisible();
   await expect(page.getByTestId("how-to-claim")).toContainText(
-    "ask for pre-approval");
+    "ask for pre-authorisation");
   await expect(page.getByText(/Demo Hospital|Demo Clinic/).first())
     .toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();

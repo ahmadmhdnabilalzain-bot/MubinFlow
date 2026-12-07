@@ -161,7 +161,7 @@ export const EN = {
   "done.cardPlan": "{plan}, {insurer}",
   "done.setup": "Set up your app",
   "done.setupHelp": "See your members, the network of hospitals and " +
-    "clinics, your benefits and how to claim or ask for pre-approval.",
+    "clinics, your benefits and how to claim or ask for pre-authorisation.",
   "done.setupDemo": "Demo: this is the invite link a client would get " +
     "by message.",
   "link.unknown": "This link is not one we know",

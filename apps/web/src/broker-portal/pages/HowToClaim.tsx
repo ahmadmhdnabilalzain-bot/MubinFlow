@@ -3,7 +3,7 @@ import { SectionHeader } from "../../ui/kit/SectionHeader";
 import s from "../portal.module.css";
 
 /**
- * How to claim and how to ask for pre-approval, for a medical policy.
+ * How to claim and how to ask for pre-authorisation, for a medical policy.
  * A plain guide with the places to go in this app. Fictional and
  * simulated: it names no insurer's rules and promises no outcome.
  */
@@ -19,7 +19,7 @@ const STEPS: readonly { id: string; head: string; text: string;
       "Medical bill, name the member and the treatment date, and add " +
       "the bill. Your account handler follows it with the insurer.",
     href: "#/client/claims", go: "Start a claim" },
-  { id: "pre", head: "Before planned treatment: ask for pre-approval",
+  { id: "pre", head: "Before planned treatment: ask for pre-authorisation",
     text: "Some treatment needs the insurer's agreement first, for " +
       "example an operation, a scan or a stay in hospital. Message " +
       "your account handler before the treatment with the member, the " +
@@ -28,7 +28,7 @@ const STEPS: readonly { id: string; head: string; text: string;
     href: "#/client/messages", go: "Message your handler" },
 ];
 
-const TITLE = "How to claim and ask for pre-approval";
+const TITLE = "How to claim and ask for pre-authorisation";
 const SUB = "Demo: the insurer and administrator are samples.";
 
 export function HowToClaim() {

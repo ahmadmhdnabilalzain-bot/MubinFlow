@@ -168,6 +168,8 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "placements for the staff book",
   "apps/web/tests/unit/broker-funnel-health.test.ts": "walks the crm " +
     "story of an online purchase",
+  "apps/web/e2e/broker-health-journey.spec.ts": "opens the crm leads and " +
+    "activities an online purchase made",
   "apps/web/src/broker-links/model.ts": "reads a crm opportunity id",
   "apps/web/src/broker-premiums/hooks.ts": "the premium book reads " +
     "the crm placements issued in Bind and issue",
