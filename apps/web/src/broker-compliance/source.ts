@@ -5,3 +5,4 @@
 export * from "@payroll/demo-data/broker/book";
 export * from "@payroll/demo-data/broker/dates";
 export * from "@payroll/demo-data/broker/types";
+export { STAFF_SLOTS } from "@payroll/demo-data/broker/reference";

@@ -1,6 +1,7 @@
-import { ExplainLink } from "../components/explain";
+import { Explainable, ExplainLink } from "../components/explain";
 import { Money } from "../ui/Money";
 import { SectionHeader, StatusChip } from "../ui/kit";
+import type { Explanation } from "../components/explain";
 import type { KitTone } from "../ui/kit/tone";
 import s from "./broker-insights.module.css";
 import type { Ctx } from "./ctx";
@@ -31,7 +32,14 @@ function Score(p: { c: Ctx; points: number; max: number; band: Band }) {
   );
 }
 
+function leadWhy(c: Ctx, r: LeadRow): Explanation {
+  return leadExplain(c.say, r, { source: c.sourceName,
+    budget: c.budgetName, line: c.lineName(r.line === "motor" ? "motor"
+      : "medical") });
+}
+
 export function LeadsPanel({ c }: { c: Ctx }) {
+  const first = c.ins.leads[0];
   return (
     <div className={s.block}>
       <SectionHeader level={3} title={c.say("bi.lead.title")}
@@ -51,21 +59,21 @@ export function LeadsPanel({ c }: { c: Ctx }) {
               size="sm" /> },
           { key: "s", label: c.say("bi.lead.col.score"), end: true,
             render: (r) => (
-              <span className={s.cell}>
+              <Explainable className={s.hit} explanation={leadWhy(c, r)}>
                 <Score c={c} points={r.score} max={LEAD_MAX}
                   band={r.band} />
-                <ExplainLink className={s.hit} explanation={leadExplain(
-                  c.say, r, { source: c.sourceName, budget: c.budgetName,
-                    line: c.lineName(r.line === "motor" ? "motor"
-                      : "medical") })}>{c.say("bi.why")}</ExplainLink>
-              </span>) },
-        ]} />
+              </Explainable>) },
+        ]}
+        why={first === undefined ? undefined : (
+          <ExplainLink className={s.hit} explanation={leadWhy(c, first)}>
+            {c.say("bi.why")}</ExplainLink>)} />
       <Lists say={c.say} ids={["quotations"]} />
     </div>
   );
 }
 
 export function ChurnPanel({ c }: { c: Ctx }) {
+  const first = c.ins.churn[0];
   return (
     <div className={s.block}>
       <SectionHeader level={3} title={c.say("bi.churn.title")}
@@ -89,14 +97,16 @@ export function ChurnPanel({ c }: { c: Ctx }) {
             render: (r) => <Money value={r.premiumFils} size="sm" /> },
           { key: "s", label: c.say("bi.churn.col.score"), end: true,
             render: (r) => (
-              <span className={s.cell}>
+              <Explainable className={s.hit} explanation={churnExplain(
+                c.say, r, c.clientName(r.clientId))}>
                 <Score c={c} points={r.score} max={CHURN_MAX}
                   band={r.band} />
-                <ExplainLink className={s.hit} explanation={churnExplain(
-                  c.say, r, c.clientName(r.clientId))}>
-                  {c.say("bi.why")}</ExplainLink>
-              </span>) },
-        ]} />
+              </Explainable>) },
+        ]}
+        why={first === undefined ? undefined : (
+          <ExplainLink className={s.hit} explanation={churnExplain(c.say,
+            first, c.clientName(first.clientId))}>
+            {c.say("bi.why")}</ExplainLink>)} />
       <Lists say={c.say} ids={["renewals"]} />
     </div>
   );
@@ -113,6 +123,7 @@ function crossNote(c: Ctx, r: CrossRow): string {
 }
 
 export function CrossPanel({ c }: { c: Ctx }) {
+  const first = c.ins.cross[0];
   return (
     <div className={s.block}>
       <SectionHeader level={3} title={c.say("bi.cross.title")}
@@ -128,14 +139,17 @@ export function CrossPanel({ c }: { c: Ctx }) {
           { key: "d", label: c.say("bi.cross.col.direction"),
             render: (r) => c.say(`bi.cross.${r.direction}`) },
           { key: "p", label: c.say("bi.cross.col.cover"), end: true,
-            render: (r) => <Money value={r.existingFils} size="sm" /> },
+            render: (r) => (
+              <Explainable className={s.hit} explanation={crossExplain(
+                c.say, r, c.clientName(r.clientId))}>
+                <Money value={r.existingFils} size="sm" /></Explainable>) },
           { key: "n", label: c.say("bi.cross.col.note"),
             render: (r) => crossNote(c, r) },
-          { key: "w", label: "", end: true, render: (r) => (
-            <ExplainLink className={s.hit} explanation={crossExplain(
-              c.say, r, c.clientName(r.clientId))}>
-              {c.say("bi.why")}</ExplainLink>) },
-        ]} />
+        ]}
+        why={first === undefined ? undefined : (
+          <ExplainLink className={s.hit} explanation={crossExplain(c.say,
+            first, c.clientName(first.clientId))}>
+            {c.say("bi.why")}</ExplainLink>)} />
     </div>
   );
 }

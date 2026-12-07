@@ -5,6 +5,7 @@ import {
   type ActivityRow, type ConsentNote, noteFromRecord, nameIndex,
   newestFirst,
 } from "./model";
+import { capital, documentLine } from "./format";
 import { CHANNEL_WORD, KIND_WORD, PURPOSE_WORD } from "./words";
 
 /** How many activity lines the page lists (newest first). */
@@ -17,11 +18,11 @@ export function allNotes(book: BrokerBook,
 }
 
 const consentLine = (n: ConsentNote): string =>
-  `${PURPOSE_WORD[n.purpose]} ${n.granted ? "given" : "withdrawn"}, ` +
-  `taken by ${CHANNEL_WORD[n.channel]}`;
+  capital(`${PURPOSE_WORD[n.purpose]} ${n.granted ? "given" : "withdrawn"}, ` +
+    `taken by ${CHANNEL_WORD[n.channel]}`);
 
-const documentLine = (d: ClientDocument): string =>
-  `${KIND_WORD[d.kind] ?? d.kind} on file: ${d.title}`;
+const docLine = (d: ClientDocument): string =>
+  documentLine(KIND_WORD[d.kind] ?? d.kind, d.title);
 
 /** The broker's activity: consent answers, documents on file, and the
  * audit lines this session wrote for broker records. */
@@ -35,13 +36,13 @@ export function activityRows(book: BrokerBook,
   }
   for (const d of book.documents) {
     rows.push({ id: `doc-${d.id}`, at: d.uploadedOn,
-      clientId: d.clientId, kind: "document", what: documentLine(d),
+      clientId: d.clientId, kind: "document", what: docLine(d),
       who: d.uploadedBy });
   }
   audits.forEach((a, i) => {
     if (!a.subject.kind.startsWith("broker-")) return;
     rows.push({ id: `audit-${i}`, at: a.on,
-      clientId: a.subject.id, kind: "audit", what: a.summary,
+      clientId: a.subject.id, kind: "audit", what: capital(a.summary),
       who: a.actorId });
   });
   return newestFirst(rows).slice(0, ACTIVITY_LIMIT);

@@ -71,7 +71,7 @@ export function BrokerInsightsView(_p: ViewProps) {
                 c.lineName)} className={s.hit}>
                 <Money value={bk.nowFils} />
               </Explainable>} />
-          <Lists say={say} ids={["clients"]} />
+          <Lists say={say} ids={["premiums"]} />
         </li>
         <li className={s.tile}>
           {bk.growthComparable && bk.growthBps !== null ? (
@@ -106,7 +106,7 @@ export function BrokerInsightsView(_p: ViewProps) {
                 {retention.total.renewed + retention.total.lapsed === 0
                   ? say("bi.dash") : pctText(retention.total.rateBps)}
               </Explainable>} />
-          <Lists say={say} ids={["renewals", "clients"]} />
+          <Lists say={say} ids={["renewals"]} />
         </li>
         <li className={s.tile}>
           <StatTile flat informational={false}
