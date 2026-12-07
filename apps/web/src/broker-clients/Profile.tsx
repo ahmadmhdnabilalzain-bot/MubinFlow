@@ -27,6 +27,8 @@ import { Missing } from "./Missing";
 import { SCAN_TITLE } from "../broker-docs/sample";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
+import { FileDocuments } from "../broker-docread/FileDocuments";
+import { CLIENT_KINDS, COMPANY_KINDS } from "../broker-docread/kinds";
 import { ClientRenewals } from "../broker-renewals/ClientRenewals";
 import { CrossActions } from "../broker-links/CrossActions";
 import s from "./clients.module.css";
@@ -208,6 +210,9 @@ export function Profile(p: { id: string }) {
             sub: say("doc.filed", { date: dayWords(r.on, lang),
               fields: countOf(r.fields.length,
               "field", "fields") }), end: "" }))]} />}
+        <FileDocuments clientId={c.id} purpose={c.kind === "company"
+          ? "company" : "other"} kinds={c.kind === "company"
+          ? COMPANY_KINDS : CLIENT_KINDS} />
       </Panel>
     </Page>
   );

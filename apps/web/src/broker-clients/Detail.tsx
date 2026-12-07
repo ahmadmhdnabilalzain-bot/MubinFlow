@@ -18,6 +18,7 @@ import { Missing } from "./Missing";
 import { useClientsBook } from "./live";
 import type { BrokerBook } from "./source";
 import { useWords } from "./words";
+import { RecordNotes } from "../broker-docread/RecordNotes";
 import s from "./clients.module.css";
 import { Page, Panel, Facts } from "./parts";
 
@@ -88,6 +89,7 @@ export function Detail(p: { clientId: string; kind: DetailKind;
       <Panel title={d.title} informational>
         <Facts rows={d.facts.map((f) => [f.label, f.value])} />
       </Panel>
+      <RecordNotes clientId={p.clientId} />
       <Related groups={RELATED[p.kind](book, p.id, live)} />
     </Page>
   );

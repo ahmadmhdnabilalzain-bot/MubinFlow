@@ -2,7 +2,7 @@ import b from "../ui/button.module.css";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useToast } from "../ui/Toast";
 import { when } from "./format";
-import { sentStatusOf } from "./sent";
+import { sendPress } from "./send";
 import {
   attachmentsFor, missingOf, notificationFor, recipientOf,
 } from "./dispatch";
@@ -30,15 +30,14 @@ export function ClaimSend(p: { row: DeskRow; d: Desk }) {
   const may = p.row.stage.step === "send" && sent === undefined
     && !p.d.readOnly;
   const send = (): void => {
-    p.d.dispatch({ type: "broker-claimdesk-dispatch", dispatch: {
+    const press = sendPress(book, p.d.state, c, {
       ...p.d.stamp(), claimId: c.id, to: recipientOf(book, c, insurer).name,
       subject: note.subject,
       attached: att.filter((a) => a.source !== "missing")
-        .map((a) => a.label), missing: missing.map((a) => a.label) },
-    status: sentStatusOf(c.kind) });
+        .map((a) => a.label), missing: missing.map((a) => a.label) }, lang);
+    press.actions.forEach((a) => p.d.dispatch(a));
     toast.show(say("toast.sent", { to: recipientOf(book, c, insurer).name }),
-      () => p.d.dispatch({ type: "broker-claimdesk-undispatch",
-        claimId: c.id }));
+      () => press.undo.forEach((a) => p.d.dispatch(a)));
   };
   return (
     <section className={s.block} id="desk-form-send">
