@@ -135,7 +135,7 @@ export const GOAL_BODY: Record<Goal, string> = {
   "new-health": "Hello {first name}, you can get your medical cover " +
     "from us. Get your quotes online: {link}",
   renewals: "Hello {first name}, your cover is due for renewal soon. " +
-    "See your options here: {link}. {handler} can help.",
+    "See your options here: {link}. For help, ask {handler}.",
   "cross-sell-medical": "Hello {first name}, you already trust us " +
     "with your car. You can get medical cover from us too. " +
     "Get quotes: {link}",

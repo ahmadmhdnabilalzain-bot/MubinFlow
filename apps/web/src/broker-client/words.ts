@@ -83,6 +83,8 @@ export const EN = {
   "access.sendAgainFor": "Send app invite again to {name}",
   "access.openLink": "Open the invite link (demo)",
   "access.empty": "No clients yet.",
+  "rel.head": "Main member", "rel.spouse": "Spouse", "rel.child": "Child",
+  "rel.parent": "Parent",
   "signin.back": "Back to the start",
   "switch.view": "Switch view",
   "signin.head": "Clients",

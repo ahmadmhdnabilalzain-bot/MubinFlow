@@ -190,6 +190,17 @@ const PROPOSED: Record<ExceptionKind, ResolutionKind> = {
   not_in_book: "hold", duplicate: "accept",
 };
 
+const MONTH_NAMES = ["January", "February", "March", "April", "May",
+  "June", "July", "August", "September", "October", "November",
+  "December"];
+
+/** "2026-10" as "October 2026"; anything else as it came. */
+function monthWords(ym: string): string {
+  const [y, m] = ym.split("-");
+  const name = MONTH_NAMES[Number(m) - 1];
+  return name === undefined || y === undefined ? ym : `${name} ${y}`;
+}
+
 function wording(kind: ExceptionKind, insurer: Insurer, policyNo: string,
   month: string, rates: string): { title: string; why: string;
   draft: string } {
@@ -248,7 +259,7 @@ export function checkStatement(book: BrokerBook, st: InsurerStatement,
     const rates = x !== undefined && line !== undefined
       ? `${rateText(line.rateBps)} on the statement against ` +
         `${rateText(x.rateBps)} on file` : "";
-    const w = wording(kind, insurer, policyNo, st.month, rates);
+    const w = wording(kind, insurer, policyNo, monthWords(st.month), rates);
     const received = line === undefined ? fils(0n) : line.commissionFils;
     const mine = res[e.id];
     return { id: e.id, kind, statementId: st.id, policyNo,

@@ -146,7 +146,8 @@ export function StatementPage(p: { id: string }) {
         { id: "about", label: W.about, render: () => (
           <KeyValues items={[
             { label: W.insurer, value: c.insurer.name },
-            { label: W.statement, value: c.statement.id },
+            { label: W.statement,
+              value: `${c.insurer.name}, ${MONTH_TEXT}` },
             { label: W.receivedOn, value: formatDate(
               c.statement.receivedOn, lang) },
             { label: W.matchedLines, value: String(c.result.counts
