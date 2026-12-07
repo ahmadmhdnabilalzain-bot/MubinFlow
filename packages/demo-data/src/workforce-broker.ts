@@ -57,7 +57,7 @@ const STAFF: readonly StaffSeed[] = [
     HQ),
   p("Jerome Castillo", "m", "PH", 1989, "ops", "payments-officer", 3, HQ,
     "overtime"),
-  p("Rafiq Hossain", "m", "BD", 1991, "ops", "payments-officer", 3, HQ),
+  p("Rakib Uddin", "m", "BD", 1991, "ops", "payments-officer", 3, HQ),
   p("Aisha Al Muhairi", "f", "AE", 1997, "ops", "operations-officer", 3,
     HQ),
   p("Nuwan Perera", "m", "LK", 1987, "ops", "archive-clerk", 1, HQ),
@@ -69,7 +69,7 @@ const STAFF: readonly StaffSeed[] = [
     "missing-iban"),
   p("Latifa Al Ali", "f", "AE", 1989, "compliance",
     "compliance-officer", 6, HQ),
-  p("Mostafa Salem", "m", "EG", 1991, "compliance", "aml-analyst", 5,
+  p("Tarek Abdelrahman", "m", "EG", 1991, "compliance", "aml-analyst", 5,
     HQ),
   p("George Haddad", "m", "LB", 1983, "fin", "finance-manager", 8, HQ),
   p("Khalfan Al Ghfeli", "m", "AE", 1994, "fin", "accountant", 4, HQ,
@@ -78,7 +78,7 @@ const STAFF: readonly StaffSeed[] = [
   p("Beatrice Wanjiru", "f", "KE", 1994, "hr", "hr-officer", 4, HQ),
   p("Anand Iyer", "m", "IN", 1984, "it", "it-manager", 8, HQ,
     "night-overtime"),
-  p("Emily Carter", "f", "GB", 1993, "it", "systems-engineer", 5, HQ),
+  p("Olivia Preston", "f", "GB", 1993, "it", "systems-engineer", 5, HQ),
 ];
 
 const AED = (n: number): bigint => BigInt(n) * 100n;

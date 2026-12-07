@@ -1,3 +1,5 @@
+import { PACKS, resolvePack } from "@payroll/tenant";
+import { tenantIdOf } from "../../tenant/tenant";
 import {
   modulesFor,
   sectorFrom,
@@ -31,8 +33,23 @@ function search(): string {
 
 interface Tenant { kind: TenantKind; sector: GovSector }
 
+/**
+ * `?sector=` names the sector when it is given. Without it the demo
+ * company is a bank, except the broker company (`?tenant=sahra`),
+ * whose own sector is read from its pack: a broker is not a bank, so
+ * its binder must not say the bank's salary-file route. The other
+ * demo companies keep their long-standing default.
+ */
+export function sectorOfAddress(q: string): GovSector {
+  if (new URLSearchParams(q).get("sector") !== null) return sectorFrom(q);
+  const pack = PACKS[tenantIdOf(q)];
+  const r = pack === undefined ? null : resolvePack(pack);
+  return r !== null && r.ok && r.config.sector.profile === "broker"
+    ? "broker" : sectorFrom(q);
+}
+
 let tenant: Tenant = { kind: tenantKindFrom(search()),
-  sector: sectorFrom(search()) };
+  sector: sectorOfAddress(search()) };
 let flags = modulesFor(tenant.kind, tenant.sector);
 
 export const moduleOn = (id: string): boolean =>
