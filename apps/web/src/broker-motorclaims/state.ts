@@ -73,13 +73,20 @@ export interface McCase {
   /** True when the client submitted it from the app: the handler
    * confirms the report and routes it next. */
   fromClient?: boolean | undefined;
+  /** The instant ("YYYY-MM-DDTHH:MM", the demo clock) the claims desk
+   * sent the claim to the insurer: its state is then "sent-to-insurer"
+   * until a later step takes it on (sent.ts). */
+  sent?: string | undefined;
+  /** True when the desk's send made this record (the claim had none):
+   * taking the send back then removes it again. */
+  fromSend?: true | undefined;
 }
 
 export type McStep =
   | "started" | "request" | "report-read" | "field-confirmed"
   | "photo-added" | "photo-removed" | "account-saved" | "submitted"
   | "garage-chosen" | "truck-requested" | "slot-chosen" | "milestone"
-  | "closed";
+  | "closed" | "sent-to-insurer" | "sent-undone";
 
 export interface BrokerMcSlice {
   /** Claim id to its working record. Only claims touched here are in. */
@@ -102,7 +109,20 @@ export const BROKERMC_INITIAL: BrokerMcSlice = {
 export function reduceBrokerMc<S extends BrokerMcSlice>(s: S,
   a: BrokerMcAction): S {
   const { cases, nextNo } = s.brokerMc;
+  if (a.step === "sent-undone") {
+    // Takes back the desk's send, and only that: a record the send made
+    // goes again; a stale press (nothing sent) changes nothing.
+    const cur = cases[a.next.id];
+    if (cur === undefined || cur.sent === undefined
+      || cur.tick !== a.next.tick) return s;
+    const { [a.next.id]: _gone, ...rest } = cases;
+    return { ...s, brokerMc: { cases: cur.fromSend === true ? rest
+      : { ...cases, [a.next.id]: a.next }, nextNo } };
+  }
   const isNew = cases[a.next.id] === undefined && a.step === "started";
-  return { ...s, brokerMc: { cases: { ...cases, [a.next.id]: a.next },
+  // Any step after the send makes the record the handler's own.
+  const { fromSend: _made, ...own } = a.next;
+  const next = a.step === "sent-to-insurer" ? a.next : own;
+  return { ...s, brokerMc: { cases: { ...cases, [next.id]: next },
     nextNo: isNew ? nextNo + 1 : nextNo } };
 }
