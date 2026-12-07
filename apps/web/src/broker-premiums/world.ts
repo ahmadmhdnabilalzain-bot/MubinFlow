@@ -1,0 +1,211 @@
+import { fils, mulDiv, type Fils } from "@payroll/engine";
+import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { addDays, diffDays } from "@payroll/demo-data/broker/dates";
+import { vatOf } from "@payroll/demo-data/broker/util";
+import type {
+  BrokerBook, Instalment, Policy, PremiumInvoice,
+} from "@payroll/demo-data/broker/types";
+import type { BkPrem } from "./state";
+
+/**
+ * The premium books, worked out from the broker data set and the
+ * story's own steps (links made, receipts raised, plans set up). Pure:
+ * no clock (the day is the data set's today), no module state. It
+ * reads broker records only; the bank's records are never touched.
+ */
+export type Line = "motor" | "medical";
+export const LINES: readonly Line[] = ["motor", "medical"];
+
+export const lineOf = (p: Policy): Line =>
+  p.kind.startsWith("motor") ? "motor" : "medical";
+
+export interface Receipt {
+  /** RC-L-0001 for a receipt a paid link made in this story. */
+  no: string;
+  invoiceId: string;
+  amount: Fils;
+  on: string;
+  method: string;
+  linkId: string | null;
+  instalmentN: number | null;
+}
+
+export interface PlanView {
+  id: string;
+  invoiceId: string;
+  instalments: readonly (Instalment & { paid: boolean })[];
+  /** Set up in this story (not from the data set). */
+  own: boolean;
+}
+
+export interface InvoiceView {
+  inv: PremiumInvoice;
+  line: Line;
+  paid: Fils;
+  owed: Fils;
+  plan: PlanView | null;
+  /** Past due now: the missed instalments, or the whole balance. */
+  pastDue: Fils;
+  daysLate: number;
+  /** A credit (a deletion) is never collected. */
+  credit: boolean;
+}
+
+export interface CreditNote {
+  no: string;
+  policyId: string;
+  clientId: string;
+  line: Line;
+  on: string;
+  net: Fils;
+  vat: Fils;
+  total: Fils;
+  reason: string;
+}
+
+export interface PastDue {
+  invoiceId: string;
+  invoiceNo: string;
+  clientId: string;
+  policyId: string | null;
+  line: Line;
+  owed: Fils;
+  dueOn: string;
+  daysLate: number;
+}
+
+export interface Books {
+  book: BrokerBook;
+  invoices: readonly InvoiceView[];
+  receipts: readonly Receipt[];
+  credits: readonly CreditNote[];
+  pastDue: readonly PastDue[];
+}
+
+/** The pro-rata credit for the unused days of a cancelled policy:
+ * the net premium times days left over the days in the term. */
+export function creditOf(p: Policy): CreditNote | null {
+  if (p.status !== "cancelled" || p.cancelledOn === undefined) return null;
+  const term = Math.max(1, diffDays(p.start, p.end) + 1);
+  const left = Math.max(0, Math.min(term, diffDays(p.cancelledOn, p.end)));
+  const net = mulDiv(p.premiumFils, BigInt(left), BigInt(term), "HALF_UP");
+  const vat = vatOf(net);
+  return { no: `CN-${p.policyNo}`, policyId: p.id, clientId: p.clientId,
+    line: lineOf(p), on: p.cancelledOn, net, vat,
+    total: fils(net + vat), reason: p.cancelReason ?? "Cancelled" };
+}
+
+/** N equal instalments, the last one carries the remainder. */
+export function splitPlan(total: Fils, n: number, first: string):
+  { n: number; dueOn: string; amountFils: Fils }[] {
+  const each = mulDiv(total, 1n, BigInt(n), "DOWN");
+  return Array.from({ length: n }, (_, k) => ({ n: k + 1,
+    dueOn: addDays(first, 30 * k),
+    amountFils: k === n - 1 ? fils(total - each * BigInt(n - 1))
+      : each }));
+}
+
+export function booksOf(book: BrokerBook, s: BkPrem): Books {
+  const pol = new Map(book.policies.map((p) => [p.id, p]));
+  const receipts: Receipt[] = s.links.filter((l) => l.paidOn !== null)
+    .map((l, i) => ({ no: `RC-L-${String(i + 1).padStart(4, "0")}`,
+      invoiceId: l.invoiceId, amount: l.amount, on: l.paidOn ?? "",
+      method: l.method ?? "card", linkId: l.id,
+      instalmentN: l.instalmentN }));
+  const paidBy = new Map<string, bigint>();
+  for (const p of book.payments) {
+    paidBy.set(p.invoiceId, (paidBy.get(p.invoiceId) ?? 0n) +
+      p.amountFils);
+  }
+  for (const r of receipts) {
+    paidBy.set(r.invoiceId, (paidBy.get(r.invoiceId) ?? 0n) + r.amount);
+  }
+  const plans = new Map<string, PlanView>();
+  for (const pl of book.instalmentPlans) {
+    plans.set(pl.invoiceId, { id: pl.id, invoiceId: pl.invoiceId,
+      own: false, instalments: pl.instalments.map((i) =>
+        ({ ...i, paid: i.paymentId !== undefined })) });
+  }
+  for (const pl of s.plans) {
+    const inv = book.invoices.find((i) => i.id === pl.invoiceId);
+    if (inv === undefined || plans.has(inv.id)) continue;
+    const owed = inv.totalFils - (paidBy.get(inv.id) ?? 0n);
+    plans.set(inv.id, { id: pl.id, invoiceId: inv.id, own: true,
+      instalments: splitPlan(fils(owed), pl.n, pl.firstDue).map((i) =>
+        ({ ...i, paid: receipts.some((r) => r.invoiceId === inv.id
+          && r.instalmentN === i.n) })) });
+  }
+  const today = book.today;
+  const invoices: InvoiceView[] = book.invoices.map((inv) => {
+    const p = pol.get(inv.policyId ?? "");
+    const credit = inv.totalFils < 0n;
+    const paid = fils(paidBy.get(inv.id) ?? 0n);
+    const owed = credit || inv.status === "cancelled" ? 0n
+      : fils(inv.totalFils > paid ? inv.totalFils - paid : 0n);
+    const plan = plans.get(inv.id) ?? null;
+    let pastDue = 0n;
+    let due = inv.dueOn;
+    if (owed > 0n) {
+      if (plan === null) {
+        if (inv.dueOn < today) pastDue = owed;
+      } else {
+        const missed = plan.instalments.filter((i) => !i.paid
+          && i.dueOn < today);
+        pastDue = missed.reduce((n, i) => n + i.amountFils, 0n);
+        due = missed[0]?.dueOn ?? inv.dueOn;
+      }
+    }
+    return { inv, line: p === undefined ? "medical" : lineOf(p), paid,
+      owed: fils(owed), plan, pastDue: fils(pastDue), credit,
+      daysLate: pastDue > 0n ? diffDays(due, today) : 0 };
+  });
+  const credits = book.policies.map(creditOf)
+    .filter((c): c is CreditNote => c !== null);
+  const pastDue: PastDue[] = invoices.filter((v) => v.pastDue > 0n)
+    .map((v) => ({ invoiceId: v.inv.id, invoiceNo: v.inv.invoiceNo,
+      clientId: v.inv.clientId, policyId: v.inv.policyId ?? null,
+      line: v.line, owed: v.pastDue, daysLate: v.daysLate,
+      dueOn: addDays(today, -v.daysLate) }))
+    .sort((a, b) => b.daysLate - a.daysLate ||
+      a.invoiceNo.localeCompare(b.invoiceNo));
+  return { book, invoices, receipts, credits, pastDue };
+}
+
+/** What W1's banner and W2's renewal list read: the past-due amount
+ * of one client (fils) and its invoices, oldest first. */
+export function pastDueOfClient(b: Books, clientId: string):
+  { total: Fils; items: readonly PastDue[] } {
+  const items = b.pastDue.filter((x) => x.clientId === clientId);
+  return { total: fils(items.reduce((n, x) => n + x.owed, 0n)), items };
+}
+
+/** The same for one policy (W2's renewal list). */
+export function pastDueOfPolicy(b: Books, policyId: string): Fils {
+  return fils(b.pastDue.filter((x) => x.policyId === policyId)
+    .reduce((n, x) => n + x.owed, 0n));
+}
+
+export interface LineCash {
+  line: Line;
+  billed: Fils;
+  collected: Fils;
+  credited: Fils;
+  outstanding: Fils;
+  /** Collected less credits given back. */
+  net: Fils;
+}
+
+/** Cash flow by line of business, from broker records only. */
+export function cashByLine(b: Books): LineCash[] {
+  return LINES.map((line) => {
+    const mine = b.invoices.filter((v) => v.line === line && !v.credit);
+    const billed = mine.reduce((n, v) => n + v.inv.totalFils, 0n);
+    const collected = mine.reduce((n, v) => n + v.paid, 0n);
+    const credited = b.credits.filter((c) => c.line === line)
+      .reduce((n, c) => n + c.total, 0n);
+    const outstanding = mine.reduce((n, v) => n + v.owed, 0n);
+    return { line, billed: fils(billed), collected: fils(collected),
+      credited: fils(credited), outstanding: fils(outstanding),
+      net: fils(collected - credited) };
+  });
+}
