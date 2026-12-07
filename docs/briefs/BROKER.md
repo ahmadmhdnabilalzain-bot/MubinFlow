@@ -51,7 +51,8 @@ finished branches into it. Fetch it, branch from it:
   "meets DHA/DOH rules" or "avoids fines". Name an emirate ("Dubai:
   medical cover needed for the visa") but no authority name and no
   fine amounts.
-- No competitor names.
+- No competitor names. No police or licensing authority names or
+  logos, and no claim of a link to any government system.
 - Integrations are SIMULATED with fictional data and say so in one
   plain line ("Demo: quotes come from the sample insurer panel"): the
   insurer quoting panel, calls, SMS, email, WhatsApp, document

@@ -27,7 +27,10 @@ Exit: F0a and F0b merged into broker-main, typecheck and golden green.
 | W12 | Sonnet | QUOTATION BUILDER (owner's request): see the section below. |
 | W4 | Haiku | Documents and onboarding: scan a sample registration card, Emirates ID or licence into fields with confidence for the handler to confirm; intake questionnaire, welcome pack and document requests sent when a prospect moves forward. |
 | W5 | Haiku | Communications: one timeline of calls, SMS, email and WhatsApp per client; call log with recording consent; quote shared and accepted in chat; message templates. |
-| W6 | Haiku | Claims and pre-approvals: motor claims, medical reimbursement claims and pre-authorisation requests with the TPA, follow-up log, status the handler can tell the client. |
+| W6 | Haiku | MEDICAL claims and pre-approvals: reimbursement claims and pre-authorisation requests with the TPA, follow-up log, status the handler can tell the client. (Motor claims moved to W13.) |
+| W13a | Sonnet | MOTOR CLAIMS, intake and garage repair: see the section below (parts 1, 2 and scenario A). |
+| W13b | Sonnet | MOTOR CLAIMS, cash reimbursement and total loss: scenarios B and C below. |
+| W14 | Sonnet | Insurer communication and follow-up timers for motor AND medical claims: part 3 below. |
 | W7 | Sonnet | Group medical: census upload, additions (new joiner, newborn) and deletions (leaver), pro-rata endorsement calculator, Emirates ID and visa-linked cover deadlines. |
 | W8 | Haiku | Fleet: vehicles grouped under a company or family, multi-car discount, fleet renewal in one go. |
 | W9 | Sonnet | Back office: expected vs received commission per insurer statement and reconciliation, producer splits, 5% VAT on brokerage income, premium billing and past-due, payment links and instalments posting to the ledger, endorsements and cancellations flowing to accounts. |
@@ -95,3 +98,64 @@ One builder for both lines, used by producers every day.
 Before building, read apps/web/src/crm (QuoteEditor.tsx, Quotes.tsx,
 QuoteActions.tsx) and apps/web/src/sales/QuoteForm.tsx: reuse what
 fits, do not fork it for the bank.
+
+## W13 and W14: motor claims (owner's request, 7 December)
+
+Every police, licensing, garage, insurer and email element is
+SIMULATED with fictional data. Language: never "approved workshop"
+(say "insurer's network garage"); never "approved" anywhere. Name the
+document ("police accident report", "vehicle cancellation
+certificate") but no police or licensing authority name or logo, and
+no claim of a link to any government system.
+
+### 1. Claims intake for the client (W13a)
+A guided claims form the client opens from a link (sent by WhatsApp,
+simulated) or the portal, on a phone first:
+- Police report reader (simulated): from a SAMPLE report it reads the
+  accident date, report number, plate and the fault slip colour, and
+  the handler confirms each field. Fault colours are labels in one
+  config table (green, red, white) with the meaning shown beside each;
+  the owner confirms the meanings before any client sees them.
+- Guided photos: front, rear, each side, the damaged area close up,
+  odometer; each with its time; the form says which are still missing.
+- Policy rules banner, shown to client and broker as soon as the
+  policy is linked: repair type (agency repair or the insurer's
+  network garage), excess amount and whether it applies given the
+  fault, and whether replacement car and roadside help are covered.
+
+### 2. Routing (W13a decides the scenario; W13a and W13b build them)
+On submit the claim is routed by plain, tested rules to one of:
+- A, garage repair (W13a): the insurer's garages for that policy tier
+  (agency or not) near the client's emirate, sorted by distance in the
+  sample data; request a recovery truck or pick a garage slot (garage
+  and insurer notified, simulated); milestone tracker: surveyor
+  inspection, repair order (LPO) issued, parts ordered, in repair,
+  ready for collection; each step sends the client a WhatsApp update
+  (simulated).
+- B, cash reimbursement (W13b): eligibility check first from the
+  policy terms (is self-repair or cash settlement allowed, was the
+  insurer's agreement needed first); a checklist that blocks submit
+  until every document is in (police report, original tax invoices,
+  proof of payment, before and after photos, IBAN certificate); then
+  one claim packet (PDF through the pdf module) sent to the insurer's
+  claims desk with a tracking reference.
+- C, total loss (W13b): payout calculator (insured value, less the
+  policy's depreciation for the vehicle's age, less excess; every step
+  shown, fils through the engine); checklist: finance company
+  clearance letter if financed, vehicle cancellation or transfer
+  certificate, spare keys handed over; when marked settled, a
+  high-priority lead to insure the replacement vehicle, and the unused
+  premium of the old policy worked out for refund or transfer.
+
+### 3. Insurer communication and follow-up (W14, motor and medical)
+- One-press dispatch: a claim notification to the insurer's claims
+  desk from a template, attaching the police report, licence,
+  registration card and photos (simulated email or API).
+- Claims inbox: a shared claims@ inbox (simulated) where each insurer
+  reply is matched to its claim by reference and shown on the claim's
+  timeline; unmatched replies wait in a "to file" list.
+- Follow-up timers: per insurer, a target for each step (for example
+  24 hours to register a claim, 48 hours to issue a repair order),
+  read from the demo clock; when a target passes, a polite follow-up
+  goes out (simulated) and the claim turns red for a broker to call.
+  Targets are settings per insurer, not promises to anyone.
