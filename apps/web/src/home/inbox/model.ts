@@ -264,8 +264,8 @@ const TONE: Record<HomeTask["urgency"], TaskTone> = { overdue: "overdue",
 /**
  * The broker company's own tasks and notes (home/broker/inbox.ts), in
  * place of the bank fixture's. Module rows (hiring, goals, chat) are
- * bank-seeded too, so under a broker only the broker modules' rows stay
- * (`brokerOnly`).
+ * bank-seeded too, so under a broker only the broker modules' rows and
+ * the staff chat's stay (`brokerOnly`).
  */
 function brokerRows(d: DemoData, s: DemoState) {
   const c = { data: d, state: s };
@@ -274,7 +274,8 @@ function brokerRows(d: DemoData, s: DemoState) {
 }
 
 const brokerOnly = <T extends { href: string }>(xs: readonly T[]): T[] =>
-  xs.filter((x) => !isBrokerCompany() || x.href.startsWith("#/broker"));
+  xs.filter((x) => !isBrokerCompany() || x.href.startsWith("#/broker") ||
+    x.href.startsWith("#/messages"));
 
 /** The role's to-do list: open first (as the data orders them). */
 export function inboxTasks(d: DemoData, s: DemoState): InboxTask[] {

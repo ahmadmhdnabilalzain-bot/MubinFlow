@@ -71,7 +71,8 @@ describe("the broker's tasks, bell and notices", () => {
     broker();
     const s = as("gm", []);
     const todo = new Set(inboxTasks(d, s).map((x) => x.title));
-    const bell = inboxNotes(d, s);
+    const bell = inboxNotes(d, s).filter((n) =>
+      n.id.startsWith("brk-note:"));
     expect(bell.length).toBeGreaterThan(0);
     expect(bell.every((n) => todo.has(n.title))).toBe(true);
   });
@@ -125,6 +126,30 @@ describe("the broker's tasks, bell and notices", () => {
     expect(nextSunday("2026-10-26")).toBe("2026-11-01");
     expect(nextSunday("2026-11-01")).toBe("2026-11-08");
     expect(nextSunday("2026-10-31")).toBe("2026-11-01");
+  });
+});
+
+describe("the staff chat", () => {
+  const texts = (): string => d.messages.seed().messages
+    .map((m) => m.text).join("\n");
+
+  it("reads as a broker office, not a bank", () => {
+    broker();
+    expect(texts()).not.toMatch(/payments desk|Branch teams/);
+    expect(texts()).toMatch(/claims desk opens at 08:00/);
+    expect(texts()).toMatch(/both offices close at 13:00/);
+  });
+
+  it("the bank's chat is the seed's own", () => {
+    setTenantConfig(null);
+    expect(texts()).toMatch(/payments desk opens at 08:00/);
+    expect(texts()).toMatch(/Branch teams: on the National Day eve/);
+  });
+
+  it("the broker bell keeps the staff chat's notes", () => {
+    broker();
+    expect(inboxNotes(d, as("manager", [])).map((n) => n.href)
+      .some((h) => h.startsWith("#/messages"))).toBe(true);
   });
 });
 
