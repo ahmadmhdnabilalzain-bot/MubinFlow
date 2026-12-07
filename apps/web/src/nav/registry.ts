@@ -17,16 +17,17 @@ import { ALL_AREAS } from "./areas";
 import { GROUPS } from "./groups";
 import { asSeat, grantsOpen, type GrantId, type Viewer } from "./seats";
 import { clientPathOpen } from "../broker-client/access";
+import { placeArea } from "./broker-places";
 import { supportPathOpen } from "./support-route-guard";
 import type { Area, AreaRoute, Group, NavCtx, SectionId } from "./types";
 
 /** The bar per role (navigation map, section 1): fixed for a session. */
 const BAR: Record<Role, readonly SectionId[]> = {
-  hr: ["home", "people", "time", "pay", "reports", "setup"],
-  gm: ["home", "people", "time", "pay", "reports", "setup"],
+  hr: ["home", "broker", "people", "time", "pay", "reports", "setup"],
+  gm: ["home", "broker", "people", "time", "pay", "reports", "setup"],
   it: ["home", "people", "time", "reports", "setup"],
-  manager: ["home", "pay", "time", "requests", "me"],
-  employee: ["home", "pay", "time", "requests", "me"],
+  manager: ["home", "broker", "pay", "time", "requests", "me"],
+  employee: ["home", "broker", "pay", "time", "requests", "me"],
 };
 
 /**
@@ -186,14 +187,16 @@ export function grantOpens(grants: readonly GrantId[], r: AreaRoute)
 }
 
 export const WORD: Record<SectionId, MessageKey> = {
-  home: "shell.navHome", people: "shell.navPeople", time: "shell.navTime",
-  pay: "shell.navPay", reports: "shell.navReports", setup: "shell.navSetup",
+  home: "shell.navHome", broker: "shell.navBroker",
+  people: "shell.navPeople", time: "shell.navTime", pay: "shell.navPay",
+  reports: "shell.navReports", setup: "shell.navSetup",
   requests: "shell.navRequests", me: "shell.navMe",
 };
 
 export const WORD_ICON: Record<SectionId, IconName> = {
-  home: "home", people: "users", time: "calendar", pay: "wallet",
-  reports: "chart", setup: "file", requests: "inbox", me: "user",
+  home: "home", broker: "briefcase", people: "users", time: "calendar",
+  pay: "wallet", reports: "chart", setup: "file", requests: "inbox",
+  me: "user",
 };
 
 export function routeOf(a: Area, c: NavCtx): AreaRoute {
@@ -236,8 +239,9 @@ export function isReachable(a: Area, role: Viewer): boolean {
 }
 
 export function areasFor(role: Viewer, section?: SectionId): Area[] {
-  return ALL_AREAS.filter((a) => isReachable(a, role) &&
-    (section === undefined || a.section === section));
+  // The broker company lists some areas under its own word (placeArea).
+  return ALL_AREAS.filter((a) => isReachable(a, role)).map(placeArea)
+    .filter((a) => section === undefined || a.section === section);
 }
 
 export interface PanelGroup {
@@ -254,8 +258,8 @@ export function panelOf(role: Viewer, section: SectionId)
       a.group === group.id) })).filter((x) => x.areas.length > 0);
 }
 
-export const WORD_ORDER: readonly SectionId[] = ["home", "people", "time",
-  "pay", "reports", "setup", "requests", "me"];
+export const WORD_ORDER: readonly SectionId[] = ["home", "broker",
+  "people", "time", "pay", "reports", "setup", "requests", "me"];
 
 /**
  * The bar words a seat sees: Home, then words with a reachable area.

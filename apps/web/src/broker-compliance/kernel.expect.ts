@@ -1,7 +1,7 @@
 /** What this module adds, read by kernel-registry.test.ts. */
 export default {
   areas: ["broker-compliance.audit"],
-  sections: ["broker"],
+  sections: [],
   itemKinds: [],
   fixKinds: [],
   reducers: ["broker-consent-record"],
