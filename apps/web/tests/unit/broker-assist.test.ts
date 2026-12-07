@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import { INITIAL, type DemoState } from "../../src/demo/state";
 import { ctxOf } from "../../src/broker-assist/ctx";
@@ -252,5 +252,27 @@ describe("broker assistant: the existing staff assistant page", () => {
 
   it("a payroll question is not taken by the broker rules", () => {
     expect(reply("show me my payslip", gm).intent).toBe("unknown");
+  });
+});
+
+describe("broker assistant: one scope function", () => {
+  it("every context is built from visibleBook", async () => {
+    const vis = await import("../../src/broker-assist/visible");
+    const spy = vi.spyOn(vis, "visibleBook");
+    ctxOf({ ...INITIAL, signedIn: true, role: "gm" } as DemoState, book);
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+
+  it("a narrower visible book narrows the staff answer", async () => {
+    const vis = await import("../../src/broker-assist/visible");
+    const spy = vi.spyOn(vis, "visibleBook").mockImplementation(
+      (_s, _r, b) => ({ ...b, clients: b.clients.filter((c) =>
+        c.id !== "cli-053") }));
+    const c = ctxOf({ ...INITIAL, signedIn: true, role: "gm" } as DemoState,
+      book)!;
+    expect(text(reply("what does Faisal Barakat hold", c)))
+      .not.toContain("OFQ-2026-00084M");
+    spy.mockRestore();
   });
 });

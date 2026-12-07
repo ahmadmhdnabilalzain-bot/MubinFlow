@@ -4,6 +4,7 @@ import type { DemoState } from "../demo/state";
 import { companyScope } from "./company-scope";
 import { staffData } from "./staff-data";
 import type { BrokerBook } from "./source";
+import { visibleBook } from "./visible";
 import type { Ctx, Viewer } from "./types";
 
 /**
@@ -24,7 +25,9 @@ export function viewerOf(s: Pick<DemoState, "clientId" | "role"
 }
 
 /** Only the viewer's own records are read into the context. */
-export function ctxOf(s: DemoState, book: BrokerBook): Ctx | null {
+export function ctxOf(s: DemoState, whole: BrokerBook): Ctx | null {
+  // One scope for the whole assistant (visible.ts); online buyers too.
+  const book = visibleBook(s, s.role, whole);
   const viewer = viewerOf(s, book);
   if (viewer === null) return null;
   const base = { viewer, book, today: book.today, scope: null,

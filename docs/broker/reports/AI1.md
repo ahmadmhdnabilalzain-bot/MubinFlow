@@ -155,6 +155,16 @@ them (clean, no conflict) and re-ran typecheck, `pnpm lines` and my unit
 and render tests plus boundaries, module-state and assist-ai-model: all
 exit 0. The three browser shards were not repeated for that last merge.
 
+Follow-up from the controller: every broker-side answer now reads one
+scope function, `broker-assist/visible.ts` `visibleBook(state, role,
+book)`. It returns the whole book today plus the clients who bought
+online ("fnc-" ids, through `withFunnel`), so OB1's rule (manager sees
+all, a salesperson only their own) is a one-place swap. Unit tests check
+that the assistant calls it and that a narrower book narrows the answer.
+This is a small change after the shard runs; typecheck, lines and the
+assist, boundaries, module-state and module-wiring-doc tests pass. No new
+module folder, so no inventory row.
+
 ## Screenshots
 
 `docs/broker/look/ai1/` (Playwright, deviceScaleFactor 1, each looked at):
