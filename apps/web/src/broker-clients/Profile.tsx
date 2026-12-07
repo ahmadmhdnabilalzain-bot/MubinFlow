@@ -5,7 +5,7 @@ import { Card, StatusChip } from "../ui/kit";
 import { KIND_WORD } from "./detail";
 import { MessageList } from "./MessageList";
 import {
-  insurerName, profileOf, type Profile as P,
+  inForce, insurerName, profileOf, type Profile as P,
 } from "./model";
 import { brokerBook, STAFF_SLOTS } from "./source";
 import type { BrokerClient, Policy } from "./source";
@@ -32,7 +32,7 @@ export function Profile(p: { id: string }) {
   const pr = profileOf(book, p.id);
   if (pr === null) return <Missing />;
   const c = pr.client;
-  const live = pr.policies.filter((x) => x.status === "live");
+  const live = pr.policies.filter(inForce);
   const premium = live.reduce((t, x) => t + x.totalFils, 0n);
   const openClaims = pr.claims.filter((x) => !OPEN.has(x.status));
   return (
@@ -66,7 +66,7 @@ export function Profile(p: { id: string }) {
             items={pr.claims.map((x) => ({ key: x.id,
               href: here(c.id, "claim", x.id), title: x.claimNo,
               sub: `${x.claimantName}, ${x.filedOn}`,
-              right: <StatusChip tone={OPEN.has(x.status) ? "neutral"
+              end: <StatusChip tone={OPEN.has(x.status) ? "neutral"
                 : "attention"}>{x.status.replace("_", " ")}</StatusChip> }))}
           />}
         </Panel>
@@ -87,7 +87,7 @@ export function Profile(p: { id: string }) {
             href: here(c.id, "quote", q.id),
             title: `${q.id}, version ${q.version}`,
             sub: `Valid until ${q.validUntil}`,
-            right: <StatusChip tone="info">{q.status}</StatusChip> }))} />}
+            end: <StatusChip tone="info">{q.status}</StatusChip> }))} />}
       </Panel>
       <div className={s.cols}>
         <Panel title={say("sec.messages")} count={pr.messageCount}
@@ -138,7 +138,7 @@ function policyItem(clientId: string, x: Policy, say: Say): ListItem {
   return { key: x.id, href: here(clientId, "policy", x.id),
     title: `${x.policyNo}, ${KIND_WORD[x.kind]}`,
     sub: `${insurerName(book, x.insurerId)}, ${say("ends", { date: x.end })}`,
-    right: <StatusChip tone={x.status === "live" ? "positive"
+    end: <StatusChip tone={inForce(x) ? "positive"
       : x.status === "renewed" ? "info" : "attention"}>{x.status}
     </StatusChip> };
 }

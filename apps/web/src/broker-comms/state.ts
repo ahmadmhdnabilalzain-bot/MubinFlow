@@ -1,4 +1,4 @@
-import type { Channel, IsoDateTime } from "@payroll/demo-data/broker/types";
+import type { Channel, IsoDateTime } from "./source";
 import type { DemoState, Role } from "../demo/state";
 import type { TemplateId } from "./templates";
 

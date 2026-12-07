@@ -1,5 +1,7 @@
 import { activeWorkforce } from "@payroll/demo-data/workforce";
 
+export { deptLabel } from "@payroll/demo-data/workforce";
+
 /**
  * App-side seeds that read differently for the broker (broker edition,
  * DB8). The bank's seed object is never edited: the broker's own lives

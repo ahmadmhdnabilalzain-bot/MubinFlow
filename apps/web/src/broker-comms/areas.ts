@@ -10,15 +10,15 @@ import { EN } from "./words";
  */
 export const SEATS: readonly Role[] = ["gm", "manager", "employee"];
 
-/** Shown in the Me panel, under the group "messages". */
+/** Shown in the People panel, under the group "team". */
 export const AREAS: readonly Area[] = [
-  { id: "broker-comms.inbox", section: "me", group: "messages",
+  { id: "broker-comms.inbox", section: "people", group: "team",
     label: { en: EN.inboxLabel, ar: EN.inboxLabel }, status: "live",
     archetype: "LF", roles: SEATS, module: "broker-comms",
     route: { section: "broker-comms", rest: ["client"] },
     keywords: "client messages timeline call sms email whatsapp chat " +
       "consent recording broker conversation" },
-  { id: "broker-comms.templates", section: "me", group: "messages",
+  { id: "broker-comms.templates", section: "people", group: "team",
     label: { en: EN.templatesLabel, ar: EN.templatesLabel },
     status: "live", archetype: "LF", roles: SEATS, module: "broker-comms",
     route: { section: "broker-comms", rest: ["templates"] },

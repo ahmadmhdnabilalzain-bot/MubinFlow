@@ -5,6 +5,7 @@ import {
 import {
   ageBandOf, medicalPremium,
 } from "@payroll/demo-data/broker/rating-calc";
+import { IN_FORCE } from "@payroll/demo-data/broker/types";
 import type {
   AgeBand, BrokerBook, BrokerClient, Emirate, GroupMember, Insurer,
   MedicalPlan, Policy,
@@ -36,7 +37,7 @@ export interface GroupCompany {
 
 export function groupCompanies(b: BrokerBook = book()): GroupCompany[] {
   return b.policies.filter((p) => p.kind === "medical_group" &&
-    p.status === "live").map((policy) => ({
+    IN_FORCE.includes(p.status)).map((policy) => ({
     client: b.clients.find((c) => c.id === policy.clientId)!,
     policy,
     insurer: b.insurers.find((i) => i.id === policy.insurerId)!,

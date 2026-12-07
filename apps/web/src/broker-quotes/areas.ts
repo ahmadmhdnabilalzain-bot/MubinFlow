@@ -3,8 +3,8 @@
 import type { Area, AreaRoute } from "../nav/types";
 
 /**
- * Quotations (broker module `broker-quotes`), in the Sales group of the
- * pay section: the list and the builder. The principal broker, the sales
+ * Quotations (broker module `broker-quotes`), in the Team group of the
+ * people section: the list and the builder. The principal broker, the sales
  * team manager and producers and handlers (employee seat) use them;
  * HR and the IT seat do not (they hold no client quotations).
  */
@@ -15,12 +15,12 @@ const both = (s: string): { en: string; ar: string } =>
   ({ en: s, ar: s });
 
 export const AREAS: readonly Area[] = [
-  { id: "broker-quotes.list", section: "pay", group: "sales",
+  { id: "broker-quotes.list", section: "people", group: "team",
     label: both("Quotations"), status: "live", archetype: "LF",
     roles: SALES, route: at(),
     keywords: "quotation quote quotes broker motor medical insurer " +
       "comparison panel premium renewal template" },
-  { id: "broker-quotes.new", section: "pay", group: "sales",
+  { id: "broker-quotes.new", section: "people", group: "team",
     label: both("New quotation"), status: "live", archetype: "FA",
     roles: SALES, route: at("new"),
     keywords: "new quotation quote builder risk vehicle family " +

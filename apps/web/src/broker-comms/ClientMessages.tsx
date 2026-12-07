@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { BROKER_TODAY, type Channel } from "@payroll/demo-data/broker/types";
+import { BROKER_TODAY, type Channel } from "./source";
 import { useDemo } from "../demo/state";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";

@@ -4,6 +4,10 @@ import type {
   ConsentPurpose, ConsentRecord, Fleet, GroupMember, Household, Policy,
   PolicyKind, PremiumInvoice, Quote, Vehicle,
 } from "./source";
+import { IN_FORCE } from "./source";
+
+/** Cover is in force: live, or live and due for renewal. */
+export const inForce = (p: Policy): boolean => IN_FORCE.includes(p.status);
 
 /**
  * Client 360 (broker edition, W1): pure selectors over the broker book.
@@ -96,7 +100,7 @@ export interface CrossSell { has: Line; missing: Line }
 
 /** Motor without medical, and the reverse, over live policies only. */
 export function crossSellOf(policies: readonly Policy[]): CrossSell[] {
-  const live = policies.filter((p) => p.status === "live")
+  const live = policies.filter(inForce)
     .map((p) => lineOf(p.kind));
   const motor = live.includes("motor");
   const medical = live.includes("medical");
@@ -141,7 +145,7 @@ export function clientRows(b: BrokerBook): ClientRow[] {
   return b.clients.map((client) => {
     const scope = scopeOf(b, client);
     const ids = idsOf(scope);
-    const live = policiesOf(b, ids).filter((p) => p.status === "live");
+    const live = policiesOf(b, ids).filter(inForce);
     const ends = live.map((p) => p.end).sort();
     const nextEnd = ends[0] ?? null;
     const lines = (["motor", "medical"] as const)

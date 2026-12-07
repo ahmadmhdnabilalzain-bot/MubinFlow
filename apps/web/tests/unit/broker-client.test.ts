@@ -258,7 +258,7 @@ describe("the one route guard refuses the client every staff page", () => {
   });
 
   it("a staff seat never gets the client's pages' rules", () => {
-    const staff = seatOf({ ...INITIAL, role: "gm", signedIn: true });
+    const staff = seatOf({ ...INITIAL, role: "gm" });
     expect(staff.client).toBeUndefined();
   });
 

@@ -1,6 +1,6 @@
 import type {
   BrokerMessage, Channel, ConsentRecord, IsoDate, IsoDateTime,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 import type { SentMessage } from "./state";
 
 /**

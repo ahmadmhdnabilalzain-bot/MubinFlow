@@ -69,7 +69,9 @@ describe("the profile", () => {
 
   it("lists live policies first, then by end day", () => {
     for (const c of book.clients.slice(0, 40)) {
-      const rank = { live: 0, lapsed: 1, renewed: 2, cancelled: 3 } as const;
+      const rank = { live: 0, "renewal-due": 1, issued: 2,
+        "cover-confirmed": 3, placing: 4, lapsed: 5, renewed: 6,
+        cancelled: 7 } as const;
       const r = profileOf(book, c.id)!.policies.map((x) => rank[x.status]);
       expect([...r].sort()).toEqual(r);
     }
@@ -77,8 +79,8 @@ describe("the profile", () => {
 });
 
 describe("past due, cross-sell and consent", () => {
-  it("past due counts only open or part paid invoices past their " +
-    "day, less payments", () => {
+  it("past due counts only invoices that still owe (invoiced, link " +
+    "sent, part paid or overdue) past their day, less payments", () => {
     let seen = 0;
     for (const c of book.clients) {
       const pd = pastDueOf(book, new Set([c.id]));
@@ -86,7 +88,8 @@ describe("past due, cross-sell and consent", () => {
       seen += 1;
       let total = 0n;
       for (const l of pd.lines) {
-        expect(["open", "part_paid"]).toContain(l.invoice.status);
+        expect(["invoiced", "link-sent", "part-paid", "overdue"])
+          .toContain(l.invoice.status);
         expect(l.invoice.dueOn < book.today).toBe(true);
         expect(l.outstanding > 0n).toBe(true);
         expect(l.outstanding + l.paid).toBe(l.invoice.totalFils);

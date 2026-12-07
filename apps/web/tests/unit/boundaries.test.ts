@@ -42,6 +42,12 @@ describe("boundaries", () => {
     // in parallel merge without conflicts.
     const allowed = [
       "src/broker-insights/source.ts",
+      "src/broker-comms/source.ts",
+      "src/broker-compliance/source.ts",
+      "src/broker-portal/source.ts",
+      "src/broker-medical-claims/source.ts",
+      "src/demo/data/by-workforce.ts",
+      "src/demo/data/entities-broker.ts",
       "src/broker-quotes/source.ts",
       "src/demo/data/adapter.ts",
       "src/demo/data/board-types.ts",
