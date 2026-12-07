@@ -127,3 +127,19 @@ export function fleetByKey(book: BrokerBook, key: string)
   : FleetGroup | null {
   return buildFleetGroups(book).find((g) => g.key === key) ?? null;
 }
+
+/** Plain words for the whole rule, shown under the fleet figure:
+ * "2 vehicles: 5% off. 3 or 4 vehicles: 8% off. 5 or more: 10% off." */
+export function discountRuleWords(): string {
+  const part = (b: MultiCarBand): string => {
+    const who = b.to === null ? `${b.from} or more vehicles`
+      : b.to === b.from ? `${b.from} vehicles`
+        : `${b.from} to ${b.to} vehicles`;
+    return `${who}: ${Number(b.bps) / 100}% off`;
+  };
+  return `${MULTI_CAR_BANDS.map(part).join(". ")}.`;
+}
+
+/** A registration whose end day is before the demo's today. */
+export const registrationExpired = (expiry: string, today: string):
+  boolean => expiry < today;
