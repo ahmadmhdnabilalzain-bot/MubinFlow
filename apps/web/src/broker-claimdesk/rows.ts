@@ -32,7 +32,7 @@ export interface DeskRow {
   claimed: Fils;
 }
 
-/** All claims of the line the desk handles: motor and medical. */
+/** All claims the desk handles: motor and medical, in claim order. */
 export const deskClaims = (book: BrokerBook): readonly Claim[] =>
   [...book.claims].sort((a, b) => a.claimNo.localeCompare(b.claimNo));
 
@@ -48,7 +48,8 @@ export function rowOf(book: BrokerBook, c: Claim,
   const client = book.clients.find((x) => x.id === c.clientId)!;
   const dispatchedAt = story.bcdDispatches[c.id]?.at ?? null;
   const stage = stageOf(c, dispatchedAt);
-  const targets = targetsFor(c.insurerId, story.bcdTargets);
+  const targets = targetsFor(c.insurerId, story.bcdTargets,
+    book.claimSettings);
   const timer = timerOf(c.kind, stage, targets, now);
   const key = stepKey(stage);
   const calls = key === null ? [] : story.bcdCalls.filter((n) =>
@@ -81,7 +82,7 @@ export function countsOf(rows: readonly DeskRow[]): Counts {
   return { open: live.length,
     toSend: live.filter((r) => r.stage.step === "send").length,
     waiting: live.filter((r) => r.stage.step === "register"
-      || r.stage.step === "second").length,
+      || r.stage.step === "second" || r.stage.step === "other").length,
     red: rows.filter((r) => r.health === "red").length,
     followUpsDue: rows.filter((r) => r.timer?.late === true
       && !r.followedUp).length };

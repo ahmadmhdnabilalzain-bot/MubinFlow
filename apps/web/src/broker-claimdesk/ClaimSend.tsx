@@ -21,7 +21,7 @@ export function ClaimSend(p: { row: DeskRow; d: Desk }) {
   const { claim: c, policy, insurer } = p.row;
   const { book } = p.d;
   const client = book.clients.find((x) => x.id === c.clientId)!;
-  const att = attachmentsFor(c, policy, book.documents);
+  const att = attachmentsFor(c, book.documents);
   const note = notificationFor(book, c, policy, client, insurer,
     tenantConfig().identity.name, att);
   const sent = p.d.story.bcdDispatches[c.id];

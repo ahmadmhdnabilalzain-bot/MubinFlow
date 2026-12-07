@@ -9,10 +9,6 @@ const DAY_MS = 86_400_000;
 /** Dubai is four hours ahead of UTC all year. */
 const OFFSET_MS = 4 * 3_600_000;
 
-/** The demo's hour on its day: late enough that every instant the
- * data set stamps on the day is already in the past. */
-export const DESK_HOUR = "17:00";
-
 const two = (n: number): string => String(n).padStart(2, "0");
 
 /** "YYYY-MM-DDTHH:MM" to epoch milliseconds. */
@@ -37,15 +33,10 @@ export function msToInstant(ms: number): string {
 }
 
 /**
- * The desk's "now": the demo's day at DESK_HOUR, and the time this
- * visit has been open since (the page's own timer, as the rest of the
- * demo does). `visitMs` is passed in so tests fix it.
+ * The desk's "now": the data set's demo clock (`BROKER_NOW`, passed in)
+ * plus the time this visit has been open (the page's own timer, as the
+ * rest of the demo does). `visitMs` is passed in so tests fix it.
  */
-export function deskNow(today: string, visitMs: number): number {
-  return instantMs(`${today}T${DESK_HOUR}`) + Math.max(0, visitMs);
-}
-
-/** "27 Oct, 09:41" parts: the date text and the time text. */
-export function instantParts(iso: string): { date: string; time: string } {
-  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+export function deskNow(nowIso: string, visitMs: number): number {
+  return instantMs(nowIso) + Math.max(0, visitMs);
 }

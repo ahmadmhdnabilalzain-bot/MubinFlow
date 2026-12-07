@@ -1,69 +1,82 @@
 /* Where a claim stands with the insurer, and whether its follow-up
    target has passed. Pure: the clock comes in as milliseconds. Motor
    timers use the motor claims logic (W13c); medical claims reuse the
-   same functions (dueAt, isOverdue) with their own step words. */
-import type { Claim, ClaimKind, ClaimStatus }
-  from "./source";
+   same functions (dueAt, isOverdue) with their own step words. The
+   states are the data set's (docs/briefs/BROKER-STATES.md). */
 import { dueAt, isOverdue } from "../motorclaims";
 import { instantMs } from "./clock";
+import type { Claim, ClaimKind, ClaimState } from "./source";
 import type { DeskTargets } from "./targets";
 
-/** send: ours to send. register and second: the insurer's turn.
- * ours: the insurer waits for us (papers). done: nothing left to time. */
-export type Step = "send" | "register" | "second" | "ours" | "done";
+/** send: ours to send. register and second: the insurer's (or the
+ * administrator's) turn, timed. ours: it waits for us (papers). other:
+ * under way with the insurer or a garage, nothing timed here. done:
+ * nothing left to time. */
+export type Step = "send" | "register" | "second" | "ours" | "other"
+  | "done";
 
 export interface Stage {
   step: Step;
-  /** Epoch ms the current step began; null for ours/done/send. */
+  /** Epoch ms the current timed step began; null when it is not timed. */
   startedAt: number | null;
-  /** The status after a dispatch is taken into account. */
-  status: ClaimStatus;
+  /** The state after a dispatch is taken into account. */
+  state: ClaimState;
 }
 
-export const DONE: readonly ClaimStatus[] = [
-  "accepted", "settled", "declined", "authorised", "closed"];
+/** Nothing left to time: the claim is paid, settled, decided or shut. */
+export const DONE: readonly ClaimState[] = [
+  "accepted", "paid", "settled", "declined", "authorised", "closed"];
 
-/** Claims still open for matching an insurer's reply. */
-export const CLOSED: readonly ClaimStatus[] = [
-  "settled", "declined", "authorised", "closed"];
+/** Closed for good: no more insurer replies are expected. */
+export const CLOSED: readonly ClaimState[] = [
+  "paid", "settled", "declined", "authorised", "closed"];
 
 export const isOpen = (c: Claim): boolean => !CLOSED.includes(c.status);
 
-const atOf = (c: Claim, s: ClaimStatus): string | undefined =>
-  c.history.find((h) => h.status === s)?.at;
+const atOf = (c: Claim, s: ClaimState): number | null => {
+  const h = c.history.find((x) => x.status === s);
+  return h === undefined ? null : instantMs(h.at);
+};
+
+const OURS_MOTOR: readonly ClaimState[] = [
+  "started", "documents-needed", "checklist"];
+const SEND_MOTOR: readonly ClaimState[] = [
+  "submitted", "received", "documents-complete"];
 
 /**
  * The stage of a claim. `dispatchedAt` is the instant the broker pressed
- * Send in this demo (a claim still at "reported" or "documents_pending"
- * then counts as submitted from that moment).
+ * Send in this demo: a claim still waiting to be sent then counts as sent
+ * from that moment (motor "sent-to-insurer", medical "sent-to-tpa").
  */
 export function stageOf(c: Claim, dispatchedAt: string | null): Stage {
-  const last = c.history[c.history.length - 1];
-  if (DONE.includes(c.status)) {
-    return { step: "done", startedAt: null, status: c.status };
+  const st = c.status;
+  const sentState: ClaimState = c.kind === "motor" ? "sent-to-insurer"
+    : "sent-to-tpa";
+  const waiting = c.kind === "motor" ? SEND_MOTOR.includes(st)
+    : st === "submitted" || st === "received";
+  if (waiting) {
+    return dispatchedAt === null
+      ? { step: "send", startedAt: null, state: st }
+      : { step: "register", startedAt: instantMs(dispatchedAt),
+        state: sentState };
   }
-  if (c.status === "reported" || c.status === "documents_pending") {
-    const sent = atOf(c, "submitted");
-    if (sent !== undefined && c.status === "documents_pending") {
-      return { step: "ours", startedAt: null, status: c.status };
-    }
-    if (dispatchedAt !== null) {
-      return { step: "register", startedAt: instantMs(dispatchedAt),
-        status: "submitted" };
-    }
-    return { step: "send", startedAt: null, status: c.status };
+  if (DONE.includes(st)) return { step: "done", startedAt: null, state: st };
+  if (st === sentState) {
+    return { step: "register", startedAt: atOf(c, st), state: st };
   }
-  if (c.status === "info_requested") {
-    return { step: "ours", startedAt: null, status: c.status };
+  if (c.kind !== "motor") {
+    return st === "tpa-reviewing"
+      ? { step: "second", startedAt: atOf(c, st), state: st }
+      : { step: "ours", startedAt: null, state: st };
   }
-  if (c.status === "submitted") {
-    const at = dispatchedAt ?? atOf(c, "submitted") ?? last?.at;
-    return { step: "register", startedAt: at === undefined ? null
-      : instantMs(at), status: c.status };
+  if (OURS_MOTOR.includes(st)) {
+    return { step: "ours", startedAt: null, state: st };
   }
-  const at = atOf(c, "in_review") ?? last?.at;
-  return { step: "second", startedAt: at === undefined ? null
-    : instantMs(at), status: c.status };
+  if (c.motor?.route === "garage"
+    && (st === "registered" || st === "surveyor-inspection")) {
+    return { step: "second", startedAt: atOf(c, "registered"), state: st };
+  }
+  return { step: "other", startedAt: null, state: st };
 }
 
 /** The hours the current step is allowed, or null when none is timed. */
@@ -91,7 +104,8 @@ export function timerOf(kind: ClaimKind, stage: Stage, t: DeskTargets,
 }
 
 export type StepWord = "step.send" | "step.register" | "step.ours"
-  | "step.done" | "step.repairOrder" | "step.decision" | "step.answer";
+  | "step.done" | "step.other" | "step.repairOrder" | "step.decision"
+  | "step.answer";
 
 /** The word of the insurer's step, per claim kind (a key of words.ts). */
 export function stepWord(kind: ClaimKind, step: Step): StepWord {
@@ -115,3 +129,9 @@ export function healthOf(timer: Timer | null, calledAt: number | null,
   if (!timer.late || now <= timer.dueAt) return "ok";
   return calledAt !== null && calledAt >= timer.dueAt ? "called" : "red";
 }
+
+/** "sent-to-insurer" read as words: "Sent to insurer". */
+export const stateWord = (s: ClaimState): string => {
+  const t = s.replace(/-/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};

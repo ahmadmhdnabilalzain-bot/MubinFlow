@@ -6,8 +6,9 @@ import {
 import { Timeline, type TimelineItem } from "../ui/kit";
 import { instantMs } from "./clock";
 import { when } from "./format";
-import { inboxView, seededInbox } from "./inbox";
+import { inboxItems, inboxView } from "./inbox";
 import type { DeskRow } from "./rows";
+import { stateWord } from "./stage";
 import type { Desk } from "./useDesk";
 import { useSay } from "./words";
 
@@ -23,7 +24,7 @@ export function ClaimTimeline(p: { row: DeskRow; d: Desk }) {
   const story = p.d.story;
   const filed = Object.fromEntries(Object.entries(story.bcdFiled)
     .map(([k, v]) => [k, v.claimId]));
-  const view = inboxView(seededInbox(p.d.book), p.d.book.claims, filed);
+  const view = inboxView(inboxItems(p.d.book), p.d.book.claims, filed);
   const out: Entry[] = [];
   const add = (at: string, icon: LucideIcon, title: string, body?: string,
     meta?: string, tone: TimelineItem["tone"] = "neutral"): void => {
@@ -33,7 +34,7 @@ export function ClaimTimeline(p: { row: DeskRow; d: Desk }) {
   };
   for (const h of c.history) {
     add(h.at, FileText, say("tl.history", { note: h.note }), undefined,
-      h.status.replace(/_/g, " "));
+      stateWord(h.status));
   }
   const dsp = story.bcdDispatches[c.id];
   if (dsp !== undefined) {

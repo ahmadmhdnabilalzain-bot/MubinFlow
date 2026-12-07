@@ -15,47 +15,44 @@ export interface Attachment {
   source: "on-file" | "intake" | "missing";
 }
 
-const INTAKE_DONE = (c: Claim): boolean => c.status !== "reported";
-
 const docOf = (docs: readonly ClientDocument[], clientId: string,
-  kind: ClientDocument["kind"], vehicleIds?: readonly string[])
-  : ClientDocument | undefined => docs.find((d) => d.clientId === clientId
-  && d.kind === kind && (vehicleIds === undefined || d.vehicleId === undefined
-    || vehicleIds.includes(d.vehicleId)));
+  kind: ClientDocument["kind"]): ClientDocument | undefined =>
+  docs.find((d) => d.clientId === clientId && d.kind === kind);
 
 const att = (id: string, label: string, source: Attachment["source"])
   : Attachment => ({ id, label, source });
 
-/** What goes with the notification, and what is still missing. */
-export function attachmentsFor(c: Claim, p: Policy,
-  docs: readonly ClientDocument[]): Attachment[] {
-  const intake = INTAKE_DONE(c) ? "intake" : "missing";
-  const onFile = (kind: ClientDocument["kind"], id: string, label: string,
-    v?: readonly string[]): Attachment => {
-    const d = docOf(docs, c.clientId, kind, v);
-    return att(id, d === undefined ? label : `${label} (${d.fileName})`,
-      d === undefined ? "missing" : "on-file");
-  };
+const MOTOR_DOCS: readonly (readonly [string, string, string])[] = [
+  ["police-report", "police", "Police accident report (sample)"],
+  ["driving-licence", "licence", "Driving licence copy"],
+  ["registration-card", "registration", "Registration card copy"],
+];
+
+/** What goes with the notification, and what is still missing. Motor
+ * papers come from the claim file (documents and photos taken); medical
+ * ones from the claim and the client's store. */
+export function attachmentsFor(c: Claim, docs: readonly ClientDocument[])
+  : Attachment[] {
   if (c.kind === "motor") {
-    return [
-      att("police", "Police accident report (sample)", intake),
-      onFile("licence", "licence", "Driving licence copy"),
-      onFile("registration_card", "registration", "Registration card copy",
-        p.vehicleIds),
-      att("photos", `Photos, ${PHOTO_ANGLES.length} guided shots`, intake),
-    ];
+    const m = c.motor;
+    const have = new Set((m?.documents ?? []).filter((d) => d.present)
+      .map((d) => d.kind));
+    const taken = new Set((m?.photos ?? []).map((p) => p.angle)).size;
+    const total = PHOTO_ANGLES.length;
+    return [...MOTOR_DOCS.map(([kind, id, label]) => att(id, label,
+      have.has(kind as never) ? "intake" : "missing")),
+    att("photos", taken >= total ? `Photos, ${total} guided shots`
+      : `Photos, ${taken} of ${total} guided shots`,
+    taken >= total ? "intake" : "missing")];
   }
-  if (c.kind === "pre_auth") {
-    return [
-      att("estimate", "Doctor's treatment estimate", intake),
-      onFile("emirates_id", "eid", "Emirates ID copy"),
-    ];
-  }
-  return [
-    att("form", "Reimbursement claim form", intake),
-    att("invoices", "Medical invoices and receipts", intake),
-    onFile("emirates_id", "eid", "Emirates ID copy"),
-  ];
+  const eid = docOf(docs, c.clientId, "emirates_id");
+  const eidItem = att("eid", eid === undefined ? "Emirates ID copy"
+    : `Emirates ID copy (${eid.fileName})`, eid === undefined
+    ? "missing" : "on-file");
+  return c.kind === "pre_auth"
+    ? [att("estimate", "Doctor's treatment estimate", "intake"), eidItem]
+    : [att("form", "Reimbursement claim form", "intake"),
+      att("invoices", "Medical invoices and receipts", "intake"), eidItem];
 }
 
 export const missingOf = (a: readonly Attachment[]): Attachment[] =>
@@ -96,7 +93,11 @@ export function notificationFor(book: Pick<BrokerBook, "tpas">, c: Claim,
     `Please register this ${KIND_WORD[c.kind]} for our client.`, "",
     `Claim reference: ${c.claimNo}`, `Policy: ${p.policyNo}`,
     `Client: ${client.name}`, `Claimant: ${c.claimantName}`,
-    `Date of incident: ${c.incidentOn}`, `Summary: ${c.summary}`, "",
+    `Date of incident: ${c.incidentOn}`,
+    ...(c.motor === undefined ? [] : [
+      `Police report no.: ${c.motor.police.reportNo}`,
+      `Vehicle plate: ${c.motor.police.plate}`]),
+    `Summary: ${c.summary}`, "",
     "Attached:", ...(have.length === 0 ? ["- nothing yet"] : have),
     ...(lack.length === 0 ? [] : ["", "Still to follow:", ...lack]), "",
     "Please quote the claim reference in every reply.", "",

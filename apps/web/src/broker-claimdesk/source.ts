@@ -4,10 +4,12 @@
 import { buildBrokerBook, type BrokerBook }
   from "@payroll/demo-data/broker-claimdesk";
 
-export { toDays, fromDays } from "@payroll/demo-data/broker-claimdesk";
+export {
+  BROKER_NOW, motorClaimsPastTarget, toDays, fromDays,
+} from "@payroll/demo-data/broker-claimdesk";
 export type {
-  BrokerBook, BrokerClient, Claim, ClaimKind, ClaimStatus, ClientDocument,
-  ContactPoint, Insurer, Policy,
+  BrokerBook, BrokerClient, Claim, ClaimKind, ClaimState, ClientDocument,
+  ContactPoint, Insurer, InsurerClaimSettings, InsurerMessage, Policy,
 } from "@payroll/demo-data/broker-claimdesk";
 
 /**

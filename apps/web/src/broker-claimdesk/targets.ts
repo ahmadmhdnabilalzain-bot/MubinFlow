@@ -1,7 +1,10 @@
 /* Follow-up targets per insurer. They are settings the broker keeps for
-   its own follow-up, not promises to anyone: the defaults below are
-   fictional, one row per insurer of the sample panel. */
-import type { InsurerTargets } from "../motorclaims";
+   its own follow-up, not promises to anyone. The data set (F0b) gives the
+   motor targets of each motor insurer (hours to register, hours to issue a
+   repair order); this module adds the hours an insurer or health
+   administrator has to decide a medical claim, and a register target for
+   insurers the data set gives none. All fictional. */
+import type { InsurerClaimSettings } from "./source";
 
 export interface DeskTargets {
   /** Hours the insurer (or its administrator) has to register a claim
@@ -10,7 +13,7 @@ export interface DeskTargets {
   /** Hours to issue the repair order, once a motor claim is registered. */
   repairOrderHours: number;
   /** Hours to decide a medical claim or pre-authorisation, once it is
-   * registered. */
+   * with the administrator. */
   medicalDecisionHours: number;
 }
 
@@ -21,35 +24,35 @@ export const TARGET_KEYS: readonly TargetKey[] = [
 export const FALLBACK_TARGETS: DeskTargets = {
   registerHours: 24, repairOrderHours: 48, medicalDecisionHours: 72 };
 
-const DEFAULTS: Readonly<Record<string, DeskTargets>> = {
-  "ins-najma": { registerHours: 24, repairOrderHours: 48,
-    medicalDecisionHours: 72 },
-  "ins-wahat": { registerHours: 24, repairOrderHours: 72,
-    medicalDecisionHours: 72 },
-  "ins-sadaf": { registerHours: 36, repairOrderHours: 48,
-    medicalDecisionHours: 96 },
-  "ins-ofuq": { registerHours: 24, repairOrderHours: 48,
-    medicalDecisionHours: 72 },
-  "ins-hayat": { registerHours: 24, repairOrderHours: 48,
-    medicalDecisionHours: 48 },
-  "ins-mizan": { registerHours: 12, repairOrderHours: 36,
-    medicalDecisionHours: 72 },
+/** The decision hours per insurer for medical claims (this module's own
+ * defaults; the data set has none), by insurer id. */
+const MEDICAL_DECISION: Readonly<Record<string, number>> = {
+  "ins-najma": 72, "ins-wahat": 72, "ins-sadaf": 96, "ins-ofuq": 72,
+  "ins-hayat": 48, "ins-mizan": 72,
 };
 
 export type TargetOverrides =
   Readonly<Record<string, Readonly<Partial<DeskTargets>>>>;
 
-/** The insurer's targets: its saved overrides over its defaults. */
-export function targetsFor(insurerId: string,
-  overrides: TargetOverrides = {}): DeskTargets {
-  return { ...(DEFAULTS[insurerId] ?? FALLBACK_TARGETS),
-    ...(overrides[insurerId] ?? {}) };
+/** The insurer's targets before any saved change: the data set's motor
+ * targets, then this module's defaults. */
+export function defaultTargets(insurerId: string,
+  settings: readonly InsurerClaimSettings[] = []): DeskTargets {
+  const s = settings.find((x) => x.insurerId === insurerId);
+  return {
+    registerHours: s?.hoursToRegister ?? FALLBACK_TARGETS.registerHours,
+    repairOrderHours: s?.hoursToIssueRepairOrder
+      ?? FALLBACK_TARGETS.repairOrderHours,
+    medicalDecisionHours: MEDICAL_DECISION[insurerId]
+      ?? FALLBACK_TARGETS.medicalDecisionHours };
 }
 
-/** The motor claims logic's narrow type, for its timer functions. */
-export function motorTargets(t: DeskTargets): InsurerTargets {
-  return { hoursToRegister: t.registerHours,
-    hoursToIssueRepairOrder: t.repairOrderHours };
+/** The insurer's targets: its saved overrides over its defaults. */
+export function targetsFor(insurerId: string,
+  overrides: TargetOverrides = {},
+  settings: readonly InsurerClaimSettings[] = []): DeskTargets {
+  return { ...defaultTargets(insurerId, settings),
+    ...(overrides[insurerId] ?? {}) };
 }
 
 /** A target is a whole number of hours, one to three hundred. */

@@ -6,7 +6,7 @@ import { Empty, PageFoot, PageHead } from "../ui/templates";
 import tpl from "../ui/templates/templates.module.css";
 import { useToast } from "../ui/Toast";
 import { claimHref, DESK_HOME, when } from "./format";
-import { inboxView, seededInbox, type InboxItem } from "./inbox";
+import { inboxItems, inboxView, type InboxItem } from "./inbox";
 import { isOpen } from "./stage";
 import s from "./desk.module.css";
 import { useDesk, type Desk } from "./useDesk";
@@ -24,7 +24,7 @@ export function Inbox() {
   const { lang } = useLocale();
   const filed = Object.fromEntries(Object.entries(d.story.bcdFiled)
     .map(([k, v]) => [k, v.claimId]));
-  const view = inboxView(seededInbox(d.book), d.book.claims, filed);
+  const view = inboxView(inboxItems(d.book), d.book.claims, filed);
   const refOf = (id: string): string => d.book.claims
     .find((c) => c.id === id)?.claimNo ?? id;
   return (
@@ -84,8 +84,8 @@ function ToFile(p: { m: InboxItem; d: Desk }) {
   const toast = useToast();
   const [pick, setPick] = useState("");
   const open = p.d.book.claims.filter(isOpen).sort((a, b) =>
-    Number(b.insurerId === sameInsurer(p.d, p.m)) -
-    Number(a.insurerId === sameInsurer(p.d, p.m))
+    Number(b.insurerId === p.m.insurerId) -
+    Number(a.insurerId === p.m.insurerId)
     || a.claimNo.localeCompare(b.claimNo));
   const file = (): void => {
     const claim = open.find((c) => c.id === pick);
@@ -121,9 +121,4 @@ function ToFile(p: { m: InboxItem; d: Desk }) {
       </Card>
     </li>
   );
-}
-
-/** The insurer whose address sent the reply, for the order of choices. */
-function sameInsurer(d: Desk, m: InboxItem): string | undefined {
-  return d.book.insurers.find((i) => i.claimsContact.email === m.from)?.id;
 }

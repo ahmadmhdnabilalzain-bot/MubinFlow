@@ -7,3 +7,5 @@
 export { buildBrokerBook } from "./broker/book";
 export { toDays, fromDays } from "./broker/dates";
 export * from "./broker/types";
+export { motorClaimsPastTarget } from "./broker/motor-claims";
+export { claimMessages, messagesToFile } from "./broker/selectors";

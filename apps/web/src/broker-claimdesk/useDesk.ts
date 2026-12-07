@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useDemo } from "../demo/state";
 import { personFor } from "../demo/time-off";
-import { deskBook } from "./source";
 import { deskNow, msToInstant } from "./clock";
+import { BROKER_NOW, deskBook } from "./source";
 import { rowsOf, countsOf } from "./rows";
 import type { DeskSlice, DeskStamp } from "./state";
 
@@ -18,7 +18,7 @@ export const DESK_ROLES = ["gm", "manager", "employee"] as const;
 export function useDesk() {
   const { data, state, dispatch } = useDemo();
   const book = deskBook();
-  const [now] = useState(() => deskNow(book.today,
+  const [now] = useState(() => deskNow(BROKER_NOW,
     typeof performance === "undefined" ? 0 : performance.now()));
   const story: DeskSlice = state;
   const rows = useMemo(() => rowsOf(book, story, now),
