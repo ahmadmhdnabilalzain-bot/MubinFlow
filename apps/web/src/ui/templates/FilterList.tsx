@@ -11,6 +11,7 @@ import { lastRecord, saveView, savedView } from "./listMotion";
 import { useEntrance, useListFlip, useSwapIn } from "./listEnter";
 import { maskNode, useMaskText } from "../mask";
 import { DownloadPdf, type PdfDoc } from "../../pdf";
+import { brokerLook } from "../brokerLook";
 import { DownloadData } from "../DownloadData";
 import { PageHead, type Crumb } from "./PageHead";
 import type { HeaderState } from "./StateWord";
@@ -154,6 +155,9 @@ export function FilterList<T>(p: {
   pdf?(rows: T[]): PdfDoc;
 }) {
   const { t } = useLocale();
+  // The broker company reads one count (the chips and the foot), one
+  // download button and no "N in the list" word beside the title.
+  const calm = brokerLook();
   useBarHeight();
   // Search and filter outlive a trip to a record and back.
   const [key] = useState(() => location.hash);
@@ -183,8 +187,11 @@ export function FilterList<T>(p: {
   const shown = p.rows.filter((r) => (active === undefined ||
     active.match(r)) && words.every((w) =>
     (p.searchText?.(r) ?? "").toLowerCase().includes(w)));
-  const band = p.rows.length > 0 && p.rows.length <= SHORT_LIST
+  const shortBand = p.rows.length > 0 && p.rows.length <= SHORT_LIST
     ? p.summary ?? bandOf(p.rows, p.segments, t("tpl.inList")) : [];
+  // A lone "N in this list" card repeats the foot's count: left out.
+  const band = calm && shortBand.length === 1 &&
+    shortBand[0]?.label === t("tpl.inList") ? [] : shortBand;
   const many = chips.length > 4;
   const segRow = useRef<HTMLDivElement>(null);
   useGlide(segRow, "seg");
@@ -201,13 +208,14 @@ export function FilterList<T>(p: {
   // The primary action and the downloads sit in the card's header.
   const acts = p.actions === undefined && p.pdf === undefined ? undefined
     : p.pdf === undefined ? p.actions : <>{p.actions}<DownloadPdf
-      doc={() => p.pdf!(shown)} /><DownloadData
-      source={() => p.pdf!(shown)} /></>;
+      doc={() => p.pdf!(shown)} />{!calm && <DownloadData
+      source={() => p.pdf!(shown)} />}</>;
   return (
     <div className={s.page}>
-      <PageHead id={titleId} title={p.title} lede={p.lede} state={p.state ?? {
-        word: p.rows.length === 0 ? t("tpl.stateEmpty")
-          : t("tpl.stateRows", { n: p.rows.length }) }}
+      <PageHead id={titleId} title={p.title} lede={p.lede}
+        state={p.state ?? (calm ? undefined : {
+          word: p.rows.length === 0 ? t("tpl.stateEmpty")
+            : t("tpl.stateRows", { n: p.rows.length }) })}
         back={p.back} crumbs={p.crumbs} meta={p.meta} />
       {band.length > 0 && (
         <div className={s.band} role="group" aria-label={t("tpl.summary")}>
@@ -221,10 +229,11 @@ export function FilterList<T>(p: {
       <Card as="section" variant="flat" pad="none" className={s.lfCard}
         labelledBy={titleId}>
       <div className={s.lfHead}>
-        <div className={s.lfTitleRow}>
-          <span className={s.lfCount}>{p.count ?? p.rows.length}</span>
+        {(!calm || acts !== undefined) && <div className={s.lfTitleRow}>
+          {!calm && <span className={s.lfCount}>
+            {p.count ?? p.rows.length}</span>}
           {acts !== undefined && <div className={s.lfActs}>{acts}</div>}
-        </div>
+        </div>}
         {(searching || chipRow || (p.rows.length > 0 &&
           p.filters !== undefined)) && (
         <div className={s.toolbar}>
@@ -257,7 +266,7 @@ export function FilterList<T>(p: {
           {/* The segment chips stay on the page (on phones too): one row
            * that scrolls sideways inside its own box. */}
           {chipRow && (
-            <div className={s.segScroll} data-many={many}>
+            <div className={s.segScroll} data-many={many} data-wrap={calm}>
               <div className={s.segments} role="group" ref={segRow}
                 aria-label={t("tpl.filter")}>
                 {chips.map((x) => (

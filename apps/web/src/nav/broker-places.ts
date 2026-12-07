@@ -52,11 +52,11 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-funnel.unfinished": { group: "sales" },
   "crm.quotes": crm("sales", "Pipeline quotations"),
   "broker-renewals.list": { group: "sales", label: "Renewals" },
-  "crm.renewals": crm("sales", "Pipeline renewals"),
+  "crm.renewals": crm("sales", "Renewals list"),
   "broker.bind-issue": crm("sales"),
   "crm.activities": crm("sales", "Follow-ups and calls"),
-  "crm.nudges": crm("sales"),
-  "crm.reports": crm("sales"),
+  "crm.nudges": crm("sales", "Quotation follow-ups"),
+  "crm.reports": crm("sales", "Sales reports"),
   "broker-campaigns.list": { group: "sales", roles: ["gm", "manager"] },
   // Claims.
   "broker-motorclaims.list": { group: "claims", label: "Motor claims" },
@@ -82,7 +82,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   // The sales ledger (invoices to clients, receipts, aged balances) is
   // a back-office job; it keeps its own seats and leaves the payroll
   // finance links (journal, gratuity, cost, assets) behind.
-  "sales.customers": { group: "back-office" },
+  "sales.customers": { group: "back-office", label: "Invoiced clients" },
   "sales.quotes": { group: "back-office" },
   "sales.invoices": { group: "back-office" },
   "sales.receipts": { group: "back-office" },
@@ -90,6 +90,16 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-insights.book": { group: "insights" },
   "broker-paycom.performance": { group: "insights" },
   "broker-compliance.audit": { group: "compliance" },
+};
+
+/**
+ * Areas that stay where they are but are named as the broker names
+ * them: the Home row says "Inbox" for the list the rail's Inbox opens,
+ * and "Notices" for the page titled Notices (one word each).
+ */
+export const BROKER_LABELS: Readonly<Record<string, string>> = {
+  "ops.tasks": "Inbox",
+  "ops.announcements": "Notices",
 };
 
 /** Office-running areas a broker's office does not have (IT stock,
@@ -115,7 +125,9 @@ export function placeArea(a: Area): Area {
     CACHE.set(a, off);
     return off;
   }
-  const placed: Area = at === undefined ? a
+  const named = BROKER_LABELS[a.id];
+  const placed: Area = at === undefined ? named === undefined ? a
+    : { ...a, label: { en: named, ar: a.label.ar } }
     : { ...a, section: "broker", group: at.group,
       ...(at.roles === undefined ? {} : { roles: at.roles }),
       ...(at.label === undefined ? {} : { label: { en: at.label,

@@ -2,6 +2,9 @@
 /** CRM words (quotes): English and Arabic, same keys and placeholders. */
 export const EN_QUOTES = {
   "quo.listIntro": "Every quotation, the version in force.",
+  "quo.listIntro.b": "The same quotations as Quotations, with the same " +
+    "numbers and words, listed by sales opportunity.",
+  "quo.title.b": "Pipeline quotations",
   "quo.none": "No quotations yet. Open an opportunity and start one there.",
   "quo.filter": "State",
   "quo.all": "All states",
@@ -16,6 +19,10 @@ export const EN_QUOTES = {
   "quo.st.draft": "Draft",
   "quo.st.waiting": "Waiting for sign-off",
   "quo.st.signed-off": "Signed off",
+  "quo.st.signed-off.b": "Issued",
+  "quo.st.sent.b": "Shared with the client",
+  "quo.st.rejected.b": "Declined",
+  "quo.st.declined.b": "Declined at sign-off",
   "quo.st.declined": "Declined",
   "quo.st.sent": "Sent",
   "quo.st.accepted": "Accepted",
@@ -166,6 +173,9 @@ export const EN_QUOTES = {
 
 export const AR_QUOTES: Record<keyof typeof EN_QUOTES, string> = {
   "quo.listIntro": "كل عروض الأسعار بالنسخة السارية.",
+  "quo.listIntro.b": "عروض الأسعار نفسها بالأرقام والكلمات نفسها، " +
+    "مرتبة حسب فرصة المبيعات.",
+  "quo.title.b": "عروض أسعار خط المبيعات",
   "quo.none": "لا توجد عروض أسعار بعد. افتح فرصة وابدأ عرضاً منها.",
   "quo.filter": "الحالة",
   "quo.all": "كل الحالات",
@@ -180,6 +190,10 @@ export const AR_QUOTES: Record<keyof typeof EN_QUOTES, string> = {
   "quo.st.draft": "مسودة",
   "quo.st.waiting": "بانتظار التوقيع",
   "quo.st.signed-off": "تم التوقيع",
+  "quo.st.signed-off.b": "صادر",
+  "quo.st.sent.b": "تمت مشاركته مع العميل",
+  "quo.st.rejected.b": "مرفوض",
+  "quo.st.declined.b": "مرفوض عند التوقيع",
   "quo.st.declined": "مرفوض",
   "quo.st.sent": "مرسل",
   "quo.st.accepted": "مقبول",

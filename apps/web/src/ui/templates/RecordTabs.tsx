@@ -12,6 +12,7 @@ import { PersonMeta } from "../GradeChip";
 import { tokenEase, tokenMs, useGlide } from "../glide";
 import { StatusPill, type StatusTone } from "./StatusPill";
 import { PageFoot } from "./PageFoot";
+import { brokerLook } from "../brokerLook";
 import { maskNode, useMaskText } from "../mask";
 import { PageHead, type Crumb } from "./PageHead";
 import s from "./templates.module.css";
@@ -96,7 +97,8 @@ export function RecordTabs(p: {
       <div className={s.recordHead} data-record-head="">
         <PageHead title={p.title} lede={p.lede} back={p.back}
           crumbs={p.crumbs} badge={badge}
-          state={{ word: t("tpl.stateOpen") }} face={p.avatar === undefined
+          state={brokerLook() ? undefined
+            : { word: t("tpl.stateOpen") }} face={p.avatar === undefined
             ? undefined : <Avatar id={p.avatar.id} name={p.avatar.name}
               size="md" className={s.headFace} />}
           meta={p.avatar !== undefined

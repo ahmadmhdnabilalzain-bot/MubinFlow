@@ -89,6 +89,8 @@ export const W = {
   declined: "Declined", theInsurer: "the insurer", anOption: "an option",
   downloadPdf: "Download quotation (PDF)",
   openQuotes: "Open quotations", allQuotes: "All quotations",
+  listLede: (demo: string, waiting: number): string =>
+    `${demo} ${waiting} waiting for the client.`,
   waiting: "Waiting for the client", drafts: "Drafts", accepted: "Accepted",
   atBinding: (opp: string, ins: string, pick: string, on: string)
     : string => `This opportunity (${opp}) is now at binding. Next: the ` +

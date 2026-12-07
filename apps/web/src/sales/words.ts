@@ -23,8 +23,16 @@ function fill(text: string, v: Vars): string {
     v[name] === undefined ? all : String(v[name]));
 }
 
-export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
-  lang === "ar" ? fill(AR[k] ?? k, v) : fill(clientWords(EN[k] ?? k), v);
+/** The broker edition has a "Clients" list of its own, so this one, the
+ * companies it invoices, is named for what it is (the bank's word, and
+ * every other company's, is left as shipped). */
+const INVOICED = "Invoiced clients";
+
+export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) => {
+  if (lang === "ar") return fill(AR[k] ?? k, v);
+  const text = clientWords(EN[k] ?? k);
+  return k === "cus.title" && text !== EN[k] ? INVOICED : fill(text, v);
+};
 
 /** The module's words in the page's language. */
 export function useWords(): Say {

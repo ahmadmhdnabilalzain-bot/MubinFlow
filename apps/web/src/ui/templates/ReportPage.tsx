@@ -12,6 +12,7 @@ import { reportSheet } from "../../lib/exportData";
 import { DownloadPdf, PrintPdf, reportPdf, type PdfDoc } from "../../pdf";
 import { amountsHidden, MONEY_MASK, maskMoney, useMaskText }
   from "../mask";
+import { brokerLook } from "../brokerLook";
 import { DownloadData } from "../DownloadData";
 import { Money } from "../Money";
 import { rowClick } from "../rowClick";
@@ -274,13 +275,14 @@ export function ReportPage(p: {
                   }
                 })}>{t(sheetShare() ? "tpl.share" : "tpl.copyLink")}</button>
             </span>
-            <DownloadData filename={p.csvName} blocked={hidden}
+            {!brokerLook() && <DownloadData filename={p.csvName}
+              blocked={hidden}
               source={() => [reportSheet({ title: p.title,
                 period: p.period, columns: p.columns.map((c) => c.label),
                 rows: p.rows.map(text),
                 total: p.total === undefined ? undefined
                   : text(p.total),
-                money: moneyCols })]} /></>
+                money: moneyCols })]} />}</>
         )} />
       {p.figure !== undefined && framed && (
         <div ref={fig} className={s.framedFigure}>

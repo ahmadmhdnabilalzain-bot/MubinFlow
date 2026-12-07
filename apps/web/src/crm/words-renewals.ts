@@ -2,6 +2,7 @@
 /** CRM words (renewals): English and Arabic, same keys and placeholders. */
 export const EN_REN = {
   "ren.title": "Due for renewal",
+  "ren.title.b": "Renewals list",
   "ren.sub": "Won deals that end soon, with the reminder date.",
   "ren.rule.title": "Rule in force",
   "ren.rule.text": "Reminder {days} days before the end; owner: {owner}",
@@ -60,6 +61,7 @@ export const EN_REN = {
   "ren.empty.filter": "No renewal matches these filters.",
   "ren.open.opp": "Open {name}",
   "nud.title": "Follow-up nudges",
+  "nud.title.b": "Quotation follow-ups",
   "nud.sub": "Quotes that were sent and have no answer yet.",
   "nud.rule.title": "Rule in force",
   "nud.rule.text": "A quote with no answer gets a nudge after {after} days, "
@@ -106,6 +108,7 @@ export const EN_REN = {
 
 export const AR_REN: Record<keyof typeof EN_REN, string> = {
   "ren.title": "مستحقة للتجديد",
+  "ren.title.b": "قائمة التجديدات",
   "ren.sub": "صفقات مربوحة تنتهي قريباً مع تاريخ التذكير.",
   "ren.rule.title": "القاعدة المعمول بها",
   "ren.rule.text": "تذكير قبل النهاية بـ {days} يوماً؛ المسؤول: {owner}",
@@ -164,6 +167,7 @@ export const AR_REN: Record<keyof typeof EN_REN, string> = {
   "ren.empty.filter": "لا يوجد تجديد يطابق هذه المرشحات.",
   "ren.open.opp": "افتح {name}",
   "nud.title": "تذكيرات المتابعة",
+  "nud.title.b": "متابعة عروض الأسعار",
   "nud.sub": "عروض أسعار أُرسلت ولم يصل رد عليها بعد.",
   "nud.rule.title": "القاعدة المعمول بها",
   "nud.rule.text": "عرض السعر بلا رد يتلقى تذكيراً بعد {after} أيام، "

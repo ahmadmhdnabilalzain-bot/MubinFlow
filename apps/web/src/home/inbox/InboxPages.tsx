@@ -45,7 +45,8 @@ export function TasksPage(p: { tone?: string | undefined }) {
     { label: t("inbox.tasksDone"), value: done }]
     .filter((x) => x.value > 0);
   return (
-    <FilterList title={t("inbox.tasksTitle")}
+    <FilterList title={isBrokerCompany() ? t("nav.inbox")
+      : t("inbox.tasksTitle")}
       lede={inboxLede("tasks", isBrokerCompany(), lang,
         t("inbox.tasksLede"))}
       crumbs={[{ label: t("inbox.backHome"), href: hrefOf("home") }]}

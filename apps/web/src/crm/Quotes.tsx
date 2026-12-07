@@ -52,12 +52,14 @@ export function QuoteList(p: { crm: Crm }) {
   const [filter, setFilter] = useState<CrmQuoteState | "all" | "mine">("all");
   const rows = w.quotes.filter((q) => filter === "all" ? true
     : filter === "mine" ? mineToSign(crm, q) : q.state === filter);
+  const title = crm.state.crm.sector === "broker" ? say("quo.title.b")
+    : crm.word("quotes");
   const chip = (id: typeof filter, label: string) => (
     <button key={id} type="button" className={s.chip}
       aria-pressed={filter === id} onClick={() => setFilter(id)}>
       {label}</button>);
   return (
-    <Page title={crm.word("quotes")}>
+    <Page title={title}>
       <Tabs at="quotes" />
       <p className={s.muted}>{say("quo.listIntro")}</p>
       <div className={s.bar} role="group" aria-label={say("quo.filter")}>
@@ -68,7 +70,7 @@ export function QuoteList(p: { crm: Crm }) {
       {rows.length === 0 ? (
         <p className={s.muted}>{filter === "mine" ? say("quo.mineNone")
           : say("quo.none")}</p>) : (
-        <Card as="section" pad="none" ariaLabel={crm.word("quotes")}>
+        <Card as="section" pad="none" ariaLabel={title}>
         <ul className={s.rows}>
           {rows.map((q) => {
             const opp = w.opps.find((o) => o.id === q.oppId);

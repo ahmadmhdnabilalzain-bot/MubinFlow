@@ -10,6 +10,7 @@ export {
 export {
   policyHref, RenewalActions,
 } from "../broker-renewals/RenewalActions";
+export { RenewalViews } from "../broker-renewals/RenewalViews";
 export { ReminderLog } from "../broker-renewals/ReminderLog";
 export { clientHref } from "../broker-renewals/routes";
 export type {
