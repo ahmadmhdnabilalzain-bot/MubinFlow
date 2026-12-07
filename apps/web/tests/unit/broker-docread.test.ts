@@ -244,8 +244,12 @@ describe("checks, with dates around the demo clock", () => {
     expect(checkCensus([{ name: "A B", dob: "1 May 1990" }])).toEqual([]);
     expect(checkCensus([{ name: "A B", dob: "" }])[0]?.text).toBe(
       "A B has no date of birth. The insurer needs one for every member.");
-    expect(checkCensus([{ name: "A", dob: "" }, { name: "B", dob: "x" }])[0]
-      ?.text).toMatch(/^2 members have no date of birth/);
+    // Each problem is named: one note per member, never a merged count.
+    const two = checkCensus([{ name: "A", dob: "" }, { name: "B", dob: "x" }]);
+    expect(two.map((n) => n.text)).toEqual([
+      "A has no date of birth. The insurer needs one for every member.",
+      "B has a date of birth that is not a real date (x). Please " +
+        "correct it."]);
     const dup = checkCensus([{ name: "Ali Demo", dob: "1 May 1990" },
       { name: "Demo Ali", dob: "1 May 1990" }]);
     expect(dup).toHaveLength(1);

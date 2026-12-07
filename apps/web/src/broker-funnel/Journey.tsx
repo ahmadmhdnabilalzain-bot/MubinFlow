@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import type { ViewProps } from "../kernel/ui";
 import { useDemo } from "../demo/state";
+import { isBrokerCompany } from "../broker-client/viewer";
 import { FleetRequest, GroupMedicalRequest } from "./corporate";
 import { HealthJourney } from "./health/HealthJourney";
 import { MotorJourney } from "./MotorJourney";
@@ -19,11 +20,19 @@ import s from "./funnel.module.css";
  */
 function Page(p: { children: ReactNode; motor?: boolean }) {
   const say = useSay();
+  const { data } = useDemo();
+  // The broker's own name and the way back to its start screen; the
+  // bank's page keeps the plain bar it always had.
+  const broker = isBrokerCompany();
   return (
     <div className={s["page"]}>
       <header className={s["head"]}>
         <p className={s["brand"]}>
+          {broker && <span className={s["firm"]}>
+            {data.companyName.en}{" "}</span>}
           {say(p.motor === true ? "brand" : "brand.all")}</p>
+        {broker && (
+          <a className={s["back"]} href="#/">{say("back.start")}</a>)}
       </header>
       {p.children}
     </div>);

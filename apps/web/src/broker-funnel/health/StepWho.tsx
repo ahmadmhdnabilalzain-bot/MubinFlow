@@ -1,3 +1,4 @@
+import { DayInput } from "../../broker-docread/DayInput";
 import type { ChangeEvent } from "react";
 import b from "../../ui/button.module.css";
 import {
@@ -61,10 +62,9 @@ export function StepWho(p: { form: Form; fromLink: boolean;
                   onChange={(e) => p.onChange(editPerson(f, x.id,
                     { name: text(e) }))} /></label>)}
             <label className={s["field"]}>{say("who.dob")}
-              <input type="date" value={x.dob}
-                aria-invalid={bad && x.dob === ""}
-                onChange={(e) => p.onChange(editPerson(f, x.id,
-                  { dob: text(e) }))} /></label>
+              <DayInput value={x.dob} invalid={bad && x.dob === ""}
+                hintClass={s["hint"]} onChange={(v) => p.onChange(
+                  editPerson(f, x.id, { dob: v }))} /></label>
             <label className={s["field"]}>{say("who.gender")}
               <select value={x.gender} onChange={(e) =>
                 p.onChange(editPerson(f, x.id,

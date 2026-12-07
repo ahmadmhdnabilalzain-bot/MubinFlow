@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DayInput } from "../broker-docread/DayInput";
 import s from "./funnel.module.css";
 
 /**
@@ -13,12 +14,18 @@ export function Field(p: { label: string; name: string; value: string;
   const id = `f-${p.name}`;
   return (
     <label className={s["field"]} htmlFor={id}>{p.label}
-      <input id={id} name={p.name} type={p.type ?? "text"}
-        inputMode={p.inputMode} autoComplete={p.autoComplete}
-        value={p.value} aria-invalid={p.error !== undefined}
-        aria-describedby={p.error !== undefined ? `${id}-e`
-          : p.help !== undefined ? `${id}-h` : undefined}
-        onChange={(e) => p.onChange(e.target.value)} />
+      {p.type === "date" ? (
+        <DayInput id={id} name={p.name} value={p.value}
+          invalid={p.error !== undefined} hintClass={s["help"]}
+          describedBy={p.error !== undefined ? `${id}-e`
+            : p.help !== undefined ? `${id}-h` : undefined}
+          onChange={p.onChange} />) : (
+        <input id={id} name={p.name} type={p.type ?? "text"}
+          inputMode={p.inputMode} autoComplete={p.autoComplete}
+          value={p.value} aria-invalid={p.error !== undefined}
+          aria-describedby={p.error !== undefined ? `${id}-e`
+            : p.help !== undefined ? `${id}-h` : undefined}
+          onChange={(e) => p.onChange(e.target.value)} />)}
       {p.help !== undefined && p.error === undefined && (
         <span id={`${id}-h`} className={s["help"]}>{p.help}</span>)}
       {p.error !== undefined && (

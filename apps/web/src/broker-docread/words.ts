@@ -45,7 +45,30 @@ export const W = {
   zipFailed: "The pack could not be made here. Download the files one " +
     "at a time.",
   clean: "Clean paper",
+  panelDemo: "Demo: made-up sample files, each marked SAMPLE. Use one " +
+    "here, or download it and upload it yourself.",
+  useSample: "Use this sample",
+  downloadSample: "Download",
+  readValues: "Read from the file:",
 } as const;
+
+/** What a visitor sees on each sample, with the note it brings out. */
+export const SAMPLE_LABEL: Record<string, string> = {
+  "eid-ok": "Sample: Emirates ID",
+  "eid-expired": "Sample: expired Emirates ID",
+  "eid-soon": "Sample: Emirates ID that ends soon",
+  "licence-ok": "Sample: driving licence",
+  "licence-new": "Sample: driving licence, new driver",
+  "reg-ok": "Sample: registration card",
+  "reg-mismatch": "Sample: registration card with a different chassis",
+  "test-ok": "Sample: test certificate",
+  "test-mismatch": "Sample: test certificate with a different chassis",
+  "trade-ok": "Sample: trade licence",
+  "passport-ok": "Sample: passport and visa",
+  "salary-ok": "Sample: salary certificate",
+  "census": "Sample: staff census, one date of birth missing",
+  "vehicles": "Sample: vehicle list, one chassis number missing",
+};
 
 export const SEVERITY_WORD: Record<Severity, string> = {
   note: "Note", check: "Worth checking" };
