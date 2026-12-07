@@ -75,6 +75,9 @@
 }
 
 .what {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
   color: var(--color-text);
   font-size: var(--text-md);
   font-weight: 500;

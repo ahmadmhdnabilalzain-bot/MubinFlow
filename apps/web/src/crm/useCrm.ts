@@ -46,6 +46,10 @@ export function useCrm() {
     /** The client's own noun for a thing (the template's vocabulary). */
     word: (k: keyof CrmVocabulary, plural = false): string =>
       tpl.vocabulary[plural ? PLURAL[k] ?? k : k][lang],
+    /** The same noun for the middle of a sentence ("New lead"). */
+    mid: (k: keyof CrmVocabulary, plural = false): string =>
+      tpl.vocabulary[plural ? PLURAL[k] ?? k : k][lang]
+        .toLocaleLowerCase(lang),
     label: (x: { en: string; ar: string }): string => x[lang],
     stage: (id: string): CrmStage | undefined =>
       tpl.stages.find((x) => x.id === id),

@@ -61,7 +61,7 @@ export function LeadList(p: { crm: Crm }) {
       {crm.canWork && (
         <div className={s.actions}>
           <a className={`${b.btn} ${b.primary}`} href={crmHref("leads", "new")}>
-            {say("lead.new", { thing: crm.word("lead") })}</a>
+            {say("lead.new", { thing: crm.mid("lead") })}</a>
         </div>)}
       <ul className={s.chips} aria-label={say("lead.counts")}>
         <li><button type="button" className={s.chip}
@@ -170,7 +170,7 @@ export function LeadForm(p: { crm: Crm; id?: string }) {
   const title = old === undefined && p.id !== undefined
     ? crm.word("leads")
     : say(p.id === undefined ? "lead.newTitle" : "lead.editTitle",
-      { thing: crm.word("lead") });
+      { thing: crm.mid("lead") });
   const mine = old === undefined || mayEdit(crm.access, crm.me, old.owner);
   if (!crm.canWork || !mine || (p.id !== undefined && old === undefined) ||
     old?.state === "converted") {
@@ -180,7 +180,7 @@ export function LeadForm(p: { crm: Crm; id?: string }) {
           ? "lead.locked" : p.id !== undefined ? "lead.gone"
           : "lead.noWork")}</p>
         <a href={crmHref("leads")}>{say("lead.back",
-          { things: crm.word("leads") })}</a>
+          { things: crm.mid("leads") })}</a>
       </Page>);
   }
   const problems: string[] = [];
@@ -303,7 +303,7 @@ export function LeadPage(p: { crm: Crm; id: string }) {
     return <Page title={crm.word("leads")}><Tabs at="leads" />
       <p className={s.note}>{say("lead.gone")}</p>
       <a href={crmHref("leads")}>{say("lead.back",
-        { things: crm.word("leads") })}</a></Page>;
+        { things: crm.mid("leads") })}</a></Page>;
   }
   const open = x.state !== "converted";
   const work = crm.canWork && open &&
@@ -350,7 +350,7 @@ export function LeadPage(p: { crm: Crm; id: string }) {
       <Tabs at="leads" />
       <p className={s.muted}>
         <a href={crmHref("leads")}>{say("lead.back",
-          { things: crm.word("leads") })}</a></p>
+          { things: crm.mid("leads") })}</a></p>
       <div className={s.actions}>
         <span className={s.status} data-state={x.state}>
           {say(stateKey(x.state))}</span>
@@ -385,7 +385,7 @@ export function LeadPage(p: { crm: Crm; id: string }) {
               contact.id)}>{say("lead.contact")}: {contact.name}</a></li>}
             {x.oppId !== null && <li><a href={crmHref("opportunities",
               x.oppId)}>{say("lead.openOpp",
-              { thing: crm.word("opportunity") })}</a></li>}
+              { thing: crm.mid("opportunity") })}</a></li>}
           </ul>
         </section>)}
       {work && (
@@ -423,14 +423,14 @@ export function LeadPage(p: { crm: Crm; id: string }) {
             <div className={s.actions}>
               <button type="button" className={`${b.btn} ${b.primary}`}
                 onClick={() => { setCName(x.name); setConv(true); }}>
-                {say("lead.convert", { thing: crm.word("opportunity") })}
+                {say("lead.convert", { thing: crm.mid("opportunity") })}
               </button>
             </div>)}
           {conv && (
             <form className={s.box} noValidate onSubmit={(e) => {
               e.preventDefault(); convert(); }}>
               <h3 className={s.h2}>{say("lead.convert",
-                { thing: crm.word("opportunity") })}</h3>
+                { thing: crm.mid("opportunity") })}</h3>
               <label className={s.field}>{say("lead.convName")}
                 <input value={cName}
                   onChange={(e) => setCName(e.target.value)} /></label>

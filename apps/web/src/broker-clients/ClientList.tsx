@@ -7,6 +7,7 @@ import { StatusChip } from "../ui/kit";
 import { FilterList } from "../ui/templates";
 import { clientRows, producersOf, type ClientRow } from "./model";
 import { brokerBook } from "./source";
+import { slotWord } from "../broker-links/text";
 import { useWords } from "./words";
 import s from "./clients.module.css";
 
@@ -65,7 +66,7 @@ export function ClientList() {
             onChange={(e) => setProducer(e.target.value)}>
             <option value="all">{say("producer.all")}</option>
             {producersOf(book).map((p) => (
-              <option key={p} value={p}>{p}</option>))}
+              <option key={p} value={p}>{slotWord(p)}</option>))}
           </select>
         </label>)}
       empty={say("empty")} />

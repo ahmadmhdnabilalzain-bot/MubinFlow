@@ -1,3 +1,4 @@
+import { whenWords } from "../broker-links/text";
 import { Card } from "../ui/kit";
 import { claimMessages, STATE_WORD, type BrokerBook, type Claim,
   type MotorClaimState } from "./source";
@@ -18,13 +19,13 @@ export function History(p: { book: BrokerBook; claim: Claim }) {
         {p.claim.history.map((h) => (
           <li key={`${h.status}${h.at}`} className={s.msg}>
             <strong>{STATE_WORD[h.status as MotorClaimState]},
-              {" "}{h.at.replace("T", " ")}</strong>
+              {" "}{whenWords(h.at)}</strong>
             <span>{h.note}</span>
           </li>
         ))}
         {replies.map((m) => (
           <li key={m.id} className={s.msg}>
-            <strong>{m.subject}, {m.at.replace("T", " ")}</strong>
+            <strong>{m.subject}, {whenWords(m.at)}</strong>
             <span>{m.body}</span>
           </li>
         ))}

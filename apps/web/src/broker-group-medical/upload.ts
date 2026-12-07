@@ -20,6 +20,10 @@ export const COLUMNS = ["name", "relation", "dob", "gender",
 ] as const;
 export type Column = (typeof COLUMNS)[number];
 
+/** The columns the page names, in the words a person reads. */
+export const COLUMN_WORDS =
+  "Emirates ID, visa ends, joining date";
+
 export const SAMPLE_CSV = [COLUMNS.join(","),
   "Samira Demo-Hadid,employee,1990-04-12,female,784-1990-1234567-1," +
     "2027-08-30,Dubai,,2026-11-01",

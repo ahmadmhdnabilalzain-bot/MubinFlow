@@ -11,7 +11,9 @@ import {
   claimRef, relatedOfClaim, relatedOfDocument, relatedOfPolicy,
   relatedOfQuote, relatedOfVehicle, type Group,
 } from "../broker-links/model";
+import { DownloadPdf, PrintPdf } from "../pdf";
 import { detailOf, type DetailKind } from "./detail";
+import { clientDocFile } from "./docFile";
 import { Missing } from "./Missing";
 import { brokerBook } from "./source";
 import type { BrokerBook } from "./source";
@@ -52,6 +54,8 @@ export function Detail(p: { clientId: string; kind: DetailKind;
   if (client === undefined) return <Missing />;
   const d = detailOf(book, p.clientId, p.kind, p.id, say);
   const back = `#/broker/clients/${p.clientId}`;
+  const file = p.kind === "document"
+    ? book.documents.find((x) => x.id === p.id) : undefined;
   if (d === null) {
     return (
       <Page title={client.name}>
@@ -74,6 +78,13 @@ export function Detail(p: { clientId: string; kind: DetailKind;
           label={pick(START_RENEWAL, lang)} />}</>}>
       <p className={s.muted}><StatusChip tone="neutral">{d.sub}
       </StatusChip></p>
+      {file === undefined ? null : (
+        <p className={s.linkRow}>
+          <PrintPdf doc={() => clientDocFile(file)} label="Open"
+            filename={file.fileName} />
+          <DownloadPdf doc={() => clientDocFile(file)} menu={false}
+            label="Download" filename={file.fileName} />
+        </p>)}
       <Panel title={d.title} informational>
         <Facts rows={d.facts.map((f) => [f.label, f.value])} />
       </Panel>

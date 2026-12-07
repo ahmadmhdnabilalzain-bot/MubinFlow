@@ -30,7 +30,7 @@ const detailOf = (r: RenewalRow): string =>
 export function renewalTasks(d: DemoData, s: DemoState): TaskRow[] {
   const me = meOf(d, s);
   return waiting(d, s).map((r) => sessionTask(me,
-    `brk-ren-task:${r.policyId}`, `Renewal: ${r.clientName}`,
+    `brk-ren-task:${r.policyId}`, `Renewal: ${r.clientName}, ${r.line} cover`,
     detailOf(r), r.end, RENEWALS_HREF));
 }
 

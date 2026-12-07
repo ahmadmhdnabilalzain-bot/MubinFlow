@@ -1,5 +1,6 @@
 import type { Fils } from "@payroll/engine";
-import { dayWords, plainTitle, whenWords } from "../broker-links/text";
+import { dayWords, docKindWord, plainTitle, staffName, whenWords }
+  from "../broker-links/text";
 import { insurerName, scopeOf } from "./model";
 import { sayIn, type Say } from "./words";
 import type {
@@ -131,8 +132,9 @@ function quote(b: BrokerBook, q: Quote, say: Say): Detail {
 
 function document(d: ClientDocument): Detail {
   const facts: Fact[] = [
-    f("Title", plainTitle(d.title)), f("Kind", d.kind),
+    f("Title", plainTitle(d.title)), f("Kind", docKindWord(d.kind)),
     f("Uploaded on", dayWords(d.uploadedOn)),
+    f("Uploaded by", staffName(d.uploadedBy)),
     f("Sample", "SAMPLE - fictional")];
   if (d.issuedOn !== undefined) {
     facts.push(f("Issued on", dayWords(d.issuedOn)));

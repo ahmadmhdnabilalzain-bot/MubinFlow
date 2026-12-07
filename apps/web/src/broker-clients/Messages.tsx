@@ -1,6 +1,7 @@
 import { MessageList } from "./MessageList";
 import { messagesOf } from "./model";
 import { Missing } from "./Missing";
+import { useDemo } from "../demo/state";
 import { brokerBook } from "./source";
 import { useWords } from "./words";
 import s from "./clients.module.css";
@@ -10,9 +11,10 @@ import { Page, Panel } from "./parts";
 export function Messages(p: { clientId: string }) {
   const say = useWords();
   const book = brokerBook();
+  const { state } = useDemo();
   const client = book.clients.find((c) => c.id === p.clientId);
   if (client === undefined) return <Missing />;
-  const all = messagesOf(book, p.clientId);
+  const all = messagesOf(book, p.clientId, state.brokerSent);
   return (
     <Page title={`${say("sec.messages")}: ${client.name}`}
       actions={<a className={s.link} href={`#/broker/clients/${client.id}`}>

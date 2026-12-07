@@ -55,7 +55,7 @@ export function BrokerAccess() {
             const sentOn = mine?.sentOn ?? seed?.sentOn ?? book.today;
             return (
               <tr key={id} data-client={id}>
-                <td>{c.name} <small>({id})</small></td>
+                <td>{c.name}</td>
                 <td>{say(paid ? "access.paid" : late ? "access.overdue"
                   : "access.notPaid")}</td>
                 <td>

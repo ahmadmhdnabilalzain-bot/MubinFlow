@@ -168,8 +168,8 @@ export const EN_PIPE = {
   "opp.gateMissing": "Missing",
   "opp.gateAttach": "{kind}: {state}",
   "opp.gateField": "{field}: {state}",
-  "opp.gateHint": "These are the client's own checklist. Move it from " +
-    "the pipeline board.",
+  "opp.gateHint": "This is what the client still needs to provide. " +
+    "Move the deal from the pipeline board.",
   "opp.quotes": "Quotations",
   "opp.quotesNone": "No quotation yet.",
   "opp.quoteRow": "{ref}, {state}",
