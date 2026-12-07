@@ -24,6 +24,9 @@ import { applyCommission } from "../../src/broker-paycom/run";
 import { payWithCommission } from "../../src/broker-paycom/runs";
 import { beforeCommission } from "../../src/broker-paycom/server";
 import { slipWith } from "../../src/broker-paycom/slip";
+import { accountPanel, checkedLine, downloadedUnissued, heldNote,
+  issuerNote, notesLine, notesSub, notesTitle, recordNote } from
+  "../../src/broker-paycom/runwords";
 import { maskMoney } from "../../src/ui/mask";
 import { buildMoreSource } from "../../src/reports/more/source";
 import { buildReportsSource } from "../../src/reports/source";
@@ -95,6 +98,12 @@ describe("every reader of the October run reads the one run", () => {
       expect(contractProblems(net), p.id).toEqual([]);
     }
     const slip = dataC.people.payslip("emp-008")!;
+    // Every line of the slip opens a working, the Commission line too.
+    for (const l of slip.lines) {
+      const e = dataC.people.explain(slip.id, l.traceId, l.engineLabel,
+        "en");
+      expect(e.result.value, l.engineLabel).toBeDefined();
+    }
     expect(slip.lines.at(-1)).toMatchObject({ engineLabel: "Commission",
       amountFils: 236_364n });
     expect(slip.netFils - broker().data.people.payslip("emp-008")!.netFils)
@@ -331,5 +340,32 @@ describe("HR reads a person's split lines on the card", () => {
       expect(mine.lines.reduce((n, x) => n + x.share, 0n))
         .toBe(BigInt(l.amount));
     }
+  });
+});
+
+describe("the pay run's wording is the broker's alone", () => {
+  const bank = "the bank's own words";
+  const all = (): string[] => [notesLine(bank, 2), checkedLine(bank),
+    notesTitle(bank), notesSub(bank, 2), heldNote(bank, 1),
+    accountPanel(bank), downloadedUnissued(bank, "10:00", false),
+    issuerNote(bank), recordNote(bank)];
+
+  it("the bank reads exactly what it read", () => {
+    setTenantConfig(config("zarqan"));
+    expect(all().every((x) => x === bank)).toBe(true);
+  });
+
+  it("the broker reads its own, with one meaning for each word", () => {
+    setTenantConfig(config("sahra"));
+    const words = all();
+    expect(words.every((x) => x !== bank)).toBe(true);
+    expect(heldNote(bank, 1)).toContain("held out of the file");
+    expect(notesLine(bank, 6)).toBe("6 notes are open on the run.");
+    expect(notesLine(bank, 0)).toBe("No notes are open on the run.");
+    expect(checkedLine(bank)).toContain("Finance has already checked");
+    expect(issuerNote(bank)).toContain("HR issues the file");
+    // A file that was issued keeps the plain word, whichever company.
+    expect(downloadedUnissued(bank, "10:00", true)).toBe(bank);
+    expect(words.join(" ")).not.toMatch(/approved/i);
   });
 });

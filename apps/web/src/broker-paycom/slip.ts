@@ -53,14 +53,16 @@ export function personExplain(e: Explanation, add: bigint,
 
 /** The explanation of a payslip figure when commission is on it. */
 export function slipExplain(slip: PayslipView, l: PayComLine, name: string,
-  traceId: string, base: Explanation): Explanation {
+  traceId: string, base: () => Explanation): Explanation {
+  // The Commission line is not a line of the package's payslip: its
+  // working is ours, and the package is never asked for it.
   if (traceId === lineTraceId(l)) return lineWhy(l, name, undefined);
   const add = BigInt(l.amount);
   if (traceId === slip.netTraceId) {
-    return personExplain(base, add, "Net pay with commission");
+    return personExplain(base(), add, "Net pay with commission");
   }
   if (traceId === slip.grossTraceId) {
-    return personExplain(base, add, "Gross pay with commission");
+    return personExplain(base(), add, "Gross pay with commission");
   }
-  return base;
+  return base();
 }

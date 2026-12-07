@@ -56,9 +56,9 @@ export function withCommission(d: DemoData,
       return slip === null ? slip : slipWith(slip, byPerson.get(id));
     },
     explain: (slipId, traceId, label, lang) => {
-      const base = d.people.explain(slipId, traceId, label, lang);
+      const base = () => d.people.explain(slipId, traceId, label, lang);
       const hit = bySlip.get(slipId);
-      return hit === undefined ? base : slipExplain(hit.slip, hit.l,
+      return hit === undefined ? base() : slipExplain(hit.slip, hit.l,
         d.employee(hit.l.employeeId).name[lang], traceId, base);
     } },
   departments: () => d.departments().map((r) => {
