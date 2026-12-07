@@ -34,6 +34,8 @@ export const EN_BRK = {
   "brk.step.issued": "Policy issued",
   "brk.paid": "Premium paid",
   "brk.unpaid": "Premium not yet paid",
+  "brk.issueNotYours": "Only {owner}, who owns this opportunity, or a " +
+    "manager can issue the policy number.",
   "brk.confirm": "Record the insurer's cover note (demo)",
 } as const;
 export const AR_BRK: Record<keyof typeof EN_BRK, string> = { ...EN_BRK };

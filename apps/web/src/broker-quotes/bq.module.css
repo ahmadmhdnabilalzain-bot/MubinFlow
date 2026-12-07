@@ -91,6 +91,21 @@
   align-items: baseline;
 }
 
+.terms {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.tag {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 .recommended {
   border-color: var(--color-accent-line);
   background: var(--color-accent-soft);
