@@ -370,7 +370,7 @@ const broker: CrmTemplate = {
     ["referral", "Referral"], ["website", "Website"],
     ["walk-in", "Walk-in"], ["campaign", "Campaign"],
     ["partner", "Partner"], ["renewal-inbound", "Renewal enquiry"],
-    ["cold-call", "Cold call"],
+    ["cold-call", "Cold call"], ["online-quote", "Online quote"],
   ]),
   lostReasons: listb([
     ["price", "Premium too high"],

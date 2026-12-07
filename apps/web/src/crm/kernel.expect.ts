@@ -19,7 +19,7 @@ export default {
     "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
     "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid",
     "broker-desk-accept", "broker-desk-unaccept", "broker-desk-link",
-    "broker-desk-follow-up",
+    "broker-desk-follow-up", "broker-funnel-lead", "broker-funnel-paid",
   ],
   stateKeys: [
     "crm",

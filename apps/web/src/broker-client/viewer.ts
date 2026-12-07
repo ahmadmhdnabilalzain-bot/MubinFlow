@@ -2,6 +2,8 @@ import { buildBrokerBook, type BrokerBook } from "./source";
 import { tenantConfig } from "../tenant/tenant";
 import type { ClientViewer } from "./access";
 import { clientScope, type ClientScope } from "./scope";
+import { withFunnel } from "../broker-funnel/overlay";
+import type { FunnelState } from "../broker-funnel/state";
 
 /**
  * The broker's book as the client seat reads it, and the viewer a
@@ -22,9 +24,12 @@ export function brokerBook(): BrokerBook {
 export const isBrokerCompany = (): boolean =>
   tenantConfig().sector.profile === "broker";
 
-/** May this client id sign in: a broker company and a known head. */
+/** May this client id sign in: a broker company and a known head, or a
+ * client made by the public quote journey (ids "fnc-<n>"; with no such
+ * journey in the story the seat sees nothing). */
 export function clientSeatOffered(clientId: string): boolean {
   if (!isBrokerCompany()) return false;
+  if (/^fnc-\d+$/.test(clientId)) return true;
   return brokerBook().clients.some((c) => c.id === clientId &&
     c.kind === "individual");
 }
@@ -44,15 +49,25 @@ export function clientSignInHeads(): readonly string[] {
 export interface ClientState {
   /** The client id of a client sign-in ("client:<id>"), else null. */
   clientId?: string | null;
+  /** The public journeys: a client made there has no row in the data
+   * set, so the scope reads the book with theirs added. */
+  brokerFunnel?: FunnelState | undefined;
 }
 
 /** The viewer of a state, or undefined for anyone else. */
 export function clientViewerOf(s: ClientState): ClientViewer | undefined {
   if (typeof s.clientId !== "string" || s.clientId === "") return undefined;
-  let scope = scopes.get(s.clientId);
+  const f = s.brokerFunnel;
+  // A journey's number is in the key: a policy bought after the first
+  // look is in the scope of the next one.
+  const key = `${s.clientId}|${f === undefined ? 0 : f.order.length}|${
+    f === undefined ? 0 : Object.values(f.journeys).filter((j) =>
+      j.status === "paid").length}`;
+  let scope = scopes.get(key);
   if (scope === undefined) {
-    scope = clientScope(brokerBook(), s.clientId);
-    scopes.set(s.clientId, scope);
+    scope = clientScope(f === undefined ? brokerBook()
+      : withFunnel(brokerBook(), f), s.clientId);
+    scopes.set(key, scope);
   }
   return { scope, broker: isBrokerCompany() };
 }

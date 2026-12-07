@@ -194,6 +194,18 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "known-exception list name crm; harmless to leave",
   "apps/web/tests/unit/helpdesk-boundary.test.ts": "the helpdesk's own " +
     "boundary test names the crm folder it must never import",
+  "apps/web/src/broker-funnel/Journey.tsx": "reads the demo store's crm " +
+    "leads to know a personal quote link's lead; with no crm there are no " +
+    "leads, so only the open links work (the file goes with the " +
+    "broker-funnel folder)",
+  "apps/web/src/broker-funnel/known.ts": "reads the crm leads (a " +
+    "structural type, no crm import) for personal quote links; goes " +
+    "with the broker-funnel folder",
+  "apps/web/e2e/broker-funnel.spec.ts": "opens crm pages (Bind and " +
+    "issue, leads, follow-ups) to check the desk side of an online " +
+    "purchase; goes with the broker-funnel folder",
+  "apps/web/tests/unit/broker-funnel-staff.test.ts": "walks the crm " +
+    "steps of an online purchase; goes with the broker-funnel folder",
   "apps/web/src/nav/broker-places.ts": "places crm areas under the broker " +
     "word by id; an id with no area is never listed, so harmless to leave",
   "apps/web/src/home/broker/groups.tsx": "broker Home tiles open crm pages " +

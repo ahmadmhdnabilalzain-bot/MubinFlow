@@ -154,6 +154,51 @@ export interface FollowUpAction {
   on: string;
 }
 
+/** A visitor of the public quote journey (broker edition, PF1): the
+ * visitor becomes a lead with source "online-quote". A quote saved
+ * but not paid also puts a follow-up on the handler. Idempotent by
+ * `key` (the journey's id). */
+export interface FunnelLeadAction {
+  type: "broker-funnel-lead";
+  key: string;
+  name: string;
+  phone: string;
+  email: string;
+  emirate: string;
+  campaignId: string | null;
+  /** The saved quote, when the visitor left without paying. */
+  saved: { insurerName: string; premiumFils: number;
+    followUpOn: string } | null;
+  by: string;
+  on: string;
+}
+
+/** The visitor paid: client, won opportunity, issued and paid
+ * placement, and the handler's "check the documents" task, in one
+ * step. Idempotent by `key`. */
+export interface FunnelPaidAction {
+  type: "broker-funnel-paid";
+  key: string;
+  clientId: string;
+  name: string;
+  phone: string;
+  email: string;
+  emirate: string;
+  campaignId: string | null;
+  insurerId: string;
+  insurerName: string;
+  planName: string;
+  netFils: number;
+  vatFils: number;
+  policyNo: string;
+  invoiceNo: string;
+  certificateNo: string;
+  /** The day the handler checks the documents by. */
+  checkOn: string;
+  by: string;
+  on: string;
+}
+
 /** Binding and issue (broker edition): steps that compose the CRM's. */
 export type IssueAction =
   | { type: "crm-broker-place"; oppId: string; insurerId: string;
@@ -164,7 +209,8 @@ export type IssueAction =
     on: string }
   /** The premium is paid: W9b's paid-link event dispatches this too. */
   | { type: "crm-broker-paid"; id: string; by: string; on: string }
-  | AcceptAction | UnacceptAction | LinkAction | FollowUpAction;
+  | AcceptAction | UnacceptAction | LinkAction | FollowUpAction
+  | FunnelLeadAction | FunnelPaidAction;
 
 
 export type CrmAction = CrmCoreAction | IssueAction;
@@ -180,4 +226,5 @@ export const CRM_TYPES = ["crm-template-set", "crm-template-edit",
   "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
   "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid",
   "broker-desk-accept", "broker-desk-unaccept", "broker-desk-link",
-  "broker-desk-follow-up"] as const;
+  "broker-desk-follow-up", "broker-funnel-lead", "broker-funnel-paid",
+] as const;
