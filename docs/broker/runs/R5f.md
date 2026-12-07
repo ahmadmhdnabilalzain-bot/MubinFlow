@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: sweeps shard running
+STATUS: DONE
 
 R5f test run against 7c0ddf5f9. Shards pending.
 
@@ -78,5 +78,11 @@ first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-
 - exit code: 0
 - counts: passed 9, failed 0, skipped 9
 - duration: 524s
+- failures: none
+
+### sweeps
+- exit code: 0
+- counts: passed 34, failed 0, skipped 0
+- duration: 118s
 - failures: none
 
