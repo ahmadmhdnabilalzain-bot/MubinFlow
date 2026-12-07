@@ -5,6 +5,8 @@ import type {
   PolicyKind, PremiumInvoice, Quote, Vehicle,
 } from "./source";
 import { IN_FORCE } from "./source";
+import { NO_PREM, pastDueRows } from "../broker-premiums/world";
+import type { BkPrem } from "../broker-premiums/state";
 
 /** Cover is in force: live, or live and due for renewal. */
 export const inForce = (p: Policy): boolean => IN_FORCE.includes(p.status);
@@ -51,10 +53,6 @@ export function policiesOf(b: BrokerBook, scope: ReadonlySet<string>)
     p.coveredClientIds.some((id) => scope.has(id)));
 }
 
-/** Invoice states that still owe money (shared vocabulary). */
-const OWING: readonly PremiumInvoice["status"][] =
-  ["invoiced", "link-sent", "part-paid", "overdue"];
-
 const STATUS_ORDER: Record<Policy["status"], number> =
   { live: 0, "renewal-due": 1, issued: 2, "cover-confirmed": 3,
     placing: 4, lapsed: 5, renewed: 6, cancelled: 7 };
@@ -73,22 +71,24 @@ export interface PastDueLine {
 }
 export interface PastDue { total: Fils; lines: PastDueLine[] }
 
-/** Open or part paid invoices past their due day, with what is left. */
-export function pastDueOf(b: BrokerBook, scope: ReadonlySet<string>)
-  : PastDue | null {
+/**
+ * What is overdue for the clients in scope: the one past-due rule of
+ * the premium books (broker-premiums `pastDueRows`), so this page shows
+ * the same figure as Home, Insights and the past-due list.
+ */
+export function pastDueOf(b: BrokerBook, scope: ReadonlySet<string>,
+  own: BkPrem = NO_PREM): PastDue | null {
   const lines: PastDueLine[] = [];
   let total = 0n;
-  for (const inv of b.invoices) {
-    if (!scope.has(inv.clientId)) continue;
-    if (!OWING.includes(inv.status)) continue;
-    if (inv.dueOn >= b.today) continue;
-    const paid = b.payments.filter((p) => p.invoiceId === inv.id)
+  for (const row of pastDueRows(b, own)) {
+    if (!scope.has(row.clientId)) continue;
+    const invoice = b.invoices.find((i) => i.id === row.invoiceId);
+    if (invoice === undefined) continue;
+    const paid = b.payments.filter((p) => p.invoiceId === invoice.id)
       .reduce((s, p) => s + p.amountFils, 0n);
-    const left = inv.totalFils - paid;
-    if (left <= 0n) continue;
-    total += left;
-    lines.push({ invoice: inv, paid: fils(paid), outstanding: fils(left),
-      daysLate: daysBetween(inv.dueOn, b.today) });
+    total += row.owed;
+    lines.push({ invoice, paid: fils(paid), outstanding: row.owed,
+      daysLate: row.daysLate });
   }
   lines.sort((x, y) => y.daysLate - x.daysLate);
   return lines.length === 0 ? null : { total: fils(total), lines };
@@ -141,7 +141,8 @@ export interface ClientRow {
   pastDue: Fils | null;
 }
 
-export function clientRows(b: BrokerBook): ClientRow[] {
+export function clientRows(b: BrokerBook, own: BkPrem = NO_PREM)
+  : ClientRow[] {
   return b.clients.map((client) => {
     const scope = scopeOf(b, client);
     const ids = idsOf(scope);
@@ -152,7 +153,7 @@ export function clientRows(b: BrokerBook): ClientRow[] {
       .filter((l) => live.some((p) => lineOf(p.kind) === l));
     const due = nextEnd !== null &&
       daysBetween(b.today, nextEnd) <= RENEWAL_WINDOW_DAYS;
-    const pd = pastDueOf(b, ids);
+    const pd = pastDueOf(b, ids, own);
     return { client, lines, livePolicies: live.length, nextEnd,
       renewalDue: due, pastDue: pd === null ? null : pd.total };
   });
@@ -242,7 +243,8 @@ function companyTree(b: BrokerBook, c: BrokerClient): CompanyTree {
   return { contact: c.contactPerson ?? null, fleets, covered };
 }
 
-export function profileOf(b: BrokerBook, id: string): Profile | null {
+export function profileOf(b: BrokerBook, id: string,
+  own: BkPrem = NO_PREM): Profile | null {
   const client = byId(b, id);
   if (client === null) return null;
   const scope = scopeOf(b, client);
@@ -266,7 +268,7 @@ export function profileOf(b: BrokerBook, id: string): Profile | null {
     messageCount: all.length,
     consents: consentsOf(b, id),
     documents: b.documents.filter((d) => ids.has(d.clientId)),
-    pastDue: pastDueOf(b, ids),
+    pastDue: pastDueOf(b, ids, own),
     crossSell: crossSellOf(policies),
   };
 }
@@ -299,12 +301,12 @@ export interface Waiting {
  * waits for the client to pay, and the account handler (the employee
  * seat) contacts them. Read only: J1 wires it to the Homes.
  */
-export function waitingFor(b: BrokerBook, seat: Waiting["seat"])
-  : Waiting[] {
+export function waitingFor(b: BrokerBook, seat: Waiting["seat"],
+  own: BkPrem = NO_PREM): Waiting[] {
   if (seat !== "employee") return [];
   const out: Waiting[] = [];
   for (const c of b.clients) {
-    const pd = pastDueOf(b, new Set([c.id]));
+    const pd = pastDueOf(b, new Set([c.id]), own);
     if (pd !== null) {
       out.push({ clientId: c.id, seat, what: "overdue-premium",
         fils: pd.total });

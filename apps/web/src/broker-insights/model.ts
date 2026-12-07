@@ -1,4 +1,7 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
+import type { BkPrem } from "../broker-premiums/state";
+import { NO_PREM, pastDueByInvoice, pastDueRows } from
+  "../broker-premiums/world";
 import {
   addDays,
   ageOn,
@@ -78,6 +81,13 @@ export interface GrowthMonth {
   inForceFils: Fils;
 }
 
+/**
+ * The change against a year ago is shown only when the premium in
+ * force a year ago is at least this share of today's (a quarter):
+ * against a thinner base the percentage swings too far to mean much.
+ */
+export const GROWTH_BASE_MIN_BPS = 2500;
+
 export interface Slice {
   id: string;
   count: number;
@@ -93,6 +103,11 @@ export interface BookView {
   yearAgoFils: Fils;
   /** In-force premium now against a year ago; null with no base. */
   growthBps: number | null;
+  /** True when the year-ago base is large enough to compare with. */
+  growthComparable: boolean;
+  /** New business written in the last 12 months: first terms only. */
+  newCount: number;
+  newFils: Fils;
   byLine: Slice[];
   byInsurer: Slice[];
 }
@@ -126,7 +141,12 @@ export function bookView(b: BrokerBook): BookView {
   const ago = inForceTerms(b, addDays(b.today, -365));
   const nowFils = sum(now.map((p) => p.premiumFils));
   const agoFils = sum(ago.map((p) => p.premiumFils));
+  const fresh = b.policies.filter((p) => p.renewsPolicyId === undefined
+    && p.issuedOn > addDays(b.today, -365) && p.issuedOn <= b.today);
   return { months, nowCount: now.length, nowFils,
+    growthComparable: agoFils > 0n
+      && agoFils * 10000n >= nowFils * BigInt(GROWTH_BASE_MIN_BPS),
+    newCount: fresh.length, newFils: sum(fresh.map((p) => p.premiumFils)),
     yearAgoCount: ago.length, yearAgoFils: agoFils,
     growthBps: agoFils === 0n ? null
       : Number(mulDiv(fils(nowFils - agoFils), 10000n, agoFils, "HALF_UP")),
@@ -278,11 +298,11 @@ const paidOn = (b: BrokerBook, inv: PremiumInvoice): Fils =>
     : sum(b.payments.filter((p) => p.invoiceId === inv.id)
       .map((p) => p.amountFils));
 
-export const isPastDue = (b: BrokerBook, inv: PremiumInvoice): boolean =>
-  ["invoiced", "link-sent", "part-paid", "overdue"].includes(inv.status) &&
-  inv.dueOn < b.today;
-
-export function cashView(b: BrokerBook): CashView {
+export function cashView(b: BrokerBook, own: BkPrem = NO_PREM)
+  : CashView {
+  /** The one past-due rule (broker-premiums `pastDueRows`). */
+  const lateRows = pastDueRows(b, own);
+  const late = pastDueByInvoice(lateRows);
   const lineOfInvoice = (inv: PremiumInvoice): CommissionLine | null => {
     const p = b.policies.find((x) => x.id === inv.policyId);
     return p === undefined ? null : lineOf(p);
@@ -299,8 +319,7 @@ export function cashView(b: BrokerBook): CashView {
       lineOfInvoice(i) === line);
     const billed = sum(invs.map((i) => i.totalFils));
     const collected = sum(invs.map((i) => paidOn(b, i)));
-    const pastDue = sum(invs.filter((i) => isPastDue(b, i))
-      .map((i) => fils(i.totalFils - paidOn(b, i))));
+    const pastDue = sum(invs.map((i) => late.get(i.id) ?? fils(0n)));
     return { line, billedFils: billed, collectedFils: collected,
       outstandingFils: fils(billed - collected), pastDueFils: pastDue,
       commissionFils: sum(b.expectedCommissions
@@ -319,8 +338,7 @@ export function cashView(b: BrokerBook): CashView {
   }
   const col = (k: keyof Omit<CashLine, "line">): Fils =>
     sum(lines.map((l) => l[k]));
-  return { lines, months: cm, pastDueCount:
-    b.invoices.filter((i) => isPastDue(b, i)).length,
+  return { lines, months: cm, pastDueCount: lateRows.length,
   totals: { billedFils: col("billedFils"), collectedFils:
     col("collectedFils"), outstandingFils: col("outstandingFils"),
   pastDueFils: col("pastDueFils"), commissionFils: col("commissionFils"),
@@ -441,13 +459,14 @@ export function lastContact(b: BrokerBook, clientId: string)
   return days.length === 0 ? null : days.reduce((a, c) => a > c ? a : c);
 }
 
-export function churnRows(b: BrokerBook): ChurnRow[] {
+export function churnRows(b: BrokerBook, own: BkPrem = NO_PREM)
+  : ChurnRow[] {
+  const lateClients = new Set(pastDueRows(b, own).map((x) => x.clientId));
   const yearAgo = addDays(b.today, -365);
   const due = b.policies.filter((p) => isTerm(p) && isLive(p) &&
     p.end >= b.today && p.end <= addDays(b.today, RENEWAL_WINDOW_DAYS));
   return due.map((p): ChurnRow => {
-    const pastDue = b.invoices.some((i) => i.clientId === p.clientId &&
-      isPastDue(b, i));
+    const pastDue = lateClients.has(p.clientId);
     const claims = b.claims.filter((c) => c.clientId === p.clientId &&
       c.filedOn >= yearAgo);
     const declined = claims.some((c) => c.status === "declined");
@@ -553,8 +572,9 @@ export interface Insights {
   cross: CrossRow[];
 }
 
-export function buildInsights(b: BrokerBook): Insights {
+export function buildInsights(b: BrokerBook, own: BkPrem = NO_PREM)
+  : Insights {
   return { today: b.today, book: bookView(b), insurers: insurerRows(b),
-    retention: retentionView(b), cash: cashView(b), leads: leadRows(b),
-    churn: churnRows(b), cross: crossSellRows(b) };
+    retention: retentionView(b), cash: cashView(b, own), leads: leadRows(b),
+    churn: churnRows(b, own), cross: crossSellRows(b) };
 }

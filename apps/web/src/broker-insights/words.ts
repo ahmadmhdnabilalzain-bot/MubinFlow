@@ -43,6 +43,8 @@ export const EN = {
   "bi.tile.pastDue": "Past due",
   "bi.tile.policies": "{n} policies in force",
   "bi.tile.growthSub": "{n} policies a year ago",
+  "bi.tile.newBiz": "New business, last 12 months",
+  "bi.tile.newBizSub": "{n} new policies written",
   "bi.tile.retentionSub": "{renewed} renewed, {lapsed} lapsed",
   "bi.tile.pastDueSub": "{n} invoices",
   // Lines
@@ -193,6 +195,19 @@ export const EN = {
   "bi.ex.growth.less": "Less: a year ago",
   "bi.ex.growth.diff": "Difference",
   "bi.ex.growth.pct": "Change",
+  "bi.ex.growth.base": "The change against a year ago is shown only " +
+    "when the premium in force a year ago is at least a quarter of " +
+    "today's. Below that, the new business written this year is shown " +
+    "instead.",
+  "bi.ex.new.title": "New business, last 12 months",
+  "bi.ex.new.summary": "Net premium of the policies first written in " +
+    "the last 12 months, renewals left out.",
+  "bi.ex.new.rule": "A policy counts when its first term was issued " +
+    "in the last 12 months and it renews no earlier policy.",
+  "bi.ex.new.step": "{n} new policies written",
+  "bi.ex.new.total": "New business",
+  "bi.ex.new.why": "The year-ago book is too small to compare with, so " +
+    "no change against a year ago is shown.",
   "bi.ex.month.title": "Written in {month}",
   "bi.ex.month.summary": "Net premium of the policy terms issued in " +
     "{month}.",
@@ -252,8 +267,10 @@ export const EN = {
   "bi.ex.cash.summary.statement": "Commission lines the insurers' " +
     "October statements print for the line.",
   "bi.ex.cash.rule.credit": "A credit note counts as settled by itself.",
-  "bi.ex.cash.rule.past": "An invoice is past due when it is open or " +
-    "part paid and its due date is before today.",
+  "bi.ex.cash.rule.past": "An invoice is past due when its state is " +
+    "overdue, or it is unpaid or part paid past its due day. On an " +
+    "instalment plan only the missed instalments count. Home, Client " +
+    "360 and the past due premiums page use the same rule.",
   "bi.ex.cash.step.billed": "Billed",
   "bi.ex.cash.step.less": "Less: collected",
   "bi.ex.cash.step.out": "Outstanding",
@@ -340,6 +357,8 @@ export const AR: Record<WordKey, string> = {
   "bi.tile.pastDue": "المتأخر السداد",
   "bi.tile.policies": "{n} وثيقة سارية",
   "bi.tile.growthSub": "{n} وثيقة قبل عام",
+  "bi.tile.newBiz": "الأعمال الجديدة، آخر 12 شهراً",
+  "bi.tile.newBizSub": "{n} وثيقة جديدة مكتتبة",
   "bi.tile.retentionSub": "{renewed} مجددة، {lapsed} منتهية",
   "bi.tile.pastDueSub": "{n} فاتورة",
   "bi.line.motor": "المركبات",
@@ -476,6 +495,18 @@ export const AR: Record<WordKey, string> = {
   "bi.ex.growth.less": "ناقص: قبل عام",
   "bi.ex.growth.diff": "الفرق",
   "bi.ex.growth.pct": "التغير",
+  "bi.ex.growth.base": "لا يظهر التغير مقارنة بالعام الماضي إلا إذا " +
+    "كان القسط السارية وثائقه قبل عام ربع قسط اليوم على الأقل. دون " +
+    "ذلك يظهر الأعمال الجديدة المكتتبة هذا العام بدلاً منه.",
+  "bi.ex.new.title": "الأعمال الجديدة، آخر 12 شهراً",
+  "bi.ex.new.summary": "صافي قسط الوثائق المكتتبة لأول مرة في آخر " +
+    "12 شهراً، دون التجديدات.",
+  "bi.ex.new.rule": "تُحتسب الوثيقة إذا صدرت مدتها الأولى في آخر 12 " +
+    "شهراً ولم تجدد وثيقة سابقة.",
+  "bi.ex.new.step": "{n} وثيقة جديدة مكتتبة",
+  "bi.ex.new.total": "الأعمال الجديدة",
+  "bi.ex.new.why": "دفتر العام الماضي صغير جداً للمقارنة، لذا لا يظهر " +
+    "تغير مقارنة بالعام الماضي.",
   "bi.ex.month.title": "المكتتب في {month}",
   "bi.ex.month.summary": "صافي قسط فترات الوثائق الصادرة في {month}.",
   "bi.ex.month.rule": "تُحتسب الفترة في الشهر الذي صدرت فيه.",
@@ -530,8 +561,10 @@ export const AR: Record<WordKey, string> = {
   "bi.ex.cash.summary.statement": "سطور العمولة التي تطبعها كشوف " +
     "أكتوبر لشركات التأمين لهذا النوع.",
   "bi.ex.cash.rule.credit": "إشعار الدائن يُعد مسوّىً بنفسه.",
-  "bi.ex.cash.rule.past": "تكون الفاتورة متأخرة إذا كانت مفتوحة أو " +
-    "مدفوعة جزئياً وموعد استحقاقها قبل اليوم.",
+  "bi.ex.cash.rule.past": "تكون الفاتورة متأخرة إذا كانت حالتها " +
+    "متأخرة، أو غير مدفوعة أو مدفوعة جزئياً بعد موعد استحقاقها. ومع " +
+    "خطة أقساط تُحسب الأقساط الفائتة فقط. الصفحة الرئيسية وصفحة " +
+    "العميل وصفحة الأقساط المتأخرة تستخدم القاعدة نفسها.",
   "bi.ex.cash.step.billed": "المفوتر",
   "bi.ex.cash.step.less": "ناقص: المحصّل",
   "bi.ex.cash.step.out": "المتبقي",

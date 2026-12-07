@@ -1,5 +1,7 @@
 import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import { expect, test, type Page } from "@playwright/test";
+import { BROKER as BROKER_STAFF }
+  from "../../../packages/demo-data/src/workforce-broker";
 import { clientScope, hasPaid } from "../src/broker-client/scope";
 import { findMoney } from "../src/ui/moneyScan";
 import { leakRoutes } from "./leak-routes";
@@ -222,3 +224,131 @@ test("the bank has no client seat, page or link", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /^Sign in to/ }))
     .toBeVisible();
 });
+
+/** S1: staff and other clients' names, and the broker's own words, never
+ * reach a client's screen, title or tooltips (every page, three clients). */
+const staffNames = BROKER_STAFF.staff.map((x) => x.name);
+const WORDS = [/commission/i, /brokerage/i, /\bsplit/i, /insurer statement/i,
+  /internal note/i, /follow-up timer/i, /\bproducer\b/i, /clawback/i,
+  /\b(PB|SM|PR|AH|BO)-0\d\b/];
+const PAGES = ["", "/cover", "/claims", "/payments", "/documents",
+  "/messages", "/profile"];
+
+for (const id of ["cli-053", "cli-016", "cli-088"]) {
+  test(`S1 ${id}: no staff, no other client, no broker word`,
+    async ({ page }) => {
+      test.setTimeout(120_000);
+      const own = clientScope(book, id);
+      const ownNames = new Set(book.clients
+        .filter((c) => own.personIds.has(c.id)).map((c) => c.name));
+      const others = [...new Set(book.clients
+        .filter((c) => !own.personIds.has(c.id) && c.name.length > 5 &&
+          !ownNames.has(c.name)).map((c) => c.name))];
+      await page.addInitScript((who) => localStorage.setItem("signedIn",
+        `client:${who}`), id);
+      const paths = [...PAGES, ...[...own.policyIds].map((p) =>
+        `/cover/${p}`), ...[...own.claimIds].map((c) => `/claims/${c}`)];
+      for (const rest of paths) {
+        await page.goto(`${BROKER}#/client${rest}`);
+        await expect(page.locator("main h1").first()).toBeVisible();
+        const text = await page.evaluate(() => [
+          document.title, document.body.innerText,
+          ...[...document.querySelectorAll("[title],[aria-label],[alt]")]
+            .flatMap((e) => [e.getAttribute("title"),
+              e.getAttribute("aria-label"), e.getAttribute("alt")]),
+        ].join("\n"));
+        for (const n of [...staffNames, ...others]) {
+          expect(text, `${id}${rest} shows ${n}`).not.toContain(n);
+        }
+        for (const w of WORDS) {
+          expect(text, `${id}${rest} ${w}`).not.toMatch(w);
+        }
+      }
+    });
+}
+
+test("S1: typing another household's id of any kind is refused",
+  async ({ page }) => {
+    await asClient(page);
+    const mineAll = new Set([...mine.policyIds, ...mine.claimIds,
+      ...mine.invoiceIds, ...mine.documentIds, ...mine.vehicleIds]);
+    const pick = (xs: readonly { id: string }[]) =>
+      xs.find((x) => !mineAll.has(x.id))!.id;
+    const ids = [pick(book.policies), pick(book.claims),
+      pick(book.invoices), pick(book.documents), pick(book.vehicles)];
+    for (const root of ["cover", "claims", "payments", "documents",
+      "messages", "profile"]) {
+      for (const id of ids) {
+        await page.goto(`${BROKER}#/client/${root}/${id}`);
+        await expect(page.getByRole("heading", { name: REFUSED }))
+          .toBeVisible();
+      }
+    }
+    // A staff-only record kind in a client path is refused too.
+    for (const id of ["opp-001", "quo-001", "com-001", "cli-001", "emp-006"]) {
+      await page.goto(`${BROKER}#/client/cover/${id}`);
+      await expect(page.getByRole("heading", { name: REFUSED }))
+        .toBeVisible();
+    }
+  });
+
+test("S1: the staff pages named in the brief refuse the client",
+  async ({ page }) => {
+    await asClient(page);
+    for (const r of ["#/broker", "#/broker/commissions", "#/bkprem",
+      "#/bkprem/premiums", "#/crm", "#/crm/pipeline", "#/people",
+      "#/pay-run", "#/home/tasks", "#/messages", "#/messages/inbox"]) {
+      await page.evaluate((h) => { location.hash = h; }, r);
+      await expect(page.getByRole("heading", { name: REFUSED }),
+        r).toBeVisible();
+      await expect(page.getByRole("navigation")).toHaveCount(1);
+    }
+  });
+
+test("S1: a signed-in client cannot use another client's invite link",
+  async ({ page }) => {
+    const NEW = "cli-016";
+    const newName = book.clients.find((c) => c.id === NEW)!.name;
+    // Who signs in at each load is kept in `who` so the test can switch.
+    await page.addInitScript(() => localStorage.setItem("signedIn",
+      localStorage.getItem("who") ?? "gm"));
+    await page.goto(`${BROKER}#/broker-access/clients`);
+    const row = page.locator(`tr[data-client="${NEW}"]`);
+    await row.getByRole("button", { name: `Send app invite to ${newName}` })
+      .click();
+    const href = await row.getByRole("link",
+      { name: "Open the invite link (demo)" }).getAttribute("href");
+    expect(href).toMatch(/^#\/client-invite\/inv_/);
+    // Now the first client is signed in and types the other's link.
+    await page.evaluate((c) => localStorage.setItem("who",
+      `client:${c}`), CLIENT);
+    await page.reload();
+    await expect(page.getByRole("navigation", { name: "Your account" }))
+      .toBeVisible();
+    await page.evaluate((h) => { location.hash = h; }, href!);
+    await expect(page.getByRole("heading",
+      { name: "This invite link is not valid." })).toBeVisible();
+    await expect(page.getByLabel("Password", { exact: true }))
+      .toHaveCount(0);
+    // Nothing moved on the other client's invite.
+    await page.evaluate(() => localStorage.setItem("who", "gm"));
+    await page.reload();
+    await page.evaluate(() => { location.hash = "#/broker-access/clients"; });
+    await expect(page.locator(`tr[data-client="${NEW}"]`))
+      .toContainText("Waiting for the client to open");
+  });
+
+test("S1: no shortcut opens search, the palette or the bell for a client",
+  async ({ page }) => {
+    await asClient(page);
+    for (const k of ["Control+k", "Meta+k", "/", "Shift+?", "g", "Escape"]) {
+      await page.keyboard.press(k);
+    }
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    await expect(page.getByRole("searchbox")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Notifications/ }))
+      .toHaveCount(0);
+    await expect(page.getByRole("link", { name: /^Messages$/ }))
+      .toHaveAttribute("href", "#/client/messages");
+  });

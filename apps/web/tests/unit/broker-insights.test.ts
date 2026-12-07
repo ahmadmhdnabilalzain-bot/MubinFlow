@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { enabled as enabledIn } from "@payroll/tenant";
 import { contractProblems } from "../../src/components/explain/types";
-import { buildInsights, LINES, lineOf, ratioBps }
+import { buildInsights, GROWTH_BASE_MIN_BPS, LINES, lineOf, ratioBps }
   from "../../src/broker-insights/model";
 import { brokerBook } from "../../src/broker-insights/source";
+import { pastDueRows } from "../../src/broker-premiums/world";
 import {
   cashExplain,
   churnExplain,
@@ -11,6 +12,7 @@ import {
   growthExplain,
   inForceExplain,
   leadExplain,
+  newBusinessExplain,
   monthExplain,
   perEffortExplain,
   ratioExplain,
@@ -69,6 +71,27 @@ describe("book of business", () => {
     expect(pctText(1234, true)).toBe("+12.3%");
     expect(ratioBps(1n, 0n)).toBe(0);
     expect(ratioBps(1n, 3n)).toBe(3333);
+  });
+});
+
+describe("the headline against a year ago", () => {
+  it("compares only when the year-ago base is a quarter of today's", () => {
+    const b = ins.book;
+    expect(b.growthComparable).toBe(b.yearAgoFils * 10000n >=
+      b.nowFils * BigInt(GROWTH_BASE_MIN_BPS));
+    // This sample book's year-ago base is thin, so it shows new business.
+    expect(b.growthComparable).toBe(false);
+  });
+
+  it("new business is the first terms issued in the last 12 months", () => {
+    const b = ins.book;
+    const first = book.policies.filter((p) =>
+      p.renewsPolicyId === undefined && p.issuedOn <= book.today &&
+      p.issuedOn > `${Number(book.today.slice(0, 4)) - 1}${
+        book.today.slice(4)}`);
+    expect(b.newCount).toBeGreaterThan(0);
+    expect(b.newCount).toBeLessThanOrEqual(first.length + 1);
+    expect(b.newFils).toBeGreaterThan(0n);
   });
 });
 
@@ -137,13 +160,11 @@ describe("cash flow by line", () => {
   });
 
   it("past due is the unpaid part of invoices past their due date", () => {
-    const due = book.invoices.filter((i) => (i.status === "invoiced" ||
-      i.status === "link-sent" || i.status === "part-paid" ||
-      i.status === "overdue") && i.dueOn < book.today);
+    // One rule for Home, Insights, Client 360 and the premiums page.
+    const due = pastDueRows(book);
     expect(ins.cash.pastDueCount).toBe(due.length);
     expect(ins.cash.totals.pastDueFils).toBeGreaterThan(0n);
-    expect(ins.cash.totals.pastDueFils).toBeLessThanOrEqual(
-      sum(due.map((i) => i.totalFils)));
+    expect(ins.cash.totals.pastDueFils).toBe(sum(due.map((x) => x.owed)));
   });
 
   it("monthly collections add up to the payments in those months", () => {
@@ -211,10 +232,7 @@ describe("renewal risk", () => {
 
   it("a past-due invoice of the client is 25 points, none is 0", () => {
     for (const r of ins.churn) {
-      const past = book.invoices.some((i) => i.clientId === r.clientId &&
-        (i.status === "invoiced" || i.status === "link-sent" ||
-          i.status === "part-paid" || i.status === "overdue") &&
-        i.dueOn < book.today);
+      const past = pastDueRows(book).some((x) => x.clientId === r.clientId);
       expect(r.factors.find((f) => f.id === "pastdue")!.points)
         .toBe(past ? 25 : 0);
     }
@@ -259,6 +277,7 @@ describe("every figure explains itself", () => {
     const all = [
       inForceExplain(say, ins.book, name),
       growthExplain(say, ins.book),
+      newBusinessExplain(say, ins.book),
       ...ins.book.months.map((m) => monthExplain(say, m.month, m.month,
         m.written, m.writtenFils)),
       ...ins.book.byLine.map((s) => shareExplain(say, s.id, s,

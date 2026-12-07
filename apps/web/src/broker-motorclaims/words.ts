@@ -62,6 +62,14 @@ export const W = {
   // Submit
   need: "What do you need?", pickOne: "Pick one",
   submit: "Submit the claim",
+  // The client's own form (client app)
+  clientAccount: "What happened",
+  clientWhat: "What happened", clientOn: "Date of the accident",
+  clientPlace: "Where it happened", saveAccount: "Save what happened",
+  accountSaved: "Saved.", saysClient: "The client says",
+  submittedByClient: "Submitted by the client",
+  clientDemo: "Demo: the photos and the police report are samples " +
+    "marked SAMPLE; nothing is uploaded.",
   // Garage
   agencyShops: "Agency workshops", networkGarages: "The insurer's " +
     "network garages",

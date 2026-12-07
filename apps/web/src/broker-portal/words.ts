@@ -159,6 +159,14 @@ export const EN = {
   "claims.medical": "Medical bill",
   "claims.motorSoon": "The motor claim form (client intake) opens here "
     + "once it is connected. Until then, message your account handler.",
+  "claims.needMotor": "You have no motor policy in force to claim on. " +
+    "Message your account handler.",
+  "claims.motorPolicy": "Policy and vehicle",
+  "claims.motorDemo": "Demo: the police report and the photos are " +
+    "samples marked SAMPLE - fictional. Nothing is uploaded.",
+  "claims.motorDone": "Your claim number is {no}. We will tell you " +
+    "when it moves.",
+  "claims.another": "Start another claim",
   "claims.mine": "My claims",
   "claims.none": "You have no claims.",
   "claims.filed": "Filed",
@@ -183,6 +191,7 @@ export const EN = {
   "docs.certificates": "Certificates",
   "docs.schedules": "Policy schedules",
   "docs.papers": "My papers",
+  "docs.certWait": "Your certificate is ready once the premium is paid.",
   "docs.none": "Nothing here yet.",
   "docs.issued": "Issued",
   "docs.valid": "Valid until",

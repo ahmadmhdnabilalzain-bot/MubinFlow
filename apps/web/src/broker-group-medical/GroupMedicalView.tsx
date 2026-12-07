@@ -6,7 +6,7 @@ import { Outside } from "../shell/Outside";
 import type { ViewProps } from "../views";
 import { censusOf, deadlinesOf, totalsOf } from "./census";
 import { CompanyPage } from "./CompanyPage";
-import { openCount } from "./history";
+import { changesThisMonth } from "./history";
 import s from "./group-medical.module.css";
 import { groupCompanies, type GroupCompany } from "./source";
 import { useGm } from "./useGm";
@@ -35,7 +35,7 @@ function Companies() {
     const census = censusOf(g.client.id, state);
     return { t: totalsOf(census, today),
       near: deadlinesOf(census, g.policy.end, today).length,
-      open: openCount(state, g.client.id) };
+      open: changesThisMonth(state, g.client.id, today) };
   };
   return (
     <FilterList title={say("title")} lede={`${say("lede")} ${say("demo")}`}

@@ -1,4 +1,5 @@
 import { fils, type Fils } from "@payroll/engine";
+import type { DeskRow } from "../../broker-claimdesk/rows";
 import { diffDays } from "../../broker-insights/source";
 import type { BrokerBook, Claim, IsoDate, Policy }
   from "../../broker-insights/source";
@@ -152,6 +153,18 @@ export function motorPastTarget(b: BrokerBook): string[] {
 }
 
 const MEDICAL = ["medical_reimbursement", "pre_auth"];
+
+/**
+ * Claims past the insurer follow-up target: the claims desk's own
+ * "To call" (health red: the target passed and no call is logged
+ * since), so the Home tile and the desk show one figure.
+ */
+export function deskToCall(rows: readonly DeskRow[])
+  : { motor: number; medical: number } {
+  const red = rows.filter((r) => r.health === "red");
+  const motor = red.filter((r) => r.claim.kind === "motor").length;
+  return { motor, medical: red.length - motor };
+}
 
 const FINAL = ["closed", "paid", "declined", "settled", "authorised"];
 const isOpen = (c: Claim): boolean => !FINAL.includes(c.status);

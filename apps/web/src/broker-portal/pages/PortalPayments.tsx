@@ -32,11 +32,16 @@ export function PortalPayments(p: { scope: ClientScope;
   const say = useWords();
   const [paid, setPaid] = useState<ReadonlySet<string>>(new Set());
   const [open, setOpen] = useState("");
+  const [thanks, setThanks] = useState(false);
   const due = openInvoices(sc).filter((i) => !paid.has(i.id));
   const pay = (i: PortalInvoice, way: Way): void => {
     p.onAction?.({ type: "portal-pay", invoiceId: i.id,
       amountFils: i.dueFils, method: way });
-    setPaid((x) => new Set(x).add(i.id));
+    // An instalment leaves the rest of the invoice due.
+    if (way !== "instalment") {
+      setPaid((x) => new Set(x).add(i.id));
+    }
+    setThanks(true);
     setOpen("");
   };
   return (
@@ -44,8 +49,10 @@ export function PortalPayments(p: { scope: ClientScope;
       lede={say("pay.lede")}>
       <section aria-labelledby="pt-due" className={s.stack}>
         <SectionHeader id="pt-due" title={say("pay.due")} count={due.length} />
+        {thanks && due.length > 0 && (
+          <p className={s.note} role="status">{say("pay.thanks")}</p>)}
         {due.length === 0 && <Empty>
-          {paid.size > 0 ? say("pay.thanks") : say("pay.nothing")}</Empty>}
+          {thanks ? say("pay.thanks") : say("pay.nothing")}</Empty>}
         <ul className={s.list}>
           {due.map((i) => (
             <li key={i.id}>

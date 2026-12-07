@@ -18,12 +18,14 @@ import type { CrmSeed } from "./seed-set";
  * Pure and deterministic (the demo clock is the data set's own date).
  */
 
-/** The staff slot to the roster id of the seat that holds it. The
- * broker workforce is the default one slot for slot (workforce-broker). */
+/** The staff slot to the roster id of a person who holds a seat: the
+ * principal broker (emp-001), the sales team manager (emp-016) and the
+ * employee seat (emp-017), so every opportunity owner is someone a
+ * seat signs in as. Back office keeps its own roster ids. */
 export const SLOT_EMP: Readonly<Record<StaffSlot, string>> = {
-  "PB-01": "emp-001", "SM-01": "emp-011", "PR-01": "emp-012",
-  "PR-02": "emp-013", "PR-03": "emp-015", "AH-01": "emp-006",
-  "AH-02": "emp-010", "BO-01": "emp-026", "BO-02": "emp-027",
+  "PB-01": "emp-001", "SM-01": "emp-016", "PR-01": "emp-017",
+  "PR-02": "emp-017", "PR-03": "emp-016", "AH-01": "emp-017",
+  "AH-02": "emp-016", "BO-01": "emp-026", "BO-02": "emp-027",
 };
 
 export const STAGE_ID: Readonly<Record<BrokerStage, string>> = {

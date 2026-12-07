@@ -61,6 +61,11 @@ export const EN = {
   "access.send": "Send app invite",
   "access.sendFor": "Send app invite to {name}",
   "access.needPay": "Invite after the first premium is paid.",
+  "access.overdue": "Premium overdue",
+  "access.notYetLate": "Not offered yet. A premium is overdue; the " +
+    "invite is offered once it is paid.",
+  "access.notYet": "Not offered yet. The invite is offered once the " +
+    "first premium is paid, in full or the first instalment.",
   "access.status.not-sent": "Not invited",
   "access.status.sent": "Invite sent on {date}. Waiting for the client " +
     "to open it.",

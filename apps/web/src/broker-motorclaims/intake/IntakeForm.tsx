@@ -1,6 +1,7 @@
 import { navigate } from "../../demo/route";
 import { RulesBanner } from "../Banner";
 import { useStep, type Loaded } from "../hooks";
+import { AccountCard } from "./AccountCard";
 import { PhotosCard } from "./PhotosCard";
 import { ReportCard } from "./ReportCard";
 import { SubmitCard } from "./SubmitCard";
@@ -14,7 +15,7 @@ import { W } from "../words";
  * follow; submit routes the claim (flow.ts).
  */
 export function IntakeForm(p: { loaded: Loaded; staff: boolean;
-  today: string }) {
+  today: string; onDone?: (claimNo: string) => void }) {
   const { linked, c } = p.loaded;
   const step = useStep();
   const incident = linked.claim?.incidentOn ?? p.today;
@@ -24,11 +25,14 @@ export function IntakeForm(p: { loaded: Loaded; staff: boolean;
     <div className={s.stack}>
       <p className={s.demo}>{W.demoIntake}</p>
       <RulesBanner terms={linked.terms} fault={fault} />
+      <AccountCard c={c} staff={p.staff} today={p.today} onStep={step} />
       <ReportCard l={linked} c={c} staff={p.staff} incident={incident}
         onStep={step} />
       <PhotosCard c={c} onStep={step} />
       <SubmitCard l={linked} c={c} on={p.today} onStep={step}
-        onDone={() => navigate("broker-motorclaims", "claims", c.id)} />
+        staff={p.staff}
+        onDone={() => p.onDone !== undefined ? p.onDone(c.claimNo)
+          : navigate("broker-motorclaims", "claims", c.id)} />
     </div>
   );
 }
