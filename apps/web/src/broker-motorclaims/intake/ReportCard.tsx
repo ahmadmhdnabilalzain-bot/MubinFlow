@@ -7,6 +7,7 @@ import {
 import { readOf, sampleFor, type Linked } from "../source";
 import type { McCase, ReportField } from "../state";
 import s from "../broker-motorclaims.module.css";
+import { W } from "../words";
 
 const FIELDS: readonly ReportField[] = ["date", "reportNumber", "plate",
   "fault"];
@@ -35,37 +36,34 @@ export function ReportCard(p: { l: Linked; c: McCase; staff: boolean;
   };
   return (
     <Card as="section" labelledBy="mc-report" container>
-      <h2 id="mc-report" className={s.h}>Police accident report</h2>
-      <p className={s.demo}>Demo: the reader works on a sample report, not
-        on a real document.</p>
+      <h2 id="mc-report" className={s.h}>{W.report}</h2>
+      <p className={s.demo}>{W.demoReport}</p>
       {c.report === null ? (
         <div className={s.row}>
-          <p>The report has not been read yet.</p>
-          <Button variant="primary" onClick={read}>Read the sample report
-          </Button>
+          <p>{W.notRead}</p>
+          <Button variant="primary" onClick={read}>{W.readIt}</Button>
         </div>
       ) : (
         <div className={s.stack}>
-          <div className={s.paper} aria-label="Sample police report">
-            <strong>Police accident report (sample)</strong>
+          <div className={s.paper} aria-label={W.reportAria}>
+            <strong>{W.reportSample}</strong>
             <dl>
               {FIELDS.map((f) => (
                 <div key={f} className={s.field}>
                   <dt>{FIELD_WORD[f]}</dt>
                   <dd>{word(f)}</dd>
                   {c.confirmed[f] === true
-                    ? <StatusChip tone="positive">Confirmed</StatusChip>
+                    ? <StatusChip tone="positive">{W.confirmed}</StatusChip>
                     : p.staff
                       ? <Button size="s" onClick={() => p.onStep(
                         confirmField(c, f), `Confirmed the ${FIELD_WORD[f]}`)}
-                      >Confirm {FIELD_WORD[f]}</Button>
-                      : <StatusChip tone="neutral">Your handler will confirm
-                      </StatusChip>}
+                      >{W.confirm(FIELD_WORD[f])}</Button>
+                      : <StatusChip tone="neutral">{W.handlerWill}</StatusChip>}
                 </div>
               ))}
             </dl>
           </div>
-          {allConfirmed(c) ? <p>Every field is confirmed.</p> : null}
+          {allConfirmed(c) ? <p>{W.allConfirmed}</p> : null}
           {p.staff ? <FaultTable /> : null}
         </div>
       )}
@@ -76,7 +74,7 @@ export function ReportCard(p: { l: Linked; c: McCase; staff: boolean;
 function FaultTable() {
   return (
     <div>
-      <h3 className={s.h}>Fault slip colours</h3>
+      <h3 className={s.h}>{W.faultTitle}</h3>
       <ul className={s.fault}>
         {FAULT_LABELS.map((r) => (
           <li key={r.label}><span className={s.swatch} aria-hidden="true" />

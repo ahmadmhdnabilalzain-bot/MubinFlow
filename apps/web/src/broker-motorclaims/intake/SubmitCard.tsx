@@ -5,6 +5,7 @@ import { setRequest, submit, submitBlockers, type Stepped } from "../flow";
 import type { Linked } from "../source";
 import type { McCase } from "../state";
 import s from "../broker-motorclaims.module.css";
+import { W } from "../words";
 
 const ASKS: readonly [ClaimRequest, string][] = [
   ["repair", "Repair my car"], ["paid-already", "I have paid for the repair"],
@@ -21,9 +22,9 @@ export function SubmitCard(p: { l: Linked; c: McCase; on: string;
   };
   return (
     <Card as="section" labelledBy="mc-submit" container>
-      <h2 id="mc-submit" className={s.h}>What do you need?</h2>
+      <h2 id="mc-submit" className={s.h}>{W.need}</h2>
       <fieldset className={s.stack}>
-        <legend className={s.small}>Pick one</legend>
+        <legend className={s.small}>{W.pickOne}</legend>
         {ASKS.map(([v, label]) => (
           <label key={v} className={s.field}>
             <input type="radio" name="mc-ask" value={v}
@@ -38,7 +39,7 @@ export function SubmitCard(p: { l: Linked; c: McCase; on: string;
         <ul className={s.small}>{stop.map((x) => <li key={x}>{x}</li>)}</ul>
       ) : null}
       <Button variant="primary" disabled={stop.length > 0}
-        onClick={go}>Submit the claim</Button>
+        onClick={go}>{W.submit}</Button>
     </Card>
   );
 }

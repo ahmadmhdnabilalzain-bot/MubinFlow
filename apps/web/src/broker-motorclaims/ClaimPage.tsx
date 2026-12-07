@@ -10,15 +10,15 @@ import { SCENARIO_WORD, scenarioFor } from "./Scenario";
 import { Tracker } from "./Tracker";
 import { useBook } from "./hooks";
 import s from "./broker-motorclaims.module.css";
+import { W } from "./words";
 
 /** `#/broker-motorclaims/claims/<id>`: one motor claim. */
 export function ClaimPage(p: { id: string }) {
   const book = useBook();
   const loaded = useLoaded(book, p.id);
   if (loaded === null) {
-    return <PageHead title="Claim not found"
-      lede="This claim is not in the broker's book."
-      back={{ label: "Motor claims", href: "#/broker-motorclaims/claims" }} />;
+    return <PageHead title={W.notFound} lede={W.notFoundLede}
+      back={{ label: W.listTitle, href: "#/broker-motorclaims/claims" }} />;
   }
   const { linked, c } = loaded;
   const fault = c.report !== null && c.confirmed.fault === true
@@ -28,11 +28,11 @@ export function ClaimPage(p: { id: string }) {
     : scenarioFor(route);
   return (
     <div className={s.stack}>
-      <PageHead title={`Motor claim ${c.claimNo}`}
+      <PageHead title={W.claim(c.claimNo)}
         lede={`${linked.client.name}, ${linked.vehicle?.plate ?? ""}`}
-        back={{ label: "Motor claims", href: "#/broker-motorclaims/claims" }}
+        back={{ label: W.listTitle, href: "#/broker-motorclaims/claims" }}
         badge={<StatusChip tone={route === null ? "attention" : "positive"}>
-          {route === null ? "Intake in progress" : SCENARIO_WORD[route]}
+          {route === null ? W.stageIntake : SCENARIO_WORD[route]}
         </StatusChip>} />
       {route === null ? (
         <IntakeForm loaded={loaded} staff today={book.today} />
@@ -40,14 +40,14 @@ export function ClaimPage(p: { id: string }) {
         <>
           <RulesBanner terms={linked.terms} fault={fault} />
           <Card as="section" labelledBy="mc-route" container>
-            <h2 id="mc-route" className={s.h}>Where this claim goes</h2>
+            <h2 id="mc-route" className={s.h}>{W.whereTo}</h2>
             <p>{SCENARIO_WORD[route]}. {c.routeReason}</p>
             {c.handlerNotes.map((n) => <p key={n} className={s.small}>{n}</p>)}
             <KeyValues items={[
-              { label: "Insurer", value: linked.insurerName },
-              { label: "Policy", value: linked.policy.policyNo },
-              { label: "Submitted", value: c.submittedOn ?? "" },
-              ...(linked.claim === null ? [] : [{ label: "Claimed",
+              { label: W.insurer, value: linked.insurerName },
+              { label: W.policy, value: linked.policy.policyNo },
+              { label: W.submitted, value: c.submittedOn ?? "" },
+              ...(linked.claim === null ? [] : [{ label: W.claimed,
                 value: <Money value={linked.claim.claimedFils}
                   size="sm" /> }]),
             ]} />
@@ -59,9 +59,7 @@ export function ClaimPage(p: { id: string }) {
             </>
           ) : Scenario === null ? (
             <Card informational>
-              <p>The {SCENARIO_WORD[route].toLowerCase()} screens are
-                built in a separate step (W13b) and appear here once
-                added.</p>
+              <p>{W.scenarioLater(SCENARIO_WORD[route].toLowerCase())}</p>
             </Card>
           ) : <Scenario loaded={loaded} />}
           <Outbox c={c} />

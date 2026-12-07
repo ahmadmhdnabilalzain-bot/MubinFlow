@@ -5,6 +5,7 @@ import { PhotosCard } from "./PhotosCard";
 import { ReportCard } from "./ReportCard";
 import { SubmitCard } from "./SubmitCard";
 import s from "../broker-motorclaims.module.css";
+import { W } from "../words";
 
 /**
  * The guided claim form, for the handler (`staff`) and, from the
@@ -21,8 +22,7 @@ export function IntakeForm(p: { loaded: Loaded; staff: boolean;
     ? c.report.fault : null;
   return (
     <div className={s.stack}>
-      <p className={s.demo}>Demo: the claims link, the police report reader
-        and the messages are simulated with sample data.</p>
+      <p className={s.demo}>{W.demoIntake}</p>
       <RulesBanner terms={linked.terms} fault={fault} />
       <ReportCard l={linked} c={c} staff={p.staff} incident={incident}
         onStep={step} />

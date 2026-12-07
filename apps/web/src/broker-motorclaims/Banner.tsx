@@ -5,6 +5,7 @@ import { useMaskText } from "../ui/mask";
 import { policyBanner, type FaultLabel, type MotorPolicyTerms }
   from "../motorclaims";
 import s from "./broker-motorclaims.module.css";
+import { W } from "./words";
 
 /**
  * The policy rules banner: repair type, excess (and whether it applies
@@ -16,17 +17,17 @@ export function RulesBanner(p: { terms: MotorPolicyTerms;
   fault: FaultLabel | null }) {
   const b = policyBanner(p.terms, p.fault);
   const mask = useMaskText();
-  const applies = { yes: "Excess applies", no: "Excess does not apply",
-    "to-confirm": "Excess to be confirmed" }[b.excess.applies];
+  const applies = { yes: W.applies, no: W.notApplies,
+    "to-confirm": W.toConfirm }[b.excess.applies];
   return (
     <Card as="section" labelledBy="mc-rules" variant="tinted" tone="info"
       container>
-      <h2 id="mc-rules" className={s.h}>What your policy says</h2>
+      <h2 id="mc-rules" className={s.h}>{W.rules}</h2>
       <div className={s.stack}>
-        <p>{b.repair.type === "agency" ? "Agency repair" :
-          "The insurer's network garage"}. {b.repair.reason}</p>
+        <p>{b.repair.type === "agency" ? W.agency : W.network}.{" "}
+          {b.repair.reason}</p>
         <p className={s.row}>
-          <span>Excess <Money value={fils(b.excess.amount)} size="sm" />
+          <span>{W.excess} <Money value={fils(b.excess.amount)} size="sm" />
           </span>
           <StatusChip tone={b.excess.applies === "yes" ? "attention"
             : "neutral"}>{applies}</StatusChip>

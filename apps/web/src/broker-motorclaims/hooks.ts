@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import type { BrokerBook } from "@payroll/demo-data/broker/types";
 import { useToast } from "../ui/Toast";
 import { useDemo } from "../demo/state";
-import { baseCase, link, type Linked } from "./source";
+import {
+  baseCase, buildBrokerBook, link, type BrokerBook, type Linked,
+} from "./source";
 import type { McCase } from "./state";
 import type { Stepped } from "./flow";
 

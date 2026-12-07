@@ -8,6 +8,7 @@ import { baseCase, link, motorClaims } from "./source";
 import { SCENARIO_WORD } from "./Scenario";
 import type { McCase } from "./state";
 import s from "./broker-motorclaims.module.css";
+import { W } from "./words";
 
 interface Row {
   id: string; claimNo: string; client: string; plate: string;
@@ -15,10 +16,10 @@ interface Row {
 }
 
 const stageOf = (c: McCase): [string, StatusTone] =>
-  c.route === null ? ["Intake in progress", "warn"]
+  c.route === null ? [W.stageIntake, "warn"]
     : c.milestone !== null ? [MILESTONE_LABELS[c.milestone],
       c.milestone === "ready-for-collection" ? "done" : "ok"]
-      : [`${SCENARIO_WORD[c.route]}: submitted`, "ok"];
+      : [W.stageSubmitted(SCENARIO_WORD[c.route]), "ok"];
 
 /** `#/broker-motorclaims/claims`: motor claims of the broker's book. */
 export function ClaimList() {
@@ -45,24 +46,23 @@ export function ClaimList() {
       open: true });
   }
   return (
-    <FilterList title="Motor claims"
-      lede={"Demo: police report, garages and messages are simulated " +
-        "with sample data."}
+    <FilterList title={W.listTitle}
+      lede={W.listLede}
       rows={rows} rowKey={(r) => r.id}
       searchText={(r) => `${r.claimNo} ${r.client} ${r.plate} ${r.stage}`}
       rowHref={(r) => `#/broker-motorclaims/claims/${r.id}`}
-      segments={[{ id: "all", label: "All claims", match: () => true },
-        { id: "open", label: "Open", match: (r) => r.open }]}
-      empty="No motor claims yet."
-      actions={<a href="#/broker-motorclaims/intake">Start a motor claim</a>}
+      segments={[{ id: "all", label: W.segAll, match: () => true },
+        { id: "open", label: W.segOpen, match: (r) => r.open }]}
+      empty={W.empty}
+      actions={<a href="#/broker-motorclaims/intake">{W.start}</a>}
       columns={[
-        { key: "no", label: "Claim", render: (r) => (
+        { key: "no", label: W.colClaim, render: (r) => (
           <span className={s.cell}>{r.claimNo}<small>{r.client}</small>
           </span>) },
-        { key: "plate", label: "Vehicle", render: (r) => r.plate },
-        { key: "stage", label: "Stage", render: (r) => (
+        { key: "plate", label: W.colVehicle, render: (r) => r.plate },
+        { key: "stage", label: W.colStage, render: (r) => (
           <StatusPill tone={r.tone}>{r.stage}</StatusPill>) },
-        { key: "amt", label: "Claimed", end: true, render: (r) =>
+        { key: "amt", label: W.colClaimed, end: true, render: (r) =>
           r.claimed === null ? "-" : <Money value={r.claimed}
             size="sm" /> },
       ]} />

@@ -1,13 +1,12 @@
 import { fils, type Fils } from "@payroll/engine";
 import {
-  garagesFor, samplePoliceReport, type GarageTier, type MotorGarage,
-  type SamplePoliceReport,
-} from "@payroll/demo-data/broker/extra-W13a";
+  garagesFor, samplePoliceReport, type BrokerBook, type BrokerClient,
+  type Claim, type ClaimStatus, type GarageTier, type MotorGarage,
+  type Policy, type SamplePoliceReport, type Vehicle,
+} from "@payroll/demo-data/broker-w13a";
 import type {
-  BrokerBook, BrokerClient, Claim, Policy, Vehicle,
-} from "@payroll/demo-data/broker/types";
-import type { DepreciationBand, MotorPolicyTerms } from "../motorclaims";
-import { milestoneFromStatus } from "./derive";
+  DepreciationBand, Milestone, MotorPolicyTerms,
+} from "../motorclaims";
 import { newCase } from "./flow";
 import type { McCase, ReportRead } from "./state";
 
@@ -18,6 +17,20 @@ import type { McCase, ReportRead } from "./state";
  * from the policy's own id, so they are the same every run; they are
  * sample terms, not wording from any real insurer.
  */
+/* The only file of this module that reads the data set (boundaries
+   test): the rest import these names from here. */
+export {
+  addDays, buildBrokerBook, GARAGE_SLOTS,
+} from "@payroll/demo-data/broker-w13a";
+export type { BrokerBook, MotorGarage };
+
+/** Where the repair tracker stands for a data-set claim status. */
+export function milestoneFromStatus(st: ClaimStatus): Milestone | null {
+  if (st === "accepted") return "repair-order";
+  if (st === "settled") return "ready-for-collection";
+  return null;
+}
+
 export const DEPRECIATION: readonly DepreciationBand[] = [
   { fromAgeYears: 0, rateBps: 0 }, { fromAgeYears: 1, rateBps: 1000 },
   { fromAgeYears: 3, rateBps: 2000 }, { fromAgeYears: 5, rateBps: 3000 },

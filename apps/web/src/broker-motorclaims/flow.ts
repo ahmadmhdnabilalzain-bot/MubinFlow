@@ -3,7 +3,7 @@ import {
   routeClaim, type AccidentFacts, type ClaimRequest, type Milestone,
   type MotorPolicyTerms, type PhotoAngle,
 } from "../motorclaims";
-import type { MotorGarage } from "@payroll/demo-data/broker/extra-W13a";
+import type { MotorGarage } from "./source";
 import type {
   Channel, McCase, McStep, ReportField, ReportRead,
 } from "./state";

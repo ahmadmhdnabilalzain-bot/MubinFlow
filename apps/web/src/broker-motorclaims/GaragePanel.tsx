@@ -1,11 +1,10 @@
-import { GARAGE_SLOTS } from "@payroll/demo-data/broker/extra-W13a";
-import { addDays } from "@payroll/demo-data/broker/dates";
 import { Button } from "../ui/Button";
 import { Card, StatusChip } from "../ui/kit";
 import { chooseGarage, chooseSlot, requestTruck } from "./flow";
 import { useStep, type Loaded } from "./hooks";
-import { garagesNear } from "./source";
+import { addDays, GARAGE_SLOTS, garagesNear } from "./source";
 import s from "./broker-motorclaims.module.css";
+import { W } from "./words";
 
 /**
  * Scenario A: the insurer's garages for the policy tier near the
@@ -21,10 +20,9 @@ export function GaragePanel(p: { loaded: Loaded; today: string }) {
   return (
     <Card as="section" labelledBy="mc-garage" container>
       <h2 id="mc-garage" className={s.h}>
-        {agency ? "Agency workshops" : "The insurer's network garages"}
-        {" "}near {linked.client.emirate}</h2>
-      <p className={s.demo}>Demo: garages, distances and slots are sample
-        data; the garage and the insurer are told in simulation only.</p>
+        {agency ? W.agencyShops : W.networkGarages}{" "}
+        {W.near(linked.client.emirate)}</h2>
+      <p className={s.demo}>{W.demoGarage}</p>
       {chosen === undefined ? (
         <ul className={s.stack}>
           {near.map((g) => (
@@ -33,7 +31,7 @@ export function GaragePanel(p: { loaded: Loaded; today: string }) {
                 {" "}{g.phone}</small></span>
               <Button size="s" onClick={() => step(chooseGarage(c, g,
                 linked.insurerName, linked.client.name),
-              `Chose ${g.name}`)}>Choose this garage</Button>
+              `Chose ${g.name}`)}>{W.choose}</Button>
             </li>
           ))}
         </ul>
@@ -42,10 +40,9 @@ export function GaragePanel(p: { loaded: Loaded; today: string }) {
           <p><strong>{chosen.name}</strong>, {chosen.distanceKm} km</p>
           {c.truckAt === null ? (
             <Button onClick={() => step(requestTruck(c, chosen,
-              linked.insurerName), "Asked for a recovery truck")}>Ask for a
-              recovery truck</Button>
-          ) : <StatusChip tone="info">Recovery truck asked for at {c.truckAt}
-          </StatusChip>}
+              linked.insurerName), "Asked for a recovery truck")}>
+              {W.truck}</Button>
+          ) : <StatusChip tone="info">{W.truckAt(c.truckAt)}</StatusChip>}
           {c.slot === null ? (
             <div className={s.row}>
               {GARAGE_SLOTS.map((x) => {
@@ -58,8 +55,8 @@ export function GaragePanel(p: { loaded: Loaded; today: string }) {
                 );
               })}
             </div>
-          ) : <StatusChip tone="positive">Slot {c.slot.on} {c.slot.time}
-          </StatusChip>}
+          ) : <StatusChip tone="positive">
+            {W.slot(c.slot.on, c.slot.time)}</StatusChip>}
         </div>
       )}
     </Card>

@@ -4,6 +4,7 @@ import { missingPhotos, PHOTO_ANGLES, PHOTO_LABELS } from "../../motorclaims";
 import { addPhoto, factsOf, removePhoto, type Stepped } from "../flow";
 import type { McCase } from "../state";
 import s from "../broker-motorclaims.module.css";
+import { W } from "../words";
 
 /**
  * Guided photos: front, rear, each side, the damage close up and the
@@ -16,12 +17,11 @@ export function PhotosCard(p: { c: McCase; onStep(x: Stepped,
   const gone = missingPhotos(factsOf(p.c));
   return (
     <Card as="section" labelledBy="mc-photos" container>
-      <h2 id="mc-photos" className={s.h}>Photos of the car</h2>
-      <p className={s.demo}>Demo: a sample photo is added; nothing is
-        uploaded.</p>
-      <p role="status">{gone.length === 0 ? "All six photos are in."
-        : `Still missing: ${gone.map((a) => PHOTO_LABELS[a].toLowerCase())
-          .join(", ")}.`}</p>
+      <h2 id="mc-photos" className={s.h}>{W.photos}</h2>
+      <p className={s.demo}>{W.demoPhotos}</p>
+      <p role="status">{gone.length === 0 ? W.allPhotos
+        : W.stillMissing(gone.map((a) => PHOTO_LABELS[a].toLowerCase())
+          .join(", "))}</p>
       <ul className={s.photos}>
         {PHOTO_ANGLES.map((a) => {
           const at = p.c.photos[a];
@@ -31,12 +31,13 @@ export function PhotosCard(p: { c: McCase; onStep(x: Stepped,
               {at === undefined ? (
                 <Button size="s" onClick={() => p.onStep(addPhoto(p.c, a),
                   `Added the ${PHOTO_LABELS[a].toLowerCase()} photo`)}>
-                  Add photo</Button>
+                  {W.addPhoto}</Button>
               ) : (
                 <>
-                  <StatusChip tone="positive">Taken at {at}</StatusChip>
+                  <StatusChip tone="positive">{W.takenAt(at)}</StatusChip>
                   <Button size="s" variant="quiet" onClick={() => p.onStep(
-                    removePhoto(p.c, a), "Removed the photo")}>Remove</Button>
+                    removePhoto(p.c, a), "Removed the photo")}>
+                    {W.remove}</Button>
                 </>
               )}
             </li>
