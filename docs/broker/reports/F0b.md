@@ -72,6 +72,33 @@ Selectors: `clientProfile`, `renewalsDue`, `lapsedPolicies`,
   GOLDEN_WRITE): exit 0, 2 passed in 652 s, golden files untouched.
 - Browser specs: none (a data package; no page added).
 
+## Follow-up round (controller's three requests)
+
+1. Motor claim data (BROKER-PLAN W13 and W14): terms per comprehensive
+   policy, garage lists and follow-up targets per insurer, 25 motor
+   claims over the three routes, police facts, photos, documents,
+   milestones, inbox replies with references (3 unmatched), two claims
+   past target. Details in DATA.md "Motor claims".
+2. States renamed to exactly BROKER-STATES.md (policy, quote, premium,
+   motor and medical claim, renewal, endorsement, commission, app
+   invite); selectors, tests and DATA.md updated; old names removed.
+   Breaking changes for readers: `Policy.status` `live` now splits into
+   `live` and `renewal-due` (use `IN_FORCE`); `Claim.garage` and
+   `ClaimStatus` are gone; `RenewalDue.reminderStage` is now `state`;
+   invoice statuses are hyphenated; `Claim.history[].by` may be
+   `client`, `insurer`, `tpa` or `garage`.
+   Not in the data (type only, for run-time flows): policy `placing`,
+   `cover-confirmed`, `issued`; commission `expected`, `on-statement`,
+   `resolved`; invoice `refunded`.
+3. Skills: superpowers:test-driven-development and
+   writing-quality:claim-boundary-checker are not in this session's
+   skill list, so I could not load them. I wrote the tests with the
+   code and checked the data text by hand: no compliance, authority or
+   police or licensing names; no "approved" (a test scans the data).
+   Fault slip colour meanings are left for the owner to confirm.
+Checks after the round: `pnpm -r typecheck` exit 0 (golden not re-run: only new files under demo-data/src/broker changed), `pnpm lines`
+ok, demo-data 80 files and 854 tests passed.
+
 ## Left open
 
 - Nothing in the web app reads this yet (W1 to W12 do).
