@@ -5,6 +5,8 @@ export const EN_PIPE = {
   "pipe.title": "Pipeline",
   "pipe.intro": "Every {things} by stage. Move one with its Move to " +
     "control; a stage may ask for the client's own checklist first.",
+  "pipe.introBroker": "{things} by stage. Move one with its Move to " +
+    "control; a stage may ask for the client's own checklist first.",
   "pipe.viewLabel": "Pipeline views",
   "pipe.tabBoard": "Board",
   "pipe.tabList": "List",
@@ -235,6 +237,8 @@ export const EN_PIPE = {
 export const AR_PIPE: Record<keyof typeof EN_PIPE, string> = {
   "pipe.title": "مسار المبيعات",
   "pipe.intro": "كل {things} حسب المرحلة. انقل أيّاً منها بأداة " +
+    "الانتقال إلى؛ وقد تطلب المرحلة قائمة العميل الخاصة أولاً.",
+  "pipe.introBroker": "{things} حسب المرحلة. انقل أيّاً منها بأداة " +
     "الانتقال إلى؛ وقد تطلب المرحلة قائمة العميل الخاصة أولاً.",
   "pipe.viewLabel": "عروض المسار",
   "pipe.tabBoard": "اللوحة",

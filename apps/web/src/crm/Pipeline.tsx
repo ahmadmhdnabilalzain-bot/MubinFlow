@@ -370,8 +370,9 @@ export function PipelineView(p: { crm: Crm; mode?: "board" | "list";
             { thing: crm.word("opportunity") })}</a>) } : {})}>
       <div className={s.stack}>
         <Tabs at="pipeline" />
-        <p className={s.muted}>{say("pipe.intro",
-          { things: crm.word("opportunities") })}</p>
+        <p className={s.muted}>{say(crm.state.crm.sector === "broker"
+          ? "pipe.introBroker" : "pipe.intro",
+        { things: crm.word("opportunities") })}</p>
         {!crm.canWork && <p className={s.muted}>{say("pipe.readOnly")}</p>}
         <nav aria-label={say("pipe.viewLabel")}>
           <ul className={s.views}>
