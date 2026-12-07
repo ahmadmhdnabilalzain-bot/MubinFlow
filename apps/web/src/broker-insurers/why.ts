@@ -27,5 +27,6 @@ export function why(a: InsurerAccount): Explanation {
       { text: "Still to remit", value: money(a.toRemit), op: "total" }],
     notComputed: ["VAT on the premium itself stays with the premium " +
       "invoices.", "Commission and its VAT are earned from the insurer's " +
-      "statement, not at remittance."], scope: "Demo data: sample insurers and sample rates" };
+      "statement, not at remittance."],
+    scope: "Demo data: sample insurers and sample rates" };
 }
