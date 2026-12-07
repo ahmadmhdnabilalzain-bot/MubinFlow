@@ -169,3 +169,24 @@ export function garagesNear(book: BrokerBook, l: Linked): Garage[] {
     && g.agency === agency).sort((a, b) => a.distanceKm - b.distanceKm
     || a.name.localeCompare(b.name));
 }
+
+export type WaitsOn = "employee" | "client" | "insurer" | "garage";
+
+/** Who acts next on a claim in this state (BROKER-STATES.md). */
+export const WAITING_ON: Record<MotorClaimState, WaitsOn | null> = {
+  started: "client", submitted: "employee", received: "employee",
+  "sent-to-insurer": "insurer", registered: "insurer",
+  "surveyor-inspection": "insurer", "repair-order-issued": "garage",
+  "parts-ordered": "garage", "in-repair": "garage",
+  "ready-for-collection": "client", "documents-needed": "client",
+  "documents-complete": "employee", "packet-sent": "insurer",
+  "insurer-reviewing": "insurer", paid: null, valuation: "insurer",
+  checklist: "employee", settled: null, declined: null, closed: null,
+};
+
+/** "Waiting for <seat>": the data-set motor claims whose next step is
+ * that actor's, for the Homes to list pending work. */
+export function claimsWaitingFor(b: BrokerBook, who: WaitsOn): Claim[] {
+  return motorClaims(b).filter((c) =>
+    WAITING_ON[c.status as MotorClaimState] === who);
+}

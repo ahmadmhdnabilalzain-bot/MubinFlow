@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { policyBanner } from "../../src/motorclaims";
 import {
-  baseCase, claimablePolicies, garagesNear, link, milestoneOf,
+  baseCase, claimablePolicies, claimsWaitingFor, garagesNear, link,
+  milestoneOf,
   motorClaims, STATE_WORD,
 } from "../../src/broker-motorclaims/source";
 import { book, motorPolicy } from "./broker-motorclaims-fixtures";
@@ -84,4 +85,16 @@ describe("mapping the data set", () => {
       expect(near.map((g) => g.distanceKm))
         .toEqual([...near.map((g) => g.distanceKm)].sort((a, c) => a - c));
     });
+});
+
+describe("waiting for", () => {
+  it("lists claims by who acts next, none for a finished claim", () => {
+    const b = book();
+    const mine = claimsWaitingFor(b, "employee");
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((c) => ["submitted", "received",
+      "documents-complete", "checklist"].includes(c.status))).toBe(true);
+    expect(claimsWaitingFor(b, "client").some((c) =>
+      c.status === "closed")).toBe(false);
+  });
 });
