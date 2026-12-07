@@ -3,6 +3,7 @@ import { setNetworkPreset } from "../broker-portal/preset";
 import { holdDraft } from "../broker-comms/draft";
 import { useDemo } from "../demo/state";
 import { Money } from "../ui/Money";
+import { useMaskText } from "../ui/mask";
 import { ctxOf } from "./ctx";
 import { reply } from "./engine";
 import { brokerBookOnce } from "./book";
@@ -20,9 +21,10 @@ import s from "./ask.module.css";
 interface Turn { id: number; q: string; r: Reply }
 
 function Lines(p: { r: Reply }) {
+  const mask = useMaskText();
   return (<>
     {p.r.lines.map((l, i) => l.t === "text"
-      ? <p key={i}>{l.text}</p>
+      ? <p key={i}>{mask(l.text)}</p>
       : <p key={i}>{l.label}: <Money value={l.fils} size="sm" /></p>)}
   </>);
 }

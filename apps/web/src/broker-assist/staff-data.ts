@@ -26,7 +26,8 @@ export interface StaffData {
   role: Role;
   /** Clients, renewals, quotations, claims: sales and account seats. */
   sales: boolean;
-  /** Premiums and commission: the principal broker and back office. */
+  /** Commission: the principal broker and back office. The premium
+   * past-due list also opens for the HR seat (broker-premiums areas). */
   money: boolean;
   renewals: { d15: number; d30: number; d45: number };
   due: (days: number) => RenewalRow[];
@@ -64,7 +65,7 @@ export function staffData(book: BrokerBook, s: DemoState): StaffData {
       policyId: r.policy.id, policyNo: r.policy.policyNo,
       clientId: r.policy.clientId, client: nameOf(r.policy.clientId),
       end: r.policy.end, daysLeft: r.daysLeft })),
-    overdue: sales || money ? [...rows.values()]
+    overdue: sales || money || s.role === "hr" ? [...rows.values()]
       .sort((a, b) => (a.owed < b.owed ? 1 : -1)) : null,
     claimsPastTarget: { motor: f.motorLate, medical: f.medicalLate },
     commission: money ? checks.map((c) => ({ insurerId: c.insurer.id,
