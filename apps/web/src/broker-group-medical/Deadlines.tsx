@@ -3,11 +3,13 @@ import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { NEAR_DAYS, type Deadline } from "./census";
 import s from "./group-medical.module.css";
+import { Tabs } from "./Tabs";
+import type { GroupCompany } from "./source";
 import { say } from "./words";
 
 /** Members whose cover, visa or Emirates ID date is near. Names the
  * emirate; never an authority or a fine. */
-export function Deadlines(p: { rows: Deadline[] }) {
+export function Deadlines(p: { c: GroupCompany; rows: Deadline[] }) {
   const { lang } = useLocale();
   const when = (d: number): string => d < 0
     ? say("dl.past", { n: -d }) : d === 0 ? say("dl.today")
@@ -18,7 +20,10 @@ export function Deadlines(p: { rows: Deadline[] }) {
   const what = (d: Deadline): string => say(d.kind === "cover"
     ? "dl.cover" : d.kind === "visa" ? "dl.visa" : "dl.eid");
   return (
-    <FilterList title={say("dl.title", { days: NEAR_DAYS })}
+    <FilterList title={p.c.client.name}
+      lede={say("dl.title", { days: NEAR_DAYS })}
+      back={{ label: say("back"), href: "#/broker-group-medical" }}
+      meta={<Tabs companyId={p.c.client.id} tab="dates" />}
       rows={p.rows} rowKey={(d) => `${d.memberId}:${d.kind}`}
       searchText={(d) => `${d.name} ${what(d)} ${d.emirate}`}
       segments={[

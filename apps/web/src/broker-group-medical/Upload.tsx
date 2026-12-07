@@ -12,6 +12,7 @@ import s from "./group-medical.module.css";
 import { type GroupCompany } from "./source";
 import { COLUMNS, readCensusCsv, SAMPLE_CSV } from "./upload";
 import { useGm } from "./useGm";
+import { FormPage } from "./Tabs";
 import { say } from "./words";
 
 /** Bulk census upload: read here, checked row by row, applied only when
@@ -42,7 +43,8 @@ export function Upload(p: { c: GroupCompany; census: CensusRow[];
   };
   const mine = state.gmUploads.filter((u) => u.companyId === p.c.client.id);
   return (
-    <div className={s.stack}>
+    <FormPage title={p.c.client.name} lede={say("up.title")}
+      companyId={p.c.client.id} tab="upload">
       <section className={s.form} aria-labelledby="gm-up">
         <h2 id="gm-up" className={s.label}>{say("up.title")}</h2>
         <p className={s.note}>{say("up.lede", { cols: COLUMNS.join(", ") })}
@@ -110,6 +112,6 @@ export function Upload(p: { c: GroupCompany; census: CensusRow[];
             </li>))}
         </ul>
       </section>
-    </div>
+    </FormPage>
   );
 }

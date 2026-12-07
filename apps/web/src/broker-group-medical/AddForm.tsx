@@ -12,6 +12,7 @@ import s from "./group-medical.module.css";
 import { isEmiratesId } from "./upload";
 import { useGm } from "./useGm";
 import { type GroupCompany } from "./source";
+import { FormPage } from "./Tabs";
 import { say } from "./words";
 
 const isDay = (v: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -79,7 +80,8 @@ export function AddForm(p: { c: GroupCompany; census: CensusRow[] }) {
       <label className={s.label} htmlFor={id}>{label}</label>{el}</div>);
   const live = p.census.filter((r) => r.leftOn === null);
   return (
-    <div className={s.stack}>
+    <FormPage title={p.c.client.name} lede={say("add.title")}
+      companyId={p.c.client.id} tab="add">
       <section className={s.form} aria-labelledby="gm-add">
         <h2 id="gm-add" className={s.label}>{say("add.title")}</h2>
         {field("gm-name", say("add.name"), <input id="gm-name"
@@ -144,6 +146,6 @@ export function AddForm(p: { c: GroupCompany; census: CensusRow[] }) {
             onClick={leave}>{say("leave.submit")}</button>
         </div>
       </section>
-    </div>
+    </FormPage>
   );
 }

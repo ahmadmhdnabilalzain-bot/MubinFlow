@@ -20,6 +20,7 @@ export const EN = {
   "tab.endorsements": "Endorsements",
   "tab.deadlines": "Dates to act on",
   "tab.upload": "Upload census",
+  "tab.add": "Add or remove a member",
   "stat.members": "Members in cover",
   "stat.employees": "Employees",
   "stat.dependants": "Dependants",

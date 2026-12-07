@@ -6,17 +6,19 @@ import { useToast } from "../ui/Toast";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { historyOf, type HistoryRow } from "./history";
+import { Tabs } from "./Tabs";
+import type { GroupCompany } from "./source";
 import { useGm } from "./useGm";
 import { Why } from "./Why";
 import { say } from "./words";
 
 /** The endorsement history: the data set's and this session's. */
-export function History(p: { companyId: string }) {
+export function History(p: { c: GroupCompany }) {
   const { lang } = useLocale();
   const { state, dispatch, readOnly } = useGm();
   const toast = useToast();
   const [why, setWhy] = useState<HistoryRow | null>(null);
-  const rows = historyOf(p.companyId, state);
+  const rows = historyOf(p.c.client.id, state);
   const word = (r: HistoryRow): string => r.undone ? say("undone")
     : r.status === "recorded" ? say("hist.status.recorded")
       : say(`hist.status.${r.status}`);
@@ -26,7 +28,10 @@ export function History(p: { companyId: string }) {
   };
   return (
     <>
-      <FilterList title={say("hist.title")} rows={rows}
+      <FilterList title={p.c.client.name} lede={say("hist.title")}
+        back={{ label: say("back"), href: "#/broker-group-medical" }}
+        meta={<Tabs companyId={p.c.client.id} tab="endorsements" />}
+        rows={rows}
         rowKey={(r) => r.id}
         searchText={(r) => `${r.subjectName} ${say(`kind.${r.kind}`)}`}
         columns={[

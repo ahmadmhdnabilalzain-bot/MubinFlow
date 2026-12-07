@@ -4,10 +4,13 @@ import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { inCover, type CensusRow } from "./census";
 import s from "./group-medical.module.css";
+import { Tabs } from "./Tabs";
+import type { GroupCompany } from "./source";
 import { say } from "./words";
 
 /** The census table: members, dependants, age band, ID and visa dates. */
-export function Census(p: { rows: CensusRow[]; today: string }) {
+export function Census(p: { c: GroupCompany; rows: CensusRow[];
+  today: string; summary: { label: string; value: React.ReactNode }[] }) {
   const { lang } = useLocale();
   const day = (d: string | null): string =>
     d === null ? "-" : formatDate(d, lang);
@@ -19,7 +22,13 @@ export function Census(p: { rows: CensusRow[]; today: string }) {
         : r.changed === "added" ? say("status.added", { date:
           day(r.joinedOn) }) : say("status.cover");
   return (
-    <FilterList title={say("tab.census")}
+    <FilterList title={p.c.client.name} lede={say("demo")}
+      back={{ label: say("back"), href: "#/broker-group-medical" }}
+      meta={<div className={s.stack0}>
+        <p className={s.facts}>{p.summary.map((x) => (
+          <span key={x.label}>{x.label}: <strong>{x.value}</strong></span>))}
+        </p>
+        <Tabs companyId={p.c.client.id} tab="census" /></div>}
       rows={p.rows} rowKey={(r) => r.id}
       searchText={(r) => `${r.name} ${r.relation} ${r.emirate}`}
       segments={[
