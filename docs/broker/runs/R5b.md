@@ -23,3 +23,11 @@ Commit under test: 7c0ddf5f9. GOLDEN_WRITE unset. Shards run one at a time.
 
 Phone run of "Hide amounts masks the overdue figure" was skipped, not failed.
 
+## people-core
+
+- Exit: passed (shard reported `passed`; process exit code not captured)
+- Counts: 6 passed, 0 failed, 6 skipped (all 6 phone-project tests skipped)
+- Duration: 34s (33.3s tests)
+- Failures: none
+- Log: apps/web/e2e-progress/people-core.log
+
