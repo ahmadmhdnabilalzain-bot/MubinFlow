@@ -61,3 +61,13 @@ and documents expiring, BK2 producer commission into the pay run.
   asking a short follow-up (specialty) and then proposing (AI1).
 - The demo reader and the demo assistant say plainly that the live
   product uses an AI service; no key is asked of the owner.
+
+## Owner decision, 20:10 UTC: who sees which accounts
+- The Sales team manager sees everything, assigns accounts (existing
+  clients) to salespeople and shares new leads out among them
+  (including leads from the online journeys and campaigns).
+- A salesperson (producer or account handler) sees only their own
+  leads and clients and what hangs off them: opportunities,
+  quotations, renewals, claims, messages, and their Home figures.
+- The principal broker sees everything. Finance and back-office seats
+  keep their finance views.
