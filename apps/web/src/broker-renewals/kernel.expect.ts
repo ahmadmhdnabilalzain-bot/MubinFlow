@@ -1,4 +1,6 @@
 /** What this module adds, read by kernel-registry.test.ts. */
 export default {
-  sections: ["broker"],
+  areas: [
+    "broker-renewals.list",
+  ],
 };
