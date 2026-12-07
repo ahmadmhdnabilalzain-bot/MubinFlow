@@ -106,6 +106,7 @@ export * from "./openapi";
 export * from "./examples";
 export * from "./crm";
 export * from "./crm-templates";
+export * from "./crm-templates-broker";
 export * from "./crm-api";
 export * from "./helpdesk";
 export * from "./helpdesk-api";

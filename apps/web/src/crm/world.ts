@@ -21,10 +21,7 @@ import {
 } from "@payroll/engine/crm";
 import { crmAccess, type Seat } from "./access";
 import type { CrmState, World } from "./model";
-import {
-  SEED_ACTIVITIES, SEED_ATTACHMENTS, SEED_COMPANIES, SEED_CONTACTS,
-  SEED_EVENTS, SEED_LEADS, SEED_OPPS, SEED_QUOTES, SEED_RENEWALS,
-} from "./seed";
+import { seedOf } from "./seed-set";
 import { resolveTemplate } from "./templates";
 
 /** Seeded rows in front, a state row with the same id replacing its
@@ -44,20 +41,21 @@ function merge<T extends { id: string }>(seed: readonly T[],
  */
 export function world(s: CrmState): World {
   const tpl = resolveTemplate(s);
-  const opps = merge(SEED_OPPS, s.opps);
+  const seed = seedOf();
+  const opps = merge(seed.opps, s.opps);
   const won = new Set(tpl.stages.filter((x) => x.kind === "won")
     .map((x) => x.id));
   const stageOf = new Map(opps.map((o) => [o.id, o.stage]));
-  const renewals = merge(SEED_RENEWALS, s.renewals).filter((r) =>
+  const renewals = merge(seed.renewals, s.renewals).filter((r) =>
     r.state !== "open" || r.renewalOppId !== null ||
     won.has(stageOf.get(r.oppId) ?? ""));
-  return { companies: merge(SEED_COMPANIES, s.companies),
-    contacts: merge(SEED_CONTACTS, s.contacts),
-    leads: merge(SEED_LEADS, s.leads), opps,
-    activities: merge(SEED_ACTIVITIES, s.activities),
-    quotes: merge(SEED_QUOTES, s.quotes), renewals,
-    attachments: merge(SEED_ATTACHMENTS, s.attachments),
-    events: merge(SEED_EVENTS, s.events) };
+  return { companies: merge(seed.companies, s.companies),
+    contacts: merge(seed.contacts, s.contacts),
+    leads: merge(seed.leads, s.leads), opps,
+    activities: merge(seed.activities, s.activities),
+    quotes: merge(seed.quotes, s.quotes), renewals,
+    attachments: merge(seed.attachments, s.attachments),
+    events: merge(seed.events, s.events) };
 }
 
 const by = <T extends { id: string }>(xs: readonly T[], id: string):

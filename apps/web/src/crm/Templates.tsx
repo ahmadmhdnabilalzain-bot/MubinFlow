@@ -7,7 +7,7 @@ import { RulesEditor } from "./SetupRules";
 import { StagesEditor } from "./SetupStages";
 import { Btn, Problems } from "./setup-bits";
 import { issueLines } from "./setup-util";
-import { allTemplates } from "./templates";
+import { allTemplates, templateIdOf } from "./templates";
 import type { Crm } from "./useCrm";
 import s from "./crm-setup.module.css";
 
@@ -71,7 +71,7 @@ function Cards(p: { crm: Crm }) {
   const [pending, setPending] = useState<string | null>(null);
   const [done, setDone] = useState("");
   const all = allTemplates(crm.state.crm);
-  const force = crm.state.crm.settings.templateId;
+  const force = templateIdOf(crm.state.crm);
   const swap = all.find((t) => t.id === pending);
   return (
     <Panel title={say("set.choose")}>
