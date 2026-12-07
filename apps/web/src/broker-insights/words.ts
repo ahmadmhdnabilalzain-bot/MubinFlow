@@ -252,8 +252,10 @@ export const EN = {
   "bi.ex.cash.summary.statement": "Commission lines the insurers' " +
     "October statements print for the line.",
   "bi.ex.cash.rule.credit": "A credit note counts as settled by itself.",
-  "bi.ex.cash.rule.past": "An invoice is past due when it is open or " +
-    "part paid and its due date is before today.",
+  "bi.ex.cash.rule.past": "An invoice is past due when its state is " +
+    "overdue, or it is unpaid or part paid past its due day. On an " +
+    "instalment plan only the missed instalments count. Home, Client " +
+    "360 and the past due premiums page use the same rule.",
   "bi.ex.cash.step.billed": "Billed",
   "bi.ex.cash.step.less": "Less: collected",
   "bi.ex.cash.step.out": "Outstanding",
@@ -530,8 +532,10 @@ export const AR: Record<WordKey, string> = {
   "bi.ex.cash.summary.statement": "سطور العمولة التي تطبعها كشوف " +
     "أكتوبر لشركات التأمين لهذا النوع.",
   "bi.ex.cash.rule.credit": "إشعار الدائن يُعد مسوّىً بنفسه.",
-  "bi.ex.cash.rule.past": "تكون الفاتورة متأخرة إذا كانت مفتوحة أو " +
-    "مدفوعة جزئياً وموعد استحقاقها قبل اليوم.",
+  "bi.ex.cash.rule.past": "تكون الفاتورة متأخرة إذا كانت حالتها " +
+    "متأخرة، أو غير مدفوعة أو مدفوعة جزئياً بعد موعد استحقاقها. ومع " +
+    "خطة أقساط تُحسب الأقساط الفائتة فقط. الصفحة الرئيسية وصفحة " +
+    "العميل وصفحة الأقساط المتأخرة تستخدم القاعدة نفسها.",
   "bi.ex.cash.step.billed": "المفوتر",
   "bi.ex.cash.step.less": "ناقص: المحصّل",
   "bi.ex.cash.step.out": "المتبقي",

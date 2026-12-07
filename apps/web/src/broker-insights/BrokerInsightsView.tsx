@@ -47,7 +47,8 @@ export function BrokerInsightsView(_p: ViewProps) {
   const { state } = useDemo();
   const [tab, setTab] = useState<Tab>("book");
   const book = useMemo(() => brokerBook(), []);
-  const ins = useMemo(() => buildInsights(book), [book]);
+  const ins = useMemo(() => buildInsights(book, state.bkPrem),
+    [book, state.bkPrem]);
   const area = AREAS[0];
   if (area === undefined || !roleAllows(area, seatOf(state))) {
     return <p className={s.quiet}>{say("bi.outside")}</p>;

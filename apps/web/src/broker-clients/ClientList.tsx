@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useDemo } from "../demo/state";
 import { Money } from "../ui/Money";
 import { StatusChip } from "../ui/kit";
 import { FilterList } from "../ui/templates";
@@ -12,7 +13,9 @@ export function ClientList() {
   const say = useWords();
   const [producer, setProducer] = useState("all");
   const book = brokerBook();
-  const all = useMemo(() => clientRows(book), [book]);
+  const { state } = useDemo();
+  const all = useMemo(() => clientRows(book, state.bkPrem),
+    [book, state.bkPrem]);
   const rows = producer === "all" ? all
     : all.filter((r) => r.client.producer === producer);
   return (

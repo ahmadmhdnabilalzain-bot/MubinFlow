@@ -3,10 +3,13 @@ import { brokerBook } from "../../broker-clients/source";
 import { checkAll } from "../../broker-commission/model";
 import { useBooks } from "../../broker-premiums/hooks";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
+import { deskNow } from "../../broker-claimdesk/clock";
+import { rowsOf } from "../../broker-claimdesk/rows";
+import { BROKER_NOW, deskBook } from "../../broker-claimdesk/source";
 import { useDemo } from "../../demo/state";
 import {
   bookGlance, clientsOf, commissionWait, crossSellCount, linksOut,
-  medicalOverdue, messagesWaiting, motorPastTarget, MY_SLOT, openClaims,
+  deskToCall, messagesWaiting, MY_SLOT, openClaims,
   overdueOwed, pipelineByStage, premiumsDue, quoteWait, renewalWindows,
   renewalsAtRisk,
 } from "./model";
@@ -22,6 +25,8 @@ export function useFacts() {
   const { state } = useDemo();
   const book = brokerBook();
   const books = useBooks();
+  const desk = useMemo(() => deskToCall(rowsOf(deskBook(), state,
+    deskNow(BROKER_NOW, 0))), [state]);
   const checks = useMemo(() => checkAll(book, state.brokerComRes),
     [book, state.brokerComRes]);
   return useMemo(() => {
@@ -37,8 +42,8 @@ export function useFacts() {
       owedMine: overdueOwed(books, mine),
       due: premiumsDue(books),
       links: linksOut(book),
-      motorLate: motorPastTarget(book).length,
-      medicalLate: medicalOverdue(book).length,
+      motorLate: desk.motor,
+      medicalLate: desk.medical,
       openMine: openClaims(book, mine).length,
       commission: commissionWait(checks, state.brokerComSign),
       cross: crossSellCount(book),
@@ -53,7 +58,7 @@ export function useFacts() {
         backOffice: gm === undefined ? 0
           : gmWaiting(gm, "back-office").length },
     };
-  }, [book, books, checks, state.brokerComSign, state.brokerQuotes,
+  }, [book, books, desk, checks, state.brokerComSign, state.brokerQuotes,
     state.gmEndorsements]);
 }
 

@@ -1,4 +1,5 @@
 import { fils } from "@payroll/engine";
+import { useDemo } from "../demo/state";
 import type { ReactNode } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { claimRef } from "../broker-links/model";
@@ -36,7 +37,8 @@ export function Profile(p: { id: string }) {
   const { lang } = useLocale();
   const link = useLinks();
   const book = brokerBook();
-  const pr = profileOf(book, p.id);
+  const { state } = useDemo();
+  const pr = profileOf(book, p.id, state.bkPrem);
   if (pr === null) return <Missing />;
   const c = pr.client;
   const scope = new Set(scopeOf(book, c).map((x) => x.id));
