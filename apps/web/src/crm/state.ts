@@ -31,8 +31,8 @@ import {
 import type { CrmSlice, CrmState, World } from "./model";
 import { convertQuote, salesPort } from "./ports";
 import {
-  clean, cleanValues, emailOk, event, isDay, isFils, mk, peek, phoneOk,
-  put,
+  clean, cleanValues, emailOk, event, isBusinessLead, isDay, isFils, mk,
+  peek, phoneOk, put,
 } from "./state-util";
 import { allTemplates, resolveTemplate, templateById } from "./templates";
 import {
@@ -199,13 +199,19 @@ function leadConvert(c: Cx, a: A<"crm-lead-convert">): boolean {
   const oppName = clean(a.oppName, 160);
   if (oppName === "" || !isFils(a.value) || !isDay(a.closeBy)) return false;
   const d = c.d;
-  const companyId = mk(d, "company");
+  // A broker's person lead is a contact only; a business lead (group
+  // cover, or a named contact at a firm) also becomes a company. The
+  // bank's leads always make both, as before.
+  const business = d.sector !== "broker" || isBusinessLead(l);
+  const companyId = business ? mk(d, "company") : null;
   const contactId = mk(d, "contact");
   const oppId = mk(d, "opp");
   const stage = firstOpen(c.tpl);
-  d.companies = put(d.companies, { id: companyId, name: l.name,
-    nameAr: "", trn: "", city: "", owner: l.owner, on: a.on,
-    customerId: null });
+  if (companyId !== null) {
+    d.companies = put(d.companies, { id: companyId, name: l.name,
+      nameAr: "", trn: "", city: "", owner: l.owner, on: a.on,
+      customerId: null });
+  }
   d.contacts = put(d.contacts, { id: contactId,
     name: l.contactName === "" ? l.name : l.contactName, title: "",
     companyId, email: l.email, phone: l.phone, owner: l.owner,
@@ -220,7 +226,9 @@ function leadConvert(c: Cx, a: A<"crm-lead-convert">): boolean {
   d.leads = put(d.leads, { ...l, state: "converted", companyId,
     contactId, oppId });
   event(d, "lead", l.id, a.by, a.on, "converted", oppName);
-  event(d, "company", companyId, a.by, a.on, "created", l.name);
+  if (companyId !== null) {
+    event(d, "company", companyId, a.by, a.on, "created", l.name);
+  }
   event(d, "contact", contactId, a.by, a.on, "created", l.contactName);
   event(d, "opportunity", oppId, a.by, a.on, "created", stage);
   return true;

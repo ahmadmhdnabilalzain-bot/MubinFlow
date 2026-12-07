@@ -1,12 +1,12 @@
 import { useMemo } from "react";
-import { brokerBook } from "../../broker-clients/source";
+import { brokerBook as dataBook } from "../../broker-clients/source";
+import { withFunnelBase } from "../../broker-funnel/overlay";
 import { checkAll } from "../../broker-commission/model";
 import { booksOfState } from "../../broker-premiums/issued";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
 import { deskNow } from "../../broker-claimdesk/clock";
-import { rowsOf } from "../../broker-claimdesk/rows";
-import { BROKER_NOW, deskBook } from "../../broker-claimdesk/source";
-import type { DeskSlice } from "../../broker-claimdesk/state";
+import { deskRowsOf, type DeskWorld } from "../../broker-claimdesk/world";
+import { BROKER_NOW } from "../../broker-claimdesk/source";
 import { useDemo } from "../../demo/state";
 import type { DemoState } from "../../demo/state";
 import {
@@ -19,7 +19,7 @@ import {
 /** Group medical endorsements already in the sample book: confirmed by
  * the insurer and waiting to be invoiced (the back office), and just
  * requested (the account handler). */
-function bookEndorsements(book: ReturnType<typeof brokerBook>)
+function bookEndorsements(book: ReturnType<typeof dataBook>)
   : { handler: number; backOffice: number } {
   const group = new Set(book.policies.filter((p) =>
     p.kind === "medical_group").map((p) => p.id));
@@ -30,7 +30,9 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
-  "brokerComSign" | "brokerQuotes" | "gmEndorsements"> & DeskSlice;
+  "brokerComSign" | "brokerQuotes" | "gmEndorsements" |
+  "brokerRenewal"> & DeskWorld &
+  Partial<Pick<DemoState, "brokerFunnel">>;
 
 /**
  * Everything the four Homes (and the broker inbox) read, worked out
@@ -40,20 +42,20 @@ type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
  * MY_SLOT's. Pure: the same state gives the same facts.
  */
 function work(state: FactState) {
-  const book = brokerBook();
+  // A client who bought from the public quote journey is in the book.
+  const book = withFunnelBase(dataBook(), state.brokerFunnel);
   const books = booksOfState(book, state);
   const checks = checkAll(book, state.brokerComRes);
   const mine = clientsOf(book, MY_SLOT);
   // Claims past the insurer target: the claims desk's own "To call".
-  const desk = deskToCall(rowsOf(deskBook(), state,
-    deskNow(BROKER_NOW, 0)));
+  const desk = deskToCall(deskRowsOf(state, deskNow(BROKER_NOW, 0)));
   const gm = state.gmEndorsements === undefined ? undefined
     : { gmEndorsements: state.gmEndorsements };
   return {
     today: book.today,
     glance: bookGlance(book),
-    windows: renewalWindows(book),
-    windowsMine: renewalWindows(book, MY_SLOT),
+    windows: renewalWindows(book, undefined, state.brokerRenewal),
+    windowsMine: renewalWindows(book, MY_SLOT, state.brokerRenewal),
     owed: overdueOwed(books),
     owedMine: overdueOwed(books, mine),
     due: premiumsDue(books),
@@ -66,7 +68,7 @@ function work(state: FactState) {
     stages: pipelineByStage(book),
     quotes: quoteWait(state.brokerQuotes, book.today),
     quotesMine: quoteWait(state.brokerQuotes, book.today, MY_SLOT, book),
-    atRisk: renewalsAtRisk(book).length,
+    atRisk: renewalsAtRisk(book, undefined, state.brokerRenewal).length,
     messagesMine: messagesWaiting(book, mine),
     // The sample book's own group medical changes, by who acts next:
     // the live queue below starts empty until someone adds one.
@@ -86,8 +88,10 @@ export function factsOf(state: FactState): Facts {
 
 export function useFacts(): Facts {
   const { state } = useDemo();
-  return useMemo(() => factsOf(state), [state.bkPrem, state.brokerComRes,
+  return useMemo(() => factsOf(state), [state.bkPrem, state.crm,
+    state.brokerFunnel, state.brokerComRes,
     state.brokerComSign, state.brokerQuotes, state.gmEndorsements,
     state.bcdDispatches, state.bcdFollowUps, state.bcdCalls,
-    state.bcdTargets]);
+    state.bcdTargets, state.brokerMedical, state.brokerMc,
+    state.brokerPortalClaims]);
 }

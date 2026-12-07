@@ -33,6 +33,14 @@ export function useBq() {
       ...(o.detail === undefined ? {} : { detail: o.detail }),
       ...(o.bind === undefined ? {} : { bind: o.bind }) });
     if (o.desk !== undefined) dispatch(o.desk.accept);
+    // A quotation made for a sales opportunity is linked to it, so the
+    // opportunity may enter "Quote comparison".
+    const link = o.meta?.crmOppId;
+    if (link != null && (step === "create" || step === "save" ||
+      step === "issue")) {
+      dispatch({ type: "broker-desk-link", oppId: link, quoteId: q.id,
+        by: mc.makerId, on: mc.today });
+    }
     toast.show(say, () => {
       dispatch({ type: "bq-undo", id: q.id,
         prev: step === "create" ? null : prev,

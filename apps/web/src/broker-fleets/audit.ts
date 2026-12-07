@@ -20,5 +20,24 @@ export function brokerFleetAudit(a: BrokerFleetAction, c: AuditCtx)
     return c.make("people.broker-fleet-renewal-undone", "people",
       subject(a.groupKey), `${c.who} took back a fleet renewal.`);
   }
+  const e = "id" in a
+    ? c.s.brokerFleetEndorsements.find((x) => x.id === a.id) : undefined;
+  if (a.type === "broker-fleet-endorse") {
+    const add = a.endorsement.kind === "add";
+    return c.make("people.broker-fleet-endorsement-raised", "people",
+      subject(a.endorsement.groupKey), `${c.who} recorded an ` +
+      `endorsement to ${add ? "add" : "remove"} a vehicle ` +
+      `${add ? "to" : "from"} a fleet.`);
+  }
+  if (a.type === "broker-fleet-advance") {
+    return c.make("people.broker-fleet-endorsement-advanced", "people",
+      subject(e?.groupKey ?? ""), `${c.who} moved a fleet endorsement ` +
+      `to "${a.to}".`);
+  }
+  if (a.type === "broker-fleet-endorse-undo") {
+    return c.make("people.broker-fleet-endorsement-undone", "people",
+      subject(e?.groupKey ?? ""), `${c.who} took back a fleet ` +
+      "endorsement.");
+  }
   return null;
 }

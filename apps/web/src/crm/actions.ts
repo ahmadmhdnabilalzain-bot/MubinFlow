@@ -98,6 +98,10 @@ export interface AcceptAction {
   type: "broker-desk-accept";
   /** The data set's opportunity id (opp-025), or null for a prospect. */
   oppId: string | null;
+  /** The sales desk's own opportunity the quotation was made for (an
+   * id such as opp-0001), when it is linked to one. It wins over
+   * `oppId`. */
+  crmOppId?: string | null | undefined;
   quoteId: string;
   clientName: string;
   offerType: string;
@@ -117,10 +121,82 @@ export interface AcceptAction {
 export interface UnacceptAction {
   type: "broker-desk-unaccept";
   oppId: string | null;
+  crmOppId?: string | null | undefined;
   quoteId: string;
   by: string;
   on: string;
   viaClient?: string | undefined;
+}
+
+/** A panel quotation was made for an opportunity: it is linked, and
+ * that is what lets the opportunity enter "Quote comparison". */
+export interface LinkAction {
+  type: "broker-desk-link";
+  oppId: string;
+  quoteId: string;
+  by: string;
+  on: string;
+}
+
+/** A follow-up task for a client's handler, from a cross-sell
+ * suggestion. The client has a contact on the desk after it. */
+export interface FollowUpAction {
+  type: "broker-desk-follow-up";
+  clientId: string;
+  clientName: string;
+  email: string;
+  phone: string;
+  /** The handler's staff slot (AH-01); the task goes to that person. */
+  handler: string;
+  subject: string;
+  due: string;
+  by: string;
+  on: string;
+}
+
+/** A visitor of the public quote journey (broker edition, PF1): the
+ * visitor becomes a lead with source "online-quote". A quote saved
+ * but not paid also puts a follow-up on the handler. Idempotent by
+ * `key` (the journey's id). */
+export interface FunnelLeadAction {
+  type: "broker-funnel-lead";
+  key: string;
+  name: string;
+  phone: string;
+  email: string;
+  emirate: string;
+  campaignId: string | null;
+  /** The saved quote, when the visitor left without paying. */
+  saved: { insurerName: string; premiumFils: number;
+    followUpOn: string } | null;
+  by: string;
+  on: string;
+}
+
+/** The visitor paid: client, won opportunity, issued and paid
+ * placement, and the handler's "check the documents" task, in one
+ * step. Idempotent by `key`. */
+export interface FunnelPaidAction {
+  type: "broker-funnel-paid";
+  key: string;
+  clientId: string;
+  name: string;
+  phone: string;
+  email: string;
+  emirate: string;
+  campaignId: string | null;
+  insurerId: string;
+  insurerName: string;
+  planName: string;
+  netFils: number;
+  vatFils: number;
+  policyNo: string;
+  invoiceNo: string;
+  certificateNo: string;
+  /** The day the handler checks the documents by. */
+  checkOn: string;
+  by: string;
+  on: string;
 }
 
 /** Binding and issue (broker edition): steps that compose the CRM's. */
@@ -133,7 +209,8 @@ export type IssueAction =
     on: string }
   /** The premium is paid: W9b's paid-link event dispatches this too. */
   | { type: "crm-broker-paid"; id: string; by: string; on: string }
-  | AcceptAction | UnacceptAction;
+  | AcceptAction | UnacceptAction | LinkAction | FollowUpAction
+  | FunnelLeadAction | FunnelPaidAction;
 
 
 export type CrmAction = CrmCoreAction | IssueAction;
@@ -148,4 +225,6 @@ export const CRM_TYPES = ["crm-template-set", "crm-template-edit",
   "crm-quote-revise", "crm-quote-convert", "crm-nudge-send",
   "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
   "crm-broker-confirm", "crm-broker-issue", "crm-broker-paid",
-  "broker-desk-accept", "broker-desk-unaccept"] as const;
+  "broker-desk-accept", "broker-desk-unaccept", "broker-desk-link",
+  "broker-desk-follow-up", "broker-funnel-lead", "broker-funnel-paid",
+] as const;

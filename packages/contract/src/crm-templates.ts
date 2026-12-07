@@ -333,7 +333,8 @@ const broker: CrmTemplate = {
     sb("risk-assessment", "Risk assessment", 25, "open"),
     sb("insurer-submission", "Insurer submission", 45, "open",
       ["proposal-form"]),
-    sb("quote-comparison", "Quote comparison", 65, "open"),
+    sb("quote-comparison", "Quote comparison", 65, "open",
+      ["panel-quotation"]),
     sb("binding", "Binding", 85, "open", ["client-acceptance"]),
     sb("issued", "Issued", 100, "won", [], ["policy-number"]),
     sb("lost", "Lost", 0, "lost"),
@@ -358,6 +359,7 @@ const broker: CrmTemplate = {
   ],
   attachmentKinds: listb([
     ["proposal-form", "Proposal form"],
+    ["panel-quotation", "Insurer panel quotation"],
     ["client-acceptance", "Client acceptance"],
     ["policy-schedule", "Policy schedule"],
     ["certificate", "Insurance certificate"],
@@ -368,7 +370,7 @@ const broker: CrmTemplate = {
     ["referral", "Referral"], ["website", "Website"],
     ["walk-in", "Walk-in"], ["campaign", "Campaign"],
     ["partner", "Partner"], ["renewal-inbound", "Renewal enquiry"],
-    ["cold-call", "Cold call"],
+    ["cold-call", "Cold call"], ["online-quote", "Online quote"],
   ]),
   lostReasons: listb([
     ["price", "Premium too high"],

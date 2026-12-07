@@ -3,12 +3,14 @@ import {
 } from "../api/contract";
 import type { CrmState } from "./model";
 
-/** The shipped templates and the ones a client added as pure data. The
- * broker's own template is listed for a broker company only, so the
+/** The shipped templates and the ones a client added as pure data. A
+ * broker company lists its own pipeline template only (motor, medical,
+ * group medical and fleet cover), never the bank's or the insurer's; the
  * bank's Setup page lists exactly the four it always did. */
 export const allTemplates = (s: CrmState): CrmTemplate[] =>
-  [...CRM_TEMPLATES, ...(s.sector === "broker" ? CRM_BROKER_TEMPLATES : []),
-    ...s.customTemplates];
+  s.sector === "broker"
+    ? [...CRM_BROKER_TEMPLATES, ...s.customTemplates]
+    : [...CRM_TEMPLATES, ...s.customTemplates];
 
 export const templateById = (s: CrmState, id: string):
   CrmTemplate | undefined => allTemplates(s).find((t) => t.id === id);
