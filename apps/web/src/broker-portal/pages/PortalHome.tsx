@@ -92,9 +92,7 @@ export function PortalHome(p: { scope: ClientScope }) {
       </section>
       <section aria-labelledby="pt-pol" className={s.stack}>
         <SectionHeader id="pt-pol" title="My policies"
-          count={live.length}
-          action={<a className={s.link} href={portalHref("cover")}>
-            My cover</a>} />
+          count={live.length} />
         {live.length === 0 && <Empty>No active policies.</Empty>}
         <ul className={`${s.list} ${s.grid}`}>
           {live.map((x) => (
