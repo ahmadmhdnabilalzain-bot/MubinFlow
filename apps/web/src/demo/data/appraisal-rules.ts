@@ -53,3 +53,4 @@ export type {
   ApprSuggestion,
   ApprTemplate,
 } from "@payroll/demo-data";
+export { apprTrainingChoices } from "@payroll/demo-data/appraisal-training";

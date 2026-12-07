@@ -1,0 +1,35 @@
+import { Outside } from "../pay/parts";
+import type { ViewProps } from "../views";
+import { Builder } from "./Builder";
+import { Detail } from "./Detail";
+import { List } from "./List";
+import { quoteOf } from "./model";
+import { useBq } from "./useBq";
+import { PageHead } from "../ui/templates";
+
+/**
+ * `#/broker/quotes`: the list. `#/broker/quotes/new` (with `?client=<id>`
+ * or `?renew=<policy>`): the builder. `#/broker/quotes/<id>`: one
+ * quotation (a draft opens in the builder). The principal broker, the
+ * sales team manager and the employee seat only; every other seat gets
+ * the shared "not for your seat" page.
+ */
+export function QuotesView(p: ViewProps) {
+  const { allowed, bq } = useBq();
+  if (!allowed) return <Outside />;
+  const [first = "", query = ""] = (p.rest[0] ?? "").split("?");
+  if (first === "") return <List />;
+  const params = new URLSearchParams(query);
+  if (first === "new") {
+    return <Builder id={null} client={params.get("client")}
+      renew={params.get("renew")} key={`new-${query}`} />;
+  }
+  const q = quoteOf(bq, first);
+  if (q === null) {
+    return <PageHead title="Quotation not found"
+      lede="There is no quotation with that number."
+      back={{ label: "Quotations", href: "#/broker/quotes" }} />;
+  }
+  return q.status === "draft" ? <Builder id={q.id} client={null}
+    renew={null} key={q.id} /> : <Detail id={q.id} />;
+}

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useLocale } from "../../i18n/LocaleProvider";
 import {
   ALUMNI_CONSENT,
-  SURVEY_GROUP_OF_DEPT,
+  surveyGroupOfDept,
   SURVEY_REASONS,
   tallyAnswers,
   type Alumnus,
@@ -211,7 +211,7 @@ export function AnswerPage(p: { token: string }) {
   }
   const dept = i.d.people.person(link.employeeId)?.departmentId ?? "";
   // i18n-ok: group key of the data
-  const group = SURVEY_GROUP_OF_DEPT[dept] ?? "Support functions";
+  const group = surveyGroupOfDept()[dept] ?? "Support functions";
   return frame(
     <form className={s.form} onSubmit={(e) => {
       e.preventDefault();

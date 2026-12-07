@@ -1,6 +1,7 @@
 // NEEDS NATIVE REVIEW: the Arabic wording is authored by Claude.
 import type { Localized } from "../demo/data/types";
 import type { RequestTypeId } from "../demo/data/signing-types";
+import { term } from "@payroll/demo-data/workforce";
 
 /**
  * The sample templates of the library: fictional wording to start from.
@@ -111,14 +112,20 @@ export const SAMPLES: readonly Sample[] = [
       "{{today}}.") },
   { id: "lib-welcome", category: "onboarding", signing:
     "employment-proof", name: to("Welcome letter", "خطاب ترحيب"),
-  summary: to("A first-day welcome with manager and branch.",
-    "ترحيب باليوم الأول مع المدير والفرع."),
+  // The office word is the tenant's (bank: branch), read when shown.
+  // Arabic is unchanged: it stays parked until a native review.
+  get summary() {
+    return to(`A first-day welcome with manager and ${term("office")}.`,
+      "ترحيب باليوم الأول مع المدير والفرع.");
+  },
   addressee: to("{{name}}", "{{name}}"),
-  body: to("Dear {{first_name}},\n\nWelcome to {{company}}. On " +
-    "{{start_date}} please report to our {{branch}} branch. " +
-    "{{manager}} will meet you and show you around.",
-  "عزيزي {{first_name}}،\n\nأهلاً بك في {{company}}. يرجى الحضور " +
-    "في {{start_date}} إلى فرع {{branch}}. وسيستقبلك {{manager}}.") },
+  get body() {
+    return to("Dear {{first_name}},\n\nWelcome to {{company}}. On " +
+      "{{start_date}} please report to our {{branch}} " +
+      `${term("office")}. {{manager}} will meet you and show you around.`,
+    "عزيزي {{first_name}}،\n\nأهلاً بك في {{company}}. يرجى الحضور " +
+      "في {{start_date}} إلى فرع {{branch}}. وسيستقبلك {{manager}}.");
+  } },
   { id: "lib-proof", category: "general", signing: "employment-proof",
     name: to("Proof of employment", "إثبات عمل"),
     summary: to("A short confirmation of the job, signed by HR.",

@@ -4,3 +4,4 @@
  * in packages/demo-data/src/intel-people*.ts; nothing is copied here.
  */
 export * from "@payroll/demo-data";
+export * from "@payroll/demo-data/intel-broker";
