@@ -1,0 +1,44 @@
+import { useMemo, useState } from "react";
+import { brokerBook } from "../../broker-client/viewer";
+import type { QuoteLink } from "../link";
+import {
+  FilePick, Problems, Template, Vehicles,
+} from "./Parts";
+import { readVehicles, VEHICLE_SAMPLE } from "./parse";
+import { CompanyFields, RequestPage, useCompanyForm } from "./Request";
+import { fleetRequestIn } from "./submit";
+import { say } from "./words";
+import s from "./corporate.module.css";
+
+/**
+ * `#/get-quote/fleet`: a company asks for a motor fleet quotation. The
+ * company, its trade licence (a SAMPLE), the vehicle list (read from a
+ * file by the demo's simulated reader), the current insurer and the
+ * renewal date make one CRM opportunity and a task for the handler.
+ */
+export function FleetRequest(p: { link: QuoteLink | null }) {
+  const today = brokerBook().today;
+  const { f, set } = useCompanyForm(p.link);
+  const [file, setFile] = useState({ text: "", name: "" });
+  const read = useMemo(() => file.text === "" ? null
+    : readVehicles(file.text, today), [file.text, today]);
+  const rows = read?.rows ?? [];
+  return (
+    <RequestPage title={say("fleet.title")} lede={say("fleet.lede")}
+      f={f} today={today}
+      missing={rows.length === 0 ? say("needFile") : null}
+      build={() => fleetRequestIn(f, rows, file.name, today)}>
+      <CompanyFields f={f} set={set} today={today} />
+      <fieldset className={s["group"]}>
+        <legend>{say("vehicles")}</legend>
+        <p className={s["demo"]}>{say("vehicles.help")}</p>
+        <div className={s["row"]}>
+          <Template text={VEHICLE_SAMPLE} fileName="vehicles-sample.csv" />
+        </div>
+        <FilePick sample={VEHICLE_SAMPLE} sampleName="vehicles-sample.csv"
+          onText={(text, name) => setFile({ text, name })} />
+        <Problems rows={read?.problems ?? []} />
+        <Vehicles rows={rows} />
+      </fieldset>
+    </RequestPage>);
+}

@@ -32,12 +32,15 @@ export interface BrokerClientSlice {
    * null. The base sign-in reducer sets it; it is never kept with the
    * story (demo/persist.ts OMIT) and the route guard reads it. */
   clientId: string | null;
+  /** The company contact signed in (corporate side), else null. Like
+   * `clientId` it comes from the sign-in at load, never the story. */
+  contactId: string | null;
   /** Client id to the invite sent from here. */
   brokerInvites: Record<string, ClientInvite>;
 }
 
 export const BROKER_CLIENT_INITIAL: BrokerClientSlice = {
-  clientId: null, brokerInvites: {},
+  clientId: null, contactId: null, brokerInvites: {},
 };
 
 export type BrokerClientAction =

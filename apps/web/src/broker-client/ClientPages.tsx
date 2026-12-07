@@ -4,6 +4,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { Money } from "../ui/Money";
 import type { ClientPageId } from "./access";
 import { PORTAL_PAGES } from "../broker-portal/mount";
+import { COMPANY_PAGES } from "../broker-company/mount";
 import { OWING, type ClientView } from "./scope";
 import { IN_FORCE } from "./source";
 import { useClientView } from "./useClientView";
@@ -155,7 +156,8 @@ function Profile(p: { v: ClientView }) {
  * mount.tsx) replace them. */
 export const CLIENT_PAGES: Record<ClientPageId,
   (p: { v: ClientView }) => ReactElement> = {
-  home: Home, quotes: Home, cover: Cover, claims: Claims,
+  home: Home, quotes: Home, members: Home, fleet: Home, cover: Cover,
+  claims: Claims,
   payments: Payments, documents: Documents, messages: Messages,
   profile: Profile,
   ...PORTAL_PAGES,
@@ -165,6 +167,9 @@ export const CLIENT_PAGES: Record<ClientPageId,
 export function ClientPage(p: { id: ClientPageId }) {
   const v = useClientView();
   if (v === null) return null;
-  const Page = CLIENT_PAGES[p.id];
+  // A company contact's own pages (broker-company); the rest are the
+  // shared client pages, read through the company's view.
+  const Page = (v.scope.isCompany ? COMPANY_PAGES[p.id] : undefined) ??
+    CLIENT_PAGES[p.id];
   return <Page v={v} />;
 }

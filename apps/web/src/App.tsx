@@ -159,6 +159,12 @@ export function App() {
     const Link = VIEWS[route.section];
     return Link === undefined ? null : <Link rest={route.rest} />;
   }
+  // The corporate quote request pages open to anyone, with no sign-in
+  // and no bar (src/broker-funnel/corporate): `#/get-quote/<line>`.
+  if (route.section === "get-quote" && route.unknown !== true) {
+    const Quote = VIEWS["get-quote"];
+    return Quote === undefined ? null : <Quote rest={route.rest} />;
+  }
   // The career page opens to anyone, signed in or not (src/postings).
   if (route.section === "careers" && route.unknown !== true) {
     const Careers = VIEWS.careers;

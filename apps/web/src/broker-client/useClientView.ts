@@ -23,11 +23,12 @@ export function useLiveBook(): BrokerBook {
 export function useClientView(): ClientView | null {
   const { state } = useDemo();
   const id = state.clientId;
+  const contact = state.contactId;
   const book = useLiveBook();
   const steps = state.brokerMedical;
   /* Medical claims are read through the steps staff recorded, so the
    * client sees the same state as the staff (one source). */
   return useMemo(() => id === null ? null : clientView({ ...book,
-    claims: claimsWithSteps(book.claims, { brokerMedical: steps }) }, id),
-  [id, book, steps]);
+    claims: claimsWithSteps(book.claims, { brokerMedical: steps }) }, id,
+  contact), [id, contact, book, steps]);
 }

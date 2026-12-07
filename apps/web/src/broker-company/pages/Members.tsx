@@ -1,0 +1,128 @@
+import { useState } from "react";
+import { Card } from "../../ui/kit/Card";
+import { SectionHeader } from "../../ui/kit/SectionHeader";
+import { Chip, Day, Empty } from "../../broker-portal/parts";
+import { isLive } from "../../broker-portal/scope";
+import { benefitRows } from "../../broker-portal/cover";
+import { MyNetwork } from "../../broker-portal/pages/MyNetwork";
+import { Facts } from "../../broker-portal/parts";
+import { brokerBook } from "../../broker-client/viewer";
+import type { ClientView } from "../../broker-client/scope";
+import { companyOf } from "../../broker-group-medical/source";
+import { useDemo } from "../../demo/state";
+import { formatDate } from "../../i18n/format";
+import { useLocale } from "../../i18n/LocaleProvider";
+import { useCompanyScope } from "../hooks";
+import { membersOf, type CompanyMember } from "../view";
+import { CompanyPage, Figure } from "./Page";
+import { Requests } from "./MemberRequests";
+import s from "../company.module.css";
+
+const SHOWN = 12;
+
+const STATE_WORD = { "in-cover": "In cover", joining: "Joining",
+  leaving: "Leaving" } as const;
+
+/**
+ * Group medical for the company: the members (employees and
+ * dependants) with category, plan and joining date, a request for a
+ * joiner, a newborn or a leaver, a SAMPLE e-card per member and the
+ * network and benefits. A member's dates, Emirates ID and premium stay
+ * with the broker; a request becomes an endorsement the account handler
+ * sees as "Requested by the company".
+ */
+export function Members(p: { v: ClientView }) {
+  const sc = useCompanyScope(p.v);
+  const { lang } = useLocale();
+  const { state } = useDemo();
+  const [all, setAll] = useState(false);
+  const [find, setFind] = useState("");
+  const [card, setCard] = useState<string | null>(null);
+  const co = companyOf(p.v.scope.clientId);
+  const pol = sc?.policies.find((x) => x.kind === "medical_group" &&
+    isLive(x));
+  if (sc === null || co === null || pol === undefined) {
+    return (<CompanyPage title="Group medical">
+      <Empty>Your company has no group medical policy in force.</Empty>
+    </CompanyPage>);
+  }
+  const list = membersOf(co.client.id, state, co.plan.name, sc.today);
+  const hits = list.filter((m) => m.name.toLowerCase()
+    .includes(find.trim().toLowerCase()));
+  const shown = all || find !== "" ? hits : hits.slice(0, SHOWN);
+  const emp = list.filter((m) => m.relation === "employee").length;
+  const open = list.find((m) => m.id === card);
+  return (
+    <CompanyPage title="Group medical"
+      lede={`${pol.insurerName}, ${pol.planName}. Cover ends ${
+        formatDate(pol.end, lang)}.`}>
+      <dl className={s["figures"]}>
+        <Figure label="Members in cover" value={list.filter((m) =>
+          m.state !== "joining").length} />
+        <Figure label="Employees" value={emp} />
+        <Figure label="Dependants" value={list.length - emp} />
+      </dl>
+      <Requests co={co} list={list} />
+      <section aria-labelledby="co-mem" className={s["stack"]}>
+        <SectionHeader id="co-mem" title="Members"
+          sub={"Names, category and joining date only. Medical detail " +
+            "and claims stay private to each employee."} />
+        <label className={s["field"]}>Find a member
+          <input value={find} onChange={(e) => setFind(e.target.value)} />
+        </label>
+        <ul className={s["list"]} data-testid="member-list">
+          {shown.map((m) => <Row key={m.id} m={m}
+            onCard={() => setCard(m.id)} />)}
+        </ul>
+        {!all && find === "" && hits.length > SHOWN && (
+          <button type="button" className={s["pick"]}
+            onClick={() => setAll(true)}>
+            Show all {hits.length} members</button>)}
+      </section>
+      {open !== undefined && (
+        <ECard m={open} insurer={pol.insurerName} no={pol.policyNo}
+          end={pol.end} onClose={() => setCard(null)} />)}
+      <section aria-labelledby="co-ben" className={s["stack"]}>
+        <SectionHeader id="co-ben" title="Network and benefits"
+          sub="The same for every category on this plan." />
+        <Card informational pad="md">
+          <Facts rows={benefitRows(brokerBook(), pol)} /></Card>
+        <MyNetwork book={brokerBook()} embedded scope={{ ...sc,
+          policies: sc.policies.filter((x) => x.line === "medical") }} />
+      </section>
+    </CompanyPage>);
+}
+
+function Row(p: { m: CompanyMember; onCard: () => void }) {
+  const { m } = p;
+  return (
+    <li className={s["member"]} data-member={m.id}>
+      <span className={s["item"]}>
+        <span className={s["name"]}>{m.name}</span>
+        <span className={s["sub"]}>{m.category} · {m.plan} · Joined{" "}
+          <Day iso={m.joinedOn} /></span>
+      </span>
+      <span className={s["row"]}>
+        <Chip tone={m.state === "in-cover" ? "positive" : "attention"}>
+          {STATE_WORD[m.state]}</Chip>
+        <button type="button" className={s["pick"]} onClick={p.onCard}
+          aria-label={`E-card of ${m.name}`}>E-card</button>
+      </span>
+    </li>);
+}
+
+function ECard(p: { m: CompanyMember; insurer: string; no: string;
+  end: string; onClose: () => void }) {
+  return (
+    <section aria-label={`E-card of ${p.m.name}`} className={s["stack"]}>
+      <div className={s["card"]} data-testid="member-card">
+        <span className={s["sub"]}>{p.insurer}</span>
+        <span className={s["name"]}>{p.m.name}</span>
+        <span>{p.m.category}, {p.m.plan}</span>
+        <span className={s["sub"]}>{p.no}. Valid to <Day iso={p.end} />
+        </span>
+      </div>
+      <button type="button" className={s["pick"]}
+        onClick={p.onClose}>Close the card</button>
+    </section>);
+}

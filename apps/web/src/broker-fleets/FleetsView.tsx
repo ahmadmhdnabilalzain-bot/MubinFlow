@@ -20,6 +20,7 @@ import {
 import { renewalOf } from "./state";
 import { fleetOfText, W } from "./words";
 import { hrefOf } from "../demo/route";
+import { FleetRequests } from "../broker-company/FleetRequests";
 
 /**
  * `#/broker-fleets`: every fleet (a company or a family with two or more
@@ -80,7 +81,8 @@ function FleetPage({ book, fleetKey }: { book: BrokerBook;
   const policyOf = (vehicleId: string): string =>
     book.policies.find((p) => IN_FORCE.includes(p.status) &&
       p.vehicleIds.includes(vehicleId))?.policyNo ?? W.noLivePolicy;
-  return (
+  return (<>
+    <FleetRequests companyIds={[...new Set(rows.map((v) => v.ownerId))]} />
     <FilterList title={g.name}
       lede={`${fleetOfText(KIND_WORD[g.kind], count)} ` +
         `${multiCarWords(count)}.`}
@@ -107,5 +109,5 @@ function FleetPage({ book, fleetKey }: { book: BrokerBook;
           v.registrationExpiry },
         { key: "policy", label: W.policy, render: (v) => policyOf(v.id) },
       ]} />
-  );
+  </>);
 }

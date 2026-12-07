@@ -57,7 +57,10 @@ export function History(p: { c: GroupCompany }) {
           { key: "d", label: say("hist.col.date"), render: (r:
             HistoryRow) => formatDate(r.effectiveOn, lang) },
           { key: "w", label: say("hist.col.what"), render: (r) => (
-            <span>{say(`kind.${r.kind}`)}: {r.subjectName}</span>) },
+            <span>{say(`kind.${r.kind}`)}: {r.subjectName}
+              {r.requestedBy !== undefined && (<small data-testid="by-company">
+                {" "}{say("by.company", { name: r.requestedBy })}</small>)}
+            </span>) },
           { key: "s", label: say("hist.col.status"), render: (r) => (
             <StatusPill tone={r.undone ? "neutral"
               : r.status === "applied" ? "ok" : "warn"}>

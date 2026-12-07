@@ -23,8 +23,13 @@ import type {
 
 /** The ids a household owns, per kind of record. */
 export interface ClientScope {
-  /** The household head the seat signs in as. */
+  /** The household head (or the company) the seat signs in as. */
   clientId: string;
+  /** True when the seat is a company's: its contacts see the company's
+   * policies, fleet and invoices, never an employee's medical detail. */
+  isCompany: boolean;
+  /** The company contact asking, or null (a household head). */
+  contactId: string | null;
   householdId: string | null;
   /** The head, spouse and children: the people of the household. */
   personIds: ReadonlySet<string>;
@@ -55,14 +60,17 @@ export function householdPeople(book: BrokerBook, clientId: string)
 }
 
 /** The ids the household owns; empty for an unknown client. */
-export function clientScope(book: BrokerBook, clientId: string)
-  : ClientScope {
+export function clientScope(book: BrokerBook, clientId: string,
+  contactId: string | null = null): ClientScope {
   const { householdId, people } = householdPeople(book, clientId);
+  const isCompany = book.clients.some((c) => c.id === clientId &&
+    c.kind === "company");
   const mine = new Set(people);
   const ids = <T extends { id: string }>(xs: readonly T[],
     own: (x: T) => boolean): Set<string> =>
     new Set(xs.filter(own).map((x) => x.id));
-  return { clientId, householdId, personIds: mine,
+  return { clientId, isCompany, contactId: isCompany ? contactId : null,
+    householdId, personIds: mine,
     policyIds: ids(book.policies, (p) => mine.has(p.clientId)),
     claimIds: ids(book.claims, (c) => mine.has(c.clientId)),
     invoiceIds: ids(book.invoices, (i) => mine.has(i.clientId)),
@@ -120,6 +128,9 @@ export interface ClientView {
   documents: readonly ClientDocumentView[];
   messages: readonly ClientMessage[];
   consents: readonly ClientConsent[];
+  /** A company's staff medical claims are private to the employee: the
+   * company sees how many, never which. 0 for a household. */
+  medicalClaimCount: number;
 }
 
 const PERSON_KEYS = ["id", "name", "relation", "dob", "nationality",
@@ -134,9 +145,9 @@ const person = (c: BrokerClient): ClientPerson => {
 };
 
 /** The portal's whole read: the household's own records, projected. */
-export function clientView(book: BrokerBook, clientId: string)
-  : ClientView {
-  const scope = clientScope(book, clientId);
+export function clientView(book: BrokerBook, clientId: string,
+  contactId: string | null = null): ClientView {
+  const scope = clientScope(book, clientId, contactId);
   const mine = scope.personIds;
   const invoices = book.invoices.filter((i) => scope.invoiceIds.has(i.id));
   const myInvoice = new Set(invoices.map((i) => i.id));
@@ -145,7 +156,8 @@ export function clientView(book: BrokerBook, clientId: string)
     policies: book.policies.filter((p) => scope.policyIds.has(p.id))
       .map(({ producer: _p, memberIds: _m, ...rest }) => rest),
     vehicles: book.vehicles.filter((v) => scope.vehicleIds.has(v.id)),
-    claims: book.claims.filter((c) => scope.claimIds.has(c.id))
+    claims: book.claims.filter((c) => scope.claimIds.has(c.id) &&
+      !(scope.isCompany && c.kind !== "motor"))
       .map(({ followUps: _f, history, ...rest }) => ({ ...rest,
         history: history.map((h) => ({ status: h.status, at: h.at })) })),
     invoices,
@@ -157,7 +169,9 @@ export function clientView(book: BrokerBook, clientId: string)
     messages: book.messages.filter((m) => mine.has(m.clientId))
       .map(({ staff: _s, ...rest }) => rest),
     consents: book.consents.filter((c) => mine.has(c.clientId))
-      .map(({ recordedBy: _r, ...rest }) => rest) };
+      .map(({ recordedBy: _r, ...rest }) => rest),
+    medicalClaimCount: !scope.isCompany ? 0 : book.claims.filter((c) =>
+      scope.claimIds.has(c.id) && c.kind !== "motor").length };
 }
 
 const premiumsOf = (book: BrokerBook, clientId: string) => {

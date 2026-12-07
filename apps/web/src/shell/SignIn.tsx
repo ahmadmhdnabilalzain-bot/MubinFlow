@@ -13,8 +13,9 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { Card, SectionHeader } from "../ui/kit";
-import { DEMO_CLIENT_ID, brokerBook, isBrokerCompany }
-  from "../broker-client/viewer";
+import {
+  DEMO_CLIENT_ID, brokerBook, companyContactsOffered, isBrokerCompany,
+} from "../broker-client/viewer";
 import { sayIn } from "../broker-client/words";
 import { ROLE_KEY, ROLES } from "./RoleMenu";
 import { roleKeyFor } from "../nav/broker-places";
@@ -183,6 +184,21 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
               role: sayIn(lang)("signin.role") },
             { role: "employee", meId: null, clientId: DEMO_CLIENT_ID },
             ROLES.length + staff.length + seats.length)}
+          </ul>
+        </>)}
+        {companyContactsOffered().length > 0 && (<>
+          <SectionHeader level={2} className={s.head}
+            title={sayIn(lang)("signin.co.head")} />
+          <p className={s.lede}>{sayIn(lang)("signin.co.lede")}</p>
+          <ul className={s.list} data-testid="company-contacts">
+            {companyContactsOffered().map((c, i) => face({ id: c.id,
+              nameEn: c.name, name: c.name, grade: null,
+              job: `${c.job}, ${brokerBook().clients.find((x) =>
+                x.id === c.companyId)?.name ?? c.companyId}`,
+              role: sayIn(lang)("signin.co.role") },
+            { role: "employee", meId: null, clientId: c.companyId,
+              contactId: c.id },
+            ROLES.length + staff.length + seats.length + 1 + i))}
           </ul>
         </>)}
         <SectionHeader level={2} className={s.head}
