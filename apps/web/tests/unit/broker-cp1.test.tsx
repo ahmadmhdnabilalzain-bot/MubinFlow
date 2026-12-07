@@ -191,9 +191,7 @@ describe("CP1: the confirm step", () => {
 describe("CP1: the medical bill button", () => {
   const byName = (n: string) => {
     const c = book.clients.find((x) => x.name === n)!;
-    const h = book.households.find((x) => x.headId === c.id
-      || x.memberIds?.includes(c.id));
-    return portalScope(clientView(book, h?.headId ?? c.id), book)!;
+    return portalScope(clientView(book, c.id), book)!;
   };
 
   it("a motor-only client is offered motor only", () => {
