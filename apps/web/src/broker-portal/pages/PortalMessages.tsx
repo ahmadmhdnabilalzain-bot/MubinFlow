@@ -7,6 +7,7 @@ import { Day, Empty, PortalPage } from "../parts";
 import type { ClientScope, PortalMessage } from "../scope";
 import { CHANNEL_WORD, SIMULATED_NOTE, useWords } from "../words";
 import s from "../portal.module.css";
+import { plainText } from "../../broker-links/text";
 
 /** Messages: my conversation with my account handler. The handler is
  * named by role only; staff names and numbers stay out of the client's
@@ -39,8 +40,8 @@ export function PortalMessages(p: { scope: ClientScope;
             <div key={m.id}
               className={`${s.bubble} ${m.direction === "in"
                 ? s.bubbleOut : ""}`}>
-              {m.subject && <strong>{m.subject}<br /></strong>}
-              {m.channel === "call" ? say("msg.call") : m.body}
+              {m.subject && <strong>{plainText(m.subject)}<br /></strong>}
+              {m.channel === "call" ? say("msg.call") : plainText(m.body)}
               <small>{m.direction === "in" ? say("msg.you")
                 : say("msg.handler")},{" "}
                 {CHANNEL_WORD[m.channel]}, <Day iso={m.at.slice(0, 10)} />

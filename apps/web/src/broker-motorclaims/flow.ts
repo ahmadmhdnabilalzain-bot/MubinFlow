@@ -4,6 +4,7 @@ import {
   type MotorPolicyTerms, type PhotoAngle,
 } from "../motorclaims";
 import type { Garage } from "./source";
+import { dayWords } from "../broker-links/text";
 import type {
   Account, Channel, McCase, McStep, ReportField, ReportRead,
 } from "./state";
@@ -165,10 +166,11 @@ export function requestTruck(c: McCase, g: Garage, insurer: string)
 export function chooseSlot(c: McCase, g: Garage, on: string,
   time: string, insurer: string): Stepped {
   let next: McCase = tick({ ...c, slot: { on, time } });
-  next = say(next, "garage", g.name, `Demo: slot ${on} ${time} for ${
-    c.claimNo}.`);
-  next = say(next, "insurer", insurer, `Demo: garage slot ${on} ${time} `
-    + `for ${c.claimNo}.`);
+  const when = `${dayWords(on)} ${time}`;
+  next = say(next, "garage", g.name,
+    `Demo: slot ${when} for ${c.claimNo}.`);
+  next = say(next, "insurer", insurer,
+    `Demo: garage slot ${when} for ${c.claimNo}.`);
   return { step: "slot-chosen", next,
     what: `picked a garage slot on claim ${c.claimNo}` };
 }

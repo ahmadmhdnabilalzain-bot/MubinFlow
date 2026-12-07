@@ -73,7 +73,7 @@ export const EN = {
   "plan.admin": "Health administrator: {name}",
   "plan.limit": "Annual limit",
   "plan.network": "Network",
-  "plan.networkCounts": "{h} hospitals, {c} clinics, {p} pharmacies",
+  "plan.networkCounts": "{h}, {c}, {p}",
   "plan.area": "Area of cover",
   "plan.consult": "Co-pay on consultations",
   "plan.medicine": "Co-pay on medicines",

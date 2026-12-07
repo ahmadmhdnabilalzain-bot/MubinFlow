@@ -19,6 +19,10 @@ const aed = (f: Fils): string => formatMoney(f, "en");
 const pct = (bp: number): string => bp === 0 ? say("plan.nonePct")
   : `${bp / 100}%`;
 
+/** "1 clinic", "3 clinics". */
+const count = (n: number, one: string, many: string): string =>
+  `${n} ${n === 1 ? one : many}`;
+
 /** The facts a buyer compares, in one fixed order. */
 export function factRows(o: Offer): Fact[] {
   const p = o.plan;
@@ -32,8 +36,10 @@ export function factRows(o: Offer): Fact[] {
     { key: "limit", label: say("plan.limit"),
       value: <Money value={p.annualLimitFils} size="sm" /> },
     { key: "network", label: say("plan.network"),
-      value: `${n.name}: ${say("plan.networkCounts", { h: n.hospitals,
-        c: n.clinics, p: n.pharmacies })}` },
+      value: `${n.name}: ${say("plan.networkCounts", {
+        h: count(n.hospitals, "hospital", "hospitals"),
+        c: count(n.clinics, "clinic", "clinics"),
+        p: count(n.pharmacies, "pharmacy", "pharmacies") })}` },
     { key: "area", label: say("plan.area"), value: AREA_WORD[p.area] },
     { key: "consult", label: say("plan.consult"),
       value: pct(p.consultCopayBp) },

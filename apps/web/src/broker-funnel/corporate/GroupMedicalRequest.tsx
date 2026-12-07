@@ -28,7 +28,7 @@ function Summary(p: { c: CensusSummary }) {
       <div className={s["figure"]}><dt>{say("fig.ages")}</dt>
         <dd>{count(c.byAgeBand)}</dd></div>
       <div className={s["figure"]}><dt>{say("fig.gender")}</dt>
-        <dd>{`female: ${String(c.byGender.female)}, male: ${
+        <dd>{`Female: ${String(c.byGender.female)}, Male: ${
           String(c.byGender.male)}`}</dd></div>
       <div className={s["figure"]}><dt>{say("fig.category")}</dt>
         <dd>{count(c.byCategory)}</dd></div>

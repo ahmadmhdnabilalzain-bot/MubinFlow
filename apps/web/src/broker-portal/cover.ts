@@ -249,7 +249,8 @@ function motorSections(b: BrokerBook, p: PortalPolicy): TermsSection[] {
   const opt = addOnsOf(b, p).filter((a) => a.state === "optional");
   if (opt.length > 0) {
     pays.push(line("Optional add-ons cost extra: "
-      + opt.map((a) => a.label.toLowerCase()).join(", ") + "."));
+      + opt.map((a) => a.label.toLowerCase().replace(/\bgcc\b/g, "GCC"))
+        .join(", ") + "."));
   }
   return [
     { heading: "What is covered", lines: covered },

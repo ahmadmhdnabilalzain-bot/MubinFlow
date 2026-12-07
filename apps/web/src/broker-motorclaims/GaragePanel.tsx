@@ -1,4 +1,5 @@
 import { Button } from "../ui/Button";
+import { dayWords } from "../broker-links/text";
 import { Card, StatusChip } from "../ui/kit";
 import {
   chooseGarage, chooseSlot, repairFinished, requestTruck,
@@ -56,13 +57,13 @@ export function GaragePanel(p: { loaded: Loaded; book: BrokerBook;
                 return (
                   <Button key={`${on}${x.time}`} size="s"
                     onClick={() => step(chooseSlot(c, chosen, on, x.time,
-                      linked.insurerName), `Slot ${on} ${x.time}`)}>
-                    {on} {x.time}</Button>
+                      linked.insurerName), `Slot ${dayWords(on)} ${x.time}`)}>
+                    {dayWords(on)} {x.time}</Button>
                 );
               })}
             </div>
           ) : <StatusChip tone="positive">
-            {W.slot(c.slot.on, c.slot.time)}</StatusChip>}
+            {W.slot(dayWords(c.slot.on), c.slot.time)}</StatusChip>}
         </div>
       )}
     </Card>

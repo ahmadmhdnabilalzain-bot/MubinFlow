@@ -98,11 +98,15 @@ function claim(b: BrokerBook, c: Claim, say: Say): Detail {
   return { kind: "claim", title: c.claimNo, sub: CLAIM_KIND[c.kind], facts };
 }
 
+/** A stored word as shown: "suv" as "SUV", "private" as "Private". */
+const sentence = (w: string): string => w.toLowerCase() === "suv" ? "SUV"
+  : w === "" ? w : w.charAt(0).toUpperCase() + w.slice(1);
+
 function vehicle(v: Vehicle): Detail {
   return { kind: "vehicle", title: `${v.make} ${v.model} ${v.year}`,
     sub: v.plate, facts: [
       f("Plate", v.plate), f("Year", String(v.year)),
-      f("Class", v.class), f("Use", v.use),
+      f("Class", sentence(v.class)), f("Use", sentence(v.use)),
       f("Value", { fils: v.valueFils }),
       f("Registration expires", dayWords(v.registrationExpiry)),
       f("Colour", v.colour)] };
