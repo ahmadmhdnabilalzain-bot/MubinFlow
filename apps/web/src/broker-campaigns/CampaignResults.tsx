@@ -15,6 +15,9 @@ import { slotOwner } from "./people";
 import s from "./campaigns.module.css";
 import { CHANNEL_WORD, EN, GOAL_WORD, LINE_WORD, STEP_WORD } from "./words";
 
+const total = (r: { recipients: unknown[]; withdrawn: number }): string =>
+  `${EN.of} ${r.recipients.length + r.withdrawn} ${EN.matched}`;
+
 const TOKEN = (t: string): string => quoteHref(t);
 
 /**
@@ -71,9 +74,9 @@ export function CampaignResults(p: { id: string }) {
             <li key={k}>
               <StatTile flat label={STEP_WORD[k]}
                 value={String(f.counts[k])}
-                sub={prev === undefined ? `${EN.of} ${r.recipients.length +
-                  r.withdrawn}` : `${pct(f.counts[k], f.counts[prev])}% ${
-                  EN.conversion}`} />
+                sub={prev === undefined ? total(r)
+                  : `${pct(f.counts[k], f.counts[prev])}% ${
+                    EN.conversion}`} />
             </li>);
         })}
       </ol>

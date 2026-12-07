@@ -163,9 +163,6 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "become premium invoices",
   "apps/web/src/home/broker/facts.ts": "broker Home facts read the " +
     "crm slice for issued placements",
-  "apps/web/src/broker-campaigns/hooks.ts": "reads the sales state for " +
-    "the audience; crm-rows.ts beside it is named for the module, so a " +
-    "client copy without crm deletes that file and drops one import",
   "apps/web/src/broker-links/targets.ts": "link targets in the crm " +
     "pages and the crm access rule",
   "apps/web/tests/unit/broker-links.test.ts": "checks the crm access rule",

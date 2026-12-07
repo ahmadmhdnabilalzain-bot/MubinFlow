@@ -5,7 +5,7 @@ import { buildBrokerBook } from "./source";
 import type { BrokerBook } from "./source";
 import type { CampaignRecord, Person } from "./model";
 import { buildPeople } from "./people";
-import { salesRows } from "./crm-rows";
+import { salesPeople } from "../kernel/people-port";
 import { seededCampaigns, type SeededCampaign } from "./seeded";
 
 /** The broker book, built once per screen (pure, deterministic). */
@@ -18,11 +18,11 @@ export function useBook(): BrokerBook {
 export function usePeople(book: BrokerBook): Person[] {
   const { state } = useDemo();
   return useMemo(() => {
-    const rows = salesRows(state.crm);
+    const rows = salesPeople(state);
     const consents = [...book.consents.map(noteFromRecord),
       ...state.brokerConsentAdded];
     return buildPeople({ book, ...rows, consents });
-  }, [book, state.crm, state.brokerConsentAdded]);
+  }, [book, state]);
 }
 
 export interface CampaignRow {

@@ -74,6 +74,7 @@ export const EN = {
   sentOn: "Sent on",
   conversion: "of the step before",
   of: "of",
+  matched: "matched",
   won: "Premium won",
   wonNote: "From sales that came through this campaign's links.",
   commission: "Expected commission",
