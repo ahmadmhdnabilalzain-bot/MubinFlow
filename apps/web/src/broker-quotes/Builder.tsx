@@ -1,4 +1,6 @@
+import { useLocale } from "../i18n/LocaleProvider";
 import { oppRef } from "../broker-links/model";
+import { OPEN_CLIENT, pick } from "../broker-links/words";
 import { RecordLink } from "../broker-links/RecordLink";
 import { useState } from "react";
 import { hrefOf, navigate } from "../demo/route";
@@ -43,6 +45,7 @@ const DEFAULT_MEDICAL: MedicalRisk = { line: "medical", emirate: "dubai",
 export function Builder(p: { id: string | null; client: string | null;
   renew: string | null }) {
   const bqx = useBq();
+  const { lang } = useLocale();
   const book = brokerBook();
   const year = yearOf(bqx.today);
   const stored = p.id === null ? null : quoteOf(bqx.bq, p.id);
@@ -180,7 +183,7 @@ export function Builder(p: { id: string | null; client: string | null;
           </div>
           {client !== undefined && <p className={s.muted}>
             <RecordLink to={{ kind: "client", id: client.id }}>
-              Open {client.name}</RecordLink></p>}
+              {pick(OPEN_CLIENT, lang)}: {client.name}</RecordLink></p>}
           {opp !== undefined && <p className={s.muted}>On opportunity{" "}
             <RecordLink to={oppRef(opp)}>{opp.id}</RecordLink>, stage{" "}
             {opp.stage.replace(/_/g, " ")}.</p>}

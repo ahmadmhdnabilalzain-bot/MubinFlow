@@ -206,3 +206,26 @@ test("the bank's renewals page has no broker link", async ({ page }) => {
     { name: /Start a renewal quotation|Open the client|Start a quotation/ }))
     .toHaveCount(0);
 });
+
+/** A pressable thing with nowhere to go is a dead click. */
+const PAGES = ["#/broker/clients/cli-105",
+  "#/broker/clients/cli-105/policy/pol-049",
+  "#/broker/clients/cli-105/claim/clm-002",
+  "#/broker-motorclaims/claims/clm-002",
+  "#/broker-medical-claims/clm-026", "#/broker/quotes/qt-001",
+  "#/bkprem/premiums", "#/broker-insights", "#/crm/renewals"];
+
+for (const page of PAGES) {
+  test(`no dead link on ${page}`, async ({ page: p }) => {
+    await seat(p, "gm");
+    await p.goto(`${BROKER}${page}`);
+    await expect(p.getByRole("heading", { level: 1 }).first())
+      .toBeVisible();
+    const dead = await p.evaluate(() => [...document.querySelectorAll(
+      "main a, main [role=link]")].filter((el) => {
+      const href = el.getAttribute("href") ?? el.getAttribute("data-href");
+      return href === null || href === "" || href === "#";
+    }).map((el) => (el.textContent ?? "").trim().slice(0, 40)));
+    expect(dead).toEqual([]);
+  });
+}
