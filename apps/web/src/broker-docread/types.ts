@@ -1,0 +1,57 @@
+import type { Mark } from "../docread/types";
+import type { DocKind } from "./kinds";
+
+/** A note beside a reading. Never a block: the person can go on. */
+export type Severity = "note" | "check";
+export type Who = "client" | "handler";
+
+export type Rule =
+  | "expired" | "expiring" | "name" | "chassis" | "reg-before-start"
+  | "new-driver" | "under-25" | "trade-in-year" | "census-dob"
+  | "census-duplicate" | "wrong-paper" | "list-duplicate"
+  | "list-chassis" | "unreadable";
+
+export interface Note {
+  rule: Rule;
+  severity: Severity;
+  /** One plain sentence. */
+  text: string;
+  /** Who should act on it. */
+  who: Who;
+}
+
+export type Fields = Record<string, string>;
+
+/** What the reader returns for one file. */
+export interface BrokerReading {
+  kind: DocKind;
+  fileName: string;
+  /** False when nothing could be read: the person types the fields. */
+  ok: boolean;
+  fields: Fields;
+  /** Keys the paper should carry but the reader did not find. */
+  missing: string[];
+  notes: Note[];
+  confidence: Mark;
+  /** How it was read, in words. */
+  basis: string;
+  /** A sheet: how many rows were read. */
+  rows: number;
+}
+
+/** What the checks may compare a reading with. All of it optional. */
+export interface CheckCtx {
+  /** The demo's today (ISO). Never read from the system clock. */
+  today: string;
+  /** "motor" adds the driver rules to an Emirates ID. */
+  purpose?: "motor" | "health" | "company" | "other";
+  formName?: string;
+  formChassis?: string;
+  formDob?: string;
+  policyStart?: string;
+  policyEnd?: string;
+  /** Fields of the other papers already read for this person or car. */
+  others?: Partial<Record<DocKind, Fields>>;
+}
+
+export interface FileIn { name: string; mime: string; bytes: Uint8Array }

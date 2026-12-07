@@ -11,7 +11,8 @@ import { STAFF_WORD } from "../broker-claim-words";
 export function medAudit(a: MedAction, c: AuditCtx): AuditAddition | null {
   const status = a.step.status;
   const word = STAFF_WORD[status].toLowerCase();
-  const text = ANSWERS.includes(status)
+  const text = a.undo === true ? `took back the step "${word}".`
+    : ANSWERS.includes(status)
     ? `recorded the administrator's answer: ${word} (simulated).`
     : `moved the claim to "${word}".`;
   return c.make(`people.broker-medical-${status}`, "people",

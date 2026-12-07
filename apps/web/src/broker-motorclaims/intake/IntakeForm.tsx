@@ -1,3 +1,5 @@
+import { FileDocuments } from "../../broker-docread/FileDocuments";
+import { CLAIM_KINDS } from "../../broker-docread/kinds";
 import { navigate } from "../../demo/route";
 import { RulesBanner } from "../Banner";
 import { useStep, type Loaded } from "../hooks";
@@ -29,6 +31,10 @@ export function IntakeForm(p: { loaded: Loaded; staff: boolean;
       <ReportCard l={linked} c={c} staff={p.staff} incident={incident}
         onStep={step} />
       <PhotosCard c={c} onStep={step} />
+      {p.staff && (
+        <FileDocuments clientId={linked.client.id} kinds={CLAIM_KINDS}
+          purpose="motor" context={{ formName: linked.client.name }} />
+      )}
       <SubmitCard l={linked} c={c} on={p.today} onStep={step}
         staff={p.staff}
         onDone={() => p.onDone !== undefined ? p.onDone(c.claimNo)
