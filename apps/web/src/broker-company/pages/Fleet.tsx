@@ -202,7 +202,8 @@ export function Fleet(p: { v: ClientView }) {
             <span className={s["sub"]}>{pol.policyNo}. Valid to{" "}
               <Day iso={pol.end} /></span>
           </div>
-          <p className={s["note"]}>{say("cert.demo")}</p>
+          <p className={s["note"]}>{say("cert.sample")}.{" "}
+            {say("cert.demo")}</p>
           <div className={s["row"]}>
             <DownloadPdf menu={false} label={say("certificate.open")}
               filename={`${certNo(facts)}.sample.pdf`}
