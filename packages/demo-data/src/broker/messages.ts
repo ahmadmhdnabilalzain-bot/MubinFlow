@@ -43,8 +43,10 @@ export function buildMessages(inp: MessageInput): BrokerMessage[] {
   const add = (m: Omit<BrokerMessage, "id">): void => {
     out.push({ id: `msg-${pad(out.length + 1, 4)}`, ...m });
   };
+  // Today's chats are stamped before the demo clock (BROKER_NOW, 10:00).
   const clock = (rng: Rng, day: string): string =>
-    `${day}T${pad(rng.int(8, 19), 2)}:${pad(rng.int(0, 59), 2)}`;
+    `${day}T${pad(rng.int(8, day >= BROKER_TODAY ? 9 : 19), 2)}:${pad(
+      rng.int(0, 59), 2)}`;
 
   for (const c of inp.clients) {
     const count = rng.int(2, 7);

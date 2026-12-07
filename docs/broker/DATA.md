@@ -149,6 +149,35 @@ Rules worth knowing:
 | `bookOfBusiness(book)` | Live policies by insurer and commission line, totals by line and insurer, annual expected commission |
 | `latestConsents(consents, id)` | The answer in force per purpose |
 
+## Names and the demo clock
+
+- Names are unique. Every person in the book (client, company contact,
+  group member and prospect) has a full name that no other person has
+  (`names.ts`, `PersonNames`). Clients are named first, in id order, so a
+  client keeps the name the generator drew for it; a contact, a member or
+  a prospect that repeats a name already held gets a reserve variant (the
+  same surname with a reserve given name, see `RESERVE_FEMALE` and
+  `RESERVE_MALE`). The reserve names are never drawn by the base lists, so
+  a renamed person never takes another person's original name. Claiming
+  a name draws no random numbers.
+- Emails of individuals are built from the name, so they follow the
+  rename; two different clients never share an email.
+- Nothing is stamped after the demo clock (`BROKER_NOW`, 2026-10-27
+  10:00). Today's chats, payments, quote shares and acceptances, claim
+  steps and payment links are held before 10:00; a follow-up confirmed on
+  the day it was filed is never marked done after today. Hour bounds are
+  tightened for today only, so the seeded sequence is unchanged.
+- `tests/broker-clock-names.test.ts` pins both rules: every date-time is at
+  or before `BROKER_NOW`, every past-event day is not after `BROKER_TODAY`,
+  and no two different people share a full name.
+
+Renamed people (id, old name, new name) are listed in
+`docs/broker/reports/DN1.md`. Figures do not move: a structural comparison
+of the book against the previous generator, with names, times and ids set
+aside, finds no difference in any count, amount, status or date, except
+name text (an endorsement description and an opportunity note that quote a
+prospect's name).
+
 ## Numbers a test can pin (also pinned in `tests/broker-data.test.ts`)
 
 - Reference: 6 insurers (1 takaful), 3 TPAs, 3 networks, 18 facilities

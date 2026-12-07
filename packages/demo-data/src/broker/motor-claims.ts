@@ -334,10 +334,12 @@ export function buildMotorClaims(clients: readonly BrokerClient[],
     }
     const id = `clm-${pad(n, 3)}`;
     const open = !["closed", "paid", "declined"].includes(sc.state);
+    // Confirmed the day after filing, but never after today.
+    const confirmed = addDays(stamps[0]!.slice(0, 10), 1);
     const fus: ClaimFollowUp[] = [{ id: `fu-${pad(n, 3)}-1`,
-      dueOn: addDays(stamps[0]!.slice(0, 10), 1),
-      doneOn: addDays(stamps[0]!.slice(0, 10), 1), owner: p.handler,
-      note: "Confirm photos and documents received" }];
+      dueOn: confirmed,
+      doneOn: confirmed > BROKER_TODAY ? BROKER_TODAY : confirmed,
+      owner: p.handler, note: "Confirm photos and documents received" }];
     if (open) {
       const late = (sc.state === "sent-to-insurer" && sc.ageHours > 48)
         || sc.state === "surveyor-inspection" && sc.ageHours > 100;
