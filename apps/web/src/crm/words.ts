@@ -7,7 +7,7 @@ import { AR_QUOTES, EN_QUOTES } from "./words-quotes";
 import { AR_REN, EN_REN } from "./words-renewals";
 import { AR_REP, EN_REP } from "./words-reports";
 import { AR_SETUP, EN_SETUP } from "./words-setup";
-import { clientWords } from "../tenant/clientword";
+import { clientWords } from "../demo/data/client-words";
 
 /**
  * Every word on the CRM screens, English and Arabic, in one file per

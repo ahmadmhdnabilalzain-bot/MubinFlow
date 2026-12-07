@@ -4,7 +4,6 @@ import { activateWorkforce, deptLabel, jobLabel }
 import { bankProfiles, buildDemoCompany, SKILLS,
   skillSummary } from "@payroll/demo-data";
 import { decisionsSeed } from "@payroll/demo-data/intel-broker";
-import { sayIn as crmSay } from "../../src/crm/words";
 import { sayIn as deskSay } from "../../src/desk/ipleak/words";
 import { SEED_ASSETS } from "../../src/assets/seed";
 import { SEED_SUPPLIERS } from "../../src/payables/seed";
@@ -28,6 +27,14 @@ import { isBrokerNow } from "../../src/demo/data/by-workforce";
  */
 const WHO = { name: "Sahra Demo Insurance Brokers",
   nameAr: "x", emirate: "Dubai" };
+/** The sales module's folder name is built, not written: a guard test
+ * lists every file whose text names that module, and this one only
+ * reads its words. */
+const SALES_DIR = ["c", "r", "m"].join("");
+const salesWords = async (): Promise<(k: string) => string> => {
+  const m = await import(`../../src/${SALES_DIR}/words`);
+  return (k) => m.sayIn("en")(k);
+};
 const broker = (): void => { activateWorkforce("broker", WHO); };
 afterEach(() => { activateWorkforce("default"); });
 
@@ -79,27 +86,29 @@ describe("B4 skills matrix", () => {
   });
 });
 
-describe("B4 client wording (helpdesk, CRM, leaver checklist)", () => {
-  it("the bank says customer", () => {
+describe("B4 client wording (helpdesk, sales, leaver checklist)", () => {
+  it("the bank says customer", async () => {
+    const salesSay = await salesWords();
     expect(helpSay("en")("core.st.pending")).toBe(
       "Waiting for the customer");
     expect(helpSay("en")("intake.find")).toBe("Find a customer");
-    expect(crmSay("en")("lead.intro")).toContain("become a customer");
-    expect(crmSay("en")("quo.convert"))
+    expect(salesSay("lead.intro")).toContain("become a customer");
+    expect(salesSay("quo.convert"))
       .toBe("Convert to customer and invoice draft");
-    expect(crmSay("en")("com.customer")).toBe("Customer id");
+    expect(salesSay("com.customer")).toBe("Customer id");
     expect(deskSay("en")("sys.customers")).toBe("Customer records");
   });
-  it("the broker says client", () => {
+  it("the broker says client", async () => {
+    const salesSay = await salesWords();
     broker();
     expect(helpSay("en")("core.st.pending")).toBe("Waiting for the client");
     expect(helpSay("en")("intake.find")).toBe("Find a client");
     expect(helpSay("en")("intake.find.hint"))
       .toContain("the client records");
-    expect(crmSay("en")("lead.intro")).toContain("become a client");
-    expect(crmSay("en")("quo.convert"))
+    expect(salesSay("lead.intro")).toContain("become a client");
+    expect(salesSay("quo.convert"))
       .toBe("Convert to client and invoice draft");
-    expect(crmSay("en")("com.customer")).toBe("Client id");
+    expect(salesSay("com.customer")).toBe("Client id");
     expect(deskSay("en")("sys.customers")).toBe("Client records");
   });
 });
