@@ -31,7 +31,11 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
   const id = k.id;
   const seeded = seedTl(k);
   const stored = state.brokerTotalLoss[id];
+  // The policy's own record says whether the vehicle is financed.
+  const known = k.financeCompany === undefined ? null
+    : k.financeCompany !== null;
   const cs = stored ?? seeded ?? EMPTY_TL;
+  const isFinanced = cs.financed ?? known;
   /** A first change to a claim the data set already describes stores
    * that description first, so nothing of it is lost. */
   const act = (a: TlAction): void => {
@@ -45,10 +49,10 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
   const canAct = state.role !== "it" && cs.settled === null;
   const fig = figures(k, cs.settled === null ? today
     : cs.settled.on);
-  const financed = cs.financed === true;
+  const financed = isFinanced === true;
   const list = totalLossChecklist(financed, cs.docs);
   const missing = totalLossBlockers(financed, cs.docs);
-  const asked = cs.financed !== null;
+  const asked = isFinanced !== null;
   const ready = asked && missing.length === 0;
   const done = cs.settled;
   const st = tlState(cs);
@@ -105,17 +109,21 @@ export function TotalLossClaim(p: { loaded: LoadedIn }) {
           sub={say("tl.list.lede")} />
         <div className={s.stack}>
           <p>{say("tl.fin.q")}</p>
+          {k.financeCompany != null && (
+            <p className={s.note} data-tl-finco="">
+              {say("tl.fin.by", { company: k.financeCompany })}</p>
+          )}
           <div className={s.row}>
-            <Button variant={cs.financed === true ? "primary"
+            <Button variant={isFinanced === true ? "primary"
               : "secondary"} disabled={!canAct}
-            aria-pressed={cs.financed === true}
+            aria-pressed={isFinanced === true}
             onClick={() => act({ type: "broker-tl-financed",
               claimId: id, value: true, stamp })}>
               {say("tl.fin.yes")}
             </Button>
-            <Button variant={cs.financed === false ? "primary"
+            <Button variant={isFinanced === false ? "primary"
               : "secondary"} disabled={!canAct}
-            aria-pressed={cs.financed === false}
+            aria-pressed={isFinanced === false}
             onClick={() => act({ type: "broker-tl-financed",
               claimId: id, value: false, stamp })}>
               {say("tl.fin.no")}

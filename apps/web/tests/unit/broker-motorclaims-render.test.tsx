@@ -35,9 +35,13 @@ const SLOW = 30000;
 const loadedOf = (claimId: string): LoadedIn => {
   const claim = book.claims.find((c) => c.id === claimId)!;
   const linked = link(book, claim.policyId, claim)!;
-  return { linked, c: baseCase(linked)! };
+  return { linked, c: { id: claim.id, claimNo: claim.claimNo,
+    report: null } };
 };
-const motor = book.claims.filter((c) => c.kind === "motor");
+/** Claims on the garage route: the data set holds no cash or total loss
+ * state for them, so these two screens open at the start. */
+const motor = book.claims.filter((c) => c.kind === "motor"
+  && c.motor?.route === "garage");
 const cashOk = (id: string): boolean =>
   loadedOf(id).linked.terms.cashSettlementAllowed;
 /** A motor claim whose policy allows cash settlement, and one that
@@ -327,8 +331,10 @@ describe("mounted by the broker motor claim page (W13a)", () => {
     const { dispatch } = useDemo();
     const [ready, setReady] = useState(false);
     useEffect(() => {
+      const claim = book.claims.find((c) => c.id === CLAIM.c.id)!;
+      const real = baseCase(link(book, claim.policyId, claim)!)!;
       dispatch({ type: "brokermc-step", step: "submitted", what: "x",
-        next: { ...CLAIM.c, route: p.route, routeReason: "Test route",
+        next: { ...real, route: p.route, routeReason: "Test route",
           submittedOn: TODAY } } as never);
       setReady(true);
     }, [dispatch, p.route]);

@@ -23,6 +23,9 @@ const dayOf = (c: SeedClaim, state: string): string => {
 export function seedTl(k: MotorCase): TlCase | null {
   const c = k.seed;
   if (c?.motor === undefined) return null;
+  if (c.motor.route !== undefined && c.motor.route !== "total-loss") {
+    return null;
+  }
   const status = c.status ?? "";
   const docs: Partial<Record<DocKey, boolean>> = {};
   for (const d of c.motor.documents) {
@@ -36,8 +39,9 @@ export function seedTl(k: MotorCase): TlCase | null {
     on: dayOf(c, state) });
   const on = stamp("settled").on;
   return {
-    financed: started ? c.motor.documents.some((d) =>
-      d.kind === "finance-clearance-letter") : null,
+    financed: !started ? null : k.financeCompany !== undefined
+      ? k.financeCompany !== null : c.motor.documents.some((d) =>
+        d.kind === "finance-clearance-letter"),
     docs, refund: "refund",
     settled: !settled ? null : { ...stamp("settled"),
       payout: figures(k, on).payout.payout,

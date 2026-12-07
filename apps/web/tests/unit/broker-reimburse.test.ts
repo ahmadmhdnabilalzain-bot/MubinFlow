@@ -6,7 +6,7 @@ import totalLossModule from "../../src/broker-motorclaims/total-loss/module";
 import { reimbAudit } from "../../src/broker-motorclaims/reimburse/audit";
 import { motorCase, type LoadedIn }
   from "../../src/broker-motorclaims/reimburse/case";
-import { baseCase, link } from "../../src/broker-motorclaims/source";
+import { link } from "../../src/broker-motorclaims/source";
 import { packetDoc } from "../../src/broker-motorclaims/reimburse/packet";
 import {
   caseOf, packetRef, reduceReimb, REIMB_INITIAL, type ReimbAction,
@@ -35,14 +35,17 @@ import { REIMBURSEMENT_DOCS } from "../../src/motorclaims";
 
 const book = buildBrokerBook();
 const TODAY = book.today;
-const motor = book.claims.filter((c) => c.kind === "motor");
+const motor = book.claims.filter((c) => c.kind === "motor"
+  && c.motor !== undefined);
 /** The claim page's own loaded value, built by W13a's source file. */
 const loadedOf = (claimId: string): LoadedIn => {
   const claim = book.claims.find((c) => c.id === claimId)!;
   const linked = link(book, claim.policyId, claim)!;
-  return { linked, c: baseCase(linked)! };
+  return { linked, c: { id: claim.id, claimNo: claim.claimNo,
+    report: null } };
 };
 const caseOf1 = (i = 0) => motorCase(loadedOf(motor[i]!.id), TODAY);
+const caseOf1Of = (id: string) => motorCase(loadedOf(id), TODAY);
 const stamp = { by: "emp-1", role: "employee" as const,
   on: TODAY };
 const ctx = { who: "A handler",
@@ -407,7 +410,8 @@ describe("states in the shared broker vocabulary", () => {
 
 describe("opening in the state the data set records", () => {
   const k0 = caseOf1();
-  const withSeed = (seed: SeedClaim | null) => ({ ...k0, seed });
+  const withSeed = (seed: SeedClaim | null) => ({ ...k0,
+    financeCompany: undefined, seed });
   const reimb = (status: string, docs: [string, boolean][],
     packetRef?: string): SeedClaim => ({ status, handler: "AH-01",
     filedOn: "2026-10-01",
@@ -534,5 +538,75 @@ describe("opening in the state the data set records", () => {
     expect(tlCaseOf(s, "x")).toBe(c);
     expect(reduceTl(s, seed)).toBe(s);
     expect(tlAudit(seed, ctx)).toBeNull();
+  });
+});
+
+describe("the data set's own reimbursement and total loss claims", () => {
+  const routed = (route: string) => motor.filter((c) =>
+    c.motor!.route === route);
+
+  it("the data set has claims on both routes to open", () => {
+    expect(routed("reimbursement").length).toBeGreaterThan(3);
+    expect(routed("total-loss").length).toBeGreaterThan(2);
+  });
+
+  it("each reimbursement opens in the state the data set records", () => {
+    for (const c of routed("reimbursement")) {
+      const seed = seedReimb(caseOf1Of(c.id))!;
+      expect(seed, c.id).not.toBeNull();
+      if (c.status === "received") {
+        expect(reimbState(seed), c.id).toBe("documents-needed");
+      } else {
+        expect(reimbState(seed), c.id).toBe(c.status);
+      }
+      if (c.motor!.packetRef !== undefined) {
+        expect(seed.submitted?.ref, c.id).toBe(c.motor!.packetRef);
+      }
+    }
+  });
+
+  it("each total loss opens in the state the data set records", () => {
+    for (const c of routed("total-loss")) {
+      const seed = seedTl(caseOf1Of(c.id))!;
+      expect(seed, c.id).not.toBeNull();
+      const want = c.status === "registered" ? "valuation" : c.status;
+      expect(tlState(seed), c.id).toBe(want);
+      if (c.motor!.payout !== undefined && seed.settled !== null) {
+        expect(seed.settled.payout, c.id).toBe(c.motor!.payout.payoutFils);
+      }
+    }
+  });
+
+  it("a garage claim is not a cash reimbursement or a total loss", () => {
+    const g = routed("garage")[0]!;
+    expect(seedReimb(caseOf1Of(g.id))).toBeNull();
+    expect(seedTl(caseOf1Of(g.id))).toBeNull();
+  });
+
+  it("the recorded payout is what the calculator gives from the terms",
+    () => {
+      for (const c of routed("total-loss")) {
+        const rec = c.motor!.payout;
+        if (rec === undefined) continue;
+        const k = caseOf1Of(c.id);
+        const calc = figures({ ...k, seed: null }, TODAY).payout;
+        expect(k.excessApplied, c.id).toBe(c.motor!.excessAppliedFils);
+        expect(calc.steps.map((x) => x.amount), c.id).toEqual([
+          rec.insuredValueFils, -rec.depreciationFils, -rec.excessFils,
+          rec.payoutFils]);
+      }
+    });
+});
+
+describe("the excess a total loss carries", () => {
+  it("uses the claim's applied excess, not always the policy's", () => {
+    const k = caseOf1();
+    const none = figures({ ...k, excessApplied: 0n as never, seed: null },
+      TODAY).payout;
+    expect(none.steps[2]!.amount).toBe(0n);
+    const some = figures({ ...k, excessApplied: null, seed: null },
+      TODAY).payout;
+    expect(some.steps[2]!.amount).toBe(-k.terms.excess);
+    expect(none.payout - some.payout).toBe(k.terms.excess);
   });
 });

@@ -31,6 +31,9 @@ const dayOf = (c: SeedClaim, state: string): string => {
 export function seedReimb(k: MotorCase): ReimbCase | null {
   const c = k.seed;
   if (c?.motor === undefined) return null;
+  if (c.motor.route !== undefined && c.motor.route !== "reimbursement") {
+    return null;
+  }
   const docs: Partial<Record<DocKey, boolean>> = {};
   for (const d of c.motor.documents) {
     for (const key of DOC_OF[d.kind] ?? []) docs[key] = d.present;

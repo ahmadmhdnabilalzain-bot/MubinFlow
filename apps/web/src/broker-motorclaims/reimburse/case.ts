@@ -23,6 +23,11 @@ export interface SeedClaim {
   history?: readonly { status: string; at: string }[];
   /** Motor claims of the data set: documents and the money on record. */
   motor?: {
+    /** "garage", "reimbursement" or "total-loss". */
+    route?: string;
+    /** The excess that applies to this claim (zero when the policy
+     * charges it at fault only and the client was not at fault). */
+    excessAppliedFils?: Fils;
     documents: readonly { kind: string; present: boolean }[];
     packetRef?: string;
     payout?: RecordedPayout;
@@ -39,6 +44,8 @@ export interface LoadedIn {
     vehicle: { make: string; model: string; year: number;
       plate: string } | null;
     terms: MotorPolicyTerms;
+    /** The finance company; null when not financed; absent: unknown. */
+    financeCompany?: string | null;
     insurerName: string;
   };
   c: { id: string; claimNo: string;
@@ -64,6 +71,10 @@ export interface MotorCase {
   summary: string | null;
   /** Whole years from the vehicle's model year to `today`. */
   ageYears: number;
+  /** The finance company; null when not financed; undefined: unknown. */
+  financeCompany: string | null | undefined;
+  /** The excess this claim carries, when the data set says. */
+  excessApplied: Fils | null;
   /** What the data set already says about the claim, if anything. */
   seed: SeedClaim | null;
 }
@@ -78,6 +89,8 @@ export function motorCase(l: LoadedIn, today: string): MotorCase {
     lossDate: k.claim?.incidentOn ?? c.report?.date ?? null,
     claimed: k.claim?.claimedFils ?? null,
     summary: k.claim?.summary ?? null,
+    financeCompany: k.financeCompany,
+    excessApplied: k.claim?.motor?.excessAppliedFils ?? null,
     seed: k.claim === null ? null : k.claim,
     ageYears: k.vehicle === null ? 0 : Math.max(0, year - k.vehicle.year) };
 }

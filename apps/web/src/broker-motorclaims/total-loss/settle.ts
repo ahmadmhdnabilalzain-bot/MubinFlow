@@ -30,7 +30,11 @@ function recorded(r: RecordedPayout): Payout {
 
 export function figures(k: MotorCase, settledOn: string): TotalLossFigures {
   const rec = k.seed?.motor?.payout;
-  return { payout: rec === undefined ? payout(k.terms, k.ageYears)
+  // The excess is the one the claim carries (none when the client was
+  // not at fault and the policy charges it at fault only).
+  const terms = k.excessApplied === null ? k.terms
+    : { ...k.terms, excess: k.excessApplied };
+  return { payout: rec === undefined ? payout(terms, k.ageYears)
     : recorded(rec), unused: unusedPremium(k.terms, settledOn) };
 }
 

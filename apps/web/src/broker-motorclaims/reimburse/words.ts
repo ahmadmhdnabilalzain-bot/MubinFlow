@@ -94,6 +94,7 @@ export const EN = {
     "Depreciation is the policy's rate for a vehicle this age. Each " +
     "amount is rounded half up to the nearest fils.",
   "tl.fin.q": "Is the vehicle financed?",
+  "tl.fin.by": "The policy records a finance company: {company}.",
   "tl.fin.yes": "Financed",
   "tl.fin.no": "Not financed",
   "tl.list.h": "Before the claim can be settled",
