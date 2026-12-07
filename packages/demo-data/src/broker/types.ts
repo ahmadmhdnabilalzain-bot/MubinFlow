@@ -18,6 +18,8 @@ export type IsoDateTime = string;
 
 /** The demo's today (the demo clock's day): Tuesday 27 October 2026. */
 export const BROKER_TODAY: IsoDate = "2026-10-27";
+/** The demo clock's moment: follow-up targets are read against it. */
+export const BROKER_NOW: IsoDateTime = "2026-10-27T10:00";
 /** The commission statement month the demo reconciles. */
 export const BROKER_STATEMENT_MONTH = "2026-10";
 /** VAT on premiums and brokerage, in basis points (5%). */
@@ -210,7 +212,18 @@ export interface Fleet {
 
 // ------------------------------------------------------------- policies
 
-export type PolicyStatus = "live" | "lapsed" | "cancelled" | "renewed";
+/**
+ * Placement and policy states (docs/briefs/BROKER-STATES.md). The data
+ * uses live, renewal-due (in force, ends within 45 days), renewed (a
+ * prior term), lapsed and cancelled; placing, cover-confirmed and
+ * issued are for the placement flow to set at run time.
+ */
+export type PolicyStatus =
+  | "placing" | "cover-confirmed" | "issued" | "live" | "renewal-due"
+  | "renewed" | "lapsed" | "cancelled";
+
+/** Cover is in force: live or renewal-due. */
+export const IN_FORCE: readonly PolicyStatus[] = ["live", "renewal-due"];
 
 export interface Policy {
   id: string;
@@ -248,6 +261,10 @@ export interface Policy {
   issuedOn: IsoDate;
 }
 
+export type EndorsementState =
+  | "requested" | "sent-to-insurer" | "confirmed" | "invoiced"
+  | "credited" | "applied";
+
 export type EndorsementKind =
   | "addition" | "deletion" | "newborn" | "vehicle_change";
 
@@ -268,7 +285,7 @@ export interface Endorsement {
   /** Pro-rata amount: annualDeltaFils x days / term (engine mulDiv).
    * Negative for a deletion (a credit). Net of VAT. */
   proRataFils: Fils;
-  status: "requested" | "sent_to_insurer" | "issued";
+  status: EndorsementState;
   requestedOn: IsoDate;
 }
 
@@ -354,7 +371,8 @@ export interface Quote {
   id: string;
   opportunityId: string;
   version: number;
-  status: "draft" | "shared" | "accepted" | "declined" | "expired";
+  status:
+    | "draft" | "issued" | "shared" | "accepted" | "declined" | "expired";
   createdOn: IsoDate;
   validUntil: IsoDate;
   options: readonly QuoteOption[];
@@ -374,15 +392,34 @@ export interface Quote {
 
 export type ClaimKind = "motor" | "medical_reimbursement" | "pre_auth";
 
-export type ClaimStatus =
-  | "reported" | "documents_pending" | "submitted" | "in_review"
-  | "accepted" | "settled" | "declined" | "closed"
-  | "authorised" | "info_requested";
+/** Motor claim states (BROKER-STATES.md): common, then by route. */
+export type MotorClaimState =
+  | "started" | "submitted" | "received" | "sent-to-insurer"
+  | "registered"
+  // garage repair
+  | "surveyor-inspection" | "repair-order-issued" | "parts-ordered"
+  | "in-repair" | "ready-for-collection"
+  // cash reimbursement
+  | "documents-needed" | "documents-complete" | "packet-sent"
+  | "insurer-reviewing" | "paid"
+  // total loss
+  | "valuation" | "checklist" | "settled"
+  | "declined" | "closed";
+
+/** Medical claim and pre-approval states. */
+export type MedicalClaimState =
+  | "submitted" | "received" | "sent-to-tpa" | "tpa-reviewing"
+  | "accepted" | "declined" | "more-information-needed" | "paid"
+  | "authorised" | "closed";
+
+export type ClaimState = MotorClaimState | MedicalClaimState;
+export type ClaimActor =
+  StaffSlot | "client" | "insurer" | "tpa" | "garage";
 
 export interface ClaimStatusEntry {
-  status: ClaimStatus;
+  status: ClaimState;
   at: IsoDateTime;
-  by: StaffSlot;
+  by: ClaimActor;
   note: string;
 }
 
@@ -405,23 +442,141 @@ export interface Claim {
   insurerId: string;
   tpaId?: string;
   facilityId?: string;
-  garage?: string;
   incidentOn: IsoDate;
   filedOn: IsoDate;
   claimedFils: Fils;
   settledFils?: Fils;
-  status: ClaimStatus;
+  status: ClaimState;
+  /** Every state the claim has been in, with its time (milestones). */
   history: readonly ClaimStatusEntry[];
   followUps: readonly ClaimFollowUp[];
   handler: StaffSlot;
   summary: string;
+  /** Motor claims only. */
+  motor?: MotorClaimDetail;
+}
+
+// ------------------------------------------------------- motor claims
+
+export type ClaimRoute = "garage" | "reimbursement" | "total-loss";
+/** Labels only; the owner confirms what each colour means. */
+export type FaultSlip = "green" | "red" | "white";
+export type PhotoAngle =
+  | "front" | "rear" | "left-side" | "right-side" | "damage-close-up"
+  | "odometer";
+export type ClaimDocumentKind =
+  | "police-report" | "driving-licence" | "registration-card"
+  | "tax-invoices" | "proof-of-payment" | "before-after-photos"
+  | "iban-certificate" | "finance-clearance-letter"
+  | "vehicle-cancellation-certificate" | "spare-keys";
+
+export interface PoliceReportFacts {
+  reportDate: IsoDate;
+  reportNo: string;
+  plate: string;
+  faultSlip: FaultSlip;
+}
+
+export interface ClaimPhoto {
+  angle: PhotoAngle;
+  takenAt: IsoDateTime;
+}
+
+export interface ClaimDocumentStatus {
+  kind: ClaimDocumentKind;
+  present: boolean;
+}
+
+/** Total loss payout worked step by step, in fils. */
+export interface TotalLossPayout {
+  insuredValueFils: Fils;
+  vehicleAgeYears: number;
+  depreciationBps: bigint;
+  depreciationFils: Fils;
+  excessFils: Fils;
+  payoutFils: Fils;
+}
+
+export interface MotorClaimDetail {
+  route: ClaimRoute;
+  vehicleId: string;
+  /** The insurer's own reference, once registered. */
+  insurerReference?: string;
+  police: PoliceReportFacts;
+  photos: readonly ClaimPhoto[];
+  documents: readonly ClaimDocumentStatus[];
+  /** True when the insured was at fault, by the fault slip. */
+  atFault: boolean;
+  /** Excess that applies to this claim (zero when not at fault and
+   * the policy says so). */
+  excessAppliedFils: Fils;
+  /** Garage route. */
+  garageId?: string;
+  recoveryTruck?: boolean;
+  /** Reimbursement route. */
+  packetRef?: string;
+  /** Total loss route. */
+  payout?: TotalLossPayout;
+}
+
+/** Terms of a comprehensive motor policy that claims depend on. */
+export interface MotorPolicyTerms {
+  policyId: string;
+  repairType: "agency" | "network-garage";
+  excessFils: Fils;
+  /** Excess applies only when the insured is at fault, or always. */
+  excessAppliesWhen: "at-fault" | "always";
+  replacementCar: boolean;
+  roadsideHelp: boolean;
+  cashSettlementAllowed: boolean;
+  /** Cash settlement or self-repair needs the insurer's agreement. */
+  insurerAgreementFirst: boolean;
+  /** Total loss: depreciation by vehicle age (years up to, bps of the
+   * insured value). */
+  depreciation: readonly { upToYears: number; bps: bigint }[];
+  financeCompany?: string;
+}
+
+export interface Garage {
+  id: string;
+  insurerId: string;
+  /** Always carries "Demo". */
+  name: string;
+  emirate: Emirate;
+  /** Agency (brand dealer) repair, or the insurer's network garage. */
+  agency: boolean;
+  /** Distance from the client's emirate centre, in km (sample). */
+  distanceKm: number;
+}
+
+/** Follow-up targets per insurer: settings, not promises. */
+export interface InsurerClaimSettings {
+  insurerId: string;
+  hoursToRegister: number;
+  hoursToIssueRepairOrder: number;
+}
+
+/** A reply in the shared claims inbox (simulated). */
+export interface InsurerMessage {
+  id: string;
+  insurerId: string;
+  at: IsoDateTime;
+  subject: string;
+  body: string;
+  /** The reference the reply quotes (insurer's own), if any. */
+  reference?: string;
+  /** Set when matched by reference; unmatched ones wait to be filed. */
+  claimId?: string;
+  status: "matched" | "to-file";
 }
 
 // ------------------------------------------------------------- premiums
 
 export type InvoiceKind = "premium" | "endorsement" | "broker_fee";
+/** Premium and payment states (BROKER-STATES.md). */
 export type InvoiceStatus =
-  | "paid" | "part_paid" | "open" | "cancelled";
+  | "invoiced" | "link-sent" | "paid" | "part-paid" | "overdue"
+  | "credited" | "refunded";
 export type PaymentMethod = "card" | "wallet" | "transfer" | "instalment";
 
 export interface PremiumInvoice {
@@ -436,7 +591,7 @@ export interface PremiumInvoice {
   netFils: Fils;
   vatFils: Fils;
   totalFils: Fils;
-  /** Stored status; past due is worked out by `pastDueByClient`. */
+  /** State on the demo day; `pastDueByClient` lists what is late. */
   status: InvoiceStatus;
 }
 
@@ -505,8 +660,14 @@ export interface ExpectedCommission {
   rateBps: bigint;
   /** Negative for a clawback. */
   expectedFils: Fils;
+  /** Earlier months are received; October is matched or mismatch. */
+  status: CommissionState;
   splits: readonly CommissionSplit[];
 }
+
+export type CommissionState =
+  | "expected" | "on-statement" | "matched" | "mismatch" | "resolved"
+  | "received";
 
 export type StatementLineKind =
   | "new_business" | "renewal" | "endorsement" | "clawback";
@@ -588,6 +749,31 @@ export interface ClientDocument {
   uploadedOn: IsoDate;
   uploadedBy: StaffSlot;
   sample: true;
+}
+
+// ------------------------------------------------- renewals, app invites
+
+export type RenewalState =
+  | "reminder-45" | "reminder-30" | "reminder-15" | "renewal-quoted"
+  | "accepted" | "paid" | "renewed" | "lapsed";
+
+/** Where each renewal-due or lapsed policy stands today. */
+export interface RenewalRecord {
+  policyId: string;
+  state: RenewalState;
+  quotedOn?: IsoDate;
+}
+
+export type AppInviteState =
+  | "not-sent" | "sent" | "opened" | "account-ready" | "signed-in"
+  | "expired";
+
+export interface AppInvite {
+  id: string;
+  clientId: string;
+  state: AppInviteState;
+  sentOn?: IsoDate;
+  sentVia?: Channel;
 }
 
 // -------------------------------------------------------- rating facts
@@ -677,6 +863,12 @@ export interface BrokerBook {
   opportunities: readonly Opportunity[];
   quotes: readonly Quote[];
   claims: readonly Claim[];
+  motorTerms: readonly MotorPolicyTerms[];
+  garages: readonly Garage[];
+  claimSettings: readonly InsurerClaimSettings[];
+  insurerMessages: readonly InsurerMessage[];
+  renewals: readonly RenewalRecord[];
+  appInvites: readonly AppInvite[];
   invoices: readonly PremiumInvoice[];
   payments: readonly Payment[];
   instalmentPlans: readonly InstalmentPlan[];

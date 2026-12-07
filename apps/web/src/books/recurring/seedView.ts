@@ -2,11 +2,12 @@ import type { DemoState } from "../../demo/state";
 import { activeOf } from "../../entities/a-active";
 import { accessOf } from "../../entities/access";
 import { ALL, MAIN_ENTITY } from "../../entities/types";
-import { RECURRING_SEED } from "./seed";
+import { BROKER_RECURRING_SEED, RECURRING_SEED } from "./seed";
 
 /** The ids of the seeded templates (they belong to the main entity). */
-const SEED_IDS: ReadonlySet<string> = new Set(RECURRING_SEED.map((e) =>
-  (e as unknown as { template: { id: string } }).template.id));
+const SEED_IDS: ReadonlySet<string> = new Set(
+  [...RECURRING_SEED, ...BROKER_RECURRING_SEED].map((e) =>
+    (e as unknown as { template: { id: string } }).template.id));
 
 export const isSeedId = (id: string): boolean => SEED_IDS.has(id);
 

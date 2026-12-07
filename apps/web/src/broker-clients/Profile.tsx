@@ -1,0 +1,235 @@
+import { fils } from "@payroll/engine";
+import type { ReactNode } from "react";
+import { Money } from "../ui/Money";
+import { Card, StatusChip } from "../ui/kit";
+import { KIND_WORD } from "./detail";
+import { MessageList } from "./MessageList";
+import {
+  insurerName, profileOf, type Profile as P,
+} from "./model";
+import { brokerBook, STAFF_SLOTS } from "./source";
+import type { BrokerClient, Policy } from "./source";
+import { useWords, type Say } from "./words";
+import { Missing } from "./Missing";
+import s from "./clients.module.css";
+import {
+  Face, Facts, Figures, Items, Page, Panel, Why, type ListItem,
+} from "./parts";
+
+const OPEN = new Set(["settled", "declined", "closed"]);
+const here = (id: string, ...rest: string[]): string =>
+  `#/broker/clients/${[id, ...rest].join("/")}`;
+
+const staff = (slot: string): string => {
+  const x = STAFF_SLOTS.find((y) => y.slot === slot);
+  return x === undefined ? slot : `${x.role}, ${slot}`;
+};
+
+/** `#/broker/clients/<id>`: one profile for the whole client. */
+export function Profile(p: { id: string }) {
+  const say = useWords();
+  const book = brokerBook();
+  const pr = profileOf(book, p.id);
+  if (pr === null) return <Missing />;
+  const c = pr.client;
+  const live = pr.policies.filter((x) => x.status === "live");
+  const premium = live.reduce((t, x) => t + x.totalFils, 0n);
+  const openClaims = pr.claims.filter((x) => !OPEN.has(x.status));
+  return (
+    <Page title={c.name}
+      actions={<a className={s.link} href="#/broker/clients">
+        {say("back")}</a>}>
+      <Banners pr={pr} say={say} />
+      <Figures items={[
+        { key: "n", label: say("figure.policies"), value: live.length },
+        { key: "p", label: say("figure.premium"),
+          value: <Money value={fils(premium)} size="md" /> },
+        { key: "c", label: say("figure.claims"), value: openClaims.length },
+        { key: "d", label: say("figure.pastdue"), value: pr.pastDue === null
+          ? say("none") : <Money value={pr.pastDue.total} size="md" /> },
+      ]} />
+      <Why label={say("figure.why")} text={`${say("figure.why.policies")} ` +
+        `${say("figure.why.premium")} ${say("figure.why.claims")}`} />
+      <div className={s.cols}>
+        <Contact c={c} say={say} />
+        <Tree pr={pr} say={say} />
+      </div>
+      <Panel title={say("sec.policies")} count={pr.policies.length}>
+        {pr.policies.length === 0 ? <p className={s.muted}>
+          {say("no.policies")}</p> : <Items label={say("sec.policies")}
+          items={pr.policies.map((x) => policyItem(c.id, x, say))} />}
+      </Panel>
+      <div className={s.cols}>
+        <Panel title={say("sec.claims")} count={pr.claims.length}>
+          {pr.claims.length === 0 ? <p className={s.muted}>
+            {say("no.claims")}</p> : <Items label={say("sec.claims")}
+            items={pr.claims.map((x) => ({ key: x.id,
+              href: here(c.id, "claim", x.id), title: x.claimNo,
+              sub: `${x.claimantName}, ${x.filedOn}`,
+              right: <StatusChip tone={OPEN.has(x.status) ? "neutral"
+                : "attention"}>{x.status.replace("_", " ")}</StatusChip> }))}
+          />}
+        </Panel>
+        <Panel title={say("sec.vehicles")} count={pr.vehicles.length}>
+          {pr.vehicles.length === 0 ? <p className={s.muted}>
+            {say("no.vehicles")}</p> : <Items label={say("sec.vehicles")}
+            items={pr.vehicles.map((v) => ({ key: v.id,
+              href: here(c.id, "vehicle", v.id),
+              title: `${v.make} ${v.model} ${v.year}`,
+              sub: `${v.plate}, registration ${v.registrationExpiry}` }))}
+          />}
+        </Panel>
+      </div>
+      <Panel title={say("sec.quotes")} count={pr.quotes.length}>
+        {pr.quotes.length === 0 ? <p className={s.muted}>
+          {say("no.quotes")}</p> : <Items label={say("sec.quotes")}
+          items={pr.quotes.map((q) => ({ key: q.id,
+            href: here(c.id, "quote", q.id),
+            title: `${q.id}, version ${q.version}`,
+            sub: `Valid until ${q.validUntil}`,
+            right: <StatusChip tone="info">{q.status}</StatusChip> }))} />}
+      </Panel>
+      <div className={s.cols}>
+        <Panel title={say("sec.messages")} count={pr.messageCount}
+          sub={say("msg.demo")}>
+          {pr.messages.length === 0 ? <p className={s.muted}>
+            {say("no.messages")}</p> : <>
+            <MessageList messages={pr.messages} />
+            <a className={s.link} href={here(c.id, "messages")}>
+              {say("all.messages", { n: pr.messageCount })}</a></>}
+        </Panel>
+        <Panel title={say("sec.consent")} informational>
+          <ul className={s.list} aria-label={say("sec.consent")}>
+            {pr.consents.map((x) => (
+              <li key={x.purpose} className={s.item}>
+                <span className={s.itemMain}>
+                  {say(`consent.${x.purpose}`)}
+                  {x.record === null ? null : <small>
+                    {say("consent.on", { when: x.record.at.replace("T", " "),
+                      channel: x.record.channel.replace("_", " ") })}
+                  </small>}</span>
+                <StatusChip tone={x.record === null ? "neutral"
+                  : x.record.granted ? "positive" : "attention"}>
+                  {x.record === null ? say("consent.none")
+                    : x.record.granted ? say("consent.given")
+                      : say("consent.withdrawn")}</StatusChip>
+              </li>))}
+          </ul>
+        </Panel>
+      </div>
+      <Panel title={say("sec.docs")} count={pr.documents.length}
+        informational>
+        {pr.documents.length === 0 ? <p className={s.muted}>
+          {say("no.docs")}</p> : <ul className={s.list}
+          aria-label={say("sec.docs")}>
+          {pr.documents.map((d) => (
+            <li key={d.id} className={s.item}>
+              <span className={s.itemMain}>{d.title}
+                <small>{d.fileName}, {say("sample")}</small></span>
+              <span>{d.expiresOn ?? ""}</span></li>))}
+        </ul>}
+      </Panel>
+    </Page>
+  );
+}
+
+function policyItem(clientId: string, x: Policy, say: Say): ListItem {
+  const book = brokerBook();
+  return { key: x.id, href: here(clientId, "policy", x.id),
+    title: `${x.policyNo}, ${KIND_WORD[x.kind]}`,
+    sub: `${insurerName(book, x.insurerId)}, ${say("ends", { date: x.end })}`,
+    right: <StatusChip tone={x.status === "live" ? "positive"
+      : x.status === "renewed" ? "info" : "attention"}>{x.status}
+    </StatusChip> };
+}
+
+function Banners(p: { pr: P; say: Say }) {
+  const { pr, say } = p;
+  const out: ReactNode[] = [];
+  if (pr.pastDue !== null) {
+    out.push(
+      <Card key="pd" variant="tinted" tone="critical" pad="md" informational>
+        <strong>{say("pastdue.title")}</strong>
+        <p className={s.muted}>{say("pastdue.body",
+          { n: pr.pastDue.lines.length })}</p>
+        <Money value={pr.pastDue.total} size="md" />
+        <Why label={say("figure.why")} text={say("pastdue.why")} />
+      </Card>);
+  }
+  for (const x of pr.crossSell) {
+    out.push(
+      <Card key={x.missing} variant="tinted" tone="info" pad="md"
+        informational>
+        <strong>{say("cross.title")}</strong>
+        <p className={s.muted}>{say(x.missing === "medical"
+          ? "cross.medical" : "cross.motor")}</p>
+      </Card>);
+  }
+  return out.length === 0 ? null : <>{out}</>;
+}
+
+function Contact(p: { c: BrokerClient; say: Say }) {
+  const { c, say } = p;
+  const rows: [string, string][] = [
+    [say("phone"), c.phone], [say("email"), c.email],
+    [say("emirate"), c.emirate], [say("channel"), c.preferredChannel],
+    [say("since"), c.clientSince],
+    [say("producer.is"), staff(c.producer)],
+    [say("handler.is"), staff(c.handler)],
+  ];
+  if (c.emiratesIdMasked !== undefined) {
+    rows.push([say("eid"), c.emiratesIdMasked]);
+  }
+  if (c.visaExpiry !== undefined) rows.push([say("visa"), c.visaExpiry]);
+  return (
+    <Panel title={say("sec.contact")} informational>
+      <div style={{ display: "flex", gap: "var(--space-3)",
+        alignItems: "center" }}><Face id={c.id} name={c.name} />
+        <span>{c.kind === "company" ? say("kind.company")
+          : say("kind.person")}</span></div>
+      <Facts rows={rows} />
+    </Panel>
+  );
+}
+
+function Tree(p: { pr: P; say: Say }) {
+  const { pr, say } = p;
+  const link = (c: BrokerClient): ListItem => ({ key: c.id,
+    href: here(c.id), title: c.name, sub: c.relation ?? c.kind });
+  if (pr.household !== null) {
+    const h = pr.household;
+    const people: ListItem[] = [
+      ...(h.head === null ? [] : [{ ...link(h.head), sub: say("head") }]),
+      ...(h.spouse === null ? [] : [{ ...link(h.spouse),
+        sub: say("spouse") }]),
+      ...h.children.map((x) => ({ ...link(x), sub: say("children") })),
+    ];
+    const bene = h.beneficiaries.map((x) => ({ ...link(x),
+      key: `b-${x.id}`, sub: say("beneficiaries") }));
+    return (
+      <Panel title={say("sec.household")} sub={h.household.name}>
+        <Items label={say("sec.household")} items={[...people, ...bene]} />
+      </Panel>
+    );
+  }
+  if (pr.company !== null) {
+    const co = pr.company;
+    const rows: [string, string][] = [];
+    if (co.contact !== null && co.contact !== undefined) {
+      rows.push([say("contact.person"), `${co.contact.name}, ` +
+        `${co.contact.role}`], [say("phone"), co.contact.phone],
+      [say("email"), co.contact.email]);
+    }
+    rows.push([say("employees"), String(co.covered.length)]);
+    for (const f of co.fleets) {
+      rows.push([say("fleet"), `${f.fleet.name}, ` +
+        `${f.vehicles.length}`]);
+    }
+    return (
+      <Panel title={say("sec.company")} informational>
+        <Facts rows={rows} />
+      </Panel>
+    );
+  }
+  return null;
+}

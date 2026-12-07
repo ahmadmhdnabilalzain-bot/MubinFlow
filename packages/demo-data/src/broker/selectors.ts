@@ -3,10 +3,11 @@ import { diffDays } from "./dates";
 import type {
   BrokerBook, BrokerClient, BrokerLine, BrokerMessage, Claim,
   ClientDocument, ConsentPurpose, ConsentRecord, CommissionLine,
-  GroupMember, Household, IsoDate, Policy, PremiumInvoice,
+  GroupMember, Household, InsurerMessage, IsoDate, Policy,
+  PremiumInvoice, RenewalState,
   StatementMismatch, Vehicle,
 } from "./types";
-import { BROKER_STATEMENT_MONTH } from "./types";
+import { BROKER_STATEMENT_MONTH, IN_FORCE } from "./types";
 import { sum } from "./util";
 
 /**
@@ -14,7 +15,7 @@ import { sum } from "./util";
  * `book.today` unless a caller passes another day.
  */
 
-const isLive = (p: Policy): boolean => p.status === "live";
+const isLive = (p: Policy): boolean => IN_FORCE.includes(p.status);
 const isMotor = (p: Policy): boolean => p.kind.startsWith("motor");
 const isMedical = (p: Policy): boolean => !isMotor(p);
 const byDate = <T>(key: (x: T) => string) =>
@@ -45,8 +46,8 @@ const paidOn = (book: BrokerBook, invoiceId: string): Fils =>
 /** What is still owed on one invoice, split into dated items. */
 function owedItems(book: BrokerBook, i: PremiumInvoice, today: IsoDate)
   : DueItem[] {
-  if (i.status === "paid" || i.status === "cancelled"
-    || i.totalFils <= 0n) return [];
+  if (i.status === "paid" || i.status === "credited"
+    || i.status === "refunded" || i.totalFils <= 0n) return [];
   const plan = book.instalmentPlans.find((p) => p.invoiceId === i.id);
   const mk = (dueOn: IsoDate, amount: Fils, n?: number): DueItem => ({
     invoiceId: i.id, invoiceNo: i.invoiceNo,
@@ -155,8 +156,8 @@ export function clientProfile(book: BrokerBook, clientId: string)
 export interface RenewalDue {
   policy: Policy;
   daysLeft: number;
-  /** The latest reminder stage reached: 45, 30 or 15 (0 = none yet). */
-  reminderStage: 0 | 45 | 30 | 15;
+  /** Where the renewal stands (BROKER-STATES.md); none beyond 45 days. */
+  state?: RenewalState;
 }
 
 /** Live policies ending within `days` days (today included), soonest
@@ -166,11 +167,9 @@ export function renewalsDue(book: BrokerBook, days: number,
   return book.policies.filter((p) => isLive(p)
     && diffDays(today, p.end) >= 0 && diffDays(today, p.end) <= days)
     .map((policy) => {
-      const daysLeft = diffDays(today, policy.end);
-      const reminderStage = daysLeft <= 15 ? 15 : daysLeft <= 30 ? 30
-        : daysLeft <= 45 ? 45 : 0;
-      return { policy, daysLeft, reminderStage: reminderStage as
-        RenewalDue["reminderStage"] };
+      const rec = book.renewals.find((r) => r.policyId === policy.id);
+      return { policy, daysLeft: diffDays(today, policy.end),
+        ...(rec ? { state: rec.state } : {}) };
     }).sort((a, b) => a.daysLeft - b.daysLeft
       || (a.policy.id < b.policy.id ? -1 : 1));
 }
@@ -338,3 +337,14 @@ export function bookOfBusiness(book: BrokerBook): BookOfBusiness {
     totalPremiumFils: sum(live.map((p) => p.premiumFils)),
     totalPolicies: live.length };
 }
+
+// ---------------------------------------------------------- claims inbox
+
+/** Insurer replies that could not be matched to a claim by reference. */
+export const messagesToFile = (book: BrokerBook): InsurerMessage[] =>
+  book.insurerMessages.filter((m) => m.status === "to-file");
+
+/** A claim's insurer replies, oldest first. */
+export const claimMessages = (book: BrokerBook, claimId: string)
+  : InsurerMessage[] => book.insurerMessages
+  .filter((m) => m.claimId === claimId);
