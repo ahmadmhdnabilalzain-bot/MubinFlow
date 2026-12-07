@@ -124,7 +124,9 @@ test("the handler shares, the client accepts, the producer binds",
     expect((await press.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await press.click();
     await expect(page.getByTestId("quote-chosen")).toContainText(
-      /You chose option B on .+\. We are arranging your cover with the insurer\./);
+      /You chose option B on .+\. We are arranging your cover with/);
+    await expect(page.getByTestId("quote-chosen")).toContainText(
+      "with the insurer.");
     await expect(page.getByRole("button", { name: /^Accept option/ }))
       .toHaveCount(0);
     expect(await page.locator("main").innerText())

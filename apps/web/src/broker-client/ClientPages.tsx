@@ -156,7 +156,8 @@ function Profile(p: { v: ClientView }) {
 export const CLIENT_PAGES: Record<ClientButtonId,
   (p: { v: ClientView }) => ReactElement> = {
   home: Home, quotes: Home, cover: Cover, claims: Claims,
-  payments: Payments, documents: Documents, messages: Messages, profile: Profile,
+  payments: Payments, documents: Documents, messages: Messages,
+  profile: Profile,
   ...PORTAL_PAGES,
 };
 

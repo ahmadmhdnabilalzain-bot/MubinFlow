@@ -12,7 +12,8 @@ import { useSay, type WordKey } from "./words";
 import s from "./client.module.css";
 
 const LABEL: Record<ClientButtonId, WordKey> = {
-  home: "nav.home", quotes: "nav.quotes", cover: "nav.cover", claims: "nav.claims",
+  home: "nav.home", quotes: "nav.quotes", cover: "nav.cover",
+  claims: "nav.claims",
   payments: "nav.payments", documents: "nav.documents",
   messages: "nav.messages", profile: "nav.profile",
 };

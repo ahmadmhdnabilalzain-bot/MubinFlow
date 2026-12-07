@@ -2,8 +2,8 @@ import type { Fils } from "@payroll/engine";
 import {
   QuoteBuilderError, accept, totals, type Quotation,
 } from "../quotebuilder";
-import type { AcceptAction } from "../crm/actions";
 import { deskOf } from "../broker-quotes/desk";
+import type { Desk } from "../broker-quotes/useBq";
 import { allQuotes, metaOf, pastDay } from "../broker-quotes/model";
 import type { BqAction, BqState } from "../broker-quotes/state";
 import { ADD_ON_WORD } from "../broker-quotes/words";
@@ -102,7 +102,7 @@ export function clientQuotes(bq: BqState, ownerIds: ReadonlySet<string>,
  * same desk step the staff accept sends, so the work reaches Bind and
  * issue. */
 export type ClientAccept =
-  | { ok: true; put: BqAction; desk: AcceptAction }
+  | { ok: true; put: BqAction; desk: Desk["accept"] }
   | { ok: false; reason: "NOT_YOURS" | "EXPIRED" | "NOT_OPEN" |
     "NO_OPTION" };
 

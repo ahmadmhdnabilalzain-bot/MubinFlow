@@ -137,9 +137,11 @@ export const AR: Record<WordKey, string> = {
   "pay.history": "المدفوعات",
   "pay.noneYet": "لا توجد مدفوعات بعد.",
   "quotes.title": "عرض الأسعار",
-  "quotes.lede": "قارن الخيارات جنبًا إلى جنب. المجاميع تشمل ضريبة القيمة المضافة 5%.",
+  "quotes.lede": "قارن الخيارات جنبًا إلى جنب. "
+    + "المجاميع تشمل ضريبة القيمة المضافة 5%.",
   "quotes.none": "لا يوجد عرض أسعار بانتظارك.",
-  "quotes.demo": "تجريبي: العروض من لوحة شركات تأمين تجريبية. لا يُرسل شيء إلى شركة التأمين.",
+  "quotes.demo": "تجريبي: العروض من لوحة شركات تأمين تجريبية. "
+    + "لا يُرسل شيء إلى شركة التأمين.",
   "quotes.option": "الخيار {letter}",
   "quotes.recommended": "يوصي به مسؤول حسابك",
   "quotes.insurer": "شركة التأمين",
@@ -156,7 +158,8 @@ export const AR: Record<WordKey, string> = {
   "quotes.accept": "اقبل هذا الخيار",
   "quotes.acceptAria": "اقبل الخيار {letter}، {insurer}",
   "quotes.expired": "انتهى عرض الأسعار هذا. اطلب من مسؤول حسابك عرضًا جديدًا.",
-  "quotes.chosen": "اخترت الخيار {letter} بتاريخ {date}. نرتب تغطيتك مع شركة التأمين.",
+  "quotes.chosen": "اخترت الخيار {letter} بتاريخ {date}. "
+    + "نرتب تغطيتك مع شركة التأمين.",
   "quotes.chosenAt": "سُجّل الساعة {time} عبر {channel}.",
   "quotes.channel.portal": "تطبيق العميل",
   "quotes.channel.other": "مسؤول حسابك",
