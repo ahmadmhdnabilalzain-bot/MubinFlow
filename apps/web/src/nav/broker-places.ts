@@ -74,6 +74,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-commission.expected": { group: "back-office" },
   "broker-commission.vat": { group: "back-office" },
   "broker-insights.book": { group: "insights" },
+  "broker-paycom.performance": { group: "insights" },
   "broker-compliance.audit": { group: "compliance" },
 };
 

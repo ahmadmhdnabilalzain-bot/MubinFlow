@@ -1,0 +1,39 @@
+import { hrefOf } from "../demo/route";
+
+/** The words of the module (English; Arabic is parked by the owner). */
+export const DEMO_LINE = "Demo: the commission comes from sample " +
+  "insurer statements. Nothing is paid or sent from here.";
+
+export const splitHref = (slot: string): string =>
+  hrefOf("broker-commissions", "splits", slot);
+
+export const W = {
+  cardTitle: "Commission from October statements",
+  cardLede: "The producers' and account handlers' shares of the " +
+    "commission the insurers paid, worked out on the commission " +
+    "splits. Adding them puts one Commission line on each person's " +
+    "October pay.",
+  people: "people",
+  add: "Add to this pay run",
+  undo: "Undo",
+  addedBy: "Added to the October pay run by",
+  why: "Why this figure",
+  lines: "Their split lines",
+  closed: "The October file is issued, so commission cannot be added " +
+    "to this run.",
+  notYours: "HR or the principal broker adds commission to the pay run.",
+  slipTitle: "Commission on this payslip",
+  slipLede: "From the insurers' October statements, added to this " +
+    "month's pay by HR. It is part of the gross pay and net pay shown " +
+    "for the run.",
+  slipNet: "Net pay with commission",
+  perfTitle: "Producer performance",
+  perfPeriod: "October 2026",
+  perfFigure: "Premium written this month",
+  perfNote: "Demo: sample policies and sample targets. A producer is " +
+    "counted on the policies they placed and an account handler on the " +
+    "policies they service; premium is net of VAT.",
+} as const;
+
+export const peopleWord = (n: number): string =>
+  `${n} ${n === 1 ? "person" : W.people}`;
