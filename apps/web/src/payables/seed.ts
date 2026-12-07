@@ -38,7 +38,7 @@ const BANK_SUPPLIERS: readonly Supplier[] = [
     "100890123400003", "Floor 3, Training Centre, Al Reem"),
 ];
 
-/** The broker's suppliers: the bank's rows, the garage named as a
+/** The broker's suppliers: the bank's rows, every company named as a
  * fictional "Demo" company (seed-broker.ts). */
 export const SEED_SUPPLIERS: readonly Supplier[] = byWorkforce(
   BANK_SUPPLIERS, () => brokerSuppliers(BANK_SUPPLIERS));

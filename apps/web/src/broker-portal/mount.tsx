@@ -52,8 +52,18 @@ function usePayAct(sc: ClientScope | null): OnPortalAction {
   };
 }
 
+/** The scope with the claims the client started in the app counted. */
+function useStoryScope(v: ClientView) {
+  const base = useScope(v);
+  const { state } = useDemo();
+  return useMemo(() => base === null ? null
+    : withStoryClaims(base, state.brokerMc.cases,
+      state.brokerPortalClaims), [base, state.brokerMc.cases,
+    state.brokerPortalClaims]);
+}
+
 const Home: Page = ({ v }) => {
-  const sc = useScope(v);
+  const sc = useStoryScope(v);
   const { quotes } = useQuotes(v);
   return sc ? <PortalHome scope={sc} quotes={quotes} /> : <></>;
 };
@@ -69,13 +79,8 @@ const Cover: Page = ({ v }) => {
 };
 
 const Claims: Page = ({ v }) => {
-  const base = useScope(v);
+  const sc = useStoryScope(v);
   const act = useAct();
-  const { state } = useDemo();
-  const sc = useMemo(() => base === null ? null
-    : withStoryClaims(base, state.brokerMc.cases,
-      state.brokerPortalClaims), [base, state.brokerMc.cases,
-    state.brokerPortalClaims]);
   return sc ? <PortalClaims scope={sc} onAction={act} kept
     motorIntake={<MotorStart scope={sc} />} /> : <></>;
 };

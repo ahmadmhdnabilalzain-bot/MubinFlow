@@ -7,7 +7,8 @@ import { Sheet } from "../ui/templates";
 import { useToast } from "../ui/Toast";
 import { Amt, Figures, Page, StagePill, Tabs } from "./bits";
 import { Card, SectionHeader } from "../ui/kit";
-import { companyName, crmHref, forecastExplain } from "./pipe-util";
+import { companyName, crmHref, forecastExplain, ownerLine }
+  from "./pipe-util";
 import { mayEdit } from "./access";
 import { moveCheck } from "./state";
 import type { Crm } from "./useCrm";
@@ -184,11 +185,7 @@ function Board(p: { crm: Crm; opps: CrmOpportunity[]; mover:
   const broker = crm.state.crm.sector === "broker";
   return (
     <>
-    {broker && <p className={s.boardHint}>
-      {say("pipe.boardHint", { n: tpl.stages.length })}</p>}
-    <div className={broker ? `${s.board} ${s.boardScroll}` : s.board}
-      {...(broker ? { tabIndex: 0, role: "region",
-        "aria-label": say("pipe.boardLabel") } : {})}>
+    <div className={broker ? `${s.board} ${s.boardFit}` : s.board}>
       {tpl.stages.map((st) => {
         const here = opps.filter((o) => o.stage === st.id);
         const row = f.byStage.find((x) => x.stage === st.id);
@@ -216,9 +213,7 @@ function Board(p: { crm: Crm; opps: CrmOpportunity[]; mover:
                 className={s.oppCard}>
                 <a className={s.oppLink}
                   href={crmHref("opportunities", o.id)}>{o.name}</a>
-                <span>{companyName(crm, o.companyId) === ""
-                  ? say("pipe.noCompany") : say("pipe.company",
-                    { name: companyName(crm, o.companyId) })}</span>
+                <span>{ownerLine(crm, o.companyId, broker)}</span>
                 <Amt n={o.value} />
                 <span>{say("pipe.owner", { name: crm.who(o.owner) })}
                 </span>

@@ -262,7 +262,8 @@ describe("the steps offered on a line", () => {
   });
 
   it("a short payment still offers to ask the insurer to pay", () => {
-    const short = all.filter((e) => !overpaid(e));
+    // CM1: a clawback that differs offers dispute, accept, hold only.
+    const short = all.filter((e) => !overpaid(e) && e.kind !== "clawback");
     expect(short.length).toBeGreaterThan(0);
     for (const e of short) expect(stepsFor(e)).toContain("chase");
   });
