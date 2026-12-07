@@ -123,8 +123,10 @@ describe("broker data: clients and vehicles", () => {
     expect(count(book.members, (m) => m.companyId)).toEqual({
       "cli-001": 75, "cli-002": 66, "cli-003": 47, "cli-004": 42,
       "cli-005": 31, "cli-006": 33 });
-    expect(book.members.filter((m) => m.movement === "joiner")).toHaveLength(16);
-    expect(book.members.filter((m) => m.movement === "leaver")).toHaveLength(11);
+    expect(book.members.filter((m) => m.movement === "joiner"))
+      .toHaveLength(16);
+    expect(book.members.filter((m) => m.movement === "leaver"))
+      .toHaveLength(11);
   });
 });
 
@@ -152,13 +154,16 @@ describe("broker data: policies", () => {
     const r = renewalsDue(book, 90);
     expect(r).toHaveLength(34);
     for (const d of [45, 30, 15]) {
-      expect(r.filter((x) => x.daysLeft === d).length).toBeGreaterThanOrEqual(4);
+      expect(r.filter((x) => x.daysLeft === d).length)
+        .toBeGreaterThanOrEqual(4);
     }
     expect(renewalsDue(book, 45)).toHaveLength(23);
     expect(renewalsDue(book, 30)).toHaveLength(15);
     expect(renewalsDue(book, 15)).toHaveLength(7);
     expect(lapsedPolicies(book)).toHaveLength(8);
-    for (const p of lapsedPolicies(book)) expect(p.end < BROKER_TODAY).toBe(true);
+    for (const p of lapsedPolicies(book)) {
+      expect(p.end < BROKER_TODAY).toBe(true);
+    }
   });
 
   it("prior terms link both ways", () => {
