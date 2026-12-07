@@ -152,6 +152,7 @@ describe("boundaries", () => {
       "src/broker-commission/source.ts",
       "src/broker-clients/source.ts",
       "src/commissions/source.ts",
+      "src/broker-premiums/source.ts",
       "src/broker-group-medical/source.ts",
       "src/regulated-roles/source.ts",
       "src/reports/builder/clock.ts",

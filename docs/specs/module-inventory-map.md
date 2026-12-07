@@ -193,6 +193,7 @@ owns a state slice.
 | `broker-commission` | same | - | broker | broker-commissions | - | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
 | `regulated-roles` | same | - | insurer | same | 1 | yes |
+| `broker-premiums` | broker-premiums | - | broker | bkprem | - | yes |
 | `fleet` | fleet | - | all | fleet | 3 | yes |
 | `okr` | okr | - | all | okr | 1 | yes |
 | `it` | it | - | all | it | - | yes |
