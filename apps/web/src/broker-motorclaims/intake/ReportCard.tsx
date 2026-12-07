@@ -12,10 +12,6 @@ import { W } from "../words";
 const FIELDS: readonly ReportField[] = ["date", "reportNumber", "plate",
   "fault"];
 
-function claimNo(c: McCase): number {
-  return Number(/(\d+)$/.exec(c.claimNo)?.[1] ?? 0);
-}
-
 /**
  * The police accident report, read from a SAMPLE (simulated). The
  * handler confirms each field before it counts; the client sees what
@@ -26,7 +22,7 @@ export function ReportCard(p: { l: Linked; c: McCase; staff: boolean;
   incident: string; onStep(x: Stepped, say: string): void }) {
   const { c } = p;
   const read = (): void => {
-    const found = readOf(sampleFor(p.l, claimNo(c), p.incident));
+    const found = readOf(sampleFor(p.l, c.claimNo, p.incident));
     p.onStep(readReport(c, found), "Read the sample police report");
   };
   const word = (f: ReportField): string => {

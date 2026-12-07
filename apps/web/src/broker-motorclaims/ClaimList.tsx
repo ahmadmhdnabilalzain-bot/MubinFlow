@@ -4,22 +4,31 @@ import { StatusPill, FilterList, type StatusTone } from "../ui/templates";
 import { useDemo } from "../demo/state";
 import { MILESTONE_LABELS } from "../motorclaims";
 import { useBook } from "./hooks";
-import { baseCase, link, motorClaims } from "./source";
-import { SCENARIO_WORD } from "./Scenario";
+import {
+  CLOSED, link, motorClaims, STATE_WORD, type MotorClaimState,
+} from "./source";
 import type { McCase } from "./state";
-import s from "./broker-motorclaims.module.css";
 import { W } from "./words";
+import s from "./broker-motorclaims.module.css";
 
 interface Row {
   id: string; claimNo: string; client: string; plate: string;
   stage: string; tone: StatusTone; claimed: Fils | null; open: boolean;
 }
 
-const stageOf = (c: McCase): [string, StatusTone] =>
-  c.route === null ? [W.stageIntake, "warn"]
-    : c.milestone !== null ? [MILESTONE_LABELS[c.milestone],
-      c.milestone === "ready-for-collection" ? "done" : "ok"]
-      : [W.stageSubmitted(SCENARIO_WORD[c.route]), "ok"];
+/** The stage of a claim touched here: intake, submitted or a step. */
+const stageOfCase = (c: McCase): [string, StatusTone, boolean] =>
+  c.route === null ? [W.stageIntake, "warn", true]
+    : c.milestone !== null
+      ? [MILESTONE_LABELS[c.milestone],
+        c.milestone === "ready-for-collection" ? "done" : "ok", true]
+      : [STATE_WORD.submitted, "ok", true];
+
+function stageOfState(st: MotorClaimState): [string, StatusTone, boolean] {
+  const closed = CLOSED.includes(st);
+  return [STATE_WORD[st], st === "declined" ? "neutral"
+    : closed ? "done" : "ok", !closed];
+}
 
 /** `#/broker-motorclaims/claims`: motor claims of the broker's book. */
 export function ClaimList() {
@@ -29,21 +38,20 @@ export function ClaimList() {
   const rows: Row[] = [];
   for (const claim of motorClaims(book)) {
     const l = link(book, claim.policyId, claim);
-    const c = kept[claim.id] ?? (l === null ? null : baseCase(l));
-    if (l === null || c === null) continue;
-    const [stage, tone] = stageOf(c);
+    if (l === null) continue;
+    const mine = kept[claim.id];
+    const [stage, tone, open] = mine !== undefined ? stageOfCase(mine)
+      : stageOfState(claim.status as MotorClaimState);
     rows.push({ id: claim.id, claimNo: claim.claimNo,
       client: l.client.name, plate: l.vehicle?.plate ?? "", stage, tone,
-      claimed: claim.claimedFils,
-      open: c.milestone !== "ready-for-collection" });
+      claimed: claim.claimedFils, open });
   }
   for (const c of Object.values(kept)) {
     if (rows.some((r) => r.id === c.id)) continue;
     const l = link(book, c.policyId, null);
-    const [stage, tone] = stageOf(c);
+    const [stage, tone, open] = stageOfCase(c);
     rows.push({ id: c.id, claimNo: c.claimNo, client: l?.client.name ?? "",
-      plate: l?.vehicle?.plate ?? "", stage, tone, claimed: null,
-      open: true });
+      plate: l?.vehicle?.plate ?? "", stage, tone, claimed: null, open });
   }
   return (
     <FilterList title={W.listTitle}

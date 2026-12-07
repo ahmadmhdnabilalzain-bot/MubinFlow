@@ -6,11 +6,11 @@
 export { buildBrokerBook } from "./broker/book";
 export { addDays } from "./broker/dates";
 export {
-  GARAGE_SLOTS, garagesFor, MOTOR_GARAGES, samplePoliceReport,
+  EXTRA_GARAGES, GARAGE_SLOTS, samplePoliceReport,
 } from "./broker/extra-W13a";
+export { claimMessages } from "./broker/selectors";
 export type {
-  GarageTier, MotorGarage, SamplePoliceReport,
-} from "./broker/extra-W13a";
-export type {
-  BrokerBook, BrokerClient, Claim, ClaimStatus, Policy, Vehicle,
+  BrokerBook, BrokerClient, Claim, ClaimPhoto, ClaimState, FaultSlip,
+  Garage, InsurerMessage, MotorClaimState, MotorPolicyTerms, PhotoAngle,
+  PoliceReportFacts, Policy, Vehicle,
 } from "./broker/types";

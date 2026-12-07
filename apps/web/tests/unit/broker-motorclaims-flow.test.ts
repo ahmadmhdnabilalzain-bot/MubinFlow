@@ -4,14 +4,12 @@ import {
   newCase, readReport, removePhoto, requestTruck, setRequest, submit,
   submitBlockers, timeAt,
 } from "../../src/broker-motorclaims/flow";
-import {
-  garagesNear, termsOf, tierOf,
-} from "../../src/broker-motorclaims/source";
+import { garagesNear } from "../../src/broker-motorclaims/source";
 import { PHOTO_ANGLES } from "../../src/motorclaims";
 import type { McCase } from "../../src/broker-motorclaims/state";
 import { book, motorPolicy } from "./broker-motorclaims-fixtures";
 
-const REPORT = { date: "2026-10-20", reportNumber: "SAMPLE-7001",
+const REPORT = { date: "2026-10-20", reportNumber: "DEMO-AR-2026-9001",
   plate: "DX A 1234", fault: "green" as const };
 
 function ready(): McCase {
@@ -70,16 +68,17 @@ describe("intake steps", () => {
 });
 
 describe("submit and the garage steps", () => {
-  const p = motorPolicy();
-  const l = book().linked(p.id);
+  const b = book();
+  const l = b.linked(motorPolicy().id);
+  const terms = l.terms;
 
   it("refuses an unfinished claim", () => {
-    expect(() => submit(newCase("a", "A", "p"), termsOf(p), "2026-10-27",
+    expect(() => submit(newCase("a", "A", "p"), terms, "2026-10-27",
       "Client")).toThrow(/Cannot submit/);
   });
 
   it("routes a repair request to the garage and tells the client", () => {
-    const r = submit(ready(), termsOf(p), "2026-10-27", "Client");
+    const r = submit(ready(), terms, "2026-10-27", "Client");
     expect(r.next.route).toBe("garage");
     expect(r.next.submittedOn).toBe("2026-10-27");
     expect(r.next.outbox.map((m) => m.channel)).toEqual(["whatsapp"]);
@@ -87,25 +86,28 @@ describe("submit and the garage steps", () => {
 
   it("a destroyed car routes to total loss, a paid repair to cash", () => {
     const c = ready();
-    expect(submit(setRequest(c, "car-destroyed").next, termsOf(p), "d",
+    expect(submit(setRequest(c, "car-destroyed").next, terms, "d",
       "C").next.route).toBe("total-loss");
-    const cash = { ...termsOf(p), cashSettlementAllowed: true };
+    const cash = { ...terms, cashSettlementAllowed: true };
     expect(submit(setRequest(c, "paid-already").next, cash, "d", "C")
       .next.route).toBe("reimbursement");
   });
 
   it("garages come nearest first and match the policy tier", () => {
-    const near = garagesNear(l);
+    const near = garagesNear(b, l);
     expect(near.length).toBeGreaterThan(0);
     expect(near.map((g) => g.distanceKm))
       .toEqual([...near.map((g) => g.distanceKm)].sort((a, b) => a - b));
-    expect(near.every((g) => g.tier === tierOf(l.terms))).toBe(true);
+    expect(near.every((g) => g.agency
+      === (l.terms.repairType === "agency"))).toBe(true);
+    expect(near.every((g) => g.insurerId === l.policy.insurerId))
+      .toBe(true);
     expect(near.every((g) => g.emirate === l.client.emirate)).toBe(true);
   });
 
   it("choosing a garage notifies garage, insurer and client", () => {
-    const g = garagesNear(l)[0]!;
-    const c = submit(ready(), termsOf(p), "d", "Client").next;
+    const g = garagesNear(b, l)[0]!;
+    const c = submit(ready(), terms, "d", "Client").next;
     const r = chooseGarage(c, g, "Insurer", "Client").next;
     expect(r.garageId).toBe(g.id);
     expect(r.outbox.slice(-3).map((m) => m.channel))
@@ -116,8 +118,8 @@ describe("submit and the garage steps", () => {
   });
 
   it("the tracker moves one step at a time, only after a garage", () => {
-    const g = garagesNear(l)[0]!;
-    let c = submit(ready(), termsOf(p), "d", "Client").next;
+    const g = garagesNear(b, l)[0]!;
+    let c = submit(ready(), terms, "d", "Client").next;
     expect(() => advance(c, "surveyor-inspection", "Client")).toThrow();
     c = chooseGarage(c, g, "I", "Client").next;
     expect(() => advance(c, "in-repair", "Client")).toThrow();

@@ -6,7 +6,7 @@ import { PageFoot, PageHead } from "../../ui/templates";
 import { RulesBanner } from "../Banner";
 import { newCase, started } from "../flow";
 import { useBook, useLoaded, useStep } from "../hooks";
-import { link, motorClaims } from "../source";
+import { claimablePolicies, link } from "../source";
 import { IntakeForm } from "./IntakeForm";
 import s from "../broker-motorclaims.module.css";
 import { W } from "../words";
@@ -51,8 +51,7 @@ export function ClaimIntake(p: { policyId: string; staff?: boolean }) {
 /** `#/broker-motorclaims/intake` and `.../intake/<policy id>`. */
 export function IntakePage(p: { policyId: string | undefined }) {
   const book = useBook();
-  const policies = book.policies.filter((x) => x.kind.startsWith("motor")
-    && x.status === "live").slice(0, 12);
+  const policies = claimablePolicies(book).slice(0, 12);
   return (
     <div>
       <PageHead title={W.startTitle} lede={W.startLede} />

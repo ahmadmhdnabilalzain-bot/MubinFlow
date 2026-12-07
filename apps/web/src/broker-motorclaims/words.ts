@@ -73,6 +73,11 @@ export const W = {
   progress: "Repair progress", milestones: "Repair milestones",
   finished: "The repair is finished.", garageFirst: "Choose a garage first.",
   moveTo: (step: string) => `Move to "${step}"`,
+  // History
+  history: "What has happened so far",
+  demoHistory: "Demo: the insurer, garage and client replies below are " +
+    "sample records.",
+  insurerRef: "Insurer reference",
   // Outbox
   sent: "Messages sent", demoSent: "Demo: nothing is sent to a real person.",
   noneSent: "No messages yet.",

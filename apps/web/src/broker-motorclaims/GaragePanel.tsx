@@ -2,7 +2,9 @@ import { Button } from "../ui/Button";
 import { Card, StatusChip } from "../ui/kit";
 import { chooseGarage, chooseSlot, requestTruck } from "./flow";
 import { useStep, type Loaded } from "./hooks";
-import { addDays, GARAGE_SLOTS, garagesNear } from "./source";
+import {
+  addDays, GARAGE_SLOTS, garagesNear, type BrokerBook,
+} from "./source";
 import s from "./broker-motorclaims.module.css";
 import { W } from "./words";
 
@@ -11,10 +13,11 @@ import { W } from "./words";
  * client's emirate, nearest first. A recovery truck can be asked for
  * and a slot picked; the garage and the insurer are told (simulated).
  */
-export function GaragePanel(p: { loaded: Loaded; today: string }) {
+export function GaragePanel(p: { loaded: Loaded; book: BrokerBook;
+  today: string }) {
   const { linked, c } = p.loaded;
   const step = useStep();
-  const near = garagesNear(linked);
+  const near = garagesNear(p.book, linked);
   const chosen = near.find((g) => g.id === c.garageId);
   const agency = linked.terms.repairType === "agency";
   return (
@@ -27,8 +30,8 @@ export function GaragePanel(p: { loaded: Loaded; today: string }) {
         <ul className={s.stack}>
           {near.map((g) => (
             <li key={g.id} className={s.row}>
-              <span className={s.cell}>{g.name}<small>{g.distanceKm} km,
-                {" "}{g.phone}</small></span>
+              <span className={s.cell}>{g.name}
+                <small>{g.distanceKm} km</small></span>
               <Button size="s" onClick={() => step(chooseGarage(c, g,
                 linked.insurerName, linked.client.name),
               `Chose ${g.name}`)}>{W.choose}</Button>

@@ -5,6 +5,7 @@ import { RulesBanner } from "./Banner";
 import { GaragePanel } from "./GaragePanel";
 import { useLoaded } from "./hooks";
 import { IntakeForm } from "./intake/IntakeForm";
+import { History } from "./History";
 import { Outbox } from "./Outbox";
 import { SCENARIO_WORD, scenarioFor } from "./Scenario";
 import { Tracker } from "./Tracker";
@@ -47,6 +48,9 @@ export function ClaimPage(p: { id: string }) {
               { label: W.insurer, value: linked.insurerName },
               { label: W.policy, value: linked.policy.policyNo },
               { label: W.submitted, value: c.submittedOn ?? "" },
+              ...(linked.claim?.motor?.insurerReference === undefined ? []
+                : [{ label: W.insurerRef,
+                  value: linked.claim.motor.insurerReference }]),
               ...(linked.claim === null ? [] : [{ label: W.claimed,
                 value: <Money value={linked.claim.claimedFils}
                   size="sm" /> }]),
@@ -54,7 +58,7 @@ export function ClaimPage(p: { id: string }) {
           </Card>
           {route === "garage" ? (
             <>
-              <GaragePanel loaded={loaded} today={book.today} />
+              <GaragePanel loaded={loaded} book={book} today={book.today} />
               <Tracker loaded={loaded} />
             </>
           ) : Scenario === null ? (
@@ -62,6 +66,8 @@ export function ClaimPage(p: { id: string }) {
               <p>{W.scenarioLater(SCENARIO_WORD[route].toLowerCase())}</p>
             </Card>
           ) : <Scenario loaded={loaded} />}
+          {linked.claim === null ? null
+            : <History book={book} claim={linked.claim} />}
           <Outbox c={c} />
         </>
       )}

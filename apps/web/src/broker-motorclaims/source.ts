@@ -1,70 +1,75 @@
-import { fils, type Fils } from "@payroll/engine";
+import { fils } from "@payroll/engine";
 import {
-  garagesFor, samplePoliceReport, type BrokerBook, type BrokerClient,
-  type Claim, type ClaimStatus, type GarageTier, type MotorGarage,
-  type Policy, type SamplePoliceReport, type Vehicle,
+  EXTRA_GARAGES, samplePoliceReport, type BrokerBook, type BrokerClient,
+  type Claim, type Garage, type MotorClaimState, type MotorPolicyTerms
+  as DataTerms, type PhotoAngle as DataAngle, type PoliceReportFacts,
+  type Policy, type Vehicle,
 } from "@payroll/demo-data/broker-w13a";
 import type {
-  DepreciationBand, Milestone, MotorPolicyTerms,
+  DepreciationBand, Milestone, MotorPolicyTerms, PhotoAngle,
 } from "../motorclaims";
 import { newCase } from "./flow";
 import type { McCase, ReportRead } from "./state";
 
 /**
- * Maps the broker data set into the narrow shapes the motor claims
- * logic takes. Read only: nothing here changes the data set. The sample
- * policy rules (repair type, add-ons, cash settlement) are worked out
- * from the policy's own id, so they are the same every run; they are
- * sample terms, not wording from any real insurer.
+ * Maps the broker data set (F0b) into the narrow shapes the motor
+ * claims logic (W13c) takes. Read only: nothing here changes the data
+ * set. This is the only file of the module that imports the data
+ * package (boundaries test); the rest take these names from here.
  */
-/* The only file of this module that reads the data set (boundaries
-   test): the rest import these names from here. */
 export {
-  addDays, buildBrokerBook, GARAGE_SLOTS,
+  addDays, buildBrokerBook, claimMessages, GARAGE_SLOTS,
 } from "@payroll/demo-data/broker-w13a";
-export type { BrokerBook, MotorGarage };
+export type { BrokerBook, Claim, Garage, InsurerMessage,
+  MotorClaimState } from "@payroll/demo-data/broker-w13a";
 
-/** Where the repair tracker stands for a data-set claim status. */
-export function milestoneFromStatus(st: ClaimStatus): Milestone | null {
-  if (st === "accepted") return "repair-order";
-  if (st === "settled") return "ready-for-collection";
-  return null;
+/** The data set's photo angles to the logic's (the sides differ). */
+const ANGLE: Record<DataAngle, PhotoAngle> = {
+  front: "front", rear: "rear", "left-side": "left", "right-side": "right",
+  "damage-close-up": "damage-close-up", odometer: "odometer",
+};
+
+/** Where the tracker stands for a claim state of the garage route. */
+const MILESTONE: Partial<Record<MotorClaimState, Milestone>> = {
+  "surveyor-inspection": "surveyor-inspection",
+  "repair-order-issued": "repair-order", "parts-ordered": "parts-ordered",
+  "in-repair": "in-repair", "ready-for-collection": "ready-for-collection",
+  closed: "ready-for-collection",
+};
+
+export const milestoneOf = (s: MotorClaimState): Milestone | null =>
+  MILESTONE[s] ?? null;
+
+/** What a person reads for each state (BROKER-STATES.md): a state that
+ * waits on someone else never reads as done. */
+export const STATE_WORD: Record<MotorClaimState, string> = {
+  started: "Started", submitted: "Submitted",
+  received: "Handler checking", "sent-to-insurer": "Sent to the insurer",
+  registered: "Registered by the insurer",
+  "surveyor-inspection": "Surveyor inspection",
+  "repair-order-issued": "Repair order issued",
+  "parts-ordered": "Parts ordered", "in-repair": "In repair",
+  "ready-for-collection": "Ready for collection",
+  "documents-needed": "Documents needed",
+  "documents-complete": "Documents complete",
+  "packet-sent": "Packet sent to the insurer",
+  "insurer-reviewing": "Insurer reviewing", paid: "Paid",
+  valuation: "Valuation", checklist: "Checklist", settled: "Settled",
+  declined: "Declined", closed: "Closed",
+};
+
+export const CLOSED: readonly MotorClaimState[] = ["closed", "paid",
+  "declined", "settled"];
+
+/** Depreciation "up to N years" bands as "from N years" bands. */
+function bands(t: DataTerms): DepreciationBand[] {
+  let from = 0;
+  return t.depreciation.map((d) => {
+    const band = { fromAgeYears: from, rateBps: Number(d.bps) };
+    from = d.upToYears + 1;
+    return band;
+  });
 }
-
-export const DEPRECIATION: readonly DepreciationBand[] = [
-  { fromAgeYears: 0, rateBps: 0 }, { fromAgeYears: 1, rateBps: 1000 },
-  { fromAgeYears: 3, rateBps: 2000 }, { fromAgeYears: 5, rateBps: 3000 },
-];
-
-const num = (id: string): number =>
-  [...id].reduce((s, ch) => s + ch.charCodeAt(0), 0);
-
-export const isMotor = (p: Policy): boolean => p.kind.startsWith("motor");
-
-export function excessOf(p: Policy): Fils {
-  const m = /excess AED (\d+)/.exec(p.limits);
-  return fils(BigInt(m === null ? 0 : Number(m[1]) * 100));
-}
-
-export function termsOf(p: Policy): MotorPolicyTerms {
-  const n = num(p.id);
-  const comp = p.kind === "motor_comprehensive";
-  return {
-    repairType: comp && n % 2 === 0 ? "agency" : "network-garage",
-    excess: excessOf(p),
-    excessAppliesWhenNotAtFault: false,
-    replacementCar: comp && n % 3 === 0,
-    roadsideHelp: comp && n % 2 === 1,
-    cashSettlementAllowed: comp && n % 4 !== 0,
-    insurerAgreementNeededFirst: true,
-    depreciation: DEPRECIATION,
-    insuredValue: p.sumInsuredFils,
-    startDate: p.start, endDate: p.end, premium: p.premiumFils,
-  };
-}
-
-export const tierOf = (t: MotorPolicyTerms): GarageTier =>
-  t.repairType === "agency" ? "agency" : "network";
 
 export interface Linked {
   claim: Claim | null;
@@ -72,72 +77,94 @@ export interface Linked {
   client: BrokerClient;
   vehicle: Vehicle | null;
   terms: MotorPolicyTerms;
+  /** The finance company, when the vehicle is financed. */
+  financeCompany: string | null;
   insurerName: string;
 }
 
 export function link(book: BrokerBook, policyId: string, claim: Claim | null)
   : Linked | null {
   const policy = book.policies.find((p) => p.id === policyId);
+  const t = book.motorTerms.find((x) => x.policyId === policyId);
   const client = policy === undefined ? undefined
     : book.clients.find((c) => c.id === policy.clientId);
-  if (policy === undefined || client === undefined || !isMotor(policy)) {
+  if (policy === undefined || t === undefined || client === undefined) {
     return null;
   }
-  const v = policy.vehicleIds[0];
+  const vid = claim?.motor?.vehicleId ?? policy.vehicleIds[0];
   return { claim, policy, client,
-    vehicle: book.vehicles.find((x) => x.id === v) ?? null,
-    terms: termsOf(policy),
+    vehicle: book.vehicles.find((x) => x.id === vid) ?? null,
+    terms: { repairType: t.repairType, excess: fils(t.excessFils),
+      excessAppliesWhenNotAtFault: t.excessAppliesWhen === "always",
+      replacementCar: t.replacementCar, roadsideHelp: t.roadsideHelp,
+      cashSettlementAllowed: t.cashSettlementAllowed,
+      insurerAgreementNeededFirst: t.insurerAgreementFirst,
+      depreciation: bands(t), insuredValue: policy.sumInsuredFils,
+      startDate: policy.start, endDate: policy.end,
+      premium: policy.premiumFils },
+    financeCompany: t.financeCompany ?? null,
     insurerName: book.insurers.find((i) => i.id === policy.insurerId)
       ?.name ?? policy.insurerId };
 }
 
+/** The motor claims of the data set (they carry motor detail). */
 export const motorClaims = (b: BrokerBook): Claim[] =>
-  b.claims.filter((c) => c.kind === "motor");
+  b.claims.filter((c) => c.kind === "motor" && c.motor !== undefined);
 
-const claimNumber = (c: Claim): number =>
+/** Live comprehensive policies a claim can be started on. */
+export const claimablePolicies = (b: BrokerBook): Policy[] =>
+  b.policies.filter((p) => p.status === "live"
+    && b.motorTerms.some((t) => t.policyId === p.id));
+
+const claimNumber = (c: { claimNo: string }): number =>
   Number(/(\d+)$/.exec(c.claimNo)?.[1] ?? 0);
 
-/** What the sample report says for one claim of the data set. */
-export function sampleFor(l: Linked, n: number, incident: string)
-  : SamplePoliceReport {
-  return samplePoliceReport(n, l.vehicle?.plate ?? "", incident);
-}
+export const readOf = (r: PoliceReportFacts): ReportRead => ({
+  date: r.reportDate, reportNumber: r.reportNo, plate: r.plate,
+  fault: r.faultSlip });
 
-export const readOf = (r: SamplePoliceReport): ReportRead => ({
-  date: r.accidentDate, reportNumber: r.reportNumber, plate: r.plate,
-  fault: r.fault });
+/** What the sample report says for a claim started here. */
+export const sampleFor = (l: Linked, claimNo: string, on: string)
+  : PoliceReportFacts => samplePoliceReport(claimNumber({ claimNo }),
+  l.vehicle?.plate ?? "", on);
 
 /**
- * The working record of a data-set claim before anyone touches it here:
- * an open claim starts unread; one the insurer is already handling
- * starts submitted, read, confirmed and fully photographed.
+ * The working record of a data-set claim before anyone touches it
+ * here: what the data set already holds, mapped to the record.
  */
 export function baseCase(l: Linked): McCase | null {
   const c = l.claim;
-  if (c === null) return null;
+  const m = c?.motor;
+  if (c === null || m === undefined) return null;
+  const started = c.status === "started";
   const base = newCase(c.id, c.claimNo, c.policyId);
-  const open = c.status === "reported" || c.status === "documents_pending";
-  if (open) return { ...base, request: "repair" };
-  const rep = readOf(sampleFor(l, claimNumber(c), c.incidentOn));
-  const angles = ["front", "rear", "left", "right", "damage-close-up",
-    "odometer"] as const;
-  return { ...base, request: "repair", report: rep,
-    confirmed: { date: true, reportNumber: true, plate: true, fault: true },
-    photos: Object.fromEntries(angles.map((a, i) =>
-      [a, `10:${String(i * 4).padStart(2, "0")}`])),
-    route: "garage", routeReason: "The client asks for the car to be " +
-      "repaired.", submittedOn: c.filedOn,
-    garageId: garageFor(l)?.id ?? null,
-    milestone: milestoneFromStatus(c.status) };
+  const photos: McCase["photos"] = {};
+  for (const p of m.photos) photos[ANGLE[p.angle]] = p.takenAt.slice(11);
+  return { ...base, request: m.route === "garage" ? "repair"
+    : m.route === "reimbursement" ? "paid-already" : "car-destroyed",
+  report: readOf(m.police),
+  confirmed: started ? {} : { date: true, reportNumber: true, plate: true,
+    fault: true },
+  photos, route: started ? null : m.route, routeReason: ROUTE_WHY[m.route],
+  submittedOn: started ? null : c.filedOn, garageId: m.garageId ?? null,
+  truckAt: m.recoveryTruck === true ? "on file" : null,
+  milestone: milestoneOf(c.status as MotorClaimState) };
 }
 
-export function garagesNear(l: Linked): MotorGarage[] {
-  return garagesFor(tierOf(l.terms), l.policy.insurerId,
-    l.client.emirate);
-}
+const ROUTE_WHY = { garage: "The client asks for the car to be repaired.",
+  reimbursement: "The client has paid already and the policy allows " +
+    "cash settlement.", "total-loss": "The client says the car is " +
+    "destroyed." } as const;
 
-/** The garage a data-set claim names, else the nearest. */
-function garageFor(l: Linked): MotorGarage | undefined {
-  const near = garagesNear(l);
-  return near.find((g) => g.name === l.claim?.garage) ?? near[0];
+/**
+ * The insurer's garages for the policy's repair type in the client's
+ * emirate, nearest first (ties by name): F0b's list plus the sample
+ * garages added beside it.
+ */
+export function garagesNear(book: BrokerBook, l: Linked): Garage[] {
+  const agency = l.terms.repairType === "agency";
+  return [...book.garages, ...EXTRA_GARAGES].filter((g) =>
+    g.insurerId === l.policy.insurerId && g.emirate === l.client.emirate
+    && g.agency === agency).sort((a, b) => a.distanceKm - b.distanceKm
+    || a.name.localeCompare(b.name));
 }
