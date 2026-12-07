@@ -19,7 +19,12 @@ const TONE: Record<QuoteStatus, StatusTone> = { draft: "neutral",
 export function List() {
   const { bq, today, readOnly } = useBq();
   const { lang } = useLocale();
-  const rows = allQuotes(bq);
+  const rank = (r: QuoteRow): number => r.q.status === "issued" ||
+    r.q.status === "shared" ? 0 : r.q.status === "draft" ? 1
+      : r.q.status === "accepted" ? 2 : 3;
+  // Those waiting for the client come first, then drafts, then the
+  // accepted ones; newest first within each (the sort is stable).
+  const rows = allQuotes(bq).sort((a, b) => rank(a) - rank(b));
   const waiting = (r: QuoteRow): boolean => r.q.status === "issued" ||
     r.q.status === "shared";
   // Open: not closed out. A draft, a waiting one and an accepted one
