@@ -1,10 +1,14 @@
 import { PACKS, resolvePack, type TenantConfig } from "@payroll/tenant";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { enabled as enabledIn, resolveSector, type ModuleManifest }
+  from "@payroll/tenant";
+import { afterEach, beforeEach, describe, expect, it, vi }
+  from "vitest";
 import { restartPersistence, storyKey } from "../../src/demo/persist";
 import { INITIAL, type DemoState } from "../../src/demo/state";
 import { sectorOfAddress } from "../../src/intel/governance/modules";
 import { modeOf } from "../../src/ledger/sources";
-import { enabled } from "../../src/tenant/modules";
+import { areasFor } from "../../src/nav/registry";
+import { enabled, itemKindOn, sectionOn } from "../../src/tenant/modules";
 import { regulator, regulatorIn, theEmployer, TheEmployer }
   from "../../src/tenant/say";
 import { setTenantConfig, tenantIdOf, words } from "../../src/tenant/tenant";
@@ -50,6 +54,70 @@ describe("the switch: the address names the company", () => {
     const bank = storyKey(start());
     expect(broker).toContain(":sahra:");
     expect(broker).not.toBe(bank);
+  });
+});
+
+describe("the default company of the app", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("is the broker in the deployed app (no build pin)", () => {
+    vi.stubEnv("VITE_DEFAULT_COMPANY", "");
+    expect(tenantIdOf("")).toBe("sahra");
+    expect(tenantIdOf("?tenant=nobody")).toBe("sahra");
+    expect(tenantIdOf("?tenant=real")).toBe("sahra");
+  });
+
+  it("the bank is one direct link away, and a build can pin it", () => {
+    vi.stubEnv("VITE_DEFAULT_COMPANY", "");
+    expect(tenantIdOf("?tenant=zarqan")).toBe("zarqan");
+    vi.stubEnv("VITE_DEFAULT_COMPANY", "zarqan");
+    expect(tenantIdOf("")).toBe("zarqan");
+    vi.stubEnv("VITE_DEFAULT_COMPANY", "not-a-company");
+    expect(tenantIdOf("")).toBe("zarqan");
+  });
+});
+
+describe("the sector gate: one reader, both ways", () => {
+  const M: ModuleManifest[] = [
+    { id: "broker-only", sectors: ["broker"] },
+    { id: "bank-only", sectors: ["bank"] },
+    { id: "all" },
+  ];
+  const on = (s: Parameters<typeof resolveSector>[0]): string[] =>
+    M.filter((m) => enabledIn(resolveSector(s), m.id, M)).map((m) => m.id);
+
+  it("a broker module is off for the bank, a bank module for the broker",
+    () => {
+      expect(on("bank")).toEqual(["bank-only", "all"]);
+      expect(on("broker")).toEqual(["broker-only", "all"]);
+      expect(on("insurer")).toEqual(["all"]);
+      expect(on("sme")).toEqual(["all"]);
+    });
+
+  it("the app's areas follow it: no bank area for the broker, no " +
+    "broker area for the bank", () => {
+    const ids = (t: string): string[] => {
+      use(t);
+      return areasFor("hr").map((a) => a.id);
+    };
+    const broker = ids("sahra");
+    const bank = ids("zarqan");
+    expect(broker).toContain("commissions.statements");
+    expect(broker).toContain("regroles.register");
+    expect(broker).not.toContain("pay.commission");
+    expect(broker.filter((a) => a.startsWith("labour."))).toEqual([]);
+    expect(bank).toContain("pay.commission");
+    expect(bank).not.toContain("commissions.statements");
+    expect(bank).not.toContain("regroles.register");
+  });
+
+  it("sections, item pages and tiles follow it too", () => {
+    use("sahra");
+    expect(sectionOn("commissions")).toBe(true);
+    expect(itemKindOn("agent-statement")).toBe(true);
+    use("zarqan");
+    expect(sectionOn("commissions")).toBe(false);
+    expect(itemKindOn("agent-statement")).toBe(false);
   });
 });
 

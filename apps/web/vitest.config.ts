@@ -12,6 +12,9 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    /* The tests were written against the bank: pin it as the default
+     * company (the deployed app defaults to the broker). */
+    env: { VITE_DEFAULT_COMPANY: "zarqan" },
     setupFiles: ["tests/helpers/clear-storage.ts"],
     include: ["tests/**/*.test.ts?(x)"],
   },

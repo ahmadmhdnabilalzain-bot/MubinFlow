@@ -76,9 +76,19 @@ export function sourceId(run = vcs) {
   const diff = run(["diff", "HEAD", "--", "."]).stdout ?? "";
   const loose = run(["ls-files", "--others", "--exclude-standard", "."])
     .stdout ?? "";
-  if (diff === "" && loose === "") return sha;
+  const co = companyOfEnv() === "sahra" ? "~sahra" : "";
+  if (diff === "" && loose === "") return sha + co;
   return `${sha}+${createHash("sha256").update(diff).update(loose)
-    .digest("hex").slice(0, 12)}`;
+    .digest("hex").slice(0, 12)}${co}`;
+}
+
+/**
+ * The company a browser-suite build opens with: the bank (the suite was
+ * written against it) unless E2E_COMPANY=broker. Part of the source id,
+ * so a bank build is never reused for a broker run.
+ */
+export function companyOfEnv(env = process.env) {
+  return env.E2E_COMPANY === "broker" ? "sahra" : "zarqan";
 }
 
 /**
