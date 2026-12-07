@@ -23,7 +23,7 @@ describe("boundaries", () => {
 
   it("no-other-workspace-imports", () => {
     const ok = new RegExp("^@payroll/(engine(/crm)?|wps|contract|ai|" +
-      "demo-data(/[a-z0-9-]+)?|tenant|time-client/(clock|agent)|" +
+      "demo-data(/[a-z0-9-]+)*|tenant|time-client/(clock|agent)|" +
       // The attendance device adapters (pure, src/devices only).
       "time-client/devices)$");
     // The error monitor (packages/monitor) is read by the monitor module
@@ -41,6 +41,7 @@ describe("boundaries", () => {
     // One path per line, sorted on compare, so builders adding a line
     // in parallel merge without conflicts.
     const allowed = [
+      "src/broker-insights/source.ts",
       "src/demo/data/adapter.ts",
       "src/demo/data/board-types.ts",
       "src/demo/data/board.ts",
