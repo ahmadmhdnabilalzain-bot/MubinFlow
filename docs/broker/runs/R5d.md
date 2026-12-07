@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: session shard running
+STATUS: INCOMPLETE: resign shard running
 
 # R5d test run report
 
@@ -9,7 +9,7 @@ GOLDEN_WRITE: unset
 |---|---|---|---|---|---|
 | intel | 0 (inferred from runner summary "0 not passed") | 181 | 0 | 41 | 618 s (10.3 min) |
 | switched | 0 (inferred from runner summary "0 not passed") | 48 | 0 | 0 | 143 s (2.4 min) |
-| session | pending | | | | |
+| session | 0 (inferred from runner summary "0 not passed") | 12 | 0 | 0 | 90 s (1.5 min) |
 | resign | pending | | | | |
 | bulk | pending | | | | |
 
@@ -20,3 +20,6 @@ No failures. Log: /home/user/MubinFlow/apps/web/e2e-progress/intel.log (desktop 
 
 ### switched
 No failures. Log: /home/user/MubinFlow/apps/web/e2e-progress/switched.log (desktop and phone projects both ran).
+
+### session
+No failures. Log: /home/user/MubinFlow/apps/web/e2e-progress/session.log.
