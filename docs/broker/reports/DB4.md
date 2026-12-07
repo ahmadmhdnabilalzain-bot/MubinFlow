@@ -121,3 +121,18 @@ modules.
 - The wpd-talent.ts file-header comment still says the training records
   are "kept by the bank". It is a comment, not on screen.
 - The DB1 mechanism was used as merged. No change to content-registry.
+
+## Re-merge onto broker-main (controller request)
+
+Merged origin/claude/broker-main at 92197bf6 (it now holds F0a, F0b,
+DB1 and W5) into claude/broker-db4 (merge 47c3e388), as the controller
+asked. The merge was clean. After it:
+
+- `packages/demo-data` tests for the talent, template, content and
+  broker-learning files: exit 0, 39 tests passed.
+- `pnpm -r typecheck`: exit 1. The errors are all in other fixers'
+  modules that came with broker-main: apps/web/src/broker-clients
+  (detail.ts, model.ts) and broker-medical-claims (MedicalDetail.tsx,
+  MedicalList.tsx, source.ts). DB4 does not change those files (checked
+  with git diff against broker-main). Left for the controller.
+- The earlier check results above were run before this merge.
