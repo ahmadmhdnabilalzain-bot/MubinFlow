@@ -19,7 +19,7 @@ export const GROUPS: readonly Group[] = [
   g("broker", "fleet", "Fleet", "الأسطول"),
   g("broker", "back-office", "Back office", "المكتب الخلفي"),
   g("broker", "insights", "Insights", "الرؤى"),
-  g("broker", "compliance", "Compliance", "الامتثال"),
+  g("broker", "compliance", "Audit and consent", "التدقيق وأذونات العملاء"),
   g("people", "team", "Team", "الفريق"),
   g("people", "hiring", "Hiring", "التوظيف"),
   g("people", "moves", "Joining and leaving", "الانضمام والمغادرة"),
