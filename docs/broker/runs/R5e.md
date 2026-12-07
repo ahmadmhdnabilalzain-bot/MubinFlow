@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: contracts shard running
+STATUS: INCOMPLETE: pos shard running
 
 # R5e test run
 
@@ -16,6 +16,7 @@ GOLDEN_WRITE: unset
 | crm | 0 | 22 | 0 | 2 | 55s | none |
 | helpdesk | 0 | 3 | 0 | 1 | 12s | none |
 | warnings | 0 | 7 | 0 | 7 | 33s | none |
+| contracts | 0 | 14 | 0 | 0 | 50s | none |
 
 ### ledger skipped (all phone project)
 - e2e/demo-books.spec.ts:32 — the books before and after sign-off: opening, ties, VAT, budget
