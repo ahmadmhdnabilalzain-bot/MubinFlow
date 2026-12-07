@@ -209,3 +209,61 @@ export function cashByLine(b: Books): LineCash[] {
       net: fils(collected - credited) };
   });
 }
+
+/** The shared vocabulary of docs/briefs/BROKER-STATES.md, "Premium
+ * and payment". `refunded` is never produced: this demo gives credit
+ * notes, it does not move money back. */
+export type PremiumState = "invoiced" | "link-sent" | "paid" |
+  "part-paid" | "overdue" | "credited" | "refunded";
+
+const hasOpenLink = (b: Books, v: InvoiceView, own: BkPrem): boolean =>
+  own.links.some((l) => l.invoiceId === v.inv.id && l.paidOn === null) ||
+  b.book.paymentLinks.some((l) => l.invoiceId === v.inv.id &&
+    (l.status === "sent" || l.status === "opened"));
+
+export function premiumStateOf(b: Books, v: InvoiceView, own: BkPrem):
+  PremiumState {
+  if (v.credit || v.inv.status === "cancelled") return "credited";
+  if (v.owed === 0n) return "paid";
+  if (v.pastDue > 0n) return "overdue";
+  if (v.paid > 0n) return "part-paid";
+  return hasOpenLink(b, v, own) ? "link-sent" : "invoiced";
+}
+
+/** Paid in full, or (with a plan) the first instalment paid: it makes
+ * the certificate available and enables "Send app invite" (W15a). */
+export function paidEnough(v: InvoiceView): boolean {
+  if (v.credit || v.inv.status === "cancelled") return false;
+  if (v.owed === 0n) return true;
+  return v.plan !== null && v.plan.instalments[0]?.paid === true;
+}
+
+/** The certificate and the app invite for a policy: the premium
+ * invoice of its term is paid enough. */
+export function certificateAvailable(b: Books, policyId: string): boolean {
+  const v = b.invoices.find((x) => x.inv.policyId === policyId &&
+    x.inv.kind === "premium");
+  return v !== undefined && paidEnough(v);
+}
+
+export type Seat = "gm" | "manager" | "employee" | "hr";
+
+export interface Waiting {
+  seat: Seat;
+  invoiceId: string;
+  clientId: string;
+  /** What the seat does next, in plain words. */
+  next: string;
+}
+
+/** Pending premium work for a seat (the Homes list it): the back
+ * office (hr) chases overdue invoices; a producer (employee) calls
+ * the client about an overdue premium; the sales manager and the
+ * principal broker see the late ones in total. */
+export function waitingFor(b: Books, seat: Seat): Waiting[] {
+  const next = seat === "hr" ? "Chase the payment"
+    : seat === "employee" ? "Call the client about the overdue premium"
+      : "Overdue premium on the book";
+  return b.pastDue.map((x) => ({ seat, invoiceId: x.invoiceId,
+    clientId: x.clientId, next }));
+}

@@ -11,7 +11,8 @@ import { Cash } from "./Cash";
 import { InvoicePage } from "./InvoicePage";
 import { useBooks } from "./hooks";
 import s from "./bkprem.module.css";
-import type { InvoiceView, PastDue } from "./world";
+import { premiumStateOf, type InvoiceView, type PastDue,
+  type PremiumState } from "./world";
 
 /**
  * `#/bkprem/premiums`: every premium invoice. `#/bkprem/past-due`: what
@@ -46,22 +47,22 @@ export function useNames() {
   return { b, client, policy };
 }
 
-function tone(v: InvoiceView): StatusTone {
-  if (v.pastDue > 0n) return "stop";
-  if (v.inv.status === "paid" || v.credit) return "done";
-  return v.inv.status === "cancelled" ? "neutral" : "warn";
-}
+const TONE: Record<PremiumState, StatusTone> = { invoiced: "neutral",
+  "link-sent": "warn", paid: "done", "part-paid": "warn",
+  overdue: "stop", credited: "neutral", refunded: "neutral" };
+
+const WORD: Record<PremiumState, string> = { invoiced:
+  "bkPrem.stInvoiced", "link-sent": "bkPrem.stLinkSent",
+  paid: "bkPrem.stPaid", "part-paid": "bkPrem.stPart",
+  overdue: "bkPrem.stOverdue", credited: "bkPrem.stCredited",
+  refunded: "bkPrem.stRefunded" };
 
 function Premiums() {
   const { t } = useLocale();
   const { b, client, policy } = useNames();
-  const word = (v: InvoiceView): string =>
-    v.pastDue > 0n ? t("bkPrem.statusPastDue")
-      : v.credit ? t("bkPrem.statusCredit")
-        : v.inv.status === "paid" ? t("bkPrem.statusPaid")
-          : v.inv.status === "part_paid" ? t("bkPrem.statusPart")
-            : v.inv.status === "cancelled" ? t("bkPrem.statusCancelled")
-              : t("bkPrem.statusOpen");
+  const { state } = useDemo();
+  const st = (v: InvoiceView): PremiumState =>
+    premiumStateOf(b, v, state.bkPrem);
   const kind = (v: InvoiceView): string =>
     v.inv.kind === "premium" ? t("bkPrem.kindPremium")
       : v.inv.kind === "endorsement" ? t("bkPrem.kindEndorsement")
@@ -83,12 +84,12 @@ function Premiums() {
       rowHref={(v) => href(v.inv.id)}
       segments={[
         { id: "all", label: "All", match: () => true },
-        { id: "late", label: t("bkPrem.statusPastDue"),
-          match: (v) => v.pastDue > 0n },
-        { id: "open", label: t("bkPrem.statusOpen"),
-          match: (v) => v.owed > 0n && v.pastDue === 0n },
-        { id: "paid", label: t("bkPrem.statusPaid"),
-          match: (v) => v.inv.status === "paid" && !v.credit },
+        { id: "late", label: t("bkPrem.stOverdue"),
+          match: (v) => st(v) === "overdue" },
+        { id: "open", label: t("bkPrem.summaryOwed"),
+          match: (v) => v.owed > 0n && st(v) !== "overdue" },
+        { id: "paid", label: t("bkPrem.stPaid"),
+          match: (v) => st(v) === "paid" },
       ]}
       columns={[
         { key: "no", label: t("bkPrem.colInvoice"), render: (v) => (
@@ -105,7 +106,8 @@ function Premiums() {
           render: (v) => v.owed === 0n ? t("bkPrem.none")
             : <Money value={v.owed} size="sm" /> },
         { key: "st", label: t("bkPrem.colStatus"), render: (v) => (
-          <StatusPill tone={tone(v)}>{word(v)}</StatusPill>) },
+          <StatusPill tone={TONE[st(v)]}>{t(WORD[st(v)] as "bkPrem.stPaid")}
+          </StatusPill>) },
       ]}
       empty={t("bkPrem.noRows")} />
   );

@@ -16,8 +16,9 @@ import { demoProvider, PROVIDER_METHODS, PROVIDER_NAME } from
   "../../src/broker-premiums/provider";
 import { BKPREM_INITIAL, reduceBkPrem, type BkPremAction, type Stamp }
   from "../../src/broker-premiums/state";
-import { booksOf, cashByLine, creditOf, pastDueOfClient, pastDueOfPolicy,
-  splitPlan } from "../../src/broker-premiums/world";
+import { booksOf, cashByLine, certificateAvailable, creditOf, paidEnough,
+  pastDueOfClient, pastDueOfPolicy, premiumStateOf, splitPlan, waitingFor }
+  from "../../src/broker-premiums/world";
 
 const config = (id: string): TenantConfig => {
   const r = resolvePack(PACKS[id]!);
@@ -254,5 +255,68 @@ describe("links, receipts and plans", () => {
     const s = reduce(start(), { type: "bkprem-link-new", invoiceId: "i",
       amount: fils(100n), instalmentN: null, url: "u", stamp });
     expect(s.bkPrem.links).toHaveLength(1);
+  });
+});
+
+describe("the shared states and handoffs", () => {
+  const own = BKPREM_INITIAL.bkPrem;
+  const b = booksOf(book, own);
+  const states = new Set(b.invoices.map((v) => premiumStateOf(b, v, own)));
+
+  it("uses the shared names and never says refunded", () => {
+    const allowed = ["invoiced", "link-sent", "paid", "part-paid",
+      "overdue", "credited"];
+    for (const st of states) expect(allowed).toContain(st);
+    expect(states.has("paid")).toBe(true);
+    expect(states.has("overdue")).toBe(true);
+  });
+
+  it("overdue states match the past-due list exactly", () => {
+    const late = b.invoices.filter((v) =>
+      premiumStateOf(b, v, own) === "overdue").map((v) => v.inv.id);
+    expect(late.sort()).toEqual(b.pastDue.map((p) => p.invoiceId).sort());
+  });
+
+  it("a made link moves an invoice to link-sent, a paid one to paid", () => {
+    const v = b.invoices.find((y) => y.owed > 0n && y.pastDue === 0n &&
+      y.paid === 0n && premiumStateOf(b, y, own) === "invoiced");
+    if (v === undefined) return;
+    const s1 = act({ bkPrem: own }, { type: "bkprem-link-new",
+      invoiceId: v.inv.id, amount: v.owed, instalmentN: null, url: "u",
+      stamp }).bkPrem;
+    const b1 = booksOf(book, s1);
+    expect(premiumStateOf(b1, b1.invoices.find((y) =>
+      y.inv.id === v.inv.id)!, s1)).toBe("link-sent");
+    const s2 = act({ bkPrem: s1 }, { type: "bkprem-link-pay",
+      linkId: "lk-001", method: "card", stamp }).bkPrem;
+    const b2 = booksOf(book, s2);
+    expect(premiumStateOf(b2, b2.invoices.find((y) =>
+      y.inv.id === v.inv.id)!, s2)).toBe("paid");
+  });
+
+  it("paid makes the certificate available, unpaid does not", () => {
+    const paidV = b.invoices.find((v) => v.inv.kind === "premium" &&
+      v.owed === 0n && v.inv.policyId !== undefined &&
+      paidEnough(v))!;
+    expect(certificateAvailable(b, paidV.inv.policyId!)).toBe(true);
+    const open = b.invoices.find((v) => v.inv.kind === "premium" &&
+      v.owed > 0n && !paidEnough(v))!;
+    expect(certificateAvailable(b, open.inv.policyId!)).toBe(false);
+    expect(certificateAvailable(b, "no-policy")).toBe(false);
+  });
+
+  it("the first paid instalment is enough when there is a plan", () => {
+    const v = b.invoices.find((y) => y.plan !== null && y.owed > 0n &&
+      y.plan.instalments[0]?.paid === true);
+    if (v !== undefined) expect(paidEnough(v)).toBe(true);
+  });
+
+  it("waiting-for lists the overdue invoices with the next step", () => {
+    for (const seat of ["hr", "employee", "manager", "gm"] as const) {
+      const w = waitingFor(b, seat);
+      expect(w).toHaveLength(b.pastDue.length);
+      expect(w[0]?.next.length).toBeGreaterThan(0);
+    }
+    expect(waitingFor(b, "hr")[0]?.next).toBe("Chase the payment");
   });
 });
