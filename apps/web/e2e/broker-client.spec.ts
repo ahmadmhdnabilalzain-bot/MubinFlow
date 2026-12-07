@@ -120,7 +120,8 @@ test("every staff route refuses the client", async ({ page }) => {
     for (const r of list) routes.add(r);
   }
   for (const r of ["#/broker", "#/broker/clients", "#/broker/commissions",
-    "#/broker/premiums", "#/broker/quotes", "#/broker/insights",
+    "#/broker/premiums", "#/broker/quotes", "#/broker-quotes",
+    "#/broker/insights",
     "#/broker/compliance", "#/broker-access/clients", "#/item/policy/x",
     "#/people", "#/pay", "#/setup", "#/reports", "#/intel"]) routes.add(r);
   expect(routes.size).toBeGreaterThan(100);

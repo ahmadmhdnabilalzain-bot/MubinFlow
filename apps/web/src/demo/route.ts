@@ -30,11 +30,13 @@ export interface Route {
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean)
     .map(decodeURIComponent);
-  const hit = SECTIONS.find((x) => x === parts[0]);
-  if (hit !== undefined) return { section: hit, rest: parts.slice(1) };
+  // `#/broker/<name>` is the section `broker-<name>` when there is one
+  // (the inverse of hrefOf); else a page of the broker shell.
   const sub = parts[0] === "broker" && parts[1] !== undefined
     ? SECTIONS.find((x) => x === "broker-" + parts[1]) : undefined;
   if (sub !== undefined) return { section: sub, rest: parts.slice(2) };
+  const hit = SECTIONS.find((x) => x === parts[0]);
+  if (hit !== undefined) return { section: hit, rest: parts.slice(1) };
   return parts.length === 0 ? { section: "home", rest: [] }
     : { section: "home", rest: [], unknown: true };
 }

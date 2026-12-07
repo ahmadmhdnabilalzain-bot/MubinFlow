@@ -113,7 +113,8 @@ export const motorClaims = (b: BrokerBook): Claim[] =>
 
 /** Live comprehensive policies a claim can be started on. */
 export const claimablePolicies = (b: BrokerBook): Policy[] =>
-  b.policies.filter((p) => p.status === "live"
+  b.policies.filter((p) => (p.status === "live" ||
+    p.status === "renewal-due")
     && b.motorTerms.some((t) => t.policyId === p.id));
 
 const claimNumber = (c: { claimNo: string }): number =>
