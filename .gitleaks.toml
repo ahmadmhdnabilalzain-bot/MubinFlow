@@ -21,3 +21,12 @@ paths = [
   '''scripts/ops-scripts\.test\.mjs''',
   '''scripts/removal/hr\.json''',
 ]
+
+# Demo row ids in data-key attributes (LEDGER 29zc). Both the path and
+# the value must match, for this one rule only.
+[[allowlists]]
+description = "demo expiry row ids in the launch film reference screen"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^media/launch-film-v3/screens/shared/ref/expiring\.html$''']
+regexes = ['''^exp-\d+-(medical-insurance|emirates-id)$''']

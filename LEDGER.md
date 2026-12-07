@@ -7619,3 +7619,20 @@ as masked shape plus context: scrubber and scanner test samples (sk_live, ghp_, 
 exist only inside unit tests, a weak-password blocklist, documented EXAMPLE keys, and file paths in a
 removal list. No secret rotated; none printed. `.gitleaks.toml` now allowlists those 12 paths only, so a
 new finding anywhere else still fails. Local rerun: 0 findings. Not run: the history scan on CI.
+
+## 29zc. gitleaks history job: why it stayed red (7 Dec 2026)
+
+Cause: the pinned gitleaks-action runs gitleaks 8.24.3 by default, which
+ignores `[[allowlists]]` (added in 8.25.0), so CI reported 26 findings while
+the 4 Dec local check used 8.30.1. Fix: `GITLEAKS_VERSION: 8.30.1` in
+`site-scan.yml`, chosen over rewriting the config in the old form so that CI
+and local runs read the same file the same way.
+With 8.30.1 and default rules the history gives 26 findings: 22 are covered
+by the 29zb list; the other 4 (not in that triage) are in
+`media/launch-film-v3/screens/shared/ref/expiring.html`, on film branches.
+They are `data-key` row ids of the form `exp-N-medical-insurance` and
+`exp-N-emirates-id`, not credentials. Allowed only when rule, path and value
+shape all match. Local rerun: 0 findings.
+Open: the 29zb list skips whole files, including two product source files
+(`password-policy.ts`, `developer-guide.ts`), so a real key added to those
+would pass. Narrow these by value in a later change.
