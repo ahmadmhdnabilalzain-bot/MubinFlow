@@ -99,6 +99,7 @@ export const W = {
   nothingYet: "Nothing on the quotation yet. Add up to three " +
     "options from the results above.",
   insurerResults: "Insurer results", lowest: "Lowest price",
+  samePrice: "Same price",
   cannotQuote: (why: string): string => `Cannot quote this risk: ${why}`,
   totalVat: "Total with 5% VAT. Premium", excess: "excess",
   deductible: "deductible", notOffered: "Not offered",

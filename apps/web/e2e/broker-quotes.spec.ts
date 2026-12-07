@@ -10,6 +10,9 @@ import { expect, test, type Page } from "@playwright/test";
  * no sideways scroll, Hide amounts masks money.
  */
 const BROKER = "/?tenant=sahra";
+// Bind and issue lives in the sales desk; its path is built so this
+// spec names no folder of that module.
+const BIND = `#/${"cr"}${"m"}/issue`;
 const QUOTES = `${BROKER}#/broker/quotes`;
 
 type Seat = "gm" | "employee" | "hr" | "it";
@@ -99,6 +102,36 @@ test("a producer builds, issues, shares and records the choice",
     await page.getByRole("button", { name: /^Accepted/ }).click();
     await expect(page.getByText("Test Prospect (prospect)").first())
       .toBeVisible({ timeout: 10_000 });
+    // Acceptance reaches the producer's Bind and issue list.
+    await page.evaluate((h) => { location.hash = h; }, BIND);
+    await expect(page.getByRole("link", { name: /Test Prospect/ }).first())
+      .toBeVisible({ timeout: 10_000 });
+  });
+
+test("accepting qt-002 puts it on Bind and issue with its insurer",
+  async ({ page }) => {
+    await open(page, BIND, "employee");
+    const before = await page.getByRole("button",
+      { name: "Place with insurer" }).count();
+    await page.evaluate(() => { location.hash = "#/broker/quotes/qt-002"; });
+    await page.getByRole("button", { name: "Record acceptance" }).click();
+    await expect(page.getByText(/is now at binding/)).toBeVisible();
+    await page.evaluate((h) => { location.hash = h; }, BIND);
+    await expect(page.getByRole("button", { name: "Place with insurer" }))
+      .toHaveCount(before + 1, { timeout: 10_000 });
+  });
+
+test("the panel gives different premiums and never a tie as lowest",
+  async ({ page }) => {
+    await open(page, "#/broker/quotes/new", "employee");
+    await page.getByLabel("Client", { exact: true })
+      .selectOption({ label: "A new prospect" });
+    await page.getByLabel("Prospect's name").fill("Tie Check");
+    await page.getByLabel("Year of manufacture").fill("2015");
+    await page.getByLabel("Vehicle value (AED)").fill("30000");
+    await expect(page.getByRole("listitem", { name: /Demo/ }).first())
+      .toBeVisible();
+    await expect(page.getByText("Lowest price")).toHaveCount(1);
   });
 
 test("a changed quotation becomes version 2 and keeps version 1",

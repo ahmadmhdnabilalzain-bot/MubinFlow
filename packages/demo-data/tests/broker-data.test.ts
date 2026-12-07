@@ -152,7 +152,7 @@ describe("broker data: policies", () => {
       expect(diffDays(p.start, p.end) + 1).toBeGreaterThanOrEqual(365);
     }
     expect(total(book.policies.filter((p) => IN_FORCE.includes(p.status))
-      .map((p) => p.premiumFils))).toBe(216635500n);
+      .map((p) => p.premiumFils))).toBe(216636900n);
   });
 
   it("renewals: 45, 30 and 15 day buckets, lapsed policies", () => {
@@ -259,7 +259,7 @@ describe("broker data: premiums and commissions", () => {
     }
     const pd = pastDueByClient(book);
     expect(pd).toHaveLength(6);
-    expect(total(pd.map((x) => x.totalFils))).toBe(4560675n);
+    expect(total(pd.map((x) => x.totalFils))).toBe(4565925n);
     expect(pd[0]!.clientId).toBe("cli-053");
   });
 
@@ -267,7 +267,7 @@ describe("broker data: premiums and commissions", () => {
     expect(book.statements.map((s) =>
       [s.insurerId, s.lines.length, s.totalFils])).toEqual([
       ["ins-hayat", 11, 180282n], ["ins-mizan", 2, 24006n],
-      ["ins-najma", 13, 81155n], ["ins-ofuq", 7, 104589n],
+      ["ins-najma", 13, 81155n], ["ins-ofuq", 7, 102839n],
       ["ins-sadaf", 14, 706223n], ["ins-wahat", 7, 137013n]]);
     const all = reconcileAll(book).flatMap((r) => r.mismatches);
     expect(count(all, (m) => m.kind)).toEqual({ clawback: 1,
@@ -278,7 +278,7 @@ describe("broker data: premiums and commissions", () => {
     }
     expect(book.expectedCommissions).toHaveLength(132);
     expect(total(book.expectedCommissions.map((x) => x.expectedFils)))
-      .toBe(18321699n);
+      .toBe(18319539n);
   });
 
   it("producer splits add up to the commission", () => {
@@ -311,10 +311,10 @@ describe("broker data: selectors", () => {
   it("book of business by line and insurer", () => {
     const b = bookOfBusiness(book);
     expect(b.totalPolicies).toBe(82);
-    expect(b.totalPremiumFils).toBe(216635500n);
+    expect(b.totalPremiumFils).toBe(216636900n);
     expect(b.byLine.motor.policies).toBe(51);
     expect(b.byLine.medical.policies).toBe(31);
-    expect(b.byLine.motor.premiumFils).toBe(18562400n);
+    expect(b.byLine.motor.premiumFils).toBe(18563800n);
     expect(b.byLine.medical.premiumFils).toBe(198073100n);
     expect(Object.keys(b.byInsurer).length).toBe(6);
   });

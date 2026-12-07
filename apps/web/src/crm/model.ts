@@ -85,6 +85,9 @@ export interface CrmState {
   sector?: "broker";
   /** Accepted quotations placed with an insurer (broker only). */
   placements?: Placement[];
+  /** Broker acceptances on the desk: quotation id to the stage the
+   * opportunity was in before (null: made for a prospect). For undo. */
+  accepted?: Record<string, string | null>;
 }
 
 export interface CrmSlice {

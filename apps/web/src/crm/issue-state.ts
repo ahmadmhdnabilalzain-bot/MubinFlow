@@ -4,6 +4,7 @@ import {
   certificateNumber, invoiceNumber, policyNumber, stepOf, acceptedQuote,
   quoteTotalFils, type Placement,
 } from "./issue-logic";
+import { acceptOnDesk, unacceptOnDesk } from "./issue-accept";
 import { resolveTemplate } from "./templates";
 import { world } from "./world";
 
@@ -107,8 +108,8 @@ function paid<S extends CrmHost>(s: S, a: Of<"crm-broker-paid">): S {
 
 export const isIssue = (a: CrmAction): a is IssueAction =>
   a.type === "crm-broker-place" || a.type === "crm-broker-confirm" ||
-  a.type === "crm-broker-issue" ||
-  a.type === "crm-broker-paid";
+  a.type === "crm-broker-issue" || a.type === "crm-broker-paid" ||
+  a.type === "broker-desk-accept" || a.type === "broker-desk-unaccept";
 
 /** The seat is the CRM's: only a manager or a rep may work (checked by
  * the CRM steps themselves; `paid` is checked here too). */
@@ -121,5 +122,7 @@ export function reduceIssue<S extends CrmHost>(s: S, a: IssueAction,
     case "crm-broker-confirm": return confirm(s, a);
     case "crm-broker-issue": return issue(s, a, reduce);
     case "crm-broker-paid": return paid(s, a);
+    case "broker-desk-accept": return acceptOnDesk(s, a, reduce);
+    case "broker-desk-unaccept": return unacceptOnDesk(s, a);
   }
 }

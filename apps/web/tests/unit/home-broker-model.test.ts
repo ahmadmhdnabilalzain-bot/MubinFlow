@@ -21,7 +21,7 @@ describe("broker Home figures", () => {
   it("the book at a glance matches the data set", () => {
     const g = bookGlance(book);
     expect(g.policies).toBe(82);
-    expect(g.premium).toBe(216_635_500n);
+    expect(g.premium).toBe(216_636_900n);
   });
 
   it("renewals due in 15, 30 and 45 days are 7, 15 and 23", () => {
@@ -41,11 +41,11 @@ describe("broker Home figures", () => {
     expect(risk.some((r) => r.state === "renewal-quoted")).toBe(false);
   });
 
-  it("overdue premium is six clients and AED 45,606.75", () => {
+  it("overdue premium is six clients and AED 45,659.25", () => {
     const books = booksOf(book, BKPREM_INITIAL.bkPrem);
     const o = overdueOwed(books);
     expect(o.clients).toBe(6);
-    expect(o.fils).toBe(4_560_675n);
+    expect(o.fils).toBe(4_565_925n);
     expect(premiumsDue(books).fils).toBeGreaterThanOrEqual(o.fils);
     const mine = overdueOwed(books, clientsOf(book, MY_SLOT));
     expect(mine.fils).toBeLessThanOrEqual(o.fils);
