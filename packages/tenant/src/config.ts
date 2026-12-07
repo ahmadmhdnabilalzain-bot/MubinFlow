@@ -7,7 +7,7 @@ import { z } from "zod";
  * currency and the time zone are fixed.
  */
 
-export const SECTOR_PROFILES = ["bank", "insurer", "sme"] as const;
+export const SECTOR_PROFILES = ["bank", "insurer", "broker", "sme"] as const;
 export const SectorProfile = z.enum(SECTOR_PROFILES);
 export type SectorProfile = z.infer<typeof SectorProfile>;
 
