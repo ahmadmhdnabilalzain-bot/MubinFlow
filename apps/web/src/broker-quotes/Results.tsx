@@ -7,7 +7,7 @@ import { Money } from "../ui/Money";
 import b from "../ui/button.module.css";
 import { medicalResults, motorResults, panel, type Chosen }
   from "./panel";
-import { addOnWord, DEMO_PANEL } from "./words";
+import { addOnWord, COVER_WORD, DEMO_PANEL, W } from "./words";
 import s from "./bq.module.css";
 
 /**
@@ -47,7 +47,7 @@ export function Results(p: { q: Quotation; asOfYear: number;
   return (
     <div className={s.stack}>
       <p className={s.honest}>{DEMO_PANEL}</p>
-      <div className={s.grid} role="list" aria-label="Insurer results">
+      <div className={s.grid} role="list" aria-label={W.insurerResults}>
         {rated.map((r) => {
           const has = q.options.some((o) => o.id === idFor(r));
           const sameInsurer = q.options.find((o) =>
@@ -57,33 +57,33 @@ export function Results(p: { q: Quotation; asOfYear: number;
               aria-label={r.insurerName}>
               <div className={s.cardTop}>
                 <strong>{r.insurerName}</strong>
-                {r === lowest && <small>Lowest price</small>}
+                {r === lowest && <small>{W.lowest}</small>}
               </div>
               {!r.eligible ? (
-                <p className={s.muted}>Cannot quote this risk: {
-                  r.reasons.join(" ")}</p>
+                <p className={s.muted}>{
+                  W.cannotQuote(r.reasons.join(" "))}</p>
               ) : (
                 <>
                   <div className={s.cardTop}>
                     <span>{r.line === "medical" ? r.planName
-                      : r.cover === "comprehensive" ? "Comprehensive"
-                        : "Third party"}</span>
+                      : r.cover === "comprehensive" ? COVER_WORD.comprehensive
+                        : COVER_WORD.third_party}</span>
                     <Money value={r.total} size="md" />
                   </div>
-                  <p className={s.muted}>Total with 5% VAT. Premium{" "}
+                  <p className={s.muted}>{W.totalVat}{" "}
                     <Money value={r.premium} size="sm" />; {r.line ===
-                    "motor" ? "excess" : "deductible"}{" "}
+                    "motor" ? W.excess : W.deductible}{" "}
                     <Money value={r.excess} size="sm" />.</p>
                   {r.line === "motor" ? (
                     <ul className={s.lines}>
                       {r.addOns.map((a) => a.status === "not_offered" ? (
                         <li key={a.code} className={s.line}>
                           <span>{addOnWord(a.code)}</span>
-                          <span className={s.muted}>Not offered</span></li>
+                          <span className={s.muted}>{W.notOffered}</span></li>
                       ) : a.status === "included" ? (
                         <li key={a.code} className={s.line}>
                           <span>{addOnWord(a.code)}</span>
-                          <span>Included</span></li>
+                          <span>{W.included}</span></li>
                       ) : (
                         <li key={a.code}>
                           <label className={s.check}>
@@ -104,14 +104,13 @@ export function Results(p: { q: Quotation; asOfYear: number;
                       ? motorOption(idFor(r), r)
                       : medicalOption(idFor(r), r))}>
                     {has || sameInsurer !== undefined
-                      ? "Update on the quotation" : "Add to the quotation"}
+                      ? W.updateOn : W.addTo}
                   </button>
                 </>)}
             </section>);
         })}
       </div>
-      {full && <p className={s.muted}>The quotation shows up to three
-        options. Remove one to add another.</p>}
+      {full && <p className={s.muted}>{W.maxOptions}</p>}
     </div>
   );
 }

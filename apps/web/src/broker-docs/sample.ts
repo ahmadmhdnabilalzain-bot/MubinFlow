@@ -1,7 +1,7 @@
 import type {
   BrokerBook, BrokerClient, DocumentKind,
-} from "@payroll/demo-data/broker/types";
-import { licenceNumberOf } from "@payroll/demo-data/broker/extra-W4";
+} from "./source";
+import { licenceNumberOf } from "./source";
 import type { Mark } from "../docread/types";
 
 /**

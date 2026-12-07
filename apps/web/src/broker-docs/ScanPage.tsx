@@ -7,7 +7,7 @@ import { navigate } from "../demo/route";
 import { type SampleReading, type ScanKind, SCAN_KINDS, SCAN_TITLE,
   readSample, scanKindsFor } from "./sample";
 import { SampleCard } from "./SampleCard";
-import { MARK_WORD, SCAN_LEDE } from "./words";
+import { MARK_WORD, SCAN_LEDE, SCAN_WORD as W } from "./words";
 import s from "./broker-docs.module.css";
 
 /**
@@ -65,11 +65,11 @@ export function ScanPage() {
 
   return (
     <div className={s.page}>
-      <SectionHeader level={2} title="Scan a document"
+      <SectionHeader level={2} title={W.title}
         sub={SCAN_LEDE} />
       <Card className={s.form}>
         <fieldset className={s.field}>
-          <legend>Paper</legend>
+          <legend>{W.paper}</legend>
           {SCAN_KINDS.map((k) => (
             <label key={k} className={s.choice}>
               <input type="radio" name="kind" value={k}
@@ -80,20 +80,20 @@ export function ScanPage() {
             </label>
           ))}
         </fieldset>
-        <label className={s.field}>Client
+        <label className={s.field}>{W.client}
           <select value={clientId} onChange={(e) => {
             setClientId(e.target.value); setVehicleId("");
             setReading(null); }}>
-            <option value="">Choose a client</option>
+            <option value="">{W.chooseClient}</option>
             {clients.map((c) => <option key={c.id} value={c.id}>
               {c.name}</option>)}
           </select>
         </label>
         {kind === "registration_card" && clientId !== "" && (
-          <label className={s.field}>Vehicle
+          <label className={s.field}>{W.vehicle}
             <select value={vehicleId} onChange={(e) => {
               setVehicleId(e.target.value); setReading(null); }}>
-              <option value="">Choose a vehicle</option>
+              <option value="">{W.chooseVehicle}</option>
               {vehicles.map((v) => <option key={v.id} value={v.id}>
                 {v.plate}, {v.make} {v.model}</option>)}
             </select>
@@ -101,14 +101,14 @@ export function ScanPage() {
         )}
         <button type="button" className={s.primary}
           disabled={clientId === "" || (kind === "registration_card"
-            && vehicleId === "")} onClick={scan}>Scan sample</button>
+            && vehicleId === "")} onClick={scan}>{W.scan}</button>
       </Card>
 
       {reading !== null && (
         <Card className={s.form}>
           <SampleCard kind={reading.kind} title={reading.title}
             fields={reading.fields} values={values} />
-          <ul className={s.checks} aria-label="Fields to check">
+          <ul className={s.checks} aria-label={W.fieldsToCheck}>
             {reading.fields.map((f) => (
               <li key={f.key} className={s.check}>
                 <label>
@@ -124,37 +124,37 @@ export function ScanPage() {
                   <input type="checkbox" checked={checked[f.key] === true}
                     onChange={(e) => setChecked({ ...checked,
                       [f.key]: e.target.checked })} />
-                  I have checked this
+                  {W.checked}
                 </label>
               </li>
             ))}
           </ul>
           <button type="button" className={s.primary} disabled={!complete}
-            onClick={file}>File on the client's record</button>
+            onClick={file}>{W.file}</button>
         </Card>
       )}
       {note !== "" && <p role="status" className={s.note}>{note}</p>}
 
-      <FilterList title="Filed documents"
+      <FilterList title={W.filedHead}
         lede="Taking a reading back marks it undone; the trail keeps it."
         rows={filed} rowKey={(r) => String(r.id)} summary={[]}
         searchText={(r) => `${nameOf(r.clientId)} ${r.kind}`}
         columns={[
-          { key: "c", label: "Client", render: (r) => nameOf(r.clientId) },
-          { key: "p", label: "Paper", render: (r) => SCAN_TITLE[r.kind] },
-          { key: "d", label: "Filed on", render: (r) => r.on },
-          { key: "f", label: "Fields", end: true, render: (r) =>
+          { key: "c", label: W.client, render: (r) => nameOf(r.clientId) },
+          { key: "p", label: W.paper, render: (r) => SCAN_TITLE[r.kind] },
+          { key: "d", label: W.filedOn, render: (r) => r.on },
+          { key: "f", label: W.fields, end: true, render: (r) =>
             `${r.fields.length}` },
           { key: "u", label: "", end: true, render: (r) => (
             <button type="button" className={s.link}
               onClick={() => dispatch({ type: "broker-docs-file-undo",
-                id: r.id })}>Take back</button>) },
+                id: r.id })}>{W.takeBack}</button>) },
         ]}
         rowHref={(r) => `#/broker-docs/onboarding/${r.clientId}`}
         empty="No documents filed yet." />
       <button type="button" className={s.link}
         onClick={() => navigate("broker-docs", "onboarding")}>
-        Onboarding checklists</button>
+        {W.checklists}</button>
     </div>
   );
 }
