@@ -27,6 +27,7 @@ import { payslipWithoutPension } from "./pension";
 import { BACK_PAY_RAISE } from "./roster";
 import type { DemoCompany, DemoEmployee, PayslipBasis } from "./types";
 import { hqWord } from "./workforce";
+import { officeWords } from "./office-words";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
@@ -477,7 +478,7 @@ export function payGroups(c: DemoCompany): PayGroup[] {
     .location === "hq-abu-dhabi") === hq);
   return [{ id: "pg-hq", label: `${hqWord()}, monthly`,
     employeeIds: ids(true), payday: "Last working day" },
-  { id: "pg-branches", label: "Branches, monthly",
+  { id: "pg-branches", label: `${officeWords().Offices}, monthly`,
     employeeIds: ids(false), payday: "Last working day" }];
 }
 

@@ -149,3 +149,7 @@ export function adaptHiring(c: DemoCompany, managerId: string)
     asOf: AS_OF,
   };
 }
+
+// Broker hiring words (DB3): the only route the app takes to them, so
+// the demo-data boundary holds (only this adapter imports demo-data).
+export { hiringTable, hiringWord } from "@payroll/demo-data/hiring-words";

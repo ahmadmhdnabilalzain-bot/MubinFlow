@@ -1,5 +1,5 @@
 import type { DemoState, Role } from "../demo/state";
-import type { ConsentPurpose } from "@payroll/demo-data/broker/types";
+import type { ConsentPurpose } from "./source";
 import type { Channel, ConsentNote } from "./model";
 
 /**

@@ -1,5 +1,5 @@
 import { addDays, daysBetween } from "@payroll/engine";
-import { theEmployer } from "./workforce";
+import { Term, term, theEmployer } from "./workforce";
 
 /**
  * Appraisals: the rating scale, the templates by grade, the stages of a
@@ -216,8 +216,14 @@ const QUALITY = (w: number) => C("quality", "Quality and accuracy",
   "Is the work right the first time, with few corrections?", w);
 const TEAM = (w: number) => C("team", "Teamwork",
   "Do colleagues find it easy to work with this person?", w);
-const CUSTOMER = (w: number) => C("customer", "Customer focus",
-  "Are customers and internal clients served well and kindly?", w);
+/** Reads the trade word when shown ("Customer focus", "Client focus"). */
+const CUSTOMER = (w: number): ApprCompetency => ({ id: "customer",
+  weight: w,
+  get title() { return `${Term("client")} focus`; },
+  get asks() {
+    return `Are ${term("client")}s and internal clients served well and ` +
+      "kindly?";
+  } });
 const LEARN = (w: number) => C("learning", "Learning and growth",
   "Is this person building skills the role will need next?", w);
 const OWN = (w: number) => C("ownership", "Owns the work",

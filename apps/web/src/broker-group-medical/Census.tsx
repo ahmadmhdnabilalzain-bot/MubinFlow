@@ -40,12 +40,12 @@ export function Census(p: { c: GroupCompany; rows: CensusRow[];
       rows={p.rows} rowKey={(r) => r.id}
       searchText={(r) => `${r.name} ${r.relation} ${r.emirate}`}
       segments={[
-        { id: "all", label: "All", match: () => true },
+        { id: "all", label: say("seg.all"), match: () => true },
         { id: "cover", label: say("status.cover"),
           match: (r) => inCover(r, p.today) },
         { id: "dep", label: say("stat.dependants"),
           match: (r) => r.relation !== "employee" },
-        { id: "gone", label: "Left",
+        { id: "gone", label: say("seg.left"),
           match: (r) => r.leftOn !== null },
       ]}
       columns={[

@@ -1,0 +1,71 @@
+import type { Crumb } from "../ui/templates";
+
+/** The words every page of the module carries (English; Arabic parked). */
+export const MONTH_TEXT = "October 2026";
+
+/** The one plain line that says the data is simulated. */
+export const DEMO_LINE = "Demo: the insurers' statements are sample " +
+  "data. Nothing is sent to an insurer and nothing is paid from here.";
+
+export const HOME_CRUMB: Crumb = { label: "Commission from insurers",
+  href: "#/broker-commissions/overview" };
+
+export const href = (...rest: string[]): string =>
+  `#/broker-commissions/${rest.map(encodeURIComponent).join("/")}`;
+
+/** The page words, in one place (English; Arabic is parked). */
+export const W = {
+  expectedTitle: "Expected commission",
+  all: "All",
+  october: "October",
+  toLook: "To look at",
+  policy: "Policy",
+  insurer: "Insurer",
+  line: "Line",
+  rate: "Rate",
+  expected: "Expected",
+  received: "Received",
+  status: "Status",
+  about: "About",
+  month: "Month",
+  netPremium: "Net premium",
+  rateOnFile: "Rate on file",
+  overviewTitle: "Commission from insurers",
+  receivedThisMonth: "Commission received this month",
+  difference: "Difference",
+  openLines: "Open lines",
+  splitsTitle: "Producer commission",
+  paidOnBook: "Commission paid on the broker's policies",
+  payee: "Payee",
+  lines: "Lines",
+  share: "Share",
+  commissionPaid: "Commission paid",
+  amount: "Amount",
+  statementsTitle: "Insurer statements",
+  takeBack: "Take back the sign-off",
+  signOff: "Sign off",
+  toResolve: "To resolve",
+  allLines: "All lines",
+  statement: "Statement",
+  receivedOn: "Received on",
+  matchedLines: "Matched lines",
+  onStatement: "On the statement",
+  undo: "Undo",
+  matched: "Matched",
+  notOnStatement: "not on the statement",
+  allMatch: "Every line matches what we expected.",
+  vatTitle: "Brokerage income and VAT",
+  vatOn: "VAT on brokerage income",
+  invoice: "Invoice",
+  commission: "Commission",
+  invoiceTotal: "Invoice total",
+  commissionNet: "Commission earned, net of VAT",
+  feeNet: "Broker fees charged to clients, net of VAT",
+  incomeNet: "Brokerage income, net",
+  vatAt5: "VAT at 5% on that income",
+  incomeWithVat: "Income with VAT",
+  journalHead: "Journal for the month",
+  debit: "Debit",
+  credit: "Credit",
+  chartHead: "The broker's chart of accounts",
+} as const;

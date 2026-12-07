@@ -1,3 +1,4 @@
+import { searchKeywords } from "../tenant/keywords";
 import { personaOf } from "../demo/sign-in";
 import type { DemoData } from "../demo/data/types";
 import { decisionsFor } from "../demo/approvals";
@@ -121,7 +122,7 @@ function actions(e: Env): Command[] {
   const company = e.state.role === "hr" || e.state.role === "gm";
   const list: Command[] = e.areas.map((a) => ({ id: `go:${a.id}`,
     group: "go", label: a.label, hint: a.hint, icon: a.icon,
-    keywords: `go open ${a.keywords}`,
+    keywords: `go open ${searchKeywords(a.keywords)}`,
     href: hrefOf(a.route.section, ...(a.route.rest ?? [])),
     run: () => navigate(a.route.section, ...(a.route.rest ?? [])) }));
   list.push(

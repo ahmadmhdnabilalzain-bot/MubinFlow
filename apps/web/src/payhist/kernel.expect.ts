@@ -1,7 +1,7 @@
 /** What this module adds, read by kernel-registry.test.ts. */
 export default {
   areas: [
-    "pay.salary-history", "pay.bank-records",
+    "pay.salary-history",
   ],
   sections: [
     "payhist",

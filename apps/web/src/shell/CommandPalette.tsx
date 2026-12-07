@@ -1,3 +1,4 @@
+import { searchKeywords } from "../tenant/keywords";
 import type { Fils } from "@payroll/engine";
 import {
   useEffect,
@@ -131,7 +132,7 @@ function Palette(p: { onClose(): void; mode: CommandMode;
     areas: areasFor(seatOf(state)).map((a) => ({ id: a.id,
       label: a.label[lang], icon: WORD_ICON[a.section],
       hint: t(WORD[a.section]), keywords: `${a.label.en} ${a.label.ar} ` +
-        `${a.keywords ?? ""}`, route: routeOf(a, { data, state }) })),
+        `${searchKeywords(a.keywords)}`, route: routeOf(a, { data, state }) })),
     peopleShown: VIEWS.people !== undefined,
     payRunShown: VIEWS["pay-run"] !== undefined,
     timeOffShown: VIEWS["time-off"] !== undefined, run,

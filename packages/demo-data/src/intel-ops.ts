@@ -4,6 +4,7 @@ import { timeParamsOn } from "./shifts-core";
 import type { DemoCompany } from "./types";
 import { ACCESS_ROLES, accessUsers } from "./wp9";
 import { jobLabel, placeArea, placeLabel } from "./workforce";
+import { officeWords } from "./office-words";
 
 /**
  * Data the intelligence and operations pack owns (docs/specs/
@@ -138,9 +139,11 @@ export const OPS_ITEM_TYPES: readonly OpsItemType[] = [
     lifeMonths: 12, sizes: ["M", "L", "XL"] },
   { id: "ty-shoes", name: "Safety shoes", kind: "ppe", lifeMonths: 12,
     sizes: ["40", "42", "44"] },
-  { id: "ty-blazer", name: "Branch blazer", kind: "uniform",
+  { id: "ty-blazer", get name() { return `${officeWords().Office} blazer`; },
+    kind: "uniform",
     lifeMonths: 24, sizes: ["S", "M", "L"] },
-  { id: "ty-scarf", name: "Branch scarf or tie", kind: "uniform",
+  { id: "ty-scarf", get name() {
+      return `${officeWords().Office} scarf or tie`; }, kind: "uniform",
     lifeMonths: 12, sizes: ["One size"] },
 ];
 
@@ -235,7 +238,8 @@ export const OPS_CONTRACTORS: readonly OpsContractor[] = [
     startedOn: "2026-06-01", fixedHours: false, companyEmail: false,
     exclusivity: false, invoices: monthly(7, 4, [420000n, 650000n,
       300000n, 510000n]) },
-  { id: "ct-3", name: "Tomas Novak", work: "Branch fit-out supervisor",
+  { id: "ct-3", name: "Tomas Novak", get work() {
+      return `${officeWords().Office} fit-out supervisor`; },
     startedOn: "2024-11-01", fixedHours: true, companyEmail: false,
     exclusivity: false, invoices: monthly(5, 6, [1250000n]) },
   { id: "ct-4", name: "Mona Qasim", work: "Translator",

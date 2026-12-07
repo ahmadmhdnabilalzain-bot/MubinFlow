@@ -4,7 +4,7 @@ import {
   buildBrokerBook,
   IN_FORCE,
   type BrokerBook,
-} from "@payroll/demo-data/broker";
+} from "@payroll/demo-data/broker-data";
 import { describe, expect, it } from "vitest";
 import { brokerFleetAudit } from "../../src/broker-fleets/audit";
 import {

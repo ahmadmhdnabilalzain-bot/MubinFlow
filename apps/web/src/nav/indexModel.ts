@@ -1,3 +1,4 @@
+import { searchKeywords } from "../tenant/keywords";
 import { hrefOf } from "../demo/route";
 import type { Lang } from "../i18n/types";
 import { areasFor, countOf, panelOf, routeOf, WORD_ORDER } from "./registry";
@@ -39,7 +40,7 @@ const rowOf = (a: Area, c: NavCtx, lang: Lang): IndexRow => {
 const matches = (row: IndexRow, q: string): boolean => {
   if (q === "") return true;
   const hay = `${row.label} ${row.area.label.en} ${row.area.label.ar} ` +
-    `${row.area.keywords ?? ""}`.toLowerCase();
+    `${searchKeywords(row.area.keywords)}`.toLowerCase();
   return q.split(/\s+/).every((w) => hay.toLowerCase().includes(w));
 };
 

@@ -1,0 +1,175 @@
+/*
+ * Broker documents and onboarding (session W4). Phone first: one column,
+ * a 16 px gutter, no sideways scroll. Type sizes 12, 13, 15, 17, 22, 28,
+ * 56 px only; every press target is at least 44 px; hover only where the
+ * device can hover.
+ */
+.page {
+  display: grid;
+  gap: 16px;
+  padding: 0 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+.form {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+.field {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.field select,
+.check input {
+  min-height: 44px;
+  font-size: 15px;
+  max-width: 100%;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.primary {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  justify-self: start;
+}
+.primary:disabled {
+  opacity: 0.5;
+}
+.link {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 15px;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  justify-self: start;
+}
+.note {
+  font-size: 15px;
+  margin: 0;
+}
+.lede {
+  font-size: 15px;
+  margin: 0;
+}
+.subhead {
+  font-size: 17px;
+  margin: 0;
+}
+.cell {
+  display: grid;
+  gap: 4px;
+}
+.cell small {
+  font-size: 13px;
+}
+.sample {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid currentColor;
+  min-width: 0;
+  overflow: hidden;
+}
+.sampleTitle {
+  font-size: 17px;
+}
+.sampleLines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+.sampleLines div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sampleLines dt {
+  min-width: 120px;
+}
+.sampleLines dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sampleMark {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+.checks,
+.steps,
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.steps li {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+.steps li span {
+  font-size: 13px;
+}
+.check {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+.check label {
+  display: grid;
+  gap: 4px;
+}
+.check small {
+  font-size: 13px;
+}
+.check input[type="text"],
+.check input:not([type]) {
+  min-height: 44px;
+  font-size: 15px;
+  width: 100%;
+}
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.fieldName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mark {
+  font-size: 13px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+}
+.log {
+  font-size: 13px;
+}
+@media (min-width: 720px) {
+  .page {
+    padding: 0 24px;
+  }
+}

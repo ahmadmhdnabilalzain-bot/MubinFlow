@@ -13,6 +13,7 @@ import {
   type TravelRequest,
 } from "./wpe-requests";
 import { ACCESS_ROLES } from "./wp9";
+import { officeWords } from "./office-words";
 
 /**
  * Closed requests for the seats' own pages (LEDGER 24v): a profile
@@ -72,8 +73,8 @@ export function fillChanges(c: DemoCompany): ProfileChange[] {
 }
 
 /** [employee, subject, category, question, answer, raised]. */
-const TICKETS: readonly [string, string, string, string, string,
-  string][] = [
+const TICKETS = (): readonly [string, string, string, string, string,
+  string][] => [
   ["emp-028", "Where do I see the leave policy?", "Leave",
     "Where can I read the leave policy?", "It is under Policies and " +
     "guidelines in Me. Each policy shows who read it.", "2026-09-10"],
@@ -117,8 +118,8 @@ const TICKETS: readonly [string, string, string, string, string,
   ["emp-029", "Offer letter template", "Letters",
     "Which offer letter template is current?",
     "The one under Setup, Letters, marked current.", "2026-09-27"],
-  ["emp-003", "Branch holiday cover", "Leave",
-    "Who covers my branch while I am on leave?",
+  ["emp-003", `${officeWords().Office} holiday cover`, "Leave",
+    `Who covers my ${officeWords().office} while I am on leave?`,
     "Set it under Cover in Time off. It shows to the team.",
     "2026-10-08"],
   ["emp-004", "Staff photo for the badge", "Other",
@@ -132,7 +133,7 @@ const TICKETS: readonly [string, string, string, string, string,
 
 export function fillTickets(c: DemoCompany): HelpTicket[] {
   const seats = new Set(seatPeople(c));
-  return TICKETS.filter(([id]) => seats.has(id)).map(([id, subject,
+  return TICKETS().filter(([id]) => seats.has(id)).map(([id, subject,
     category, ask, answer, on], i) => {
     const day = addDays(on, 1);
     return { id: `tk-${String(1101 + i)}`, subject, category,
@@ -152,7 +153,7 @@ export function fillTickets(c: DemoCompany): HelpTicket[] {
 
 /** Seat people who hold more than the Employee role, with that role
  * and the day they asked for it (all before the log's window). */
-const ACCESS: readonly [string, string, string, string][] = [
+const ACCESS = (): readonly [string, string, string, string][] => [
   ["emp-028", "hr-manager", "I prepare the pay run and keep people's " +
     "records.", "2025-06-02"],
   ["emp-001", "general-manager", "I sign off the pay run and large " +
@@ -167,15 +168,15 @@ const ACCESS: readonly [string, string, string, string][] = [
     "2025-06-09"],
   ["emp-029", "hr-officer", "I keep staff records for HR.",
     "2025-06-09"],
-  ["emp-003", "line-manager", "I decide leave for my branch.",
+  ["emp-003", "line-manager", `I decide leave for my ${officeWords().office}.`,
     "2025-06-02"],
-  ["emp-004", "line-manager", "I decide leave for my branch.",
+  ["emp-004", "line-manager", `I decide leave for my ${officeWords().office}.`,
     "2025-06-02"],
 ];
 
 export function fillAccess(c: DemoCompany): AccessRequest[] {
   const seats = new Set(seatPeople(c));
-  return ACCESS.filter(([id]) => seats.has(id)).map(([id, roleId, why,
+  return ACCESS().filter(([id]) => seats.has(id)).map(([id, roleId, why,
     on], i) => {
     const role = ACCESS_ROLES.find((r) => r.id === roleId)!;
     return { id: `ar-${String(101 + i)}`, employeeId: id, roleId,

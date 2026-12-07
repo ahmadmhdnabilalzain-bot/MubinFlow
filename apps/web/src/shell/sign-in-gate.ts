@@ -31,7 +31,7 @@ export function useSignInGate(): {
   const enter = (method: SignInMethod, who: SignedIn,
     verified = false): GateOutcome => {
     const personId = who.readOnly === true ? CHAIRMAN.word
-      : who.meId ?? personaOf(data, who.role);
+      : who.clientId ?? who.meId ?? personaOf(data, who.role);
     const out = gateSignIn(rules, method, personId, verified);
     if (out.kind === "code-step") {
       dispatch({ type: "signin-code-reset" });

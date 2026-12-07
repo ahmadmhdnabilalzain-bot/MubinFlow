@@ -13,6 +13,7 @@ import { AS_OF } from "./calendar";
 import { plural, type DisplayDate } from "./display";
 import { payslipInput } from "./pay-inputs";
 import { payslipWithoutPension } from "./pension";
+import { hiringTable, hiringWord } from "./hiring-words";
 import { BASIC_STEP, GRADE_BASIC, GRADE_TRANSPORT } from "./roster-data";
 import type { DemoCompany, DemoEmployee } from "./types";
 import {
@@ -231,17 +232,21 @@ const SEATS: readonly SeatSpec[] = [
       .toLowerCase()} is on the payroll.`; } },
   { positionId: "", requisitionId: "req-002", steps: 4,
     start: "2026-12-01", requestId: "hreq-002", signedOn: "2026-09-18",
-    note: "Replaces the relationship manager who left; budgeted four " +
-      "steps above the foot of the band for an experienced hire." },
+    get note() { return hiringWord("seat.req-002", "Replaces the " +
+      "relationship manager who left; budgeted four steps above the " +
+      "foot of the band for an experienced hire."); } },
   { positionId: "pos-new-1", requisitionId: "req-003", steps: 1,
     start: "2026-11-16", requestId: "hreq-003", signedOn: "2026-09-04",
-    note: "First of two new seats for the 2027 lending plan." },
+    get note() { return hiringWord("seat.pos-new-1", "First of two new " +
+      "seats for the 2027 lending plan."); } },
   { positionId: "pos-new-2", requisitionId: "req-003", steps: 1,
     start: "2026-12-01", requestId: "hreq-003", signedOn: "2026-09-04",
-    note: "Second of two new seats for the 2027 lending plan." },
+    get note() { return hiringWord("seat.pos-new-2", "Second of two new " +
+      "seats for the 2027 lending plan."); } },
   { positionId: "pos-new-3", requisitionId: "req-004", steps: 0,
     start: "2027-02-01", requestId: "hreq-004", signedOn: null,
-    note: "Waiting for the General manager to confirm the 2027 budget." },
+    get note() { return hiringWord("seat.pos-new-3", "Waiting for the " +
+      "General manager to confirm the 2027 budget."); } },
 ];
 
 const offerPackage = (o: HiringOffer) => ({ basic: o.basic,
@@ -508,7 +513,7 @@ const familyOf = (jobKey: string): string => FAMILY[jobKey] ?? "operations";
 export function jobDescriptionTemplate(jobKey: string, departmentId: string)
   : string {
   const title = jobTitleText(jobKey);
-  const duties = DUTIES[familyOf(jobKey)]!;
+  const duties = hiringTable("hiring.duties", DUTIES)[familyOf(jobKey)]!;
   return [`${title}, ${departmentText(departmentId)}`, "",
     `About the role: you join the ${departmentText(departmentId)} team ` +
     `and report to its head.`, "", "What you will do:",
@@ -521,7 +526,9 @@ export function jobDescriptionTemplate(jobKey: string, departmentId: string)
 export function criteriaTemplate(jobKey: string): { mustHave: string[];
   niceToHave: string[] } {
   const f = familyOf(jobKey);
-  return { mustHave: [...MUST[f]!], niceToHave: [...NICE[f]!] };
+  const must = hiringTable("hiring.must", MUST);
+  const nice = hiringTable("hiring.nice", NICE);
+  return { mustHave: [...must[f]!], niceToHave: [...nice[f]!] };
 }
 
 /** Screening with HR, the hiring manager, then a final round. */
@@ -594,8 +601,9 @@ function requestSpecs(c: DemoCompany, managerId: string): RequestSpec[] {
         { by: r("req-002").hiringManagerId, on: "2026-09-16",
           to: "with-hr", text: "Raised the request" },
         { by: r("req-002").hiringManagerId, on: "2026-09-16", to: null,
-          text: "The client book needs cover from December. Can we " +
-            "use the agency we used last year?" },
+          text: hiringWord("request.hreq-002.e2", "The client book needs " +
+            "cover from December. Can we use the agency we used last " +
+            "year?") },
         { by: hr, on: "2026-09-17", to: null, text: "Yes. I will post " +
           "it on the job portal and brief the agency once it is " +
           "signed off." },
@@ -626,9 +634,10 @@ function requestSpecs(c: DemoCompany, managerId: string): RequestSpec[] {
       signed: null, raisedBy: managerId, events: [
         { by: managerId, on: "2026-10-22", to: "with-hr",
           text: "Raised the request" },
-        { by: managerId, on: "2026-10-22", to: null, text: "Year-end " +
-          "volumes are up and the team covers two branches. One more " +
-          "person from January would stop the overtime." }] },
+        { by: managerId, on: "2026-10-22", to: null,
+          text: hiringWord("request.hreq-005.e2", "Year-end volumes are " +
+            "up and the team covers two branches. One more person from " +
+            "January would stop the overtime.") }] },
     { id: "hreq-006", jobKey: "aml-analyst", dept: "dept-compliance",
       requisitionId: null, budgetId: null, reason: "new", headcount: 1,
       start: "2027-01-18", urgency: "normal", ttf: 60, status: "with-gm",
@@ -653,7 +662,8 @@ function eventsOf(c: DemoCompany, id: string, xs: EventSpec[])
   return xs.map((x, i) => {
     const e = c.employees.find((y) => y.id === x.by)!;
     return { id: `${id}:e${i + 1}`, byId: x.by, name: e.fullName,
-      title: x.by === gm ? TITLE["gm"]! : x.by === hr ? TITLE["hr"]!
+      title: x.by === gm ? hiringWord("title.gm", TITLE["gm"]!)
+        : x.by === hr ? TITLE["hr"]!
         : jobTitleText(e.jobKey), on: shortDateOf(x.on), to: x.to,
       text: x.text };
   });

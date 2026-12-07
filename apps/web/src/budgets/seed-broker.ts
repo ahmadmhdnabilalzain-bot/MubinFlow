@@ -1,4 +1,4 @@
-import { deptLabel } from "@payroll/demo-data/workforce";
+import { deptLabel } from "../demo/data/by-workforce";
 import type { MonthlyLine } from "./seed";
 
 /**

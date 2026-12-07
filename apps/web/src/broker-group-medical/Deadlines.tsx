@@ -27,7 +27,7 @@ export function Deadlines(p: { c: GroupCompany; rows: Deadline[] }) {
       rows={p.rows} rowKey={(d) => `${d.memberId}:${d.kind}`}
       searchText={(d) => `${d.name} ${what(d)} ${d.emirate}`}
       segments={[
-        { id: "all", label: "All", match: () => true },
+        { id: "all", label: say("seg.all"), match: () => true },
         { id: "cover", label: say("dl.cover"),
           match: (d) => d.kind === "cover" },
         { id: "visa", label: say("dl.visa"),
