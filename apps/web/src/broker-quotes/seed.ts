@@ -18,7 +18,7 @@ const CHANNEL: Record<Channel, Acceptance["channel"]> = {
   call: "phone", sms: "phone", email: "email", whatsapp: "whatsapp" };
 
 const STATUS: Record<FactsQuote["status"], QuoteStatus> = {
-  draft: "draft", shared: "shared", accepted: "accepted",
+  draft: "draft", issued: "issued", shared: "shared", accepted: "accepted",
   declined: "declined", expired: "expired" };
 
 function riskOf(book: BrokerBook, o: Opportunity | undefined,
