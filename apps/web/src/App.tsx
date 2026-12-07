@@ -65,6 +65,9 @@ const Welcome = lazy<ComponentType<OpeningProps>>(() =>
 export const OPENING_CAP_MS = 14000;
 /** The chairman's read-only board loads only for him. */
 const CompanyStatus = lazy(() => import("./shell/CompanyStatus"));
+/** The broker's client app loads only for a client seat (W15a). */
+const ClientShell = lazy(() => import("./broker-client/ClientShell")
+  .then((m) => ({ default: m.ClientShell })));
 
 /** The demo shell: ribbon, slim top bar, one section, the palette. */
 export function App() {
@@ -136,6 +139,14 @@ export function App() {
     <CommandPalette open={palette !== null} mode={palette ?? "go"}
       onClose={() => setPalette(null)} />
   );
+  // A broker's client gets the client app and nothing else (W15a): the
+  // outside pages below (PRO portal, career page, concerns) are not
+  // theirs either. Only their own invite link opens beside it.
+  if (state.signedIn && state.clientId !== null &&
+    route.section !== "client-invite") {
+    return <Suspense fallback={null}><ClientShell route={route} />
+    </Suspense>;
+  }
   if (route.section === "pro" && route.unknown !== true) {
     const Portal = VIEWS.pro;
     return Portal === undefined ? null : <Portal rest={route.rest} />;

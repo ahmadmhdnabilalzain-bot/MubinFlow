@@ -46,7 +46,9 @@ export const OMIT: readonly string[] = ["role", "signedIn", "meId",
   // from the sign-in and the clock at load, never from the kept story
   // (security review, E). The seats themselves, with their revoked
   // flag and window, are kept and judged again at that clock.
-  "supportId", "supportNow", "signInCode"];
+  "supportId", "supportNow", "signInCode",
+  // A broker client's seat comes from the sign-in at load (W15a).
+  "clientId"];
 
 /**
  * Nested one-time values that are never kept: the single sign-on test's
