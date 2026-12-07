@@ -14,7 +14,7 @@ import { say } from "./words";
  */
 export function Why(p: {
   e: (GmFigures & Pick<GmEndorsement, "kind" | "subjectName" |
-    "effectiveOn">) | null;
+    "effectiveOn"> & { band?: string; pricedOn?: string }) | null;
   onClose(): void;
 }) {
   const { lang } = useLocale();
@@ -36,6 +36,9 @@ export function Why(p: {
                   : <span>{x.days}</span>}
               </li>))}
           </ul>
+          {e.band !== undefined && e.pricedOn !== undefined && (
+            <p className={s.note}>{say("why.band", { band: e.band,
+              date: formatDate(e.pricedOn, lang) })}</p>)}
           {e.kind === "deletion" && <p className={s.note}>
             {say("step.credit")}</p>}
           <p className={s.note}>{say("step.round")}</p>

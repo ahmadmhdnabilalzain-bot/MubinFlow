@@ -13,9 +13,13 @@ import { Card, StatusChip } from "../ui/kit";
 import { KIND_WORD } from "./detail";
 import { MessageList } from "./MessageList";
 import {
-  inForce, insurerName, profileOf, scopeOf, type Profile as P,
+  inForce, insurerName, invoicesOfScope, profileOf, scopeOf,
+  type Profile as P,
 } from "./model";
-import { brokerBook } from "./source";
+import { useBooks } from "../broker-premiums/hooks";
+import { premiumStateOf, type PremiumState } from
+  "../broker-premiums/world";
+import { brokerBook, STAFF_SLOTS } from "./source";
 import type { BrokerClient, Claim, Policy } from "./source";
 import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
@@ -33,6 +37,11 @@ interface ClaimRow {
   href: string;
 }
 
+const TONE: Record<PremiumState, "attention" | "positive" | "neutral"> =
+  { overdue: "attention", paid: "positive", invoiced: "neutral",
+    "link-sent": "neutral", "part-paid": "neutral", credited: "neutral",
+    refunded: "neutral" };
+
 const OPEN = new Set(["settled", "declined", "closed"]);
 const here = (id: string, ...rest: string[]): string =>
   `#/broker/clients/${[id, ...rest].join("/")}`;
@@ -44,12 +53,13 @@ export function Profile(p: { id: string }) {
   const link = useLinks();
   const book = brokerBook();
   const { state } = useDemo();
+  const books = useBooks();
   const pr = profileOf(book, p.id, state.bkPrem,
     state.brokerConsentAdded);
   if (pr === null) return <Missing />;
   const c = pr.client;
   const scope = new Set(scopeOf(book, c).map((x) => x.id));
-  const invoices = book.invoices.filter((i) => scope.has(i.clientId));
+  const invoices = invoicesOfScope(books, scope);
   const live = pr.policies.filter(inForce);
   const premium = live.reduce((t, x) => t + x.totalFils, 0n);
   const stored = storedClaims(book, scope, state);
@@ -93,15 +103,16 @@ export function Profile(p: { id: string }) {
       <ClientRenewals scope={scope} />
       {invoices.length === 0 ? null : (
         <Panel title={say("sec.invoices")} count={invoices.length}>
-          <Items label={say("sec.invoices")} items={invoices.map((i) => ({
-            key: i.id, title: i.invoiceNo,
-            href: link({ kind: "invoice", id: i.id })
-              ?? here(c.id),
-            sub: say("invoice.due", { date: dayWords(i.dueOn, lang) }),
-            end: <span><Money value={i.totalFils} size="sm" />{" "}
-              <StatusChip tone={i.status === "overdue" ? "attention"
-                : i.status === "paid" ? "positive" : "neutral"}>
-                {say(`st.${i.status}`)}</StatusChip></span> }))} />
+          <Items label={say("sec.invoices")} items={invoices.map((v) => {
+            const i = v.inv;
+            const st = premiumStateOf(books, v, state.bkPrem);
+            return { key: i.id, title: i.invoiceNo,
+              href: link({ kind: "invoice", id: i.id }) ?? here(c.id),
+              sub: say("invoice.due", { date: dayWords(i.dueOn, lang) }),
+              end: <span><Money value={i.totalFils} size="sm" />{" "}
+                <StatusChip tone={TONE[st]}>{say(`st.${st}`)}</StatusChip>
+              </span> };
+          })} />
         </Panel>)}
       <div className={s.cols}>
         <Panel title={say("sec.claims")} count={rows.length}>

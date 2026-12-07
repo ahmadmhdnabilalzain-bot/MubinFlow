@@ -1,6 +1,8 @@
 import type {
   BrokerBook, Claim, Policy, Quote,
 } from "../broker-clients/source";
+import { KIND_WORD } from "../broker-clients/detail";
+import { EN } from "../broker-clients/words";
 import type { Ref } from "./targets";
 
 /**
@@ -41,7 +43,8 @@ const clientItem = (b: BrokerBook, id: string): Item[] => {
 
 const policyItem = (p: Policy): Item => ({ key: p.id,
   ref: { kind: "policy", id: p.id, clientId: p.clientId },
-  title: p.policyNo, sub: `${p.kind.replace(/_/g, " ")}, ${p.status}` });
+  title: p.policyNo, sub: `${KIND_WORD[p.kind]}. ${
+    EN[`st.${p.status}` as keyof typeof EN]}` });
 
 const claimItem = (b: BrokerBook, c: Claim): Item => ({ key: c.id,
   ref: claimRef(c), title: c.claimNo,

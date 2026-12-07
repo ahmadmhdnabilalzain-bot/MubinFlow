@@ -3,7 +3,9 @@ import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { AddForm } from "./AddForm";
 import { Census } from "./Census";
-import { censusOf, deadlinesOf, totalsOf } from "./census";
+import {
+  appliedOnly, censusOf, deadlinesOf, pendingOf, totalsOf,
+} from "./census";
 import { Deadlines } from "./Deadlines";
 import { History } from "./History";
 import { Missing } from "./Missing";
@@ -44,12 +46,21 @@ export function CompanyPage(p: { id: string; tab: string | undefined }) {
       const t = totalsOf(census, today);
       const states = new Map(state.gmEndorsements.filter((e) => !e.undone)
         .map((e) => [e.subjectId, e.status] as const));
+      const waiting = pendingOf(state, c.client.id);
+      const a = totalsOf(censusOf(c.client.id, appliedOnly(state)), today);
+      const tag = (k: "stat.members" | "stat.annual"): string => waiting === 0
+        ? say(k) : say("stat.ifApply", { label: say(k) });
       return <Census c={c} rows={census} today={today} states={states}
         summary={[
-        { label: say("stat.members"), value: `${String(t.members)} (${
+        { label: tag("stat.members"), value: `${String(t.members)} (${
           String(t.employees)} + ${String(t.dependants)})` },
-        { label: say("stat.annual"), value: <Money value={t.annualFils}
+        { label: tag("stat.annual"), value: <Money value={t.annualFils}
           size="sm" /> },
+        ...(waiting === 0 ? [] : [
+          { label: say("stat.applied"), value: <>{`${String(a.members)}, `}
+            <Money value={a.annualFils} size="sm" /></> },
+          { label: waiting === 1 ? say("stat.pending1")
+            : say("stat.pending", { n: waiting }), value: "" }]),
         { label: say("col.ends"), value: formatDate(c.policy.end, lang) },
       ]} />;
     }
