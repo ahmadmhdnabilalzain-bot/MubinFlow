@@ -88,6 +88,10 @@ export const GRANTS: readonly Grant[] = [
       "ledger.periods", "ledger.export", "accountant.workspace",
       "books.statements", "books.close", "books.recurring", "books.import",
       "books.payables", "books.integrity",
+      // Broker commission (broker edition, W9a): back office seats.
+      "broker-commission.overview", "broker-commission.statements",
+      "broker-commission.splits", "broker-commission.expected",
+      "broker-commission.vat",
       "payables.suppliers", "payables.bills", "payables.payments",
       "payables.statement",
       "stock.items", "stock.movements", "stock.low", "stock.valuation",
@@ -120,6 +124,10 @@ export const GRANTS: readonly Grant[] = [
       "ledger.chart", "ledger.trial", "ledger.matrix", "ledger.periods",
       "books.statements", "books.close", "books.recurring", "books.import",
       "books.payables", "books.integrity",
+      // Broker commission (broker edition, W9a): back office seats.
+      "broker-commission.overview", "broker-commission.statements",
+      "broker-commission.splits", "broker-commission.expected",
+      "broker-commission.vat",
       "payables.suppliers", "payables.bills", "payables.payments",
       "payables.statement",
       "stock.items", "stock.movements", "stock.low", "stock.valuation",
