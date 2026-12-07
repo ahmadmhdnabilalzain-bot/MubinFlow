@@ -109,8 +109,7 @@ export function buildFleetGroups(book: BrokerBook): FleetGroup[] {
 /** The live policies that cover the group's vehicles, and the money. */
 function figures(book: BrokerBook, d: Draft): FleetGroup {
   const mine = new Set(d.vehicleIds);
-  const policies = book.policies.filter((p) => (p.status === "live" ||
-    p.status === "renewal-due") &&
+  const policies = book.policies.filter((p) => p.status === "live" &&
     p.kind.startsWith("motor_") && p.vehicleIds.some((id) => mine.has(id)));
   const motor = policies.reduce((sum, p) => sum + p.premiumFils, 0n);
   const motorPremiumFils = fils(motor);

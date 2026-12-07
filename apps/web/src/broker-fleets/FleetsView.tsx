@@ -66,9 +66,8 @@ function FleetPage({ book, fleetKey }: { book: BrokerBook;
   const count = g.vehicleIds.length;
   const rows = book.vehicles.filter((v) => g.vehicleIds.includes(v.id));
   const policyOf = (vehicleId: string): string =>
-    book.policies.find((p) => (p.status === "live" ||
-      p.status === "renewal-due") && p.vehicleIds.includes(vehicleId))
-      ?.policyNo ?? W.noLivePolicy;
+    book.policies.find((p) => p.status === "live" &&
+      p.vehicleIds.includes(vehicleId))?.policyNo ?? W.noLivePolicy;
   return (
     <FilterList title={g.name}
       lede={`${fleetOfText(KIND_WORD[g.kind], count)} ` +

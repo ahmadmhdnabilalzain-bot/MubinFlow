@@ -31,15 +31,12 @@ export function collectPages(files: Record<string, { default: Pages }>)
   return out;
 }
 
-/** Collected on first use, not at load: a page's own imports may lead
- * back here, and its default export is not ready until it has loaded. */
-let pages: Pages | undefined;
-const pagesNow = (): Pages => (pages ??= collectPages(FILES));
-
-/** `#/broker/<page>/...`: the page named by the first path part. */
+/** `#/broker/<page>/...`: the page named by the first path part. The
+ * pages are collected when the view renders, not at load: a page's own
+ * imports may lead back here before its default export is ready. */
 export function BrokerView(p: ViewProps) {
   const [part, ...rest] = p.rest;
-  const View = part === undefined ? undefined : pagesNow()[part];
+  const View = part === undefined ? undefined : collectPages(FILES)[part];
   if (View === undefined) return <Outside />;
   return <View rest={rest} />;
 }
