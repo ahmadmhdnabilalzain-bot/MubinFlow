@@ -1,6 +1,8 @@
 import { fils } from "@payroll/engine";
+import { STAFF_WORD } from "../broker-claim-words";
 import {
-  EXTRA_GARAGES, samplePoliceReport, type BrokerBook, type BrokerClient,
+  BROKER_NOW, EXTRA_GARAGES, samplePoliceReport, type BrokerBook,
+  type BrokerClient,
   type Claim, type Garage, type MotorClaimState, type MotorPolicyTerms
   as DataTerms, type PhotoAngle as DataAngle, type PoliceReportFacts,
   type Policy, type Vehicle,
@@ -20,8 +22,11 @@ import type { McCase, ReportRead } from "./state";
 export {
   addDays, buildBrokerBook, claimMessages, GARAGE_SLOTS,
 } from "@payroll/demo-data/broker-w13a";
+/** The demo clock's time of day, "HH:MM". */
+export const BROKER_CLOCK = BROKER_NOW.slice(11, 16);
+
 export type { BrokerBook, Claim, Garage, InsurerMessage,
-  MotorClaimState } from "@payroll/demo-data/broker-w13a";
+  MotorClaimState, Policy } from "@payroll/demo-data/broker-w13a";
 
 /** The data set's photo angles to the logic's (the sides differ). */
 const ANGLE: Record<DataAngle, PhotoAngle> = {
@@ -43,19 +48,22 @@ export const milestoneOf = (s: MotorClaimState): Milestone | null =>
 /** What a person reads for each state (BROKER-STATES.md): a state that
  * waits on someone else never reads as done. */
 export const STATE_WORD: Record<MotorClaimState, string> = {
-  started: "Started", submitted: "Submitted",
-  received: "Handler checking", "sent-to-insurer": "Sent to the insurer",
-  registered: "Registered by the insurer",
-  "surveyor-inspection": "Surveyor inspection",
-  "repair-order-issued": "Repair order issued",
-  "parts-ordered": "Parts ordered", "in-repair": "In repair",
-  "ready-for-collection": "Ready for collection",
-  "documents-needed": "Documents needed",
-  "documents-complete": "Documents complete",
-  "packet-sent": "Packet sent to the insurer",
-  "insurer-reviewing": "Insurer reviewing", paid: "Paid",
-  valuation: "Valuation", checklist: "Checklist", settled: "Settled",
-  declined: "Declined", closed: "Closed",
+  started: STAFF_WORD.started, submitted: STAFF_WORD.submitted,
+  received: STAFF_WORD.received,
+  "sent-to-insurer": STAFF_WORD["sent-to-insurer"],
+  registered: STAFF_WORD.registered,
+  "surveyor-inspection": STAFF_WORD["surveyor-inspection"],
+  "repair-order-issued": STAFF_WORD["repair-order-issued"],
+  "parts-ordered": STAFF_WORD["parts-ordered"],
+  "in-repair": STAFF_WORD["in-repair"],
+  "ready-for-collection": STAFF_WORD["ready-for-collection"],
+  "documents-needed": STAFF_WORD["documents-needed"],
+  "documents-complete": STAFF_WORD["documents-complete"],
+  "packet-sent": STAFF_WORD["packet-sent"],
+  "insurer-reviewing": STAFF_WORD["insurer-reviewing"],
+  paid: STAFF_WORD.paid, valuation: STAFF_WORD.valuation,
+  checklist: STAFF_WORD.checklist, settled: STAFF_WORD.settled,
+  declined: STAFF_WORD.declined, closed: STAFF_WORD.closed,
 };
 
 export const CLOSED: readonly MotorClaimState[] = ["closed", "paid",
@@ -138,7 +146,8 @@ export function baseCase(l: Linked): McCase | null {
   const m = c?.motor;
   if (c === null || m === undefined) return null;
   const started = c.status === "started";
-  const base = newCase(c.id, c.claimNo, c.policyId);
+  const base = newCase(c.id, c.claimNo, c.policyId, BROKER_CLOCK);
+  const shut = c.history.find((h) => h.status === "closed");
   const photos: McCase["photos"] = {};
   for (const p of m.photos) photos[ANGLE[p.angle]] = p.takenAt.slice(11);
   return { ...base, request: m.route === "garage" ? "repair"
@@ -150,7 +159,10 @@ export function baseCase(l: Linked): McCase | null {
   submittedOn: started ? null : c.filedOn, garageId: m.garageId ?? null,
   truckAt: m.recoveryTruck === true
     ? (c.history[0]?.at.slice(11) ?? "09:00") : null,
-  milestone: milestoneOf(c.status as MotorClaimState) };
+  milestone: milestoneOf(c.status as MotorClaimState),
+  closed: m.route === "garage" && c.status === "closed"
+    ? { on: (shut?.at ?? c.filedOn).slice(0, 10),
+      at: (shut?.at ?? "").slice(11, 16) || BROKER_CLOCK } : null };
 }
 
 const ROUTE_WHY = { garage: "The client asks for the car to be repaired.",

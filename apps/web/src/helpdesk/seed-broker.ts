@@ -59,7 +59,7 @@ const TICKETS: readonly Ticket[] = [
     requesterEmail: "salma@noor-dental-demo.example",
     category: "Motor claim", firstResponseAt: null, autoLevel: 1,
     routedBy: "word:claim|word:urgent" }),
-  ticket({ n: 3, subject: "Garage asks for a repair approval letter",
+  ticket({ n: 3, subject: "Garage asks for a repair authorisation letter",
     body: "The garage needs a letter from the insurer before it starts " +
       "the repair on our car.",
     queueId: "q-s1", at: at(D1, 10, 0), status: "open", priority: "high",

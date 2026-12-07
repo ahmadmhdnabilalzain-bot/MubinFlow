@@ -49,6 +49,24 @@
   text-align: start;
   cursor: pointer;
 }
+.search {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.search input {
+  min-block-size: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-divider-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-md);
+}
+.search input:focus-visible {
+  outline: var(--focus-w) solid var(--color-focus);
+  outline-offset: var(--focus-gap);
+}
 .choiceNo { font-weight: 600; font-size: var(--text-md); }
 .choiceName { font-size: var(--text-md); }
 .choiceMeta { font-size: var(--text-sm); color: var(--color-text-muted); }

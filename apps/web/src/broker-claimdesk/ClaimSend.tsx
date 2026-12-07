@@ -59,7 +59,8 @@ export function ClaimSend(p: { row: DeskRow; d: Desk }) {
       </dl>
       <pre className={s.mail}>{note.body}</pre>
       {missing.length > 0 && (
-        <p>{say("send.missingNote", { n: missing.length })}</p>)}
+        <p>{missing.length === 1 ? say("send.missingNote.one")
+          : say("send.missingNote", { n: missing.length })}</p>)}
       {sent !== undefined && (
         <p role="status">{say("send.sent", { to: sent.to,
           at: when(sent.at, lang) })}</p>)}

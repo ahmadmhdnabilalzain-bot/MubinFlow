@@ -2,6 +2,6 @@
 export default {
   reducers: ["portal-claim-start", "portal-pay-link-open", "portal-pay",
     "portal-document-download", "portal-message-send"],
-  stateKeys: ["brokerPortalLog"],
+  stateKeys: ["brokerPortalLog", "brokerPortalClaims"],
   slices: 1,
 };

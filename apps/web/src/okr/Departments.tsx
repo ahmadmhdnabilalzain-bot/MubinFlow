@@ -1,3 +1,4 @@
+import { isBrokerNow } from "../demo/data/by-workforce";
 import { useLocale } from "../i18n/LocaleProvider";
 import b from "../ui/button.module.css";
 import { PageHead } from "../ui/templates";
@@ -23,7 +24,8 @@ export function Departments() {
       <PageHead id="deps-h"
         state={{ word: t("swW2C.depOpenAll") }}
         title={t("swOkrOps.okrDepsTitle")}
-        lede={t("swOkrOps.okrDepsLede")}
+        lede={t(isBrokerNow() ? "swOkrOps.okrDepsLedeCompany"
+          : "swOkrOps.okrDepsLede")}
         back={{ label: t("swOkrOps.okrObjectives"), href: okrHref() }} />
       <ul className={s.grid}>
         {d.departments().map((dep) => {

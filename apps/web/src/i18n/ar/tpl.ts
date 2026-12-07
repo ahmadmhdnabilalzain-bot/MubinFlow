@@ -43,6 +43,7 @@ export const tpl: ArOf<typeof en> = {
   more: "إجراءات أخرى",
   hiddenCsv: "أظهر المبالغ للتنزيل",
   sources: "بيانات تجريبية خيالية. القواعد كما نفهمها.",
+  sourcesDemo: "بيانات تجريبية خيالية.",
   next: "التالي",
   history: "السجل",
   summary: "ملخص",

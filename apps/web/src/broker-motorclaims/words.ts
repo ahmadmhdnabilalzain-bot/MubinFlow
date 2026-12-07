@@ -38,6 +38,10 @@ export const W = {
   notMotor: "That policy is not a motor policy.",
   policyWith: (no: string, insurer: string) =>
     `Policy ${no} with ${insurer}.`,
+  searchPolicies: "Find a policy",
+  searchHint: "Policy number, client or plate",
+  policiesShown: (n: number, all: number) => `${n} of ${all} policies`,
+  noPolicyMatch: "No policy matches that search.",
   startClaim: "Start the claim", startTitle: "Start a motor claim",
   startLede: "Pick the client's policy. The policy rules show at once.",
   // Report
@@ -81,7 +85,11 @@ export const W = {
   slot: (d: string, t: string) => `Slot ${d} ${t}`,
   // Tracker
   progress: "Repair progress", milestones: "Repair milestones",
-  finished: "The repair is finished.", garageFirst: "Choose a garage first.",
+  finished: "The repair is finished.",
+  closeClaim: "Close the claim", closedLabel: "Claim closed",
+  closedBody: "The car was collected and the claim is closed.",
+  closedOn: (d: string, t: string) => `Closed on ${d} at ${t}.`,
+  stageClosed: "Closed", garageFirst: "Choose a garage first.",
   moveTo: (step: string) => `Move to "${step}"`,
   // History
   history: "What has happened so far",

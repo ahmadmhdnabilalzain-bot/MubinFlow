@@ -1,6 +1,6 @@
 import { fils, type Fils } from "@payroll/engine";
 export { buildBrokerBook } from "@payroll/demo-data/broker/book";
-export type { ClaimKind, ClaimState, MedicalClaimState }
+export type { Claim, ClaimKind, ClaimState, MedicalClaimState }
   from "@payroll/demo-data/broker/types";
 import type {
   BrokerBook,
@@ -12,14 +12,16 @@ import type {
   MedicalClaimState,
   StaffSlot,
 } from "@payroll/demo-data/broker/types";
+import { withSteps, type MedStep } from "./state";
 
 /**
  * Medical claims and pre-authorisation requests (broker edition, W6).
- * Pure: every row is worked out from the broker data set (F0b) through
- * its types, with no clock and no state. The broker tracks a claim with
- * the third-party administrator (TPA); this product does not pay, grant
- * or decide anything. W14 reads `medicalClaimRows` for its follow-up
- * timers, so keep this file free of screen code.
+ * Pure: every row is worked out from the broker data set (F0b) and the
+ * steps recorded so far (`state.ts`), with no clock and no store. The
+ * broker tracks a claim with the third-party administrator (TPA); this
+ * product does not pay, grant or decide anything. W14 reads
+ * `medicalClaimRows` for its follow-up timers, so keep this file free of
+ * screen code.
  */
 
 type ClaimStatus = MedicalClaimState;
@@ -131,11 +133,13 @@ function rowOf(book: BrokerBook, today: string, c: Claim)
  * (the name is empty) so no claim disappears from the list.
  */
 export function medicalClaimRows(book: BrokerBook,
-  extra: readonly Claim[] = []): MedicalClaimRow[] {
+  extra: readonly Claim[] = [],
+  steps: Readonly<Record<string, readonly MedStep[]>> = {})
+  : MedicalClaimRow[] {
   const today = book.today;
   return [...book.claims, ...extra]
     .filter((c) => MEDICAL_KINDS.includes(c.kind))
-    .map((c) => rowOf(book, today, c))
+    .map((c) => rowOf(book, today, withSteps(c, steps[c.id])))
     .sort((a, b) => b.lastChangeAt.localeCompare(a.lastChangeAt)
       || a.claimNo.localeCompare(b.claimNo));
 }

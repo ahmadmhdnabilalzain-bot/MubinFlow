@@ -21,8 +21,13 @@ export interface Seat {
 
 export const seatOfState = (s: { role: Seat["role"];
   seatGrants: readonly GrantId[]; readOnly: boolean;
+  clientId?: string | null | undefined;
   crm?: { sector?: "broker" | undefined } }): Seat =>
-  ({ role: s.role, grants: s.seatGrants, readOnly: s.readOnly,
+  // A client signs in with a base role but is never staff: the CRM
+  // sees them as a read-only seat (the one desk step a client may take
+  // is let through by name in crm/state.ts).
+  ({ role: s.role, grants: s.seatGrants,
+    readOnly: s.readOnly || (s.clientId ?? null) !== null,
     ...(s.crm?.sector === "broker" ? { broker: true } : {}) });
 
 const has = (s: Seat, g: string): boolean =>

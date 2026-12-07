@@ -11,11 +11,12 @@ import {
   type DemoCompany,
 } from "@payroll/demo-data";
 import type { TalentData } from "./talent-types";
+import { content } from "./by-workforce";
 
 /** The Talent view over the demo company. Imported only by adapter.ts. */
 export function adaptTalent(c: DemoCompany): TalentData {
   return {
-    skills: () => SKILLS,
+    skills: () => content("talent.skills", SKILLS),
     skillMatrix: () => skillMatrix(c),
     skillSummary: () => skillSummary(c),
     skillBasis: SKILL_BASIS(),

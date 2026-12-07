@@ -18,11 +18,11 @@ export type TaskTable = Record<string, [string, number | string | null][]>;
 /** Labels not in workforce-broker.ts: the rest of the 12 departments'
  * and jobs' words, so no bank title is left in view. */
 export const BROKER_EXTRA_LABELS: Readonly<Record<string, string>> = {
-  "dept.compliance": "Compliance and client checks",
+  "dept.compliance": "Risk and client checks",
   "dept.fin": "Finance and commissions",
   "job.finance-manager": "Finance and commissions manager",
   "job.accountant": "Commission accountant",
-  "job.compliance-officer": "Compliance and conduct officer",
+  "job.compliance-officer": "Risk and conduct officer",
 };
 
 const roleProfiles = (): RoleTable => ({

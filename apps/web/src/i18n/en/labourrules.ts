@@ -100,6 +100,12 @@ export const labourrules = {
     "end date (DL 33 Art 53): by {date}.",
   graceLine: "Visa grace after the residence is cancelled: {days} days, " +
     "then a daily fine of {fine} (ICP, information only).",
+  // Broker edition: no authority name and no fine amount.
+  icpLabelCompany: "Residence category",
+  graceLineCompany: "Visa grace after the residence is cancelled: " +
+    "{days} days. Check the current rules; information only.",
+  exExit2Company: "The visa grace is the worker's own position. It is " +
+    "information, not a deadline of the company; check the current rules.",
   cancelLine: "Cancel the work permit within N days: Not computed. " +
     "Reason: {why}",
   cancelAsap: "The sources say to cancel the permit when employment " +
