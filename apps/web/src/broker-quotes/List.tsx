@@ -6,7 +6,9 @@ import { FilterList, StatusPill, type StatusTone }
   from "../ui/templates";
 import b from "../ui/button.module.css";
 import type { QuoteStatus } from "../quotebuilder";
-import { allQuotes, headline, pastDay, type QuoteRow } from "./model";
+import { useBook } from "../broker-book/hook";
+import { allQuotes, headline, pastDay, quoteInBook, type QuoteRow }
+  from "./model";
 import { useBq } from "./useBq";
 import { DEMO_PANEL, STATUS_WORD, W } from "./words";
 import s from "./bq.module.css";
@@ -19,12 +21,14 @@ const TONE: Record<QuoteStatus, StatusTone> = { draft: "neutral",
 export function List() {
   const { bq, today, readOnly } = useBq();
   const { lang } = useLocale();
+  const { book, staffing } = useBook();
   const rank = (r: QuoteRow): number => r.q.status === "issued" ||
     r.q.status === "shared" ? 0 : r.q.status === "draft" ? 1
       : r.q.status === "accepted" ? 2 : 3;
   // Those waiting for the client come first, then drafts, then the
   // accepted ones; newest first within each (the sort is stable).
-  const rows = allQuotes(bq).sort((a, b) => rank(a) - rank(b));
+  const rows = allQuotes(bq).filter((r) => quoteInBook(book, staffing, r))
+    .sort((a, b) => rank(a) - rank(b));
   const waiting = (r: QuoteRow): boolean => r.q.status === "issued" ||
     r.q.status === "shared";
   // Open: not closed out. A draft, a waiting one and an accepted one

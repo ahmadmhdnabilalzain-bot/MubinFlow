@@ -2,6 +2,8 @@ import type { Quotation } from "../quotebuilder";
 import { totals } from "../quotebuilder";
 import { seedQuotations } from "./seed";
 import { brokerBook } from "./source";
+import type { Book, Staffing } from "../broker-book/rule";
+import { SLOT_EMP, type StaffSlot } from "../broker-book/staff";
 import type { BqMeta, BqState, BqTemplate } from "./state";
 
 /**
@@ -49,6 +51,23 @@ export function allQuotes(s: BqState): QuoteRow[] {
   return out.sort((a, b) => b.createdOn.localeCompare(a.createdOn) ||
     mine(a) - mine(b) || b.id.localeCompare(a.id)).map((q) => ({ q,
     meta: metaOf(s, q.id), clientName: clientName(q.clientRef) }));
+}
+
+/**
+ * Is this quotation in the seat's book (broker-book, OB1)? It is when
+ * its client is, when the person made it, or when it is about a sales
+ * opportunity they own. A prospect with no owner is the manager's.
+ */
+export function quoteInBook(b: Book, st: Staffing, r: QuoteRow): boolean {
+  if (b.all) return true;
+  const ref = r.q.clientRef;
+  if (!ref.startsWith("prospect:") && b.client(ref)) return true;
+  if (b.owns(r.meta.by) || b.slot(r.meta.by as StaffSlot)) return true;
+  const id = r.meta.oppId;
+  const opp = id === null ? undefined
+    : brokerBook().opportunities.find((o) => o.id === id);
+  return opp !== undefined &&
+    b.owns(st.oppOwner(`b-${opp.id}`) ?? SLOT_EMP[opp.owner]);
 }
 
 /** The figure a list shows: the recommended option's total. */

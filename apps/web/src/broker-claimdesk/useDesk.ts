@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useBook } from "../broker-book/hook";
 import { useDemo } from "../demo/state";
 import { personFor } from "../demo/time-off";
 import { deskNow, msToInstant } from "./clock";
@@ -23,7 +24,10 @@ export function useDesk() {
   const [now] = useState(() => deskNow(BROKER_NOW,
     typeof performance === "undefined" ? 0 : performance.now()));
   const story: DeskSlice & MedSlice = state;
-  const rows = useMemo(() => deskRowsOf(state, now), [state, now]);
+  const { book: mine } = useBook();
+  // A salesperson works the claims of their own clients (OB1).
+  const rows = useMemo(() => deskRowsOf(state, now).filter((r) =>
+    mine.client(r.claim.clientId)), [state, now, mine]);
   const counts = useMemo(() => countsOf(rows), [rows]);
   const stamp = (): DeskStamp => ({ by: personFor(data, state.role),
     role: state.role, at: msToInstant(now) });

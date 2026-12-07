@@ -127,6 +127,7 @@ export const EN = {
   "doc.expires": "Expires {date}",
   "detail.back": "Back to {name}",
   "detail.missing": "This record is not on this client's page.",
+  "refused.title": "Not in your book",
   "notfound.title": "Client not found",
   "notfound.body": "No client has this reference.",
 } as const;

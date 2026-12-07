@@ -1,3 +1,4 @@
+import { useBook } from "../broker-book/hook";
 import { useMemo, type ReactElement } from "react";
 import { useDemo } from "../demo/state";
 import { formatDate } from "../i18n/format";
@@ -21,7 +22,8 @@ export function ClientRenewals(p: { scope: ReadonlySet<string> }) {
   const { state } = useDemo();
   const { lang } = useLocale();
   const store = state.brokerRenewal;
-  const book = useMemo(() => buildBrokerBook(), []);
+  const { scoped } = useBook();
+  const book = useMemo(() => scoped(buildBrokerBook()), [scoped]);
   const open = useMemo(() => openRenewals(book, store)
     .filter((r) => p.scope.has(r.clientId)), [book, store, p.scope]);
   const done = store.outcomes.filter((o) => p.scope.has(o.clientId));

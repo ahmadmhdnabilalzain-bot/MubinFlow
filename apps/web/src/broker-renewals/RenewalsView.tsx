@@ -1,3 +1,4 @@
+import { useBook } from "../broker-book/hook";
 import { useMemo } from "react";
 import { useDemo } from "../demo/state";
 import { buildBrokerBook } from "./source";
@@ -27,12 +28,13 @@ import s from "./renewals.module.css";
  * one renewal store, so every count moves). Demo data only.
  */
 export function RenewalsView() {
-  const book = useMemo(() => buildBrokerBook(), []);
+  const { scoped, mine } = useBook();
+  const book = useMemo(() => scoped(buildBrokerBook()), [scoped]);
   const { state } = useDemo();
   const store = state.brokerRenewal;
   const rows = useMemo(() => openRenewals(book, store), [book, store]);
   const totals = groupTotals(rows);
-  const done = countRows(rows, store.outcomes);
+  const done = countRows(rows, mine(store.outcomes));
   return (
     <div className={s.page}>
       <PageHead title={W.title}

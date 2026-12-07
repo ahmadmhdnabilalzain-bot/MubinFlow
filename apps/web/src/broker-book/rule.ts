@@ -109,17 +109,14 @@ export function holdersOf(s: Staffing, clientId: string): string[] {
 /* ---- the data set, scoped ------------------------------------------ */
 
 type Id = { id: string };
-interface Scoped {
-  clients: readonly (Id & { producer: StaffSlot; handler: StaffSlot })[];
-  [k: string]: unknown;
-}
+interface Scoped { clients: readonly Id[] }
 
 /**
  * The broker data set with the assignments applied: a client's
  * producer and handler (and so its policies') are the manager's latest
  * choice, and an online buyer nobody has been given is held by nobody.
  */
-export function withStaffing(b: BrokerBook, s: Staffing): BrokerBook {
+export function withStaffing<B extends BrokerBook>(b: B, s: Staffing): B {
   const of = (id: string): ClientStaff => s.clientStaff(id);
   const slot = (x: StaffSlot | null, was: StaffSlot): StaffSlot => x ?? was;
   return { ...b,
@@ -147,7 +144,7 @@ export function scopeBook<B extends Scoped>(data: B, b: Book,
   s: Staffing): B {
   if (b.all) return data;
   const d = data as unknown as Record<string, readonly unknown[]>;
-  const out: Record<string, unknown> = { ...data };
+  const out = { ...data } as unknown as Record<string, unknown>;
   const cl = (x: unknown): boolean =>
     b.client((x as { clientId?: string }).clientId);
   const clients = keep(data.clients, (c) => b.client(c.id));
@@ -179,4 +176,18 @@ export function scopeBook<B extends Scoped>(data: B, b: Book,
   set("quotes", (q: { opportunityId: string }) =>
     oppIds.has(q.opportunityId));
   return out as B;
+}
+
+/** The plain refusal a salesperson reads when opening a client that is
+ * in another person's book (or in nobody's yet). */
+export function refusalFor(s: Staffing, clientId: string,
+  nameOf: (emp: string) => string): string {
+  const who = holdersOf(s, clientId).map(nameOf);
+  const named = [...new Set(who)];
+  if (named.length === 0) {
+    return "This client is not in your book yet. Ask the sales team " +
+      "manager to assign it.";
+  }
+  return `This client is in ${named.join(" and ")}'s book. Ask the sales ` +
+    "team manager to reassign it.";
 }

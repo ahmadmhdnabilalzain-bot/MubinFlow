@@ -27,16 +27,16 @@ export interface Salesperson {
 export const SALESPEOPLE: readonly Salesperson[] = [
   { slot: "AH-01", emp: "emp-017", job: "Account handler" },
   { slot: "AH-02", emp: "emp-019", job: "Account handler" },
-  { slot: "PR-01", emp: "emp-007", job: "Producer" },
-  { slot: "PR-02", emp: "emp-008", job: "Producer" },
-  { slot: "PR-03", emp: "emp-009", job: "Producer" },
+  { slot: "PR-01", emp: "emp-018", job: "Producer" },
+  { slot: "PR-02", emp: "emp-014", job: "Producer" },
+  { slot: "PR-03", emp: "emp-007", job: "Producer" },
 ];
 
 /** Every slot with the roster person behind it (the principal broker,
  * the sales team manager and the back office keep theirs). */
 export const SLOT_EMP: Readonly<Record<StaffSlot, string>> = {
   "PB-01": "emp-001", "SM-01": "emp-016",
-  "PR-01": "emp-007", "PR-02": "emp-008", "PR-03": "emp-009",
+  "PR-01": "emp-018", "PR-02": "emp-014", "PR-03": "emp-007",
   "AH-01": "emp-017", "AH-02": "emp-019",
   "BO-01": "emp-026", "BO-02": "emp-027",
 };
@@ -59,3 +59,9 @@ export const empOfSlot = (slot: StaffSlot): string => SLOT_EMP[slot];
 /** Is this roster id someone who may be given an account? */
 export const isSalesperson = (emp: string): boolean =>
   SALESPEOPLE.some((s) => s.emp === emp);
+
+/** The salespeople who sign in as themselves rather than as a persona:
+ * everyone but the Account handler persona (emp-017), who is already on
+ * the main sign-in list. Empty outside the broker company. */
+export const SIGN_IN_SALESPEOPLE: readonly Salesperson[] =
+  SALESPEOPLE.filter((x) => x.emp !== "emp-017");

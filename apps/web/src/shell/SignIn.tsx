@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { PRODUCT_NAME } from "../brand";
 import { seatHolders, seatRole } from "../demo/seats";
+import { SIGN_IN_SALESPEOPLE } from "../broker-book/staff";
 import { CHAIRMAN, leaversToSignIn, otherStaff, personaOf, type SignedIn }
   from "../demo/sign-in";
 import { hrefOf } from "../demo/route";
@@ -102,7 +103,9 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
       </button>
     </Card>
   );
-  const staff = otherStaff(data).filter((id) => !(id in seatHolders(data)));
+  const team = isBrokerCompany() ? SIGN_IN_SALESPEOPLE : [];
+  const staff = otherStaff(data).filter((id) => !(id in seatHolders(data))
+    && !team.some((x) => x.emp === id));
   const leaving = leaversToSignIn(data);
   const seats = Object.entries(seatHolders(data));
   const clientName = isBrokerCompany() ? brokerBook().clients.find((c) =>
@@ -149,12 +152,25 @@ export function SignIn(p: { onSignedIn(role: Role): void }) {
           {ROLES.map((r, i) => card(personaOf(data, r), r,
             { role: r, meId: null }, i))}
         </ul>
-        <SectionHeader level={2} className={s.head}
-          title={t("shell.signInOthers")} />
-        <ul className={s.list}>
-          {staff.map((id, i) => card(id, "employee",
-            { role: "employee", meId: id }, ROLES.length + i))}
-        </ul>
+        {team.length > 0 && (<>
+          <SectionHeader level={2} className={s.head}
+            title="Brokerage sales team" />
+          <p className={s.lede}>
+            Each salesperson sees only their own leads and clients. The
+            sales team manager and the principal broker see everything.
+          </p>
+          <ul className={s.list} data-testid="sales-team">
+            {team.map((x, i) => card(x.emp, "employee",
+              { role: "employee", meId: x.emp }, ROLES.length + i,
+              x.job))}
+          </ul></>)}
+        {staff.length > 0 && (<>
+          <SectionHeader level={2} className={s.head}
+            title={t("shell.signInOthers")} />
+          <ul className={s.list}>
+            {staff.map((id, i) => card(id, "employee",
+              { role: "employee", meId: id }, ROLES.length + i))}
+          </ul></>)}
         {leaving.length > 0 && (
           <>
             <SectionHeader level={2} className={s.head}

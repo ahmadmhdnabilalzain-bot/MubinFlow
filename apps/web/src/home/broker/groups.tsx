@@ -85,6 +85,10 @@ const gm = (f: Facts): BrokerGroup[] => [
 ];
 
 const manager = (f: Facts): BrokerGroup[] => [
+  { id: "new-leads", title: W.groups.newLeads, tiles: [
+    { id: "new-leads", label: W.tiles.newLeads, value: f.newLeads,
+      sub: "Online quotes and campaigns, nobody owns them yet",
+      area: "crm.leads", icon: Inbox, tone: alert(f.newLeads) }] },
   { id: "pipeline", title: W.groups.pipeline, tiles: f.stages.map((r) => ({
     id: r.stage, label: STAGE_WORD[r.stage] ?? r.stage, value: r.count,
     sub: <Money value={r.premium} size="sm" />, area: "crm.pipeline",

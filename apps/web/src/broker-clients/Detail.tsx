@@ -12,8 +12,8 @@ import {
   relatedOfQuote, relatedOfVehicle, type Group,
 } from "../broker-links/model";
 import { detailOf, type DetailKind } from "./detail";
-import { Missing } from "./Missing";
-import { useClientsBook } from "./live";
+import { Missing, Refused } from "./Missing";
+import { useClientRefusal, useClientsBook } from "./live";
 import type { BrokerBook } from "./source";
 import { useWords } from "./words";
 import { RecordNotes } from "../broker-docread/RecordNotes";
@@ -40,6 +40,7 @@ export function Detail(p: { clientId: string; kind: DetailKind;
   const { lang } = useLocale();
   const { state } = useDemo();
   const raw = useClientsBook();
+  const refused = useClientRefusal(p.clientId);
   const book = useMemo(() => ({ ...raw, claims: claimsWithSteps(
     raw.claims, { brokerMedical: state.brokerMedical }) }),
   [raw, state.brokerMedical]);
@@ -50,6 +51,7 @@ export function Detail(p: { clientId: string; kind: DetailKind;
   const renewable = policy !== undefined &&
     (policy.status === "live" || policy.status === "renewal-due");
   const client = book.clients.find((c) => c.id === p.clientId);
+  if (refused !== null) return <Refused text={refused} />;
   if (client === undefined) return <Missing />;
   const d = detailOf(book, p.clientId, p.kind, p.id, say);
   const back = `#/broker/clients/${p.clientId}`;

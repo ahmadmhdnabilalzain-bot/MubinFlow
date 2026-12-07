@@ -1,7 +1,7 @@
 import { MessageList } from "./MessageList";
 import { messagesOf } from "./model";
-import { Missing } from "./Missing";
-import { useClientsBook } from "./live";
+import { Missing, Refused } from "./Missing";
+import { useClientRefusal, useClientsBook } from "./live";
 import { useWords } from "./words";
 import s from "./clients.module.css";
 import { Page, Panel } from "./parts";
@@ -10,7 +10,9 @@ import { Page, Panel } from "./parts";
 export function Messages(p: { clientId: string }) {
   const say = useWords();
   const book = useClientsBook();
+  const refused = useClientRefusal(p.clientId);
   const client = book.clients.find((c) => c.id === p.clientId);
+  if (refused !== null) return <Refused text={refused} />;
   if (client === undefined) return <Missing />;
   const all = messagesOf(book, p.clientId);
   return (

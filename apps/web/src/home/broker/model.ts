@@ -11,7 +11,8 @@ import type { Books } from "../../broker-premiums/world";
 import { openRenewals, renewalCounts }
   from "../../broker-renewals/count";
 import type { BrokerRenewalStore } from "../../broker-renewals/state";
-import { allQuotes, pastDay } from "../../broker-quotes/model";
+import { allQuotes, pastDay, type QuoteRow }
+  from "../../broker-quotes/model";
 import type { BqState } from "../../broker-quotes/state";
 
 /**
@@ -267,9 +268,9 @@ function ownerOf(bq: BqState, r: { q: { id: string };
 
 /** Quotations waiting for someone, from the store as it stands. */
 export function quoteWait(bq: BqState, today: IsoDate, by?: string,
-  book?: BrokerBook): QuoteWait {
-  const rows = allQuotes(bq).filter((r) => by === undefined ||
-    ownerOf(bq, r, book) === by);
+  book?: BrokerBook, keep?: (r: QuoteRow) => boolean): QuoteWait {
+  const rows = allQuotes(bq).filter((r) => (by === undefined ||
+    ownerOf(bq, r, book) === by) && (keep === undefined || keep(r)));
   const open = rows.filter((r) => r.q.status === "issued" ||
     r.q.status === "shared");
   return { forClient: open.filter((r) => !pastDay(r.q, today)).length,

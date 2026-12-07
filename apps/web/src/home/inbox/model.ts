@@ -17,6 +17,7 @@ import { enabled } from "../../tenant/modules";
 import { assignedInbox } from "../../tasks/model";
 import { seatOf } from "../../nav/seats";
 import { isBrokerCompany } from "../../broker-client/viewer";
+import { viewOf } from "../../broker-book/view";
 import { factsOf } from "../broker/facts";
 import { brokerInbox, brokerNotices, inboxSeatOf }
   from "../broker/inbox";
@@ -269,7 +270,7 @@ const TONE: Record<HomeTask["urgency"], TaskTone> = { overdue: "overdue",
  */
 function brokerRows(d: DemoData, s: DemoState) {
   const c = { data: d, state: s };
-  return brokerInbox({ seat: inboxSeatOf(s), facts: factsOf(s),
+  return brokerInbox({ seat: inboxSeatOf(s), facts: factsOf(s, viewOf(d, s)),
     me: personFor(d, s.role), link: (id) => areaHref(c, id) });
 }
 
@@ -353,7 +354,7 @@ export function inboxNotices(d: DemoData, s: DemoState): InboxNoticeRow[] {
   if (isBrokerCompany()) {
     const p = d.people.personas();
     const name = (id: string): string => d.people.person(id)?.name.en ?? "";
-    return brokerNotices({ facts: factsOf(s),
+    return brokerNotices({ facts: factsOf(s, viewOf(d, s)),
       link: (id) => areaHref(c, id), hrId: p.hrId, gmId: p.gmId,
       hrName: name(p.hrId), gmName: name(p.gmId) })
       .map(({ notice, href }) => ({ ...notice,

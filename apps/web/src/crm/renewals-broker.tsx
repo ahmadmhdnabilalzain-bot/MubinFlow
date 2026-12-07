@@ -1,3 +1,4 @@
+import { useBook } from "../broker-book/hook";
 import { useMemo, useState } from "react";
 import { Card, StatusChip } from "../ui/kit";
 import type { KitTone } from "../ui/kit";
@@ -36,9 +37,10 @@ export function BrokerRenewalList(p: { crm: Crm }) {
   const { state } = useDemo();
   const { lang } = useLocale();
   const store = state.brokerRenewal;
-  const book = useMemo(() => buildBrokerBook(), []);
+  const { scoped, mine } = useBook();
+  const book = useMemo(() => scoped(buildBrokerBook()), [scoped]);
   const rows = useMemo(() => openRenewals(book, store), [book, store]);
-  const n = countRows(rows, store.outcomes);
+  const n = countRows(rows, mine(store.outcomes));
   const [win, setWin] = useState<Filter>("all");
   const shown = rows.filter((r) => win === "all" || r.group === win);
   const named = (id: string): string =>

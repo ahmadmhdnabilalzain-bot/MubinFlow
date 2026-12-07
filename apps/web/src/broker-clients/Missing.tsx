@@ -12,3 +12,15 @@ export function Missing() {
     </Page>
   );
 }
+
+/** A client in another salesperson's book: a plain refusal, no data. */
+export function Refused(p: { text: string }) {
+  const say = useWords();
+  return (
+    <Page title={say("refused.title")}>
+      <p className={s.muted} role="status" data-testid="book-refusal">
+        {p.text}</p>
+      <a className={s.link} href="#/broker/clients">{say("back")}</a>
+    </Page>
+  );
+}
