@@ -105,3 +105,30 @@ from insurers or producer shares. None is reachable by the client seat
 - Posting hook for the journal is W9b's; `chart.ts` only supplies the
   accounts and pure journal lines.
 - Arabic entries (parked).
+
+## Update after merging `claude/broker-main`
+
+- Merged cleanly except one conflict in `boundaries.test.ts` (both
+  lines kept).
+- Shared Commission states (BROKER-STATES.md) added in `waiting.ts`:
+  expected, on-statement, matched, mismatch, resolved, received; shown
+  on each line of a statement. Selector `waitingFor(checks, signed)`
+  gives "waiting for" rows: back office (open mismatches) and the
+  principal broker (sign-off). J1 can wire it to the Homes.
+- Fixed an invoice status test to the renamed states (credited,
+  refunded).
+- Skills from the controller's table: not loaded (no skill tool was
+  offered for them in this session).
+- Checks after the merge: `pnpm lines` 0; typecheck clean outside
+  `broker-clients` and `broker-medical-claims` (known, owned by X1);
+  `broker-commission` unit tests pass (60 in my files).
+- NOT green on the merged tree, not mine: `broker-compliance` and
+  `broker-shell` both register section/view `broker`, so the module
+  registry throws and my render test, `kernel-registry`, and anything
+  that builds the registry fail until that is fixed. With
+  `broker-compliance` set aside my render tests pass (48 passed in the
+  three files). Also red for other modules' files: `boundaries`
+  (demo-data list lacks broker-comms, broker-compliance,
+  broker-medical-claims files), `arabic-audit` and `module-wiring-doc`
+  (their modules). Entries for my module are present in all three. The
+  golden shard and the browser spec were run before the merge only.
