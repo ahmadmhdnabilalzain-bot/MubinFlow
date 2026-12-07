@@ -8,6 +8,9 @@ import type { StatementCheck } from "../../broker-commission/model";
 import { waitingFor as commissionWaiting }
   from "../../broker-commission/waiting";
 import type { Books } from "../../broker-premiums/world";
+import { openRenewals, renewalCounts }
+  from "../../broker-renewals/count";
+import type { BrokerRenewalStore } from "../../broker-renewals/state";
 import { allQuotes, pastDay } from "../../broker-quotes/model";
 import type { BqState } from "../../broker-quotes/state";
 
@@ -58,32 +61,43 @@ export interface RenewalDue {
   state: string | null;
 }
 
-/** In-force policies ending within `days` days, today included. */
+/** No renewal outcome recorded yet (the sample book as it ships). */
+const NO_RENEWALS: BrokerRenewalStore = { outcomes: [], reminders: [] };
+
+/**
+ * In-force policies ending within `days` days, today included, that
+ * are still open renewals: a policy marked renewed or lost in the
+ * renewal store is not one. The rows come from the one renewal reader.
+ */
 export function renewalsWithin(b: BrokerBook, days: number,
-  producer?: string): RenewalDue[] {
-  return b.policies.filter(inForce).filter((p) => producer === undefined ||
-    p.producer === producer).map((policy) => ({ policy,
-    daysLeft: diffDays(b.today, policy.end),
-    state: b.renewals.find((r) => r.policyId === policy.id)?.state ?? null }))
-    .filter((r) => r.daysLeft >= 0 && r.daysLeft <= days)
-    .sort((x, y) => x.daysLeft - y.daysLeft);
+  producer?: string, store: BrokerRenewalStore = NO_RENEWALS)
+  : RenewalDue[] {
+  return openRenewals(b, store).filter((r) => r.group !== "lapsed"
+    && r.daysLeft >= 0 && r.daysLeft <= days
+    && (producer === undefined || r.producer === producer))
+    .flatMap((r) => {
+      const policy = b.policies.find((p) => p.id === r.policyId);
+      return policy === undefined ? []
+        : [{ policy, daysLeft: r.daysLeft, state: r.state }];
+    });
 }
 
 export interface RenewalWindows { d15: number; d30: number; d45: number }
 
-export function renewalWindows(b: BrokerBook, producer?: string)
-  : RenewalWindows {
-  const n = (d: number): number => renewalsWithin(b, d, producer).length;
-  return { d15: n(15), d30: n(30), d45: n(45) };
+/** The headline "due in 15, 30, 45 days": the shared renewal count. */
+export function renewalWindows(b: BrokerBook, producer?: string,
+  store: BrokerRenewalStore = NO_RENEWALS): RenewalWindows {
+  const c = renewalCounts(b, store, producer);
+  return { d15: c.within15, d30: c.within30, d45: c.within45 };
 }
 
 /** Quoted, accepted or paid renewals are in hand; the rest, ending
  * within 30 days, are at risk of lapsing. */
 const IN_HAND = ["renewal-quoted", "accepted", "paid"];
 
-export function renewalsAtRisk(b: BrokerBook, producer?: string)
-  : RenewalDue[] {
-  return renewalsWithin(b, 30, producer).filter((r) =>
+export function renewalsAtRisk(b: BrokerBook, producer?: string,
+  store: BrokerRenewalStore = NO_RENEWALS): RenewalDue[] {
+  return renewalsWithin(b, 30, producer, store).filter((r) =>
     r.state === null || !IN_HAND.includes(r.state));
 }
 

@@ -8,8 +8,9 @@
  */
 export const LINK_TOKEN = /^[a-z]{2,8}_[0-9a-f]{32}$/;
 
-const QUOTE_LINE_KEYS: readonly string[] =
-  ["motor", "health", "fleet", "group-medical"];
+/** The open quote links, one per line of cover (broker-funnel). */
+const QUOTE_LINES: readonly string[] = ["motor", "health", "fleet",
+  "group-medical"];
 
 export function isPrivateLink(section: string,
   rest: readonly string[]): boolean {
@@ -17,11 +18,11 @@ export function isPrivateLink(section: string,
   if (section === "client-invite") {
     return rest.length === 1 && LINK_TOKEN.test(rest[0] ?? "");
   }
-  // The broker's public quote journey (PF1, PF2): an open link per line
-  // or a personal link per lead: #/get-quote/<line|token>.
+  // The public quote journey (PF1): #/get-quote/<token> or
+  // #/get-quote/<line>. No sign-in; the broker's visitor has no account.
   if (section === "get-quote") {
-    return rest.length === 1 && (QUOTE_LINE_KEYS.includes(rest[0] ?? "")
-      || LINK_TOKEN.test(rest[0] ?? ""));
+    return rest.length === 1 && (LINK_TOKEN.test(rest[0] ?? "") ||
+      QUOTE_LINES.includes(rest[0] ?? ""));
   }
   if (section === "candidate") {
     return rest.length === 1 && LINK_TOKEN.test(rest[0] ?? "");

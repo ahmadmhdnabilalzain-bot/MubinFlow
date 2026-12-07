@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { withReceipts } from "../broker-premiums/overlay";
+import { withFunnel } from "../broker-funnel/overlay";
 import { policyNosOf, withOnlineSales }
   from "../broker-funnel/health/book";
 import { useDemo } from "../demo/state";
-import { claimsWithSteps } from "../broker-medical-claims/state";
+import { withLiveClaims } from "./live";
 import { clientView, type ClientView } from "./scope";
 import type { BrokerBook } from "./source";
 import { brokerBook } from "./viewer";
@@ -18,9 +19,10 @@ export function useLiveBook(): BrokerBook {
   const { state } = useDemo();
   const sales = state.bfHealth.sales;
   const placements = state.crm?.placements;
-  return useMemo(() => withOnlineSales(withReceipts(brokerBook(),
-    state.bkPrem), sales, policyNosOf(sales, placements)),
-  [state.bkPrem, sales, placements]);
+  return useMemo(() => withOnlineSales(withFunnel(withReceipts(
+    brokerBook(), state.bkPrem), state.brokerFunnel), sales,
+  policyNosOf(sales, placements)),
+  [state.bkPrem, state.brokerFunnel, sales, placements]);
 }
 
 /** The signed-in client's own records, or null for anyone else. The
@@ -28,11 +30,16 @@ export function useLiveBook(): BrokerBook {
 export function useClientView(): ClientView | null {
   const { state } = useDemo();
   const id = state.clientId;
+  const contact = state.contactId;
   const book = useLiveBook();
-  const steps = state.brokerMedical;
-  /* Medical claims are read through the steps staff recorded, so the
-   * client sees the same state as the staff (one source). */
-  return useMemo(() => id === null ? null : clientView({ ...book,
-    claims: claimsWithSteps(book.claims, { brokerMedical: steps }) }, id),
-  [id, book, steps]);
+  const { brokerMedical, brokerMc, brokerReimb, brokerTotalLoss } = state;
+  /* Claims are read through the store that owns each state (medical
+   * steps, the motor claims store), so the client sees the same state
+   * as the staff. */
+  return useMemo(() => {
+    if (id === null) return null;
+    return clientView(withLiveClaims(book, { brokerMedical, brokerMc,
+      brokerReimb, brokerTotalLoss }), id, contact);
+  }, [id, contact, book, brokerMedical, brokerMc, brokerReimb,
+    brokerTotalLoss]);
 }

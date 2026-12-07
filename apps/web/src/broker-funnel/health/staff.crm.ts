@@ -149,6 +149,9 @@ export function sellOnline<S extends CrmHost>(state: S,
       lostReason: "", by, on })
     && go({ type: "crm-opp-move", id: oppId, stage: "insurer-submission",
       lostReason: "", by, on })
+    && go({ type: "crm-attach", recordKind: "opportunity",
+      recordId: oppId, kind: "panel-quotation", by, on,
+      name: "Insurer panel quotation, online health journey.pdf" })
     && go({ type: "crm-opp-move", id: oppId, stage: "quote-comparison",
       lostReason: "", by, on });
   if (!ok) return { ...fail(), oppId };

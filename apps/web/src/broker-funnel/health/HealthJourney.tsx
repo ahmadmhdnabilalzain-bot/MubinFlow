@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { useDemo } from "../../demo/state";
 import { inviteHref, inviteToken } from "../../broker-client/invite";
 import type { QuoteLink } from "../link";
-import { leadOf } from "./lead.crm";
 import { StepCompare } from "./StepCompare";
 import { StepDeclare } from "./StepDeclare";
 import { StepDone } from "./StepDone";
@@ -28,10 +27,8 @@ const STEPS: readonly Step[] = ["who", "compare", "declare", "pay", "done"];
  */
 export function HealthJourney(p: { link: QuoteLink | null }) {
   const { state, dispatch } = useDemo();
-  const lead = useMemo(() => p.link === null ? undefined :
-    leadOf(state, p.link.leadId), [p.link, state.crm]); // eslint-disable-line
   const [step, setStep] = useState<Step>("who");
-  const [form, setForm] = useState<Form>(() => emptyForm(lead ?? {}));
+  const [form, setForm] = useState<Form>(() => emptyForm());
   const [problem, setProblem] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [planId, setPlanId] = useState<string | null>(null);
@@ -95,7 +92,7 @@ export function HealthJourney(p: { link: QuoteLink | null }) {
               : {})}>{say(`step.${x}`)}</li>))}
         </ol>
         {step === "who" && (
-          <StepWho form={form} problem={problem} fromLink={lead !== undefined}
+          <StepWho form={form} problem={problem} fromLink={p.link !== null}
             onChange={setForm} onNext={next} />)}
         {step === "compare" && (
           <StepCompare applicant={applicant} all={all} picked={picked}

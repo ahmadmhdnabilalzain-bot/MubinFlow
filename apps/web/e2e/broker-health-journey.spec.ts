@@ -75,7 +75,8 @@ test("link to policy, client app and staff story", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Welcome, Omar Demo" }))
     .toBeVisible();
   await page.getByRole("link", { name: "My cover" }).click();
-  await expect(page.getByText("Annual limit per person", { exact: true })).toBeVisible();
+  await expect(page.getByText("Annual limit per person",
+    { exact: true })).toBeVisible();
   await expect(page.getByText("Huda Demo").first()).toBeVisible();
   await expect(page.getByTestId("how-to-claim")).toContainText(
     "ask for pre-authorisation");

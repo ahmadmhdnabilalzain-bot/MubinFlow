@@ -30,7 +30,10 @@ export interface MedSlice {
 }
 
 export type MedAction =
-  | { type: "broker-medical-step"; claimId: string; step: MedStep };
+  | { type: "broker-medical-step"; claimId: string; step: MedStep;
+    /** Takes the step back: removes the claim's last step if it is
+     * this one (the claims desk's undo of a send). */
+    undo?: true };
 
 export const MED_INITIAL: MedSlice = { brokerMedical: {} };
 
@@ -117,6 +120,13 @@ export function claimsWithSteps(claims: readonly Claim[],
 export function reduceMed<S extends MedSlice>(s: S, a: MedAction): S {
   const cur = s.brokerMedical[a.claimId] ?? [];
   const last = cur[cur.length - 1];
+  if (a.undo === true) {
+    if (last === undefined || last.status !== a.step.status
+      || last.at !== a.step.at) return s;
+    const { [a.claimId]: _all, ...others } = s.brokerMedical;
+    return { ...s, brokerMedical: cur.length === 1 ? others
+      : { ...others, [a.claimId]: cur.slice(0, -1) } };
+  }
   if (last !== undefined && last.status !== a.step.from) return s;
   return { ...s, brokerMedical: { ...s.brokerMedical,
     [a.claimId]: [...cur, a.step] } };

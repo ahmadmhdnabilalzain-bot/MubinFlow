@@ -9,6 +9,8 @@ import type { Vehicle } from "./source";
 import {
   CLASS_WORD, COVER_WORD, EMIRATE_WORD, USE_WORD, W,
 } from "./words";
+import { DocumentUpload } from "../broker-docread/DocumentUpload";
+import type { BrokerReading } from "../broker-docread/types";
 import b from "../ui/button.module.css";
 import s from "./bq.module.css";
 import { classOf } from "./adapter";
@@ -22,6 +24,14 @@ export function MotorForm(p: { risk: MotorRisk;
   onVehicle: (v: Vehicle) => void; thisYear: number }) {
   const { risk: r } = p;
   const set = (x: Partial<MotorRisk>): void => p.onChange({ ...r, ...x });
+  /** What a read registration card tells the form: year and emirate. */
+  const fromCard = (c: BrokerReading): void => {
+    const year = Number(c.fields["year"]);
+    const at = EMIRATES.find(([, word]) => word.toLowerCase() ===
+      (c.fields["emirate"] ?? "").trim().toLowerCase());
+    set({ ...(Number.isInteger(year) && year >= 1990 ? { year } : {}),
+      ...(at === undefined ? {} : { emirate: at[0] }) });
+  };
   return (
     <div className={s.stack}>
       {p.vehicles.length > 0 && (
@@ -38,6 +48,9 @@ export function MotorForm(p: { risk: MotorRisk;
           {W.scanSample}</button>
         <span className={s.muted}>{W.scanDemo}</span>
       </div>
+      <DocumentUpload kind="registration_card" onRead={(c) => {
+        if (c.kind === "registration_card") fromCard(c);
+      }} />
       <div className={s.grid}>
         <SelectField label={W.cover} value={r.cover}
           options={[["comprehensive", COVER_WORD.comprehensive],

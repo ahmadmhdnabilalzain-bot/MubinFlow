@@ -1,40 +1,64 @@
-import { useMemo } from "react";
-import { knownLinks } from "./health/lead.crm";
+import { useMemo, type ReactNode } from "react";
+import type { ViewProps } from "../kernel/ui";
 import { useDemo } from "../demo/state";
+import { FleetRequest, GroupMedicalRequest } from "./corporate";
 import { HealthJourney } from "./health/HealthJourney";
-import { say } from "./health/words";
-import {
-  linkOfToken, QUOTE_LINES, type QuoteLine, type QuoteLink,
-} from "./link";
-import s from "./health/health.module.css";
+import { MotorJourney } from "./MotorJourney";
+import { knownPeople, prefillOf } from "./known";
+import { QUOTE_LINES, type QuoteLine } from "./link";
+import { useSay } from "./words";
+import s from "./funnel.module.css";
 
 /**
- * `#/get-quote/<line|token>`: the public quote journey. This is the
- * smallest switch (health only); the shell with every line is PF1's and
- * replaces it. An open link names a line; a personal link names a lead.
+ * `#/get-quote/<line | token>`: the public quote journey, opened from
+ * a campaign message with no account. An open link names a line of
+ * cover; a personal link is a token that belongs to one lead (their
+ * name and mobile are filled in). Anything else is "This link is not
+ * available". A line whose journey is not built yet says so plainly.
  */
-export function Journey(p: { rest: string[] }) {
+function Page(p: { children: ReactNode; motor?: boolean }) {
+  const say = useSay();
+  return (
+    <div className={s["page"]}>
+      <header className={s["head"]}>
+        <p className={s["brand"]}>
+          {say(p.motor === true ? "brand" : "brand.all")}</p>
+      </header>
+      {p.children}
+    </div>);
+}
+
+function Panel(p: { title: string; text: string }) {
+  return (
+    <main className={s["main"]}>
+      <h1 className={s["title"]}>{p.title}</h1>
+      <p className={s["lede"]}>{p.text}</p>
+    </main>);
+}
+
+export function Journey(p: ViewProps) {
+  const say = useSay();
   const { state } = useDemo();
   const key = p.rest[0] ?? "";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const people = useMemo(() => knownPeople(state), [state.crm]);
   const open = (QUOTE_LINES as readonly string[]).includes(key)
     ? key as QuoteLine : null;
-  const known = useMemo<QuoteLink[]>(() => open !== null ? []
-    : knownLinks(state), [open, state.crm]); // eslint-disable-line
-  const link = open !== null ? null : linkOfToken(key, known);
-  const line = open ?? link?.line ?? null;
+  const pre = open === null ? prefillOf(key, people) : null;
+  const line: QuoteLine | null = open ?? (pre === null ? null : "motor");
   if (line === null) {
-    return (
-      <div className={s["page"]}><div className={s["wrap"]}>
-        <h1 className={s["title"]}>{say("link.unknown")}</h1>
-        <p className={s["lede"]}>{say("link.unknownText")}</p>
-      </div></div>);
+    return <Page><Panel title={say("nolink.title")}
+      text={say("nolink.text")} /></Page>;
   }
-  if (line !== "health") {
-    return (
-      <div className={s["page"]}><div className={s["wrap"]}>
-        <h1 className={s["title"]}>{say("soon.title")}</h1>
-        <p className={s["lede"]}>{say("soon.text")}</p>
-      </div></div>);
+  if (line === "motor") {
+    return <Page motor><MotorJourney link={key} pre={pre} /></Page>;
   }
-  return <HealthJourney link={link} />;
+  // The company requests (CO1) open from the same route, no sign-in.
+  if (line === "fleet") return <Page><FleetRequest link={null} /></Page>;
+  if (line === "group-medical") {
+    return <Page><GroupMedicalRequest link={null} /></Page>;
+  }
+  if (line === "health") return <Page><HealthJourney link={null} /></Page>;
+  return <Page><Panel title={say("soon.title")}
+    text={say("soon.text")} /></Page>;
 }

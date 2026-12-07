@@ -2,6 +2,8 @@ import type {
   BrokerMessage, Channel, ConsentRecord, IsoDate, IsoDateTime,
 } from "./source";
 import type { SentMessage } from "./state";
+import { consentSnapshot } from "../broker-compliance/store";
+import type { ConsentNote } from "../broker-compliance/model";
 
 /**
  * One client's timeline (W5): the data set's calls, texts, emails and
@@ -99,14 +101,12 @@ export interface ConsentView {
   at: IsoDateTime;
 }
 
-/** The recording consent in force now: the newest answer, if any. */
+/** The recording consent in force now: the newest answer, if any. It
+ * reads the one consent store (the data set's answers, with any added
+ * in this session). */
 export function recordingConsentOf(consents: readonly ConsentRecord[],
-  clientId: string): ConsentView | null {
-  const mine = consents
-    .filter((c) => c.clientId === clientId
-      && c.purpose === "call_recording")
-    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
-  const last = mine[mine.length - 1];
-  return last === undefined ? null
-    : { granted: last.granted, at: last.at };
+  clientId: string, added: readonly ConsentNote[] = []): ConsentView | null {
+  const st = consentSnapshot(consents, added, clientId).call_recording;
+  return st.status === "none" || st.at === null ? null
+    : { granted: st.status === "given", at: st.at };
 }

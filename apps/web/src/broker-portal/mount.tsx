@@ -70,11 +70,11 @@ const Home: Page = ({ v }) => {
 
 const Cover: Page = ({ v }) => {
   const sc = useScope(v);
-  const book = useLiveBook();
+  const live = useLiveBook();
   const id = useRoute().rest[1];
   return sc ? (<>
-    <MyCover scope={sc} book={book} policyId={id} />
-    <MyNetwork scope={sc} book={book} embedded />
+    <MyCover scope={sc} book={live} policyId={id} />
+    <MyNetwork scope={sc} book={live} embedded />
   </>) : <></>;
 };
 

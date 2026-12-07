@@ -21,8 +21,8 @@ export function InvitePage(p: { rest: string[] }) {
   const say = useSay();
   const { state, dispatch } = useDemo();
   const gate = useSignInGate();
+  const live = useLiveBook();
   const token = p.rest[0] ?? "";
-  const book = useLiveBook();
   const invite = inviteFor(state, token, state.clientId);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [pw, setPw] = useState("");
@@ -40,7 +40,7 @@ export function InvitePage(p: { rest: string[] }) {
         <p className={s["lede"]}>{say("invite.unknownText")}</p>
       </main>);
   }
-  const me = book.clients.find((c) => c.id === invite.clientId);
+  const me = live.clients.find((c) => c.id === invite.clientId);
   const problem = tried ? passwordProblem(pw, again) : null;
   const next = (e: FormEvent): void => {
     e.preventDefault();
