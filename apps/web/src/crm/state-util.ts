@@ -32,6 +32,13 @@ const PREFIX: Record<keyof CrmCounters, string> = {
   attachment: "att", event: "ev", customer: "cust", draft: "draft",
   message: "msg" };
 
+/** A business lead: group cover, or a named contact at a firm (the
+ * contact's name differs from the lead's). A person lead has no company. */
+export const isBusinessLead = (l: { name: string; contactName: string;
+  offerType: string }): boolean => l.offerType === "medical-group" ||
+  (l.contactName.trim() !== "" && l.contactName.trim().toLowerCase() !==
+    l.name.trim().toLowerCase());
+
 export const pad = (n: number): string => String(n).padStart(4, "0");
 
 /** The id the counter would give next (does not move it). */

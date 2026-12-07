@@ -1,6 +1,5 @@
 import type { DemoState, Role } from "../demo/state";
-import type { ConsentPurpose } from "./source";
-import type { Channel, ConsentNote } from "./model";
+import type { Channel, ConsentNote, StoredPurpose } from "./model";
 
 /**
  * The broker's own consent store (W11). Answers recorded in this
@@ -16,7 +15,7 @@ export interface BrokerConsentSlice {
 export interface BrokerConsentRecord {
   type: "broker-consent-record";
   clientId: string;
-  purpose: ConsentPurpose;
+  purpose: StoredPurpose;
   granted: boolean;
   channel: Channel;
   /** The demo's date and time (ISO), from the page. */
