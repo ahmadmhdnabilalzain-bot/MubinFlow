@@ -2,7 +2,7 @@ import type { CrmAction, IssueAction } from "./actions";
 import type { CrmHost } from "./state";
 import {
   certificateNumber, invoiceNumber, policyNumber, stepOf, acceptedQuote,
-  quoteTotalFils, type Placement,
+  quoteSplitFils, type Placement,
 } from "./issue-logic";
 import { acceptOnDesk, unacceptOnDesk } from "./issue-accept";
 import { resolveTemplate } from "./templates";
@@ -48,12 +48,14 @@ function place<S extends CrmHost>(s: S, a: Of<"crm-broker-place">,
       stage: "binding", lostReason: "", ...c });
     if (stageOf(next, opp.id) !== "binding") return s;
   }
+  const split = quoteSplitFils(q, resolveTemplate(s.crm).quote.vatPercent);
   const row: Placement = { id: `b-plc-${all.length + 1}`, oppId: opp.id,
     quoteId: q.id, insurerId: a.insurerId, placedOn: a.on,
     placedBy: a.by, confirmedOn: null, policyNo: null, issuedOn: null,
     issuedBy: null,
     paidOn: null, invoiceNo: null, certificateNo: null,
-    totalFils: quoteTotalFils(q, resolveTemplate(s.crm).quote.vatPercent) };
+    totalFils: split.total, netFils: split.net, vatFils: split.vat,
+    offerType: opp.offerType, companyId: opp.companyId };
   return withPlacements(next, [...all, row]);
 }
 

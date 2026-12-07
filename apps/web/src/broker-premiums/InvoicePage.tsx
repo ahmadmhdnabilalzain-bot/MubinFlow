@@ -125,8 +125,8 @@ function PlanCard({ v }: { v: InvoiceView }) {
             <button key={n} type="button" className={`${b.btn} ${
               b.secondary}`} onClick={() => dispatch({
               type: "bkprem-plan-new", invoiceId: v.inv.id, n,
-              firstDue: first, stamp })}>{t("bkPrem.planNew", { n })}
-            </button>))}
+              firstDue: first, base: v.owed, stamp })}>
+              {t("bkPrem.planNew", { n })}</button>))}
         </span>) : <span>{t("bkPrem.none")}</span>) : (
         <div className={s.stack}>
           {plan.own ? <span className={s.note}>{t("bkPrem.planOwn")}

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { brokerBook } from "../../broker-clients/source";
 import { checkAll } from "../../broker-commission/model";
-import { booksOf } from "../../broker-premiums/world";
+import { booksOfState } from "../../broker-premiums/issued";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
 import { useDemo } from "../../demo/state";
 import type { DemoState } from "../../demo/state";
@@ -25,7 +25,7 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 }
 
 /** The slices of the demo state the figures are worked out from. */
-type FactState = Pick<DemoState, "bkPrem" | "brokerComRes" |
+type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
   "brokerComSign" | "brokerQuotes" | "gmEndorsements">;
 
 /**
@@ -37,7 +37,7 @@ type FactState = Pick<DemoState, "bkPrem" | "brokerComRes" |
  */
 function work(state: FactState) {
   const book = brokerBook();
-  const books = booksOf(book, state.bkPrem);
+  const books = booksOfState(book, state);
   const checks = checkAll(book, state.brokerComRes);
   const mine = clientsOf(book, MY_SLOT);
   const gm = state.gmEndorsements === undefined ? undefined
