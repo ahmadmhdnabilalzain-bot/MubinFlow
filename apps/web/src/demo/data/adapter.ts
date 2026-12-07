@@ -68,10 +68,10 @@ import {
 /** The broker data set's types, for modules that read it (a module
  * never imports the data package: this adapter is the one door). */
 export type {
-  BrokerBook, BrokerClient, BrokerStage, Insurer, Opportunity, Quote,
-  QuoteOption, StaffSlot,
+  BrokerBook, BrokerClient, BrokerStage, Household, Insurer, Opportunity,
+  Policy, Quote, QuoteOption, StaffSlot, Vehicle,
 } from "@payroll/demo-data/broker-data";
-export { INSURERS } from "@payroll/demo-data/broker-data";
+export { INSURERS, IN_FORCE } from "@payroll/demo-data/broker-data";
 
 const BROKER_BOOK: { book: BrokerBook | null } = { book: null };
 
@@ -265,13 +265,3 @@ export function seatIdsOf(c: DemoCompany): Map<string, string> {
 export function seatLabelOf(id: string): string {
   return ACCESS_ROLES.find((r) => r.id === id)?.label ?? id;
 }
-
-/** The broker data set (broker edition): the one door into it, so the
- * app reads broker figures only through this adapter. */
-export {
-  buildBrokerBook,
-  BROKER_TODAY,
-  type Household,
-  type Policy,
-  type Vehicle,
-} from "@payroll/demo-data/broker";

@@ -1,6 +1,6 @@
 import type {
   BrokerBook, BrokerClient, BrokerStage, IsoDate,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 import type { FiledReading, OnboardEntry } from "./state";
 import type { ScanKind } from "./sample";
 

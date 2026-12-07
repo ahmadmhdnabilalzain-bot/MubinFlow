@@ -4,7 +4,7 @@ import { totals, type OptionTotals, type Quotation }
 import { Money } from "../ui/Money";
 import b from "../ui/button.module.css";
 import { explainOption } from "./explain";
-import { addOnWord } from "./words";
+import { addOnWord, W } from "./words";
 import s from "./bq.module.css";
 
 /** One option's price lines: premium, add-ons, fee, subtotal, VAT, total. */
@@ -14,17 +14,17 @@ export function OptionTotalsView(p: { q: Quotation; optionId: string;
   const { t } = p;
   return (
     <dl className={s.totals}>
-      <div><dt>Premium</dt><dd><Money value={t.premium} size="sm" /></dd>
+      <div><dt>{W.premium}</dt><dd><Money value={t.premium} size="sm" /></dd>
       </div>
       {t.addOns > 0n && <div><dt>Add-ons</dt>
         <dd><Money value={t.addOns} size="sm" /></dd></div>}
-      {t.brokerFee > 0n && <div><dt>Broker fee</dt>
+      {t.brokerFee > 0n && <div><dt>{W.brokerFee}</dt>
         <dd><Money value={t.brokerFee} size="sm" /></dd></div>}
-      <div><dt>Subtotal</dt><dd><Money value={t.subtotal} size="sm" /></dd>
+      <div><dt>{W.subtotal}</dt><dd><Money value={t.subtotal} size="sm" /></dd>
       </div>
       <div><dt>VAT at 5%</dt><dd><Money value={t.vat} size="sm" /></dd>
       </div>
-      <div className={s.grand}><dt>Total</dt><dd>
+      <div className={s.grand}><dt>{W.total}</dt><dd>
         <Explainable explanation={explainOption(p.q, o, t)}>
           <Money value={t.total} size="md" /></Explainable></dd></div>
     </dl>
@@ -37,8 +37,7 @@ export function Picked(p: { q: Quotation; locked: boolean;
   const { q } = p;
   const t = totals(q);
   if (q.options.length === 0) {
-    return <p className={s.muted}>Nothing on the quotation yet. Add up to
-      three options from the results above.</p>;
+    return <p className={s.muted}>{W.nothingYet}</p>;
   }
   return (
     <div className={s.grid}>
@@ -57,9 +56,9 @@ export function Picked(p: { q: Quotation; locked: boolean;
                 <input type="radio" name="recommended"
                   checked={o.id === q.recommendedId}
                   onChange={() => p.onRecommend(o.id)} />
-                <span>Recommended</span></label>
+                <span>{W.recommended}</span></label>
               <button type="button" className={`${b.btn} ${b.quiet}`}
-                onClick={() => p.onRemove(o.id)}>Remove</button>
+                onClick={() => p.onRemove(o.id)}>{W.remove}</button>
             </div>)}
         </section>))}
     </div>

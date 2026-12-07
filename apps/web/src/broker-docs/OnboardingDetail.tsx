@@ -7,7 +7,9 @@ import { checklistOf, requiredDocs } from "./onboarding";
 import { demoSender } from "./port";
 import type { OnboardStep } from "./state";
 import { useBrokerBook } from "./useBrokerBook";
-import { WHY_MISSING } from "./words";
+import { KIND_WORD, LOG_EMPTY, LOG_HEAD, ONBOARD_STEP, ONBOARD_TITLE,
+  PAPERS_HEAD, PAPER_STATE, RECEIPT_WORD, SEND_WORD, STEP_STATE,
+  STILL_MISSING, WHY_MISSING } from "./words";
 import type { ScanKind } from "./sample";
 import s from "./broker-docs.module.css";
 
@@ -27,7 +29,7 @@ export function OnboardingDetail(p: { clientId: string }) {
   const { state, dispatch } = useDemo();
   const client = useMemo(() => book.clients.find((c) =>
     c.id === p.clientId), [book, p.clientId]);
-  const back = { label: "New client onboarding",
+  const back = { label: ONBOARD_TITLE,
     href: "#/broker-docs/onboarding" };
   if (client === undefined) {
     return <NotFound what="client" back={back.label} href={back.href} />;
@@ -52,44 +54,47 @@ export function OnboardingDetail(p: { clientId: string }) {
         onClick={() => navigate("broker-docs", "onboarding")}>
         {back.label}</button>
       <SectionHeader level={2} title={client.name}
-        sub={`${client.kind === "company" ? "Company" : "Individual"}, ` +
+        sub={`${KIND_WORD[client.kind]}, ` +
           `preferred channel ${client.preferredChannel}`} />
       <Card className={s.form}>
         <p className={s.lede}>{demoSender.statement} {WHY_MISSING}</p>
         <ul className={s.steps}>
-          <li><span>{list.intakeSent ? "Done" : "To do"}</span>
-            Intake questionnaire
+          <li><span>{list.intakeSent ? STEP_STATE.done
+            : STEP_STATE.todo}</span>
+            {ONBOARD_STEP.intake}
             <button type="button" className={s.primary}
-              onClick={() => send("intake")}>Send intake</button></li>
-          <li><span>{list.welcomeSent ? "Done" : "To do"}</span>
-            Welcome pack
+              onClick={() => send("intake")}>{SEND_WORD.intake}</button></li>
+          <li><span>{list.welcomeSent ? STEP_STATE.done
+            : STEP_STATE.todo}</span>
+            {ONBOARD_STEP.welcome}
             <button type="button" className={s.primary}
-              onClick={() => send("welcome")}>Send welcome pack</button>
+              onClick={() => send("welcome")}>{SEND_WORD.welcome}</button>
           </li>
         </ul>
-        <h3 className={s.subhead}>Papers the cover needs</h3>
+        <h3 className={s.subhead}>{PAPERS_HEAD}</h3>
         <ul className={s.steps}>
           {need.map((r) => {
             const open = list.missing.some((m) => m.key === r.key);
             return (
               <li key={r.key}>
-                <span>{open ? "Missing" : "On file"}</span>{r.label}
+                <span>{open ? PAPER_STATE.missing
+                  : PAPER_STATE.onFile}</span>{r.label}
                 {open && (
                   <button type="button" className={s.link}
                     onClick={() => send("document", r.kind, r.vehicleId)}>
-                    Request</button>)}
+                    {SEND_WORD.request}</button>)}
               </li>);
           })}
         </ul>
-        <p className={s.lede}>Still missing: {list.missing.length}.</p>
+        <p className={s.lede}>{STILL_MISSING} {list.missing.length}.</p>
       </Card>
-      <h3 className={s.subhead}>Log</h3>
-      {log.length === 0 ? <p className={s.lede}>Nothing sent yet.</p> : (
+      <h3 className={s.subhead}>{LOG_HEAD}</h3>
+      {log.length === 0 ? <p className={s.lede}>{LOG_EMPTY}</p> : (
         <ol className={s.log}>
           {log.map((e) => (
             <li key={e.id}>{e.on}, {STEP_WORD[e.step]}
               {e.docKind !== null ? `: ${e.docKind.replace(/_/g, " ")}`
-                : ""}, {e.channel}, receipt {e.ref}</li>
+                : ""}, {e.channel}, {RECEIPT_WORD} {e.ref}</li>
           ))}
         </ol>
       )}

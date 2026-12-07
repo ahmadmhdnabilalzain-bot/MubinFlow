@@ -32,7 +32,10 @@ export function collectPages(files: Record<string, { default: Pages }>)
   return out;
 }
 
-const PAGES = collectPages(FILES);
+/** Collected on first use, not at load: a page's own imports may lead
+ * back here, and its default export is not ready until it has loaded. */
+let pages: Pages | undefined;
+const pagesNow = (): Pages => (pages ??= collectPages(FILES));
 
 /** `#/broker` alone names no page: it lands on the clients list. */
 function ToClients() {
@@ -44,7 +47,7 @@ function ToClients() {
 export function BrokerView(p: ViewProps) {
   const [part, ...rest] = p.rest;
   if (part === undefined) return <ToClients />;
-  const View = part === undefined ? undefined : PAGES[part];
+  const View = pagesNow()[part];
   if (View === undefined) return <Outside />;
   return <View rest={rest} />;
 }

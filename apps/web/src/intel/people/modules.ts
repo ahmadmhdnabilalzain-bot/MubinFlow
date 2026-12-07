@@ -153,7 +153,8 @@ export function defaultFlags(p: Profile): Record<ModuleId, boolean> {
     Record<ModuleId, boolean>;
 }
 
-const BASE_SETTINGS: IntelSettings = {
+/** The shipped settings: every company but the broker starts here. */
+export const INITIAL_SETTINGS: IntelSettings = {
   profile: "demo", flags: defaultFlags("demo"), minGroup: 5,
   consentLine: KNOWLEDGE_CONSENT,
   retentionMonths: KNOWLEDGE_RETENTION_MONTHS,
@@ -170,9 +171,9 @@ const BASE_SETTINGS: IntelSettings = {
  * off (F0c; every other module stays on, as in the demo profile).
  */
 export function initialSettings(): IntelSettings {
-  if (!isBrokerCompany()) return BASE_SETTINGS;
-  return { ...BASE_SETTINGS, profile: "broker",
-    flags: { ...BASE_SETTINGS.flags, "exit.regulated": false } };
+  if (!isBrokerCompany()) return INITIAL_SETTINGS;
+  return { ...INITIAL_SETTINGS, profile: "broker",
+    flags: { ...INITIAL_SETTINGS.flags, "exit.regulated": false } };
 }
 
 /**

@@ -6,9 +6,10 @@ every screen. A unit test (`tests/unit/broker-links.test.ts`) checks that
 each route and owner below is the one in the table. Open the broker
 company at `/?tenant=sahra`.
 
-Both spellings of a route work: `#/broker/quotes` is the section
-`broker-quotes` (the alias, see `demo/route.ts`), and `#/broker-quotes`
-is the same page. Links are built with `hrefOf`, which writes the alias.
+Most modules own a section `broker-<name>`: `#/broker/<name>` is its
+alias (see `demo/route.ts`) and `#/broker-<name>` is the same page.
+Pages of the broker shell (clients, compliance, quotes, renewals) have
+only the `#/broker/<page>` form. Links are built with `hrefOf`.
 
 ## Record pages
 

@@ -150,11 +150,13 @@ test("a seat refused insights gets a page with a heading", async ({
   await page.evaluate(() => { location.hash = "#/broker/insights"; });
   await expect(page.getByRole("heading", { level: 1 }).first())
     .toBeVisible();
-  await expect(page.getByText("This page is for").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 }).first())
+    .toHaveText("This page is for the principal broker and the sales " +
+      "team manager");
 });
 
 test("the bank's Home is not a broker Home", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tenant=zarqan");
   await expect(page.getByRole("heading", { level: 1 }).first())
     .toBeVisible();
   await expect(page.getByTestId("broker-home")).toHaveCount(0);
@@ -171,7 +173,7 @@ test("seat names: the broker's, and the bank's unchanged", async ({
   await expect(cards.filter({ hasText: "Principal broker" }).first())
     .toBeVisible();
   await expect(cards.filter({ hasText: "General manager" })).toHaveCount(0);
-  await page.goto("/");
+  await page.goto("/?tenant=zarqan");
   await page.evaluate(() => localStorage.removeItem("signedIn"));
   await page.reload();
   await expect(page.getByRole("button", { name: /Sign in as/ })

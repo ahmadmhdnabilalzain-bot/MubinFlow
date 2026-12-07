@@ -30,7 +30,7 @@ test.describe("broker fleets", () => {
       await page.goto(`${BROKER}#/broker-fleets`);
       await expect(page.getByRole("heading", { level: 1,
         name: "Fleets" })).toBeVisible();
-      const fleets = page.locator('a[href^="#/broker-fleets/"]');
+      const fleets = page.locator('a[href^="#/broker/fleets/"]');
       await expect(fleets.first()).toBeVisible();
       expect(await fleets.count()).toBeGreaterThanOrEqual(2);
       await expect(page.getByText(/\d[\d,]*\.\d{2}/).first())
@@ -42,7 +42,7 @@ test.describe("broker fleets", () => {
     async ({ page }) => {
       await signInAs(page, "gm");
       await page.goto(`${BROKER}#/broker-fleets`);
-      await page.locator('a[href^="#/broker-fleets/"]').first().click();
+      await page.locator('a[href^="#/broker/fleets/"]').first().click();
       await expect(page.getByRole("heading", { level: 1 }))
         .toBeVisible();
       await expect(page.getByText(/multi-car discount at renewal/))
