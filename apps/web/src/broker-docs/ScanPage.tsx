@@ -136,7 +136,7 @@ export function ScanPage() {
       {note !== "" && <p role="status" className={s.note}>{note}</p>}
 
       <FilterList title="Filed documents"
-        lede="Taking a reading back marks it undone; the line stays in the trail."
+        lede="Taking a reading back marks it undone; the trail keeps it."
         rows={filed} rowKey={(r) => String(r.id)} summary={[]}
         searchText={(r) => `${nameOf(r.clientId)} ${r.kind}`}
         columns={[

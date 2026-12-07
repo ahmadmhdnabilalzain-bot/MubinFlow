@@ -76,6 +76,8 @@ const quick = [
   // The phone clock bar: where it shows, its label, the end of the page.
   shard("phone-clock-bar", "quick", 15, spec("phone-clock-bar"),
     { project: "phone" }),
+  // Broker edition (W4): documents and onboarding, broker tenant only.
+  q("broker-docs", 15),
 ];
 
 const walks = [
