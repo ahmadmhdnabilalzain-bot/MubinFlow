@@ -74,7 +74,7 @@ Not run: browser specs for broker pages (DB5 adds no new screen or route, so the
 
 ## Left open
 
-1. Outside this row, still bank text on broker letters (D0a section 7, owner needed): apps/web-free demo-data file wpf-signing.ts (BANKS() list naming "Marina Demo Bank" and similar; the access list "Core banking (read only)", "Branch cash system", "Payments desk"); papers.ts (the "Demo Bank" lender line). Both are in D0a section 7 but not in the DB5 row. Recommend the controller assigns them.
+1. Outside this row, still bank text on broker letters (D0a section 7, owner needed): demo-data file wpf-signing.ts (BANKS() list naming "Marina Demo Bank" and similar; the access list "Core banking (read only)", "Branch cash system", "Payments desk"); papers.ts (the "Demo Bank" lender line). Both are in D0a section 7 but not in the DB5 row. Recommend the controller assigns them.
 2. Arabic is parked by the owner. The mailmerge Arabic for the welcome letter and the branch field still says فرع (branch). The English is now "office". Needs a native review before the broker's Arabic is changed.
 3. The wpe-gov-letters.ts authorities "Labour ministry", "Tax authority" and "Immigration authority" are kept as generic descriptions (not licensing authority names). Confirm with the owner that these are fine for the broker.
 4. The Co-Authored-By trailer with the model name is left out of the commit message, because the system prompt forbids naming a model in commits. The Claude-Session trailer is kept.
