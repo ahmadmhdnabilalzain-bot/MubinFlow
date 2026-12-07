@@ -79,7 +79,7 @@ export function Profile(p: { id: string }) {
             end: <span><Money value={i.totalFils} size="sm" />{" "}
               <StatusChip tone={i.status === "overdue" ? "attention"
                 : i.status === "paid" ? "positive" : "neutral"}>
-                {i.status.replace("-", " ")}</StatusChip></span> }))} />
+                {say(`st.${i.status}`)}</StatusChip></span> }))} />
         </Panel>)}
       <div className={s.cols}>
         <Panel title={say("sec.claims")} count={pr.claims.length}>
@@ -90,7 +90,7 @@ export function Profile(p: { id: string }) {
               title: x.claimNo,
               sub: `${x.claimantName}, ${x.filedOn}`,
               end: <StatusChip tone={OPEN.has(x.status) ? "neutral"
-                : "attention"}>{x.status.replace("_", " ")}</StatusChip> }))}
+                : "attention"}>{say(`st.${x.status}`)}</StatusChip> }))}
           />}
         </Panel>
         <Panel title={say("sec.vehicles")} count={pr.vehicles.length}>
@@ -111,7 +111,8 @@ export function Profile(p: { id: string }) {
               ?? here(c.id, "quote", q.id),
             title: `${q.id}, version ${q.version}`,
             sub: `Valid until ${q.validUntil}`,
-            end: <StatusChip tone="info">{q.status}</StatusChip> }))} />}
+            end: <StatusChip tone="info">{say(`st.${q.status}`)}</StatusChip>
+              }))} />}
       </Panel>
       <div className={s.cols}>
         <Panel title={say("sec.messages")} count={pr.messageCount}
@@ -163,7 +164,7 @@ function policyItem(clientId: string, x: Policy, say: Say): ListItem {
     title: `${x.policyNo}, ${KIND_WORD[x.kind]}`,
     sub: `${insurerName(book, x.insurerId)}, ${say("ends", { date: x.end })}`,
     end: <StatusChip tone={inForce(x) ? "positive"
-      : x.status === "renewed" ? "info" : "attention"}>{x.status}
+      : x.status === "renewed" ? "info" : "attention"}>{say(`st.${x.status}`)}
     </StatusChip> };
 }
 
