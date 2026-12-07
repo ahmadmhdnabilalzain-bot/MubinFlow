@@ -13,14 +13,21 @@ import {
   inForce, insurerName, profileOf, scopeOf, type Profile as P,
 } from "./model";
 import { brokerBook, STAFF_SLOTS } from "./source";
-import type { BrokerClient, Policy } from "./source";
+import type { BrokerClient, Claim, Policy } from "./source";
 import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
+import { leadsOf, storedClaims } from "./motor";
+import { useDemo } from "../demo/state";
 import s from "./clients.module.css";
 import {
   Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
   type ListItem,
 } from "./parts";
+
+interface ClaimRow {
+  key: string; no: string; sub: string; status: Claim["status"];
+  href: string;
+}
 
 const OPEN = new Set(["settled", "declined", "closed"]);
 const here = (id: string, ...rest: string[]): string =>
@@ -37,6 +44,7 @@ export function Profile(p: { id: string }) {
   const { lang } = useLocale();
   const link = useLinks();
   const book = brokerBook();
+  const { state } = useDemo();
   const pr = profileOf(book, p.id);
   if (pr === null) return <Missing />;
   const c = pr.client;
@@ -44,7 +52,17 @@ export function Profile(p: { id: string }) {
   const invoices = book.invoices.filter((i) => scope.has(i.clientId));
   const live = pr.policies.filter(inForce);
   const premium = live.reduce((t, x) => t + x.totalFils, 0n);
-  const openClaims = pr.claims.filter((x) => !OPEN.has(x.status));
+  const stored = storedClaims(book, scope, state);
+  const rows: ClaimRow[] = [
+    ...stored.added.map((x) => ({ key: x.id, no: x.claimNo,
+      sub: `${x.claimant}, ${x.filedOn}`, status: x.status,
+      href: x.href })),
+    ...pr.claims.map((x) => ({ key: x.id, no: x.claimNo,
+      sub: `${x.claimantName}, ${x.filedOn}`,
+      status: stored.moved[x.id] ?? x.status,
+      href: link(claimRef(x)) ?? here(c.id, "claim", x.id) }))];
+  const openClaims = rows.filter((x) => !OPEN.has(x.status));
+  const leads = leadsOf(state, scope);
   return (
     <Page title={c.name}
       actions={<a className={s.link} href="#/broker/clients">
@@ -82,13 +100,11 @@ export function Profile(p: { id: string }) {
                 {say(`st.${i.status}`)}</StatusChip></span> }))} />
         </Panel>)}
       <div className={s.cols}>
-        <Panel title={say("sec.claims")} count={pr.claims.length}>
-          {pr.claims.length === 0 ? <p className={s.muted}>
+        <Panel title={say("sec.claims")} count={rows.length}>
+          {rows.length === 0 ? <p className={s.muted}>
             {say("no.claims")}</p> : <Items label={say("sec.claims")}
-            items={pr.claims.map((x) => ({ key: x.id,
-              href: link(claimRef(x)) ?? here(c.id, "claim", x.id),
-              title: x.claimNo,
-              sub: `${x.claimantName}, ${x.filedOn}`,
+            items={rows.map((x) => ({ key: x.key, href: x.href,
+              title: x.no, sub: x.sub,
               end: <StatusChip tone={OPEN.has(x.status) ? "neutral"
                 : "attention"}>{say(`st.${x.status}`)}</StatusChip> }))}
           />}
@@ -103,6 +119,15 @@ export function Profile(p: { id: string }) {
           />}
         </Panel>
       </div>
+      {leads.length === 0 ? null : (
+        <Panel title={say("sec.leads")} count={leads.length}>
+          <Items label={say("sec.leads")} items={leads.map((l) => ({
+            key: l.id, href: `#/broker-motorclaims/claims/${l.sourceClaimId}`,
+            title: say("lead.title", { vehicle: l.vehicle }),
+            sub: say("lead.sub", { date: l.createdOn }),
+            end: <StatusChip tone="attention">
+              {say("lead.priority")}</StatusChip> }))} />
+        </Panel>)}
       <Panel title={say("sec.quotes")} count={pr.quotes.length}>
         {pr.quotes.length === 0 ? <p className={s.muted}>
           {say("no.quotes")}</p> : <Items label={say("sec.quotes")}

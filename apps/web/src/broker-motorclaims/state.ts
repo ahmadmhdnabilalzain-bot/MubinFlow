@@ -53,14 +53,19 @@ export interface McCase {
   slot: { on: string; time: string } | null;
   milestone: Milestone | null;
   outbox: SentMessage[];
-  /** Steps taken here; the clock for the times above. */
+  /** The garage claim was closed after the car was collected. */
+  closed: { on: string; at: string } | null;
+  /** Steps taken here: the order of the stamps above. */
   tick: number;
+  /** The demo clock as "HH:MM" when the record was made: no stamp
+   * here passes it (flow.ts `stampOf`). */
+  clock: string;
 }
 
 export type McStep =
   | "started" | "request" | "report-read" | "field-confirmed"
   | "photo-added" | "photo-removed" | "submitted" | "garage-chosen"
-  | "truck-requested" | "slot-chosen" | "milestone";
+  | "truck-requested" | "slot-chosen" | "milestone" | "closed";
 
 export interface BrokerMcSlice {
   /** Claim id to its working record. Only claims touched here are in. */

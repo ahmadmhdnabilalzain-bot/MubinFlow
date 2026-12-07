@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { navigate } from "../../demo/route";
 import { useDemo } from "../../demo/state";
 import { Button } from "../../ui/Button";
@@ -6,8 +7,9 @@ import { PageFoot, PageHead } from "../../ui/templates";
 import { RulesBanner } from "../Banner";
 import { newCase, started } from "../flow";
 import { useBook, useLoaded, useStep } from "../hooks";
-import { claimablePolicies, link } from "../source";
+import { BROKER_CLOCK, claimablePolicies, link } from "../source";
 import { IntakeForm } from "./IntakeForm";
+import { pickRows, searchRows } from "./pick";
 import tp from "../../ui/templates/templates.module.css";
 import s from "../broker-motorclaims.module.css";
 import { W } from "../words";
@@ -35,7 +37,7 @@ export function ClaimIntake(p: { policyId: string; staff?: boolean }) {
   const no = state.brokerMc.nextNo;
   const start = (): void => {
     const c = newCase(`mc-${no}`, `MC-${String(no).padStart(4, "0")}`,
-      p.policyId);
+      p.policyId, BROKER_CLOCK);
     step(started(c), `Started claim ${c.claimNo}`);
   };
   return (
@@ -55,32 +57,40 @@ const COVER_WORD: Record<string, string> = {
 /** `#/broker-motorclaims/intake` and `.../intake/<policy id>`. */
 export function IntakePage(p: { policyId: string | undefined }) {
   const book = useBook();
-  const policies = claimablePolicies(book).slice(0, 12);
+  const [q, setQ] = useState("");
+  const rows = useMemo(() => pickRows(book, claimablePolicies(book)),
+    [book]);
+  const shown = searchRows(rows, q);
   return (
     <div className={tp.page}>
       <PageHead title={W.startTitle} lede={W.startLede} />
       {p.policyId === undefined ? (
-        <ul className={s.choices} aria-label={W.startTitle}>
-          {policies.map((x) => {
-            const car = book.vehicles.find((v) => x.vehicleIds[0] === v.id);
-            return (
-              <li key={x.id}>
-                <button type="button" className={s.choice}
-                  onClick={() => navigate("broker-motorclaims", "intake",
-                    x.id)}>
-                  <span className={s.choiceNo}>{x.policyNo}</span>
-                  <span className={s.choiceName}>{book.clients.find((c) =>
-                    c.id === x.clientId)?.name ?? ""}</span>
-                  <span className={s.choiceMeta}>{car === undefined
-                    ? W.noVehicle
-                    : `${car.make} ${car.model} ${car.year}, ${car.plate}`}
-                  </span>
-                  <span className={s.choiceMeta}>
-                    {W.coverOf(COVER_WORD[x.kind])}</span>
-                </button>
-              </li>);
-          })}
-        </ul>
+        <>
+          <label className={s.search}>
+            <span>{W.searchPolicies}</span>
+            <input type="search" value={q} autoComplete="off"
+              placeholder={W.searchHint}
+              onChange={(e) => setQ(e.target.value)} />
+          </label>
+          <p role="status" className={s.small}>
+            {W.policiesShown(shown.length, rows.length)}</p>
+          {shown.length === 0 ? <p>{W.noPolicyMatch}</p> : (
+            <ul className={s.choices} aria-label={W.startTitle}>
+              {shown.map((x) => (
+                <li key={x.id}>
+                  <button type="button" className={s.choice}
+                    onClick={() => navigate("broker-motorclaims", "intake",
+                      x.id)}>
+                    <span className={s.choiceNo}>{x.policyNo}</span>
+                    <span className={s.choiceName}>{x.client}</span>
+                    <span className={s.choiceMeta}>{x.car === ""
+                      ? W.noVehicle : `${x.car}, ${x.plate}`}</span>
+                    <span className={s.choiceMeta}>
+                      {W.coverOf(COVER_WORD[x.kind])}</span>
+                  </button>
+                </li>))}
+            </ul>)}
+        </>
       ) : <ClaimIntake policyId={p.policyId} />}
       <PageFoot />
     </div>
