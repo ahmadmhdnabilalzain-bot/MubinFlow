@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: forecast shard running
+STATUS: INCOMPLETE: demo-connectors shard running
 
 R5f test run against 7c0ddf5f9. Shards pending.
 
@@ -42,5 +42,11 @@ first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-
 - exit code: 0
 - counts: passed 2, failed 0, skipped 0
 - duration: 5s
+- failures: none
+
+### forecast
+- exit code: 0
+- counts: passed 2, failed 0, skipped 0
+- duration: 6s
 - failures: none
 
