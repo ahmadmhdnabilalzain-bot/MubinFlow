@@ -1,6 +1,6 @@
 import { quoteTotals } from "@payroll/engine/crm";
 import type { CrmOpportunity, CrmQuote } from "../api/contract";
-import type { World } from "../crm/model";
+import type { World } from "./model";
 
 /**
  * Binding and issue (W3): the pure rules. An accepted quotation is

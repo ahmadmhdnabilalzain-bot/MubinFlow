@@ -3,7 +3,7 @@ export default {
   areas: [
     "crm.overview", "crm.leads", "crm.contacts", "crm.pipeline",
     "crm.activities", "crm.quotes", "crm.renewals", "crm.nudges",
-    "crm.reports", "setup.crm-templates",
+    "crm.reports", "crm.issue", "setup.crm-templates",
   ],
   sections: [
     "crm",
@@ -16,7 +16,8 @@ export default {
     "crm-note", "crm-quote-save", "crm-quote-submit", "crm-quote-decide",
     "crm-quote-takeback", "crm-quote-send", "crm-quote-answer",
     "crm-quote-revise", "crm-quote-convert", "crm-nudge-send",
-    "crm-renewal-start", "crm-renewal-close",
+    "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
+    "crm-broker-issue", "crm-broker-paid",
   ],
   stateKeys: [
     "crm",

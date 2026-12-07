@@ -60,6 +60,28 @@ import type {
   Localized,
 } from "./types";
 import { demoCompany } from "../../tenant/company";
+import { tenantConfig } from "../../tenant/tenant";
+import {
+  buildBrokerBook, type BrokerBook,
+} from "@payroll/demo-data/broker-data";
+
+/** The broker data set's types, for modules that read it (a module
+ * never imports the data package: this adapter is the one door). */
+export type {
+  BrokerBook, BrokerClient, BrokerStage, Insurer, Opportunity, Quote,
+  QuoteOption, StaffSlot,
+} from "@payroll/demo-data/broker-data";
+export { INSURERS } from "@payroll/demo-data/broker-data";
+
+const BROKER_BOOK: { book: BrokerBook | null } = { book: null };
+
+/** The broker's data set when this company is a broker, else null (the
+ * bank and every other company never build it). Built once per page. */
+export function brokerBookIfBroker(): BrokerBook | null {
+  if (tenantConfig().sector.profile !== "broker") return null;
+  BROKER_BOOK.book ??= buildBrokerBook();
+  return BROKER_BOOK.book;
+}
 
 /** A package label in both languages; unknown keys fail loudly. */
 function label(key: string): Localized {

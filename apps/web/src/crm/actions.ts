@@ -44,7 +44,7 @@ export interface QuoteInput {
   validUntil: string; note: string;
 }
 
-export type CrmAction =
+export type CrmCoreAction =
   // The template (Setup, "CRM templates").
   | { type: "crm-template-set"; id: string; by: string; on: string }
   | { type: "crm-template-edit"; edits: CrmTemplateEdits | null;
@@ -93,6 +93,17 @@ export type CrmAction =
   | { type: "crm-renewal-close"; id: string; verdict: "renewed" | "lost";
     by: string; on: string };
 
+/** Binding and issue (broker edition): steps that compose the CRM's. */
+export type IssueAction =
+  | { type: "crm-broker-place"; oppId: string; insurerId: string;
+    by: string; on: string }
+  | { type: "crm-broker-issue"; id: string; insurer: string; by: string;
+    on: string }
+  /** The premium is paid: W9b's paid-link event dispatches this too. */
+  | { type: "crm-broker-paid"; id: string; by: string; on: string };
+
+export type CrmAction = CrmCoreAction | IssueAction;
+
 export const CRM_TYPES = ["crm-template-set", "crm-template-edit",
   "crm-template-add", "crm-company-save", "crm-contact-save",
   "crm-lead-save", "crm-lead-state", "crm-lead-convert", "crm-opp-save",
@@ -101,4 +112,5 @@ export const CRM_TYPES = ["crm-template-set", "crm-template-edit",
   "crm-quote-save", "crm-quote-submit", "crm-quote-decide",
   "crm-quote-takeback", "crm-quote-send", "crm-quote-answer",
   "crm-quote-revise", "crm-quote-convert", "crm-nudge-send",
-  "crm-renewal-start", "crm-renewal-close"] as const;
+  "crm-renewal-start", "crm-renewal-close", "crm-broker-place",
+  "crm-broker-issue", "crm-broker-paid"] as const;

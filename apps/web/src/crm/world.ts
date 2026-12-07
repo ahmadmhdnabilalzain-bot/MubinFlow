@@ -41,7 +41,7 @@ function merge<T extends { id: string }>(seed: readonly T[],
  */
 export function world(s: CrmState): World {
   const tpl = resolveTemplate(s);
-  const seed = seedOf();
+  const seed = seedOf(s);
   const opps = merge(seed.opps, s.opps);
   const won = new Set(tpl.stages.filter((x) => x.kind === "won")
     .map((x) => x.id));

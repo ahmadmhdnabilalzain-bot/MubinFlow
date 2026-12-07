@@ -1,6 +1,7 @@
 import type { AuditAddition } from "../demo/audit-state";
 import type { AuditCtx } from "../kernel/define";
-import type { CrmAction } from "./actions";
+import type { CrmAction, IssueAction } from "./actions";
+import { isIssue } from "./issue-state";
 import { resolveTemplate } from "./templates";
 import {
   activityOf, companyOf, contactOf, leadOf, oppOf, quoteOf, renewalOf,
@@ -19,6 +20,7 @@ type Subject = AuditAddition["subject"];
 
 export function crmAudit(a: CrmAction, c: AuditCtx): AuditAddition | null {
   const w = world(c.s.crm);
+  if (isIssue(a)) return issueAudit(a, c);
   const tpl = resolveTemplate(c.s.crm);
   const { make, who } = c;
   const sub = (kind: string, id: string, label: string): Subject =>
@@ -144,5 +146,29 @@ export function crmAudit(a: CrmAction, c: AuditCtx): AuditAddition | null {
       renewal(a.id), `${who} started a renewal opportunity.`);
     case "crm-renewal-close": return make("crm.renewal-closed", "pay",
       renewal(a.id), `${who} closed a renewal as ${a.verdict}.`);
+  }
+}
+
+/** Binding and issue: who placed, issued or recorded the premium for
+ * which opportunity. Never an amount. */
+function issueAudit(a: IssueAction, c: AuditCtx): AuditAddition | null {
+  const w = world(c.s.crm);
+  const plc = a.type === "crm-broker-place" ? undefined
+    : (c.s.crm.placements ?? []).find((x) => x.id === a.id);
+  const oppId = a.type === "crm-broker-place" ? a.oppId
+    : plc?.oppId ?? "";
+  const name = w.opps.find((o) => o.id === oppId)?.name ?? "An opportunity";
+  const subject = { kind: "crm-opportunity", id: oppId, label: name };
+  switch (a.type) {
+    case "crm-broker-place":
+      return c.make("crm.broker-placed", "pay", subject,
+        `${c.who} placed ${name} with an insurer (demo).`);
+    case "crm-broker-issue":
+      return c.make("crm.broker-issued", "pay", subject,
+        `${c.who} issued the policy number for ${name}.`);
+    case "crm-broker-paid":
+      return c.make("crm.broker-premium-paid", "pay", subject,
+        `${c.who} recorded the premium as paid for ${name}; the ` +
+        "certificate and invoice were made.");
   }
 }

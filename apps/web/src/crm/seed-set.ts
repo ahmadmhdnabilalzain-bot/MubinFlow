@@ -2,8 +2,7 @@ import type {
   CrmActivity, CrmAttachment, CrmCompany, CrmContact, CrmEvent, CrmLead,
   CrmOpportunity, CrmQuote, CrmRenewal,
 } from "../api/contract";
-import { brokerSeed } from "./broker-seed";
-import { crmIsBroker } from "./sector";
+import type { CrmState } from "./model";
 import {
   SEED_ACTIVITIES, SEED_ATTACHMENTS, SEED_COMPANIES, SEED_CONTACTS,
   SEED_EVENTS, SEED_LEADS, SEED_OPPS, SEED_QUOTES, SEED_RENEWALS,
@@ -31,6 +30,11 @@ export const BANK_SEED: CrmSeed = {
   events: SEED_EVENTS,
 };
 
-/** The seed of the tenant in force: the broker's, else the bank's. */
-export const seedOf = (): CrmSeed =>
-  crmIsBroker() ? brokerSeed() : BANK_SEED;
+const NO_SEED: CrmSeed = { companies: [], contacts: [], leads: [],
+  opps: [], activities: [], quotes: [], renewals: [], attachments: [],
+  events: [] };
+
+/** The rows a state starts from: the bank's seed, unless the state was
+ * started from the broker's (its rows are then in the state itself). */
+export const seedOf = (s: CrmState): CrmSeed =>
+  s.sector === "broker" ? NO_SEED : BANK_SEED;

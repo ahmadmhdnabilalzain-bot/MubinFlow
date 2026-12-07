@@ -3,12 +3,10 @@ import type {
   CrmOpportunity, CrmQuote, CrmQuoteLine, CrmQuoteState, CrmRecordKind,
   CrmRenewal,
 } from "../api/contract";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import { addDays } from "@payroll/demo-data/broker/dates";
+import { addDays } from "@payroll/engine/crm";
 import type {
   BrokerBook, BrokerClient, BrokerStage, Opportunity, Quote, StaffSlot,
-} from "@payroll/demo-data/broker/types";
-import { BROKER_TODAY } from "@payroll/demo-data/broker/types";
+} from "../demo/data/adapter";
 import type { CrmSeed } from "./seed-set";
 
 /**
@@ -177,21 +175,10 @@ export function brokerSeedOf(b: BrokerBook): CrmSeed {
       s.activities.push({ id: `b-act-${o.id}`, type: "follow-up",
         kind: "task", subject: `Follow up with ${o.prospectName}`,
         note: "", recordKind: "opportunity", recordId: id, owner,
-        due: due > addDays(BROKER_TODAY, 14) ? BROKER_TODAY : due,
+        due: due > addDays(b.today, 14) ? b.today : due,
         doneOn: null, doneBy: null, by: owner, on: o.lastActivityOn,
         origin: "hand" } satisfies CrmActivity);
     }
-  }
-  return s;
-}
-
-/** Built once per page: the data set is large and never changes. */
-const cache = new Map<string, CrmSeed>();
-export function brokerSeed(): CrmSeed {
-  let s = cache.get("book");
-  if (s === undefined) {
-    s = brokerSeedOf(buildBrokerBook());
-    cache.set("book", s);
   }
   return s;
 }

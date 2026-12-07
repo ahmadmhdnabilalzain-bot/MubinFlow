@@ -1,10 +1,9 @@
-import { quoteTotals } from "@payroll/engine/crm";
 import { fils } from "@payroll/engine";
-import { addMonths, addDays } from "@payroll/engine/crm";
+import { addDays, addMonths, quoteTotals } from "@payroll/engine/crm";
 import type { CrmQuote } from "../api/contract";
-import type { World } from "../crm/model";
+import type { World } from "./model";
 import type { PdfCell, PdfDoc } from "../pdf";
-import type { Placement } from "./logic";
+import type { Placement } from "./issue-logic";
 
 /**
  * The insurance certificate and the invoice as PDF documents on the

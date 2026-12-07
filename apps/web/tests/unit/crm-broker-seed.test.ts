@@ -1,11 +1,12 @@
 import {
   BROKER_TEMPLATE_ID, CRM_BROKER_TEMPLATES, CRM_TEMPLATES, CrmTemplate,
 } from "@payroll/contract";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { brokerBookIfBroker } from "../../src/demo/data/adapter";
 import { PACKS, resolvePack, type TenantConfig } from "@payroll/tenant";
 import { afterEach, describe, expect, it } from "vitest";
 import { brokerSeedOf, crmOppId } from "../../src/crm/broker-seed";
 import { CRM_INITIAL } from "../../src/crm/model";
+import { crmStart } from "../../src/crm/start";
 import { BANK_SEED } from "../../src/crm/seed-set";
 import { allTemplates, resolveTemplate } from "../../src/crm/templates";
 import { world } from "../../src/crm/world";
@@ -44,6 +45,10 @@ describe("the broker template", () => {
 });
 
 describe("the bank is unchanged", () => {
+  it("starts from CRM_INITIAL and loads no broker book", () => {
+    expect(crmStart()).toBe(CRM_INITIAL);
+    expect(brokerBookIfBroker()).toBeNull();
+  });
   it("lists the four shipped templates, never the broker's", () => {
     expect(allTemplates(CRM_INITIAL).map((x) => x.id)).toEqual(
       ["generic", "trading", "bank-products", "insurance-renewal"]);
@@ -64,26 +69,29 @@ describe("the bank is unchanged", () => {
 describe("the broker company", () => {
   it("lists the broker template and starts on it", () => {
     use("sahra");
-    expect(allTemplates(CRM_INITIAL).map((x) => x.id)).toContain(
+    const s = crmStart();
+    expect(allTemplates(s).map((x) => x.id)).toContain(
       BROKER_TEMPLATE_ID);
-    expect(resolveTemplate(CRM_INITIAL).id).toBe(BROKER_TEMPLATE_ID);
+    expect(resolveTemplate(s).id).toBe(BROKER_TEMPLATE_ID);
   });
   it("shows the broker's opportunities and none of the bank's", () => {
     use("sahra");
-    const w = world(CRM_INITIAL);
-    const book = buildBrokerBook();
+    const s0 = crmStart();
+    const w = world(s0);
+    const book = brokerBookIfBroker()!;
     expect(w.opps).toHaveLength(book.opportunities.length);
     expect(w.opps.every((o) => o.id.startsWith("b-"))).toBe(true);
     expect(w.companies.some((c) => c.name.includes("Palm Court")))
       .toBe(false);
-    const stages = new Set(resolveTemplate(CRM_INITIAL).stages
+    const stages = new Set(resolveTemplate(s0).stages
       .map((s) => s.id));
     expect(w.opps.every((o) => stages.has(o.stage))).toBe(true);
   });
 });
 
 describe("the broker seed", () => {
-  const book = buildBrokerBook();
+  use("sahra");
+  const book = brokerBookIfBroker()!;
   const seed = brokerSeedOf(book);
   const ids = (xs: readonly { id: string }[]) => xs.map((x) => x.id);
   it("has one opportunity per F0b opportunity, in its stage", () => {
@@ -123,6 +131,6 @@ describe("the broker seed", () => {
       expect(seed.renewals).toHaveLength(won.length);
     });
   it("is deterministic", () => {
-    expect(brokerSeedOf(buildBrokerBook())).toEqual(seed);
+    expect(brokerSeedOf(book)).toEqual(seed);
   });
 });
