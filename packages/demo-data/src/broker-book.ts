@@ -6,4 +6,6 @@
  */
 export { buildBrokerBook } from "./broker/book";
 export { STAFF_SLOTS } from "./broker/reference";
+export { clientBalance } from "./broker/selectors";
+export type { DueItem } from "./broker/selectors";
 export * from "./broker/types";

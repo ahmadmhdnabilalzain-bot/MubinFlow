@@ -1,4 +1,6 @@
-import { buildBrokerBook, STAFF_SLOTS, type BrokerBook }
+import {
+  buildBrokerBook, clientBalance, STAFF_SLOTS, type BrokerBook,
+}
   from "@payroll/demo-data/broker-book";
 
 /**
@@ -12,7 +14,8 @@ export type {
   ClientDocument, ConsentPurpose, ConsentRecord, Fleet, GroupMember,
   Household, Insurer, Policy, PolicyKind, PremiumInvoice, Quote, Vehicle,
 } from "@payroll/demo-data/broker-book";
-export { STAFF_SLOTS };
+export type { DueItem } from "@payroll/demo-data/broker-book";
+export { clientBalance, STAFF_SLOTS };
 
 let built: BrokerBook | null = null;
 

@@ -1,4 +1,7 @@
 import { fils, type Fils } from "@payroll/engine";
+import {
+  clientBalance, type DueItem,
+} from "./source";
 import type {
   BrokerBook, BrokerClient, BrokerMessage, Channel, Claim, ClientDocument,
   ConsentPurpose, ConsentRecord, Fleet, GroupMember, Household, Policy,
@@ -47,8 +50,13 @@ export function policiesOf(b: BrokerBook, scope: ReadonlySet<string>)
     p.coveredClientIds.some((id) => scope.has(id)));
 }
 
-const STATUS_ORDER: Record<Policy["status"], number> =
-  { live: 0, lapsed: 1, renewed: 2, cancelled: 3 };
+const STATUS_ORDER: Record<Policy["status"], number> = { live: 0,
+  "renewal-due": 0, issued: 1, "cover-confirmed": 1, placing: 1,
+  lapsed: 2, renewed: 3, cancelled: 4 };
+
+/** Cover in force: live or renewal due. */
+export const inForce = (p: Policy): boolean =>
+  p.status === "live" || p.status === "renewal-due";
 
 export const byStatusThenEnd = (a: Policy, b: Policy): number =>
   STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
@@ -56,32 +64,22 @@ export const byStatusThenEnd = (a: Policy, b: Policy): number =>
 
 // -------------------------------------------------------------- past due
 
-export interface PastDueLine {
-  invoice: PremiumInvoice;
-  paid: Fils;
-  outstanding: Fils;
-  daysLate: number;
-}
-export interface PastDue { total: Fils; lines: PastDueLine[] }
+export interface PastDue { total: Fils; lines: DueItem[] }
 
-/** Open or part paid invoices past their due day, with what is left. */
+/** What is past its due day (an invoice, or an unpaid instalment of
+ * one), worked out by the data set's own balance selector. */
 export function pastDueOf(b: BrokerBook, scope: ReadonlySet<string>)
   : PastDue | null {
-  const lines: PastDueLine[] = [];
+  const lines: DueItem[] = [];
   let total = 0n;
-  for (const inv of b.invoices) {
-    if (!scope.has(inv.clientId)) continue;
-    if (inv.status !== "open" && inv.status !== "part_paid") continue;
-    if (inv.dueOn >= b.today) continue;
-    const paid = b.payments.filter((p) => p.invoiceId === inv.id)
-      .reduce((s, p) => s + p.amountFils, 0n);
-    const left = inv.totalFils - paid;
-    if (left <= 0n) continue;
-    total += left;
-    lines.push({ invoice: inv, paid: fils(paid), outstanding: fils(left),
-      daysLate: daysBetween(inv.dueOn, b.today) });
+  for (const id of scope) {
+    for (const x of clientBalance(b, id).items) {
+      if (x.dueOn >= b.today) continue;
+      lines.push(x);
+      total += x.amountFils;
+    }
   }
-  lines.sort((x, y) => y.daysLate - x.daysLate);
+  lines.sort((x, y) => y.daysOverdue - x.daysOverdue);
   return lines.length === 0 ? null : { total: fils(total), lines };
 }
 
@@ -91,7 +89,7 @@ export interface CrossSell { has: Line; missing: Line }
 
 /** Motor without medical, and the reverse, over live policies only. */
 export function crossSellOf(policies: readonly Policy[]): CrossSell[] {
-  const live = policies.filter((p) => p.status === "live")
+  const live = policies.filter(inForce)
     .map((p) => lineOf(p.kind));
   const motor = live.includes("motor");
   const medical = live.includes("medical");
@@ -136,7 +134,7 @@ export function clientRows(b: BrokerBook): ClientRow[] {
   return b.clients.map((client) => {
     const scope = scopeOf(b, client);
     const ids = idsOf(scope);
-    const live = policiesOf(b, ids).filter((p) => p.status === "live");
+    const live = policiesOf(b, ids).filter(inForce);
     const ends = live.map((p) => p.end).sort();
     const nextEnd = ends[0] ?? null;
     const lines = (["motor", "medical"] as const)

@@ -6,7 +6,7 @@ import {
   clientRows, consentsOf, crossSellOf, filterRows, NO_FILTER, pastDueOf,
   policiesOf, profileOf, scopeOf, waitingFor, LATEST_MESSAGES,
 } from "../../src/broker-clients/model";
-import { brokerBook } from "../../src/broker-clients/source";
+import { brokerBook, clientBalance } from "../../src/broker-clients/source";
 import { mayOpen } from "../../src/nav/registry";
 import { enabled, sectionOn } from "../../src/tenant/modules";
 import { setTenantConfig } from "../../src/tenant/tenant";
@@ -69,16 +69,17 @@ describe("the profile", () => {
 
   it("lists live policies first, then by end day", () => {
     for (const c of book.clients.slice(0, 40)) {
-      const rank = { live: 0, lapsed: 1, renewed: 2, cancelled: 3 } as const;
-      const r = profileOf(book, c.id)!.policies.map((x) => rank[x.status]);
-      expect([...r].sort()).toEqual(r);
+      const rank = (s: string): number => s === "live" ||
+        s === "renewal-due" ? 0 : s === "lapsed" ? 2 : s === "renewed" ? 3
+          : s === "cancelled" ? 4 : 1;
+      const r = profileOf(book, c.id)!.policies.map((x) => rank(x.status));
+      expect([...r].sort((a, b) => a - b)).toEqual(r);
     }
   });
 });
 
 describe("past due, cross-sell and consent", () => {
-  it("past due counts only open or part paid invoices past their " +
-    "day, less payments", () => {
+  it("past due is what the data set's balance says is late", () => {
     let seen = 0;
     for (const c of book.clients) {
       const pd = pastDueOf(book, new Set([c.id]));
@@ -86,13 +87,12 @@ describe("past due, cross-sell and consent", () => {
       seen += 1;
       let total = 0n;
       for (const l of pd.lines) {
-        expect(["open", "part_paid"]).toContain(l.invoice.status);
-        expect(l.invoice.dueOn < book.today).toBe(true);
-        expect(l.outstanding > 0n).toBe(true);
-        expect(l.outstanding + l.paid).toBe(l.invoice.totalFils);
-        total += l.outstanding;
+        expect(l.dueOn < book.today).toBe(true);
+        expect(l.amountFils > 0n).toBe(true);
+        total += l.amountFils;
       }
       expect(pd.total).toBe(total);
+      expect(pd.total).toBe(clientBalance(book, c.id).pastDueFils);
     }
     expect(seen).toBeGreaterThan(0);
   });
