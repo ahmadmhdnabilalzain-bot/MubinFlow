@@ -76,6 +76,14 @@ describe("the broker company", () => {
       }
     });
 
+  it("insights are refused by address to a producer", () => {
+    use("sahra");
+    const r = { section: "broker-insights" as const, rest: [] };
+    expect(mayOpen("gm", r)).toBe(true);
+    expect(mayOpen("manager", r)).toBe(true);
+    expect(mayOpen("employee", r)).toBe(false);
+  });
+
   it("the IT seat sees no broker page and no sales page", () => {
     use("sahra");
     expect(ids("it")).toEqual([]);
