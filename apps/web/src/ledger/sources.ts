@@ -38,9 +38,13 @@ import {
 /** The pay month the demo is running. */
 export const RUN = CURRENT;
 
-/** Financial institutions keep their own ledger (spec 1.2). */
-export const modeOf = (): Mode =>
-  tenantConfig().sector.profile === "sme" ? "B" : "S";
+/** Financial institutions keep their own ledger (spec 1.2). A broker
+ * keeps its own books like a company: it earns brokerage and carries
+ * no insured risk, so it is in books mode, as a small company is. */
+export const modeOf = (): Mode => {
+  const p = tenantConfig().sector.profile;
+  return p === "sme" || p === "broker" ? "B" : "S";
+};
 
 /** The statement's say on the pay file, for a month. */
 export function reconIn(d: DemoData, s: DemoState): ReconIn {

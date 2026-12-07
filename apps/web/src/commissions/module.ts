@@ -33,8 +33,9 @@ const TYPES = {
 } as const;
 
 /**
- * Agent and broker commission (insurer module). On by default for an
- * insurer (`sectors`), hidden for every other sector. It records what a
+ * Agent and broker commission (insurer and broker module). On by default
+ * for an insurer and for a broker (`sectors`), hidden for every other
+ * sector. It records what a
  * company owes its intermediaries under the plan it entered; it pays
  * nothing, states no rule of any regulator and models no tax (register
  * IN01, IP01, IP04). The one setting: the number of days after a policy's
@@ -43,10 +44,11 @@ const TYPES = {
 export default defineModule({
   id: "commissions",
   title: "Agent and broker commission",
-  sectors: ["insurer"],
+  sectors: ["insurer", "broker"],
   settings: z.object({ clawbackWindowDays: z.number().int().positive()
     .optional() }),
-  defaults: { insurer: { clawbackWindowDays: 60 } },
+  defaults: { insurer: { clawbackWindowDays: 60 },
+    broker: { clawbackWindowDays: 60 } },
   sections: ["commissions"],
   itemKinds: ["agent-statement"],
   slices: () => [
