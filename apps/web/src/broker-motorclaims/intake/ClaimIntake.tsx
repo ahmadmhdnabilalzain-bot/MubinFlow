@@ -2,7 +2,7 @@ import { navigate } from "../../demo/route";
 import { useDemo } from "../../demo/state";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/kit";
-import { PageHead } from "../../ui/templates";
+import { PageFoot, PageHead } from "../../ui/templates";
 import { RulesBanner } from "../Banner";
 import { newCase, started } from "../flow";
 import { useBook, useLoaded, useStep } from "../hooks";
@@ -67,6 +67,7 @@ export function IntakePage(p: { policyId: string | undefined }) {
           ))}
         </ul>
       ) : <ClaimIntake policyId={p.policyId} />}
+      <PageFoot />
     </div>
   );
 }

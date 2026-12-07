@@ -1,6 +1,6 @@
 import { Card, StatusChip } from "../ui/kit";
 import { Money } from "../ui/Money";
-import { PageHead, KeyValues } from "../ui/templates";
+import { KeyValues, PageFoot, PageHead } from "../ui/templates";
 import { RulesBanner } from "./Banner";
 import { GaragePanel } from "./GaragePanel";
 import { useLoaded } from "./hooks";
@@ -65,6 +65,7 @@ export function ClaimPage(p: { id: string }) {
           <Outbox c={c} />
         </>
       )}
+      <PageFoot />
     </div>
   );
 }
