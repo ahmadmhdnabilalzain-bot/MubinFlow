@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: failopen-employee-desktop running
+STATUS: INCOMPLETE: failopen-it-desktop running
 
 # R5m test run
 
@@ -10,6 +10,7 @@ GOLDEN_WRITE: unset
 | Shard | Exit | Passed | Failed | Skipped | Duration |
 |---|---|---|---|---|---|
 | failopen-manager-desktop | 0 | 10 | 0 | 0 | 829s (13.8m) |
+| failopen-employee-desktop | 0 | 6 | 0 | 0 | 503s (8.4m) |
 
 ### Failures
 None.
