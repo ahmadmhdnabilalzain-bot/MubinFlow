@@ -149,11 +149,11 @@ export function ClientMessages(p: { clientId: string }) {
           )}
           {isCall && (
             <label className={s.field}>
-              <span>
+              <span className={s.check}>
                 <input type="checkbox" checked={rec === "on" && record}
                   disabled={rec !== "on"}
                   onChange={(e) => setRecord(e.target.checked)} />
-                {" "}{EN.recordLabel}
+                {EN.recordLabel}
               </span>
               <span className={s.note} data-testid="bc-record-note">
                 {rec === "on" ? EN.recordOn
