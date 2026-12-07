@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: einvoice shard running
+STATUS: INCOMPLETE: crm shard running
 
 # R5e test run
 
@@ -12,6 +12,7 @@ GOLDEN_WRITE: unset
 |---|---|---|---|---|---|---|
 | ledger | 0 | 49 | 0 | 5 | 175s | none |
 | payables | 0 | 32 | 0 | 10 | 230s | none |
+| einvoice | 0 | 9 | 0 | 1 | 21s | none |
 
 ### ledger skipped (all phone project)
 - e2e/demo-books.spec.ts:32 — the books before and after sign-off: opening, ties, VAT, budget
@@ -31,3 +32,6 @@ GOLDEN_WRITE: unset
 - e2e/sales.spec.ts:93 — sales: every page reads; hide amounts leaves no figure
 - e2e/stock-depth.spec.ts:22 — stock depth: a hold, a short transfer, counts and reports
 - e2e/stock.spec.ts:25 — stock: an item in, out, low, journalled, valued and taken back
+
+### einvoice skipped (phone project)
+- e2e/einvoice-readiness.spec.ts:171 — Hide amounts stops the file and masks every figure
