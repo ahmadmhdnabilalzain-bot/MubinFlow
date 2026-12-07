@@ -1,0 +1,31 @@
+# Reviewed findings (LEDGER 29zb, 29zc, 29zd): invented sample values and
+# demo row ids, none a credential. Each line is one finding, written as
+# commit:file:rule:line, so a new finding in the same file still fails.
+# The lines are fingerprints from the gitleaks report and cannot wrap.
+# Add one only after reading the value in context.
+8c07aef457ca8b25e199878d65ae053c1203306b:apps/web/tests/unit/b3-candidate-refusal.test.ts:generic-api-key:15
+8c07aef457ca8b25e199878d65ae053c1203306b:apps/web/tests/unit/b3-candidate-refusal.test.ts:generic-api-key:16
+6282de9f3d64262ab5da244b02d14d12eb6a0c79:apps/web/tests/unit/b3-candidate.test.ts:generic-api-key:20
+3f2be3bb058083b6539d2dce22417cfc927c7c89:apps/web/tests/unit/b3-links.test.ts:generic-api-key:4
+c009fdae9f1b7f16faf80906aceeb7b56a8c49de:apps/web/tests/unit/b3-preboarding-joiner.test.ts:generic-api-key:23
+7026e86915b53a3da332c86adfc1bf9cc36862ac:apps/web/tests/unit/b3-preboarding-refusal.test.ts:generic-api-key:31
+d1bc6eb2c5a756b5c9ae6c9367fadd202f00c24b:apps/web/tests/unit/intel-people-rules.test.ts:generic-api-key:172
+d1bc6eb2c5a756b5c9ae6c9367fadd202f00c24b:apps/web/tests/unit/intel-people-rules.test.ts:github-pat:175
+d6b3c6cb3e984d77b0812248fa2a5268c571698d:docs/superpowers/plans/2026-11-26-plan-13-channels.md:generic-api-key:2355
+fb57352fb0593884b24f6a1d868285cc251fbe8e:media/launch-film-v3/screens/shared/ref/expiring.html:generic-api-key:141
+fb57352fb0593884b24f6a1d868285cc251fbe8e:media/launch-film-v3/screens/shared/ref/expiring.html:generic-api-key:441
+fb57352fb0593884b24f6a1d868285cc251fbe8e:media/launch-film-v3/screens/shared/ref/expiring.html:generic-api-key:696
+fb57352fb0593884b24f6a1d868285cc251fbe8e:media/launch-film-v3/screens/shared/ref/expiring.html:generic-api-key:912
+76dd3e287474a7eb38c193c254b107f23931eaf9:packages/api/src/auth/password-policy.ts:generic-api-key:36
+76dd3e287474a7eb38c193c254b107f23931eaf9:packages/api/src/auth/password-policy.ts:generic-api-key:38
+76dd3e287474a7eb38c193c254b107f23931eaf9:packages/api/src/auth/password-policy.ts:generic-api-key:39
+a45c969958e3d90a69d0579f3512bdf3d50f16a2:packages/contract/src/developer-guide.ts:generic-api-key:10
+93af04455bad7da68bf3836fb7a35d61093e90a7:packages/contract/src/examples-inbound.ts:generic-api-key:62
+6827691b4b21b9702b27cae74c84955381108a10:packages/engine/tests/payslip-preview.test.ts:generic-api-key:76
+fff3eafd53102b49eb60d33d3705ac689dd7ffb3:packages/monitor/tests/samples.ts:jwt:21
+fff3eafd53102b49eb60d33d3705ac689dd7ffb3:packages/monitor/tests/samples.ts:stripe-access-token:23
+fff3eafd53102b49eb60d33d3705ac689dd7ffb3:packages/monitor/tests/samples.ts:generic-api-key:24
+eb4e9b96d70be2cd7fe975bfa7aeb4b8a630935f:packages/tenant/tests/tenant.test.ts:stripe-access-token:168
+4fb901454d7a9fdd5b7b3f98d04f5d6db71e1725:scripts/ops-scripts.test.mjs:generic-api-key:40
+4fb901454d7a9fdd5b7b3f98d04f5d6db71e1725:scripts/ops-scripts.test.mjs:generic-api-key:41
+7d7ab2da3ff0199a4fda69ad259855fa224e095c:scripts/removal/hr.json:generic-api-key:102

@@ -7636,3 +7636,16 @@ shape all match. Local rerun: 0 findings.
 Open: the 29zb list skips whole files, including two product source files
 (`password-policy.ts`, `developer-guide.ts`), so a real key added to those
 would pass. Narrow these by value in a later change.
+
+## 29zd. gitleaks: no more whole-file skips (7 Dec 2026)
+
+The 29zb allowlist skipped 12 files for every rule, so a real key added to
+`password-policy.ts` or `developer-guide.ts` passed. Reproduced in a
+throwaway clone: two random keys, exit 0. `.gitleaks.toml` is removed;
+`.gitleaksignore` now lists the 26 reviewed findings one by one as
+`commit:file:rule:line` (this includes the 4 film row ids of 29zc). Same
+test afterwards: both keys reported. Full history: 0 findings.
+Chosen over value patterns: a real Stripe or GitHub key has the same shape as
+the invented ones. Cost: a rewritten commit (rebase, squash) or a new sample
+turns the scan red until the finding is read and listed. gitleaks calls
+`.gitleaksignore` experimental, so check it when raising the version.
