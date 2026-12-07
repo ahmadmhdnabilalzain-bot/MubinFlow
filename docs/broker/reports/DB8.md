@@ -139,3 +139,10 @@ shown on the General ledger page for the broker only.
 - `tenant/say.ts` regulator wording for the broker is F0a/DB6's, not here.
 - Group staff (14 people) keep their bank-free job titles unchanged.
 - The `ar` text of every new broker row repeats English (Arabic parked).
+
+## After merging claude/broker-main (13:12)
+
+Clean merge. demo-data suite 84 files, 876 tests passed; my web tests and
+module-state passed. `pnpm -r typecheck` exits 1 only on other sessions'
+modules now on main (broker-clients, broker-medical-claims: Claim.garage,
+PolicyStatus, InvoiceStatus, ClaimStatus); none in DB8 files.
