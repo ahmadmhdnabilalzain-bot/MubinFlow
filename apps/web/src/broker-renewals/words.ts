@@ -1,5 +1,5 @@
-import type { Channel, IsoDate } from "@payroll/demo-data/broker/types";
-import type { RenewalState } from "@payroll/demo-data/broker/types";
+import type { Channel, IsoDate } from "./source";
+import type { RenewalState } from "./source";
 import type { StatusTone } from "../ui/templates";
 import type { Reminder, RenewalGroup, RenewalRow } from "./schedule";
 

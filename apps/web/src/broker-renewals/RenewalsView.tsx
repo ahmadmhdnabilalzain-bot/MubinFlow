@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { buildBrokerBook } from "./source";
 import { Card } from "../ui/kit";
 import { RowLink } from "../ui/RowLink";
 import { Money } from "../ui/Money";
