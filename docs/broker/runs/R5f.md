@@ -1,4 +1,4 @@
-STATUS: INCOMPLETE: scenarios shard running
+STATUS: INCOMPLETE: perf shard running
 
 R5f test run against 7c0ddf5f9. Shards pending.
 
@@ -25,4 +25,10 @@ first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-
 4 [desktop] › e2e/devices.spec.ts:115:1 › the phone walk measures Home and the palette
 first error:     Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2359/pw_run.sh
 ```
+
+### scenarios
+- exit code: 0
+- counts: passed 46, failed 0, skipped 0
+- duration: 149s
+- failures: none
 
