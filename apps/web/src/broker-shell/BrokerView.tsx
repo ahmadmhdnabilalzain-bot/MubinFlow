@@ -1,7 +1,5 @@
 import type { ComponentType } from "react";
 import { Outside } from "../pay/parts";
-import { NotOn } from "../tenant/NotOn";
-import { enabled, moduleTitle } from "../tenant/modules";
 import type { ViewProps } from "../kernel/ui";
 
 /**
@@ -11,7 +9,6 @@ import type { ViewProps } from "../kernel/ui";
  * pages with it. Two modules claiming one first part is a load error
  * that names both folders.
  */
-const SHELL_ID = "broker-shell";
 type Pages = Record<string, ComponentType<ViewProps>>;
 const FILES = import.meta.glob<{ default: Pages }>(
   "../broker-*/pages.tsx", { eager: true });
@@ -42,15 +39,4 @@ export function BrokerView(p: ViewProps) {
   const View = part === undefined ? undefined : PAGES[part];
   if (View === undefined) return <Outside />;
   return <View rest={rest} />;
-}
-
-/**
- * The deep link of a company or seat the shell is not for: "not on for
- * your company" while the broker pages are off (the bank, insurer and
- * sme), the standard refusal otherwise. The shell owns the `broker`
- * section, so it owns this page for every broker module.
- */
-export function BrokerRefused() {
-  if (!enabled(SHELL_ID)) return <NotOn title={moduleTitle(SHELL_ID)} />;
-  return <Outside />;
 }
