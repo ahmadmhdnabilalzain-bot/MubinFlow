@@ -7,7 +7,7 @@ import { PageHead, StatusPill } from "../ui/templates";
 import { clientHref, renewQuoteHref } from "./routes";
 import {
   CHANNEL_WORD, dayText, GROUP_LEDE, GROUP_WORD, NEXT_WORD, PAGE_LEDE,
-  RENEWAL_STATE_WORD, STATE_TONE, STATE_WORD, whenText,
+  RENEWAL_STATE_WORD, STATE_TONE, STATE_WORD, W, whenText,
 } from "./words";
 import {
   groupTotals, GROUP_ORDER, renewalRows,
@@ -28,9 +28,9 @@ export function RenewalsView() {
   const totals = groupTotals(rows);
   return (
     <div className={s.page}>
-      <PageHead title="Renewals"
+      <PageHead title={W.title}
         lede={PAGE_LEDE} />
-      <section className={s.totals} aria-label="Renewals by group">
+      <section className={s.totals} aria-label={W.byGroup}>
         {totals.map((t) => (
           <Card key={t.group} as="div" pad="md" informational>
             <p className={s.figLabel}>{GROUP_WORD[t.group]}</p>
@@ -54,7 +54,7 @@ function Group(p: { group: RenewalGroup; rows: readonly RenewalRow[] }) {
       <h2 id={id} className={s.groupHead}>{GROUP_WORD[p.group]}</h2>
       <p className={s.groupLede}>{GROUP_LEDE[p.group]}</p>
       {p.rows.length === 0 ? (
-        <p className={s.none}>No policies in this group.</p>
+        <p className={s.none}>{W.noneInGroup}</p>
       ) : (
         <ul className={s.list}>
           {p.rows.map((r) => <li key={r.policyId}><Renewal r={r} /></li>)}
@@ -84,16 +84,16 @@ function Renewal({ r }: { r: RenewalRow }) {
       </p>
       {r.line === "motor" && r.registrationDue !== null ? (
         <p className={s.meta}>
-          Vehicle registration due {dayText(r.registrationDue)}
+          {W.vehicleDue(dayText(r.registrationDue))}
         </p>
       ) : null}
       <p className={s.meta}>
-        Reminders by {CHANNEL_WORD[r.channel]}
+        {W.remindersBy} {CHANNEL_WORD[r.channel]}
       </p>
-      <ol className={s.steps} aria-label="Reminder log">
+      <ol className={s.steps} aria-label={W.reminderLog}>
         {r.reminders.map((st) => (
           <li key={st.id}>
-            <span>{st.daysBefore} days before, {dayText(st.onDate)}</span>
+            <span>{W.daysBefore(st.daysBefore, dayText(st.onDate))}</span>
             {" "}
             <StatusPill tone={STATE_TONE[st.state]}>
               {STATE_WORD[st.state]}
@@ -102,7 +102,7 @@ function Renewal({ r }: { r: RenewalRow }) {
         ))}
       </ol>
       <a className={s.action} href={renewQuoteHref(r.policyId)}>
-        Start renewal quotation
+        {W.startRenewal}
       </a>
     </RowLink>
   );

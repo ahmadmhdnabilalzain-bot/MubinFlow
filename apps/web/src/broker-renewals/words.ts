@@ -72,6 +72,23 @@ export const NEXT_WORD: Record<RenewalState, string> = {
     "Cover has ended.",
 };
 
+/**
+ * The page's own lines (headings, labels, the reminder log). English
+ * only for now; a sentence that carries a date or count is a function.
+ */
+export const W = {
+  title: "Renewals",
+  byGroup: "Renewals by group",
+  noneInGroup: "No policies in this group.",
+  vehicleDue: (date: string): string =>
+    `Vehicle registration due ${date}`,
+  remindersBy: "Reminders by",
+  reminderLog: "Reminder log",
+  daysBefore: (n: number, date: string): string =>
+    `${n} days before, ${date}`,
+  startRenewal: "Start renewal quotation",
+};
+
 /** "Ends 11 Dec 2026, 45 days to go" or "Lapsed 15 days ago". */
 export function whenText(r: RenewalRow): string {
   if (r.group === "lapsed") {
