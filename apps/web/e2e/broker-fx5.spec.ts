@@ -108,8 +108,8 @@ test.describe("documents and certificates are SAMPLE PDFs", () => {
     await page.goto(`${BROKER}#/client/fleet`);
     await page.getByRole("button", { name: "Certificate of DX I 5035" })
       .click();
-    await expect(page.getByTestId("vehicle-certificate"))
-      .toContainText("SAMPLE");
+    await expect(page.getByText(/SAMPLE - fictional\. Demo:/))
+      .toBeVisible();
     const got = page.waitForEvent("download");
     await page.getByRole("button", { name: /Open the sample certificate/ })
       .click();
