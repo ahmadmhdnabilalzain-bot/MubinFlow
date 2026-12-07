@@ -1,0 +1,659 @@
+{
+ "meta": {
+  "pages": 400,
+  "noH1": [
+   "#/reports/gratuity-liability",
+   "#/broker-docs/onboarding/cli-045",
+   "#/broker-docs/onboarding/cli-081",
+   "#/broker-docs/onboarding/cli-002"
+  ],
+  "couldNot": [],
+  "nodoesnt": [],
+  "leftInQueue": 573,
+  "pagesCount": 400
+ },
+ "hits": [
+  {
+   "page": "#/people/team/cost-centres",
+   "h1": "Cost centres",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/emp-026/payslip",
+   "h1": "October 2026 payslip",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/reports/journal",
+   "h1": "Payroll journal",
+   "word": "compliant",
+   "sentence": "Salary cost: Basic salary\tCompliance and client checks\tAED 35,750.00\t–"
+  },
+  {
+   "page": "#/reports/journal",
+   "h1": "Payroll journal",
+   "word": "compliant",
+   "sentence": "Salary cost: Housing allowance\tCompliance and client checks\tAED 14,300.00\t–"
+  },
+  {
+   "page": "#/reports/journal",
+   "h1": "Payroll journal",
+   "word": "compliant",
+   "sentence": "Salary cost: Transport allowance\tCompliance and client checks\tAED 3,700.00\t–"
+  },
+  {
+   "page": "#/reports/journal",
+   "h1": "Payroll journal",
+   "word": "loan",
+   "sentence": "Taken from pay: Loan instalment\tWhole company\t–\tAED 5,000.00"
+  },
+  {
+   "page": "#/messages/new",
+   "h1": "Messages",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks"
+  },
+  {
+   "page": "#/messages/new",
+   "h1": "Messages",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks"
+  },
+  {
+   "page": "#/messages/grp-pay-run",
+   "h1": "Messages",
+   "word": "bank",
+   "sentence": "Two bank details are still open on the run. Pooja has a request in about a new bank."
+  },
+  {
+   "page": "#/messages/grp-pay-run",
+   "h1": "Messages",
+   "word": "bank",
+   "sentence": "My salary did not reach my new bank"
+  },
+  {
+   "page": "#/messages/grp-pay-run",
+   "h1": "Messages",
+   "word": "bank",
+   "sentence": "Bank file checklist.xlsx"
+  },
+  {
+   "page": "#/people/team/org",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "1 person. Roles at this grade: Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "New joiners start here as Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "Client checks analyst · Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/grades",
+   "h1": "Company grades",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer · Compliance and client checks"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Waiting for the payroll bank statement"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "What the payroll says should have been paid, against the bank statement for October 2026. Nothing posts or pays without sign off."
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "The payroll bank statement for October 2026 has not been loaded. Pick the statement file below; the matching is done for you."
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Less pay held out of the salary file, no bank account yet (people: 1)"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "The statement is not loaded yet. Once it is, the difference to what the payroll bank shows is set out here, line by line."
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Load bank statement"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Pick the statement file the payroll bank sent. This demo has no live bank feed: the files below are demo files, and nothing is uploaded."
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Bank feeds"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Debits that say ACCOUNT MAINTENANCE FEE are bank charges"
+  },
+  {
+   "page": "#/pay-run/recon",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Marked as a bank charge. Taught by Maryam Al Qassimi, 30 September. Settled 1 line in October 2026."
+  },
+  {
+   "page": "#/intel-pay/recurring",
+   "h1": "Recurring charges",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/intel-pay/recurring",
+   "h1": "Recurring charges",
+   "word": "bank",
+   "sentence": "Bank fee"
+  },
+  {
+   "page": "#/intel-pay/recurring",
+   "h1": "Recurring charges",
+   "word": "bank",
+   "sentence": "Findings are prompts, not decisions: nothing is cancelled and no supplier is contacted. Licence seats and the PRO retainer are lines entered from supplier invoi"
+  },
+  {
+   "page": "#/hirepol/check",
+   "h1": "Hiring requests to check",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/otherpay",
+   "h1": "Other payments",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/payables/suppliers",
+   "h1": "Suppliers",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/payables/bills",
+   "h1": "Supplier bills",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/reports/cost-budget",
+   "h1": "Cost and budget",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people/team/org/emp-026",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and conduct officer"
+  },
+  {
+   "page": "#/people/team/org/emp-026",
+   "h1": "Organisation chart",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/crm/leads",
+   "h1": "Leads",
+   "word": "customer",
+   "sentence": "Everyone who might become a customer, before there is a deal."
+  },
+  {
+   "page": "#/learning/catalogue",
+   "h1": "Course catalogue",
+   "word": "certified",
+   "sentence": "Certificates"
+  },
+  {
+   "page": "#/learning/catalogue",
+   "h1": "Course catalogue",
+   "word": "compliant",
+   "sentence": "Compliance"
+  },
+  {
+   "page": "#/learning/paths",
+   "h1": "Learning paths",
+   "word": "certified",
+   "sentence": "Certificates"
+  },
+  {
+   "page": "#/learning/paths",
+   "h1": "Learning paths",
+   "word": "compliant",
+   "sentence": "Compliance essentials"
+  },
+  {
+   "page": "#/learning/paths",
+   "h1": "Learning paths",
+   "word": "compliant",
+   "sentence": "The yearly compliance courses, in the order to take them."
+  },
+  {
+   "page": "#/intel/fraud",
+   "h1": "Payroll checks",
+   "word": "bank",
+   "sentence": "A bank account changed shortly before pay day"
+  },
+  {
+   "page": "#/intel/decisions",
+   "h1": "Decision log",
+   "word": "compliant",
+   "sentence": "Open a compliance analyst position"
+  },
+  {
+   "page": "#/intel/decisions",
+   "h1": "Decision log",
+   "word": "compliant",
+   "sentence": "Hire. Expected: Overdue reviews under 5 within 90 days of joining. Measure: Open review count, compliance report. Review on 15 Nov 2026."
+  },
+  {
+   "page": "#/okr/departments",
+   "h1": "Department objectives",
+   "word": "bank",
+   "sentence": "Each department's objectives are open to all staff of the bank: it is how everyone sees what the others are working on."
+  },
+  {
+   "page": "#/okr/departments",
+   "h1": "Department objectives",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/broker/clients/cli-001",
+   "h1": "Harbour Demo Logistics LLC",
+   "word": "certified",
+   "sentence": "Medical cover certificate NJM-2025-00001H (SAMPLE)"
+  },
+  {
+   "page": "#/broker/clients/cli-001",
+   "h1": "Harbour Demo Logistics LLC",
+   "word": "certified",
+   "sentence": "certificate-pol-gm-01.sample.pdf, SAMPLE - fictional"
+  },
+  {
+   "page": "#/broker/clients/cli-001",
+   "h1": "Harbour Demo Logistics LLC",
+   "word": "certified",
+   "sentence": "Insurance certificate NJM-2025-00008M (SAMPLE)"
+  },
+  {
+   "page": "#/broker/clients/cli-001",
+   "h1": "Harbour Demo Logistics LLC",
+   "word": "certified",
+   "sentence": "certificate-pol-mf-02.sample.pdf, SAMPLE - fictional"
+  },
+  {
+   "page": "#/broker/clients/cli-002",
+   "h1": "Dunes Demo Facilities Services LLC",
+   "word": "certified",
+   "sentence": "Medical cover certificate WHT-2025-00002H (SAMPLE)"
+  },
+  {
+   "page": "#/broker/clients/cli-002",
+   "h1": "Dunes Demo Facilities Services LLC",
+   "word": "certified",
+   "sentence": "certificate-pol-gm-02.sample.pdf, SAMPLE - fictional"
+  },
+  {
+   "page": "#/broker/clients/cli-002",
+   "h1": "Dunes Demo Facilities Services LLC",
+   "word": "certified",
+   "sentence": "Insurance certificate OFQ-2025-00007M (SAMPLE)"
+  },
+  {
+   "page": "#/broker/clients/cli-002",
+   "h1": "Dunes Demo Facilities Services LLC",
+   "word": "certified",
+   "sentence": "certificate-pol-mf-01.sample.pdf, SAMPLE - fictional"
+  },
+  {
+   "page": "#/broker/clients/cli-003",
+   "h1": "Pearl Demo Interiors FZ-LLC",
+   "word": "certified",
+   "sentence": "Medical cover certificate SDF-2025-00003H (SAMPLE)"
+  },
+  {
+   "page": "#/broker/clients/cli-003",
+   "h1": "Pearl Demo Interiors FZ-LLC",
+   "word": "certified",
+   "sentence": "certificate-pol-gm-03.sample.pdf, SAMPLE - fictional"
+  },
+  {
+   "page": "#/broker/clients/cli-003",
+   "h1": "Pearl Demo Interiors FZ-LLC",
+   "word": "certified",
+   "sentence": "Insurance certificate SDF-2025-00018M (SAMPLE)"
+  },
+  {
+   "page": "#/broker/clients/cli-003",
+   "h1": "Pearl Demo Interiors FZ-LLC",
+   "word": "certified",
+   "sentence": "certificate-pol-010.sample.pdf, SAMPLE - fictional"
+  },
+  {
+   "page": "#/broker/clients/cli-003",
+   "h1": "Pearl Demo Interiors FZ-LLC",
+   "word": "certified",
+   "sentence": "Insurance certificate NJM-2026-00094M (SAMPLE)"
+  },
+  {
+   "page": "#/broker/clients/cli-003",
+   "h1": "Pearl Demo Interiors FZ-LLC",
+   "word": "certified",
+   "sentence": "certificate-pol-086.sample.pdf, SAMPLE - fictional"
+  },
+  {
+   "page": "#/people/emp-026",
+   "h1": "George Haddad",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/payables/payments",
+   "h1": "Supplier payments",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "What the payroll says should have been paid, against the bank statement for September 2026. Nothing posts or pays without sign off."
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Bank shows"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Less pay held out of the salary file, no bank account yet (people: 1)"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "From Payroll expected to what the payroll bank shows"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Less what the payroll bank shows"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Payment batches paid in Payables. Link one to a bank line that carries its amount. Nothing is linked for you, and the payroll figures do not change."
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "No open bank line carries this amount."
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Lines the payroll bank returned"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Credits the payroll bank gave back, so the person has not been paid. This is a sample list for the demo: there is no live bank feed."
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "The payroll bank returned no lines for September 2026."
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Date\tBank statement\tAmount\tPayroll\tExpected\tResult"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Not in the payroll\t\tOn the payroll bank side only"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Debits that say ACCOUNT MAINTENANCE FEE are bank charges"
+  },
+  {
+   "page": "#/pay-run/recon/2026-09",
+   "h1": "Bank reconciliation",
+   "word": "bank",
+   "sentence": "Marked as a bank charge. Taught by Maryam Al Qassimi, 30 September. Settled 1 line in September 2026."
+  },
+  {
+   "page": "#/ledger/feed",
+   "h1": "This page is for the principal broker",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/intel-pay/finding/f-new-wps-file-processing-fee",
+   "h1": "Wps file processing fee: new this month",
+   "word": "bank",
+   "sentence": "The payroll bank"
+  },
+  {
+   "page": "#/intel-pay/finding/f-new-wps-file-processing-fee",
+   "h1": "Wps file processing fee: new this month",
+   "word": "bank",
+   "sentence": "Ask the payroll bank what it is for"
+  },
+  {
+   "page": "#/intel-pay/finding/f-new-wps-file-processing-fee",
+   "h1": "Wps file processing fee: new this month",
+   "word": "bank",
+   "sentence": "Ask the payroll bank for the fee's terms and whether it applies to this company."
+  },
+  {
+   "page": "#/intel-pay/finding/f-new-wps-file-processing-fee",
+   "h1": "Wps file processing fee: new this month",
+   "word": "bank",
+   "sentence": "Ask the payroll bank to stop the fee if it does not apply."
+  },
+  {
+   "page": "#/payables/suppliers/new",
+   "h1": "Add a supplier",
+   "word": "IBAN",
+   "sentence": "Account number (IBAN)"
+  },
+  {
+   "page": "#/payables/statement",
+   "h1": "Supplier statement check",
+   "word": "bank",
+   "sentence": "Bank reconciliation"
+  },
+  {
+   "page": "#/payables/suppliers/sup-s1",
+   "h1": "Gulf Peak Technology Trading LLC",
+   "word": "IBAN",
+   "sentence": "Account number (IBAN)"
+  },
+  {
+   "page": "#/payables/suppliers/sup-s2",
+   "h1": "Al Noor Auto Garage LLC",
+   "word": "IBAN",
+   "sentence": "Account number (IBAN)"
+  },
+  {
+   "page": "#/payables/suppliers/sup-s3",
+   "h1": "Desert Rose Stationery Trading",
+   "word": "IBAN",
+   "sentence": "Account number (IBAN)"
+  },
+  {
+   "page": "#/payables/suppliers/sup-s4",
+   "h1": "Cloudline Software FZ-LLC",
+   "word": "IBAN",
+   "sentence": "Account number (IBAN)"
+  },
+  {
+   "page": "#/payables/suppliers/sup-s5",
+   "h1": "Tamkeen Training Institute",
+   "word": "IBAN",
+   "sentence": "Account number (IBAN)"
+  },
+  {
+   "page": "#/payables/bills/bill-s5",
+   "h1": "Bill DR-5421",
+   "word": "customer",
+   "sentence": "The invoice names another company as the customer."
+  },
+  {
+   "page": "#/reports/cost-budget/dept-exec",
+   "h1": "Cost and budget: Executive office",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-retail",
+   "h1": "Cost and budget: Motor sales",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-corp",
+   "h1": "Cost and budget: Medical accounts",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-ops",
+   "h1": "Cost and budget: Operations",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-credit",
+   "h1": "Cost and budget: Claims",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-compliance",
+   "h1": "Cost and budget: Compliance and client checks",
+   "word": "compliant",
+   "sentence": "Cost and budget: Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-compliance",
+   "h1": "Cost and budget: Compliance and client checks",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-fin",
+   "h1": "Cost and budget: Finance and commissions",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-hr",
+   "h1": "Cost and budget: Human resources",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/reports/cost-budget/dept-it",
+   "h1": "Cost and budget: Information technology",
+   "word": "compliant",
+   "sentence": "Compliance and client checks"
+  },
+  {
+   "page": "#/people",
+   "h1": "George Haddad",
+   "word": "IBAN",
+   "sentence": "IBAN"
+  },
+  {
+   "page": "#/me/policies/conflicts",
+   "h1": "Conflicts of interest and insurer relationships",
+   "word": "compliant",
+   "sentence": "Owner: Compliance officer"
+  },
+  {
+   "page": "#/me/policies/conflicts",
+   "h1": "Conflicts of interest and insurer relationships",
+   "word": "compliant",
+   "sentence": "Declare an interest in the app within five working days of it arising. Your manager and the compliance officer review the declaration and record what was agreed"
+  },
+  {
+   "page": "#/me/policies/conflicts",
+   "h1": "Conflicts of interest and insurer relationships",
+   "word": "compliant",
+   "sentence": "Speak to your manager or the compliance officer if you think a placement was shaped by an interest. Nobody is treated unfairly for raising a concern in good fai"
+  }
+ ]
+}
