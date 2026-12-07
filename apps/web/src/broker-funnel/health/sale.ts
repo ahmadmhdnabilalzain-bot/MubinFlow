@@ -3,7 +3,7 @@ import type {
   Applicant, Answers, OnlineSale, PayMethod, PlanPrice, SaleMember,
 } from "./model";
 import { needsReview, complete } from "./declaration";
-import { priceFor } from "./pricing";
+import { ageOn, priceFor } from "./pricing";
 import { addDays, ONLINE_PLANS, type OnlinePlan } from "./source";
 
 /**
@@ -39,6 +39,15 @@ export function applicantProblem(a: Applicant, today: string):
   for (const p of a.people) {
     if (p.name.trim() === "") return "Every member needs a name.";
     if (!DAY.test(p.dob) || p.dob > today) {
+      return `Check the date of birth of ${p.name}.`;
+    }
+  }
+  for (const p of a.people) {
+    const age = ageOn(p.dob, today);
+    if (p.relation === "child" && age > 25) {
+      return `${p.name} is over 25: add them as another member.`;
+    }
+    if (p.relation === "spouse" && age < 18) {
       return `Check the date of birth of ${p.name}.`;
     }
   }

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useDemo } from "../demo/state";
+import { useOnlineBook } from "../broker-funnel/health/useBook";
 import { claimsWithSteps } from "../broker-medical-claims/state";
 import { StatusChip } from "../ui/kit";
 import { ActionLink } from "../broker-links/RecordLink";
@@ -38,7 +39,7 @@ export function Detail(p: { clientId: string; kind: DetailKind;
   const live = usePremiumStates();
   const { lang } = useLocale();
   const { state } = useDemo();
-  const raw = brokerBook();
+  const raw = useOnlineBook(brokerBook());
   const book = useMemo(() => ({ ...raw, claims: claimsWithSteps(
     raw.claims, { brokerMedical: state.brokerMedical }) }),
   [raw, state.brokerMedical]);

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { brokerBook } from "../../broker-clients/source";
 import { checkAll } from "../../broker-commission/model";
 import { booksOfState } from "../../broker-premiums/issued";
+import { withOnlineSales } from "../../broker-funnel/health/book";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
 import { deskNow } from "../../broker-claimdesk/clock";
 import { rowsOf } from "../../broker-claimdesk/rows";
@@ -30,7 +31,8 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
-  "brokerComSign" | "brokerQuotes" | "gmEndorsements"> & DeskSlice;
+  "brokerComSign" | "brokerQuotes" | "gmEndorsements" | "bfHealth"> &
+  DeskSlice;
 
 /**
  * Everything the four Homes (and the broker inbox) read, worked out
@@ -40,7 +42,10 @@ type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
  * MY_SLOT's. Pure: the same state gives the same facts.
  */
 function work(state: FactState) {
-  const book = brokerBook();
+  // Online buyers are clients of the book too (the money is the
+  // placement's, so the overlay carries none).
+  const book = withOnlineSales(brokerBook(), state.bfHealth?.sales ?? [], {},
+    { money: false });
   const books = booksOfState(book, state);
   const checks = checkAll(book, state.brokerComRes);
   const mine = clientsOf(book, MY_SLOT);

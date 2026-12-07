@@ -7,6 +7,7 @@ import { CLIENT_SECTION } from "./access";
 import { DEMO_CODE, passwordProblem } from "./invite";
 import { inviteFor, stateToday } from "./state";
 import { brokerBook } from "./viewer";
+import { useLiveBook } from "./useClientView";
 import { useSay } from "./words";
 import s from "./client.module.css";
 
@@ -21,6 +22,7 @@ export function InvitePage(p: { rest: string[] }) {
   const { state, dispatch } = useDemo();
   const gate = useSignInGate();
   const token = p.rest[0] ?? "";
+  const book = useLiveBook();
   const invite = inviteFor(state, token, state.clientId);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [pw, setPw] = useState("");
@@ -38,7 +40,7 @@ export function InvitePage(p: { rest: string[] }) {
         <p className={s["lede"]}>{say("invite.unknownText")}</p>
       </main>);
   }
-  const me = brokerBook().clients.find((c) => c.id === invite.clientId);
+  const me = book.clients.find((c) => c.id === invite.clientId);
   const problem = tried ? passwordProblem(pw, again) : null;
   const next = (e: FormEvent): void => {
     e.preventDefault();

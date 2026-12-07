@@ -88,7 +88,11 @@ function buy(s: DemoState, a: Extract<HealthAction,
     email: sale.contact.email, phone: sale.contact.phone,
     savedOn: a.buy.on, campaignId: sale.campaignId, leadId: out.leadId,
     followUpId: null }), done: true };
-  return { ...out.s, bfHealth: { sales: [...s.bfHealth.sales, kept],
+  // The premium book names the client by the placement's company id.
+  const placed = (out.s.crm.placements ?? []).map((x) =>
+    x.id === out.placementId ? { ...x, companyId: sale.clientId } : x);
+  return { ...out.s, crm: { ...out.s.crm, placements: placed },
+    bfHealth: { sales: [...s.bfHealth.sales, kept],
     drafts: { ...s.bfHealth.drafts, [key]: nextDraft } } };
 }
 

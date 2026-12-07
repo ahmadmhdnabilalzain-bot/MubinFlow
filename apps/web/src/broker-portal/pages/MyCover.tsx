@@ -9,6 +9,7 @@ import {
 } from "../cover";
 import { Chip, Day, Empty, Facts, Pick, PortalPage } from "../parts";
 import type { ClientScope } from "../scope";
+import { HowToClaim } from "./HowToClaim";
 import {
   KIND_WORD, POLICY_STATUS, useWords, type Say,
 } from "../words";
@@ -77,6 +78,7 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
           </Card>
         </section>
       )}
+      {pol.line === "medical" && <HowToClaim />}
       <section aria-labelledby="pt-card" className={s.stack}>
         <SectionHeader id="pt-card" title={say("cover.cards")}
           sub={say("cover.cards.sub")} />

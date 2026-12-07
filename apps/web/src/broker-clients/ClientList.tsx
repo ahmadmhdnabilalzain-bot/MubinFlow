@@ -5,6 +5,7 @@ import { StatusChip } from "../ui/kit";
 import { FilterList } from "../ui/templates";
 import { clientRows, producersOf, type ClientRow } from "./model";
 import { brokerBook } from "./source";
+import { useOnlineBook } from "../broker-funnel/health/useBook";
 import { useWords } from "./words";
 import s from "./clients.module.css";
 
@@ -12,7 +13,7 @@ import s from "./clients.module.css";
 export function ClientList() {
   const say = useWords();
   const [producer, setProducer] = useState("all");
-  const book = brokerBook();
+  const book = useOnlineBook(brokerBook());
   const { state } = useDemo();
   const all = useMemo(() => clientRows(book, state.bkPrem),
     [book, state.bkPrem]);

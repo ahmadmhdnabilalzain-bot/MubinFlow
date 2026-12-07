@@ -2,6 +2,9 @@ import { buildBrokerBook, type BrokerBook } from "./source";
 import { tenantConfig } from "../tenant/tenant";
 import type { ClientViewer } from "./access";
 import { clientScope, type ClientScope } from "./scope";
+import { isOnlineClientId, withOnlineSales }
+  from "../broker-funnel/health/book";
+import type { OnlineSale } from "../broker-funnel/health/model";
 
 /**
  * The broker's book as the client seat reads it, and the viewer a
@@ -11,6 +14,9 @@ import { clientScope, type ClientScope } from "./scope";
  */
 let cached: BrokerBook | null = null;
 const scopes = new Map<string, ClientScope>();
+/** Online buyers' scopes, per version of the sales list. */
+const onlineScopes = new WeakMap<object,
+  Map<string, ClientScope>>();
 
 /** The broker data set, built on first use. */
 export function brokerBook(): BrokerBook {
@@ -25,6 +31,8 @@ export const isBrokerCompany = (): boolean =>
 /** May this client id sign in: a broker company and a known head. */
 export function clientSeatOffered(clientId: string): boolean {
   if (!isBrokerCompany()) return false;
+  // A buyer of the online journey: the scope is read from the story.
+  if (isOnlineClientId(clientId)) return true;
   return brokerBook().clients.some((c) => c.id === clientId &&
     c.kind === "individual");
 }
@@ -44,11 +52,28 @@ export function clientSignInHeads(): readonly string[] {
 export interface ClientState {
   /** The client id of a client sign-in ("client:<id>"), else null. */
   clientId?: string | null;
+  /** Online purchases (broker-funnel/health): their buyers are clients
+   * too, read through the same door. */
+  bfHealth?: { sales: readonly OnlineSale[] };
 }
 
 /** The viewer of a state, or undefined for anyone else. */
 export function clientViewerOf(s: ClientState): ClientViewer | undefined {
   if (typeof s.clientId !== "string" || s.clientId === "") return undefined;
+  if (isOnlineClientId(s.clientId)) {
+    const sales = s.bfHealth?.sales ?? [];
+    let by = onlineScopes.get(sales);
+    if (by === undefined) {
+      by = new Map();
+      onlineScopes.set(sales, by);
+    }
+    let own = by.get(s.clientId);
+    if (own === undefined) {
+      own = clientScope(withOnlineSales(brokerBook(), sales), s.clientId);
+      by.set(s.clientId, own);
+    }
+    return { scope: own, broker: isBrokerCompany() };
+  }
   let scope = scopes.get(s.clientId);
   if (scope === undefined) {
     scope = clientScope(brokerBook(), s.clientId);

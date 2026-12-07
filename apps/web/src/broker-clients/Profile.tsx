@@ -18,6 +18,7 @@ import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import { leadsOf, storedClaims } from "./motor";
 import { useDemo } from "../demo/state";
+import { useOnlineBook } from "../broker-funnel/health/useBook";
 import s from "./clients.module.css";
 import {
   Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
@@ -43,7 +44,7 @@ export function Profile(p: { id: string }) {
   const say = useWords();
   const { lang } = useLocale();
   const link = useLinks();
-  const book = brokerBook();
+  const book = useOnlineBook(brokerBook());
   const { state } = useDemo();
   const pr = profileOf(book, p.id, state.bkPrem);
   if (pr === null) return <Missing />;
