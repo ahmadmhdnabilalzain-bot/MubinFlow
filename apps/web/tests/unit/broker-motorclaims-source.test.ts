@@ -24,8 +24,10 @@ describe("mapping the data set", () => {
     const none = b.policies.find((p) => !b.motorTerms.some((t) =>
       t.policyId === p.id))!;
     expect(link(b, none.id, null)).toBeNull();
-    expect(claimablePolicies(b).every((p) => p.status === "live"))
-      .toBe(true);
+    // In force (BROKER-STATES): live or renewal-due; cover runs, and a
+    // claim may be made, until the end date.
+    expect(claimablePolicies(b).every((p) => p.status === "live" ||
+      p.status === "renewal-due")).toBe(true);
   });
 
   it("the terms follow the data: excess, repair type, depreciation", () => {
