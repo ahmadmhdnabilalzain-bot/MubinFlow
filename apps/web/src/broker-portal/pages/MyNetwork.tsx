@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import type { BrokerBook, Emirate } from "@payroll/demo-data/broker/types";
-import type { Specialty } from "@payroll/demo-data/broker/extra-w15b";
+import type { BrokerBook, Emirate } from "../source";
+import type { Specialty } from "../source";
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
 import { benefitRows } from "../cover";

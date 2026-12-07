@@ -1,4 +1,4 @@
-import type { ConsentPurpose } from "@payroll/demo-data/broker/types";
+import type { ConsentPurpose } from "./source";
 import type { Channel, ConsentStatus, DocFlag } from "./model";
 
 /**

@@ -7,7 +7,7 @@ import { allNotes, clientLabel } from "./rows";
 import {
   consentFor, PURPOSES, type Channel, type PurposeState,
 } from "./model";
-import type { BrokerClient } from "@payroll/demo-data/broker/types";
+import type { BrokerClient } from "./source";
 
 interface Row {
   c: BrokerClient;

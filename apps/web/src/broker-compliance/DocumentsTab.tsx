@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { FilterList, StatusPill } from "../ui/templates";
-import type { ClientDocument } from "@payroll/demo-data/broker/types";
+import type { ClientDocument } from "./source";
 import { useBrokerBook } from "./data";
 import {
   docCounts, docFlag, daysLeft, EXPIRY_WINDOW_DAYS, type DocFlag,

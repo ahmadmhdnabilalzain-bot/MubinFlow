@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
-import type { BrokerBook } from "@payroll/demo-data/broker/types";
+import type { BrokerBook } from "../source";
 import { Money } from "../../ui/Money";
 import {
   addOnsOf, benefitRows, cardsOf, termsOf, TERMS_SAMPLE_NOTE,

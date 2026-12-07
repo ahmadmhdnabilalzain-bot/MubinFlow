@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import type { BrokerBook } from "@payroll/demo-data/broker/types";
+import { buildBrokerBook } from "./source";
+import type { BrokerBook } from "./source";
 
 /**
  * The broker data set, built once per screen (pure and deterministic:

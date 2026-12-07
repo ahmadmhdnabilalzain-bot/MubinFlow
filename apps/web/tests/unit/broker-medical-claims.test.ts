@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import type { ClaimStatus } from "@payroll/demo-data/broker/types";
+import type { MedicalClaimState as ClaimStatus } from "@payroll/demo-data/broker/types";
 import {
   mayOpenMedicalClaims,
   MEDICAL_ROLES,

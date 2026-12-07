@@ -1,6 +1,6 @@
 import type {
   Channel, ClaimKind, ClaimState, PaymentMethod,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 import type { KitTone } from "../ui/kit/tone";
 
 /**

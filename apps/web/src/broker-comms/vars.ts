@@ -1,6 +1,6 @@
 import { BROKER_TODAY, type BrokerBook, type BrokerClient, type Claim,
-  type Policy } from "@payroll/demo-data/broker/types";
-import { diffDays } from "@payroll/demo-data/broker/dates";
+  type Policy } from "./source";
+import { diffDays } from "./source";
 import { EN as W } from "./words";
 
 /**

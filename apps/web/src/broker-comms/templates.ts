@@ -1,4 +1,4 @@
-import type { Channel } from "@payroll/demo-data/broker/types";
+import type { Channel } from "./source";
 
 /**
  * Message templates (W5). A template is plain text with named
