@@ -28,7 +28,7 @@ const noSidewaysScroll = async (page: Page) => {
 
 test("a producer scans a registration card and files it", async ({ page }) => {
   await go(page, "#/");
-  await roleAs(page, /Employee|Producer/);
+  await roleAs(page, /Account handler/);
   await go(page, "#/broker-docs/scan");
   await expect(page.getByRole("heading", { level: 2,
     name: "Scan a document" })).toBeVisible();
@@ -60,7 +60,7 @@ test("a producer scans a registration card and files it", async ({ page }) => {
 test("a producer sends the intake questionnaire from a checklist",
   async ({ page }) => {
     await go(page, "#/");
-    await roleAs(page, /Employee|Producer/);
+    await roleAs(page, /Account handler/);
     await go(page, "#/broker-docs/onboarding");
     await expect(page.getByRole("heading", { level: 1 }).first())
       .toHaveText("New client onboarding");
@@ -78,7 +78,7 @@ test("a producer sends the intake questionnaire from a checklist",
 
 test("a bank seat never sees the broker pages", async ({ page }) => {
   await go(page, "#/", "/");
-  await roleAs(page, /General manager/);
+  await roleAs(page, /Principal broker/);
   await expect(page.getByRole("button", { name: /Scan a document/ }))
     .toHaveCount(0);
   await expect(page.getByText("New client onboarding")).toHaveCount(0);
@@ -89,7 +89,7 @@ test("a bank seat never sees the broker pages", async ({ page }) => {
 
 test("the team manager sees the same quoting pages", async ({ page }) => {
   await go(page, "#/");
-  await roleAs(page, /Team manager|Sales/);
+  await roleAs(page, /Sales team manager/);
   await go(page, "#/broker-docs/onboarding");
   await expect(page.getByRole("heading", { level: 1 }).first())
     .toHaveText("New client onboarding");

@@ -24,6 +24,8 @@ const TYPES = Object.fromEntries(POS_TYPES.map((t) => [t, true])) as
 export default defineModule({
   id: "pos",
   title: "Point of sale",
+  // A retail till: off for the broker, as before for the other three.
+  sectors: ["bank", "insurer", "sme"],
   sections: ["pos"],
   slices: () => [
     slice<PosAction>({ id: "pos", initial: { pos: POS_INITIAL },

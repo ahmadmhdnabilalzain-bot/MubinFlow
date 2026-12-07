@@ -17,16 +17,17 @@ import { ALL_AREAS } from "./areas";
 import { GROUPS } from "./groups";
 import { asSeat, grantsOpen, type GrantId, type Viewer } from "./seats";
 import { clientPathOpen } from "../broker-client/access";
+import { placeArea } from "./broker-places";
 import { supportPathOpen } from "./support-route-guard";
 import type { Area, AreaRoute, Group, NavCtx, SectionId } from "./types";
 
 /** The bar per role (navigation map, section 1): fixed for a session. */
 const BAR: Record<Role, readonly SectionId[]> = {
-  hr: ["home", "people", "time", "pay", "reports", "setup"],
-  gm: ["home", "people", "time", "pay", "reports", "setup"],
+  hr: ["home", "broker", "people", "time", "pay", "reports", "setup"],
+  gm: ["home", "broker", "people", "time", "pay", "reports", "setup"],
   it: ["home", "people", "time", "reports", "setup"],
-  manager: ["home", "pay", "time", "requests", "me"],
-  employee: ["home", "pay", "time", "requests", "me"],
+  manager: ["home", "broker", "pay", "time", "requests", "me"],
+  employee: ["home", "broker", "pay", "time", "requests", "me"],
 };
 
 /**
@@ -58,6 +59,11 @@ export function roleAllows(a: Area, who: Viewer): boolean {
 
 const keyOf = (r: AreaRoute): string[] => [r.section, ...(r.rest ?? [])];
 
+/** Every area as this company lists it (the broker company places some
+ * under its own word and opens the sales pages to its sales seats:
+ * nav/broker-places.ts). Any other company gets the registry as it is. */
+const allAreas = (): readonly Area[] => ALL_AREAS.map(placeArea);
+
 /**
  * The security pages a Feature switches setting gates. A switched-off
  * page is refused by URL as well as hidden from the navigation.
@@ -85,6 +91,13 @@ const pageSwitchOn = (a: Area): boolean =>
  */
 const NEW_FEATURE_SECTIONS: readonly string[] = ["projects", "forecast",
   "feature-switches", "demo-connectors"];
+
+/** Broker modules whose page lives at a one-part route (#/broker-
+ * insights): judged like the sections above where the module is on, so
+ * the guard names the right seats. Where it is off (the bank), the page
+ * says "not on for your company" itself. */
+const BROKER_ROOT_SECTIONS: readonly string[] = ["broker-insights",
+  "broker-fleets", "broker-medical-claims"];
 
 const UNLISTED: Partial<Record<Section, string>> = {
   "pay-run": "pay.run", reports: "reports.all", setup: "setup.company",
@@ -116,7 +129,7 @@ export function mayOpen(role: Viewer, r: AreaRoute): boolean {
   const path = keyOf(r);
   let best: Area[] = [];
   let len = 0;
-  for (const a of ALL_AREAS) {
+  for (const a of allAreas()) {
     if (a.status !== "live" || typeof a.route === "function") continue;
     const k = keyOf(a.route);
     if (k.length < 2 || k.length > path.length || k.length < len) continue;
@@ -134,16 +147,17 @@ export function mayOpen(role: Viewer, r: AreaRoute): boolean {
   // A section root whose one area has a one-segment route (for example
   // #/forecast): the area's role rule decides, so a seat it excludes is
   // refused by URL and not only by the view.
-  const root = ALL_AREAS.filter((a) => a.status === "live" &&
+  const root = allAreas().filter((a) => a.status === "live" &&
     typeof a.route !== "function" &&
-    NEW_FEATURE_SECTIONS.includes(a.route.section) &&
+    (NEW_FEATURE_SECTIONS.includes(a.route.section) ||
+      (BROKER_ROOT_SECTIONS.includes(a.route.section) && areaOn(a.id))) &&
     keyOf(a.route).length >= 1 &&
     keyOf(a.route).length <= path.length &&
     keyOf(a.route).every((x, i) => path[i] === x));
   if (root.length > 0) return root.some((a) => roleAllows(a, seat));
   const front = UNLISTED[r.section] ?? HIRE_FRONTS[r.section];
   if (front === undefined) return true;
-  const a = ALL_AREAS.find((x) => x.id === front);
+  const a = allAreas().find((x) => x.id === front);
   return a !== undefined && roleAllows(a, role);
 }
 
@@ -173,7 +187,7 @@ export function grantOpens(grants: readonly GrantId[], r: AreaRoute)
   const path = keyOf(r);
   let best: Area[] = [];
   let len = 0;
-  for (const a of ALL_AREAS) {
+  for (const a of allAreas()) {
     if (a.status !== "live" || typeof a.route === "function") continue;
     const k = keyOf(a.route);
     if (k.length < 2 || k.length > path.length || k.length < len) continue;
@@ -186,14 +200,16 @@ export function grantOpens(grants: readonly GrantId[], r: AreaRoute)
 }
 
 export const WORD: Record<SectionId, MessageKey> = {
-  home: "shell.navHome", people: "shell.navPeople", time: "shell.navTime",
-  pay: "shell.navPay", reports: "shell.navReports", setup: "shell.navSetup",
+  home: "shell.navHome", broker: "shell.navBroker",
+  people: "shell.navPeople", time: "shell.navTime", pay: "shell.navPay",
+  reports: "shell.navReports", setup: "shell.navSetup",
   requests: "shell.navRequests", me: "shell.navMe",
 };
 
 export const WORD_ICON: Record<SectionId, IconName> = {
-  home: "home", people: "users", time: "calendar", pay: "wallet",
-  reports: "chart", setup: "file", requests: "inbox", me: "user",
+  home: "home", broker: "briefcase", people: "users", time: "calendar",
+  pay: "wallet", reports: "chart", setup: "file", requests: "inbox",
+  me: "user",
 };
 
 export function routeOf(a: Area, c: NavCtx): AreaRoute {
@@ -236,7 +252,7 @@ export function isReachable(a: Area, role: Viewer): boolean {
 }
 
 export function areasFor(role: Viewer, section?: SectionId): Area[] {
-  return ALL_AREAS.filter((a) => isReachable(a, role) &&
+  return allAreas().filter((a) => isReachable(a, role) &&
     (section === undefined || a.section === section));
 }
 
@@ -254,8 +270,8 @@ export function panelOf(role: Viewer, section: SectionId)
       a.group === group.id) })).filter((x) => x.areas.length > 0);
 }
 
-export const WORD_ORDER: readonly SectionId[] = ["home", "people", "time",
-  "pay", "reports", "setup", "requests", "me"];
+export const WORD_ORDER: readonly SectionId[] = ["home", "broker",
+  "people", "time", "pay", "reports", "setup", "requests", "me"];
 
 /**
  * The bar words a seat sees: Home, then words with a reachable area.

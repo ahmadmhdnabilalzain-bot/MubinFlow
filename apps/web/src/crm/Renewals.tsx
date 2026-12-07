@@ -4,6 +4,12 @@ import { Card, StatusChip } from "../ui/kit";
 import type { KitTone } from "../ui/kit";
 import { Face, Figures, Page, Panel } from "./bits";
 import { useRowLink } from "../ui/RowLink";
+import { brokerBook } from "../broker-clients/source";
+import { oppOfCrm, policyOfRenewal } from "../broker-links/model";
+import { ActionLink } from "../broker-links/RecordLink";
+import {
+  NEW_FOR_CLIENT, OPEN_CLIENT, START_RENEWAL, pick,
+} from "../broker-links/words";
 import {
   dueCounts, filterRenewals, renewalRows, type RenewalRow, type Window,
 } from "./renewal-view";
@@ -79,6 +85,32 @@ export function RenewalList(p: { crm: Crm }) {
   );
 }
 
+/**
+ * The broker's own links on a renewal row: the client, and a renewal
+ * quotation for the policy that is ending (the builder starts from its
+ * cover), or a plain quotation for the client when it has none. Only
+ * for a broker company's pipeline; the bank's rows are
+ * unchanged. Each link shows only when the seat may open its page.
+ */
+function BrokerLinks(p: { crm: Crm; oppId: string; open: boolean }) {
+  if (p.crm.state.crm.sector !== "broker") return null;
+  const book = brokerBook();
+  const opp = oppOfCrm(book, p.oppId);
+  if (opp?.clientId === undefined) return null;
+  const policy = policyOfRenewal(book, opp.id);
+  return (
+    <>
+      <ActionLink to={{ kind: "client", id: opp.clientId }}
+        label={pick(OPEN_CLIENT, p.crm.lang)} />
+      {p.open && <ActionLink to={{ kind: "quotation", id: "new" }}
+        query={policy === null ? `?client=${opp.clientId}`
+          : `?renew=${policy.id}`}
+        label={pick(policy === null ? NEW_FOR_CLIENT : START_RENEWAL,
+          p.crm.lang)} />}
+    </>
+  );
+}
+
 function kindLabel(crm: Crm, id: string): string {
   const k = crm.tpl.attachmentKinds.find((a) => a.id === id);
   return k === undefined ? id : crm.label(k.label);
@@ -137,6 +169,7 @@ function Row(p: { crm: Crm; x: RenewalRow }) {
             { kinds: list(x.missing) })}{" "}
           <a href={href}>{say("ren.attach.open")}</a></p>)}
       <div className={s.acts}>
+        <BrokerLinks crm={crm} oppId={x.r.oppId} open={open} />
         {crm.canWork && open && x.r.renewalOppId === null && (
           <button type="button" className={`${b.btn} ${b.primary}`}
             onClick={() => crm.act({ type: "crm-renewal-start",

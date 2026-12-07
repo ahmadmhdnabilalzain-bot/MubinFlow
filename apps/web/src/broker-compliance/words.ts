@@ -26,11 +26,12 @@ export const DOCUMENTS_LEDE = "Copies on file for each client. Every file " +
 export const RECORD_BUTTON = "Record answer";
 
 export const TABS = [
-  { id: "activity", label: "Activity" },
-  { id: "consent", label: "Consent" },
-  { id: "documents", label: "Documents" },
-  { id: "signin", label: "Sign-in" },
-] as const;
+  { id: "activity", label: "Activity", title: "activity.title" },
+  { id: "consent", label: "Consent", title: "consent.title" },
+  { id: "documents", label: "Documents", title: "docs.title" },
+  { id: "signin", label: "Sign-in", title: "signin.title" },
+] as const satisfies readonly { id: string; label: string;
+  title: WordKey }[];
 
 export const PURPOSE_WORD: Record<ConsentPurpose, string> = {
   marketing: "marketing",

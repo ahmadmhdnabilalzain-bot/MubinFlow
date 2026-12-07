@@ -1,3 +1,5 @@
+import { Related } from "../broker-links/Related";
+import { relatedOfIds } from "../broker-links/model";
 import { Card, StatusChip } from "../ui/kit";
 import { Money } from "../ui/Money";
 import { KeyValues, PageFoot, PageHead } from "../ui/templates";
@@ -71,6 +73,8 @@ export function ClaimPage(p: { id: string }) {
           <Outbox c={c} />
         </>
       )}
+      <Related groups={relatedOfIds(book, { clientId: linked.client.id,
+        policyId: linked.policy.id, vehicleId: linked.vehicle?.id })} />
       <PageFoot />
     </div>
   );

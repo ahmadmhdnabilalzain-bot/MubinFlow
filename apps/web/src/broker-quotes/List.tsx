@@ -30,7 +30,7 @@ export function List() {
       searchPlaceholder="Search by client or number"
       searchText={(r) => `${r.q.id} ${r.clientName} ${r.q.risk.line} ` +
         STATUS_WORD[r.q.status]}
-      rowHref={(r) => hrefOf("broker-quotes", r.q.id)}
+      rowHref={(r) => hrefOf("broker", "quotes", r.q.id)}
       segments={[seg("open", "Waiting for the client", (r) =>
         r.q.status === "issued" || r.q.status === "shared"),
       seg("draft", "Drafts", (r) => r.q.status === "draft"),
@@ -60,6 +60,6 @@ export function List() {
       empty="No quotations yet. Start one from a client."
       actions={readOnly ? null : (
         <a className={`${b.btn} ${b.primary}`}
-          href={hrefOf("broker-quotes", "new")}>{W.newQuotation}</a>)} />
+          href={hrefOf("broker", "quotes", "new")}>{W.newQuotation}</a>)} />
   );
 }

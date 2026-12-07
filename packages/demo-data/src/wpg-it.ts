@@ -7,7 +7,10 @@ import type {
   SignStepRule,
   WhoSignsRow,
 } from "./wpf-signing";
-import { codePrefix, landmark, placeLabel, placeShort } from "./workforce";
+import {
+  codePrefix, content, landmark, placeLabel, placeShort,
+} from "./workforce";
+import { officeWords } from "./office-words";
 
 /**
  * IT requests (owner's request: "if staff request something like a new
@@ -136,9 +139,10 @@ export const SITE_OF_LOCATION: Record<string, string> = {
 export const IT_URGENCY: readonly string[] = ["Normal, within two weeks",
   "Low, within a month", "High, this week", "Urgent, today or tomorrow"];
 
-const REASONS: Record<ItRequestType, readonly string[]> = {
+const REASONS = (): Record<ItRequestType, readonly string[]> => ({
   "it-equipment": ["New joiner", "Move to a new desk", "Extra screen " +
-    "for my work", "Working from the branch", "Cover for a colleague"],
+    "for my work", `Working from the ${officeWords().office}`,
+    "Cover for a colleague"],
   "it-replace": ["Broken", "Old and slow", "Lost or stolen",
     "Battery or charger fault"],
   "it-software": ["New duties", "Project work", "Covering a colleague",
@@ -148,16 +152,22 @@ const REASONS: Record<ItRequestType, readonly string[]> = {
   "it-fault": ["Stopped working", "Slow or jammed", "Needs a refill",
     "Wrong settings"],
   "it-other": ["Cannot sign in", "Need advice", "Something else"],
-};
+});
 
 export const IT_FAULTS: readonly string[] = ["Does not switch on",
   "Screen fault", "Battery or charger fault", "Slow or freezing",
   "Physical damage", "Keys or buttons not working"];
 
-export const IT_TARGETS: readonly string[] = ["Shared folder: Finance",
-  "Shared folder: Operations", "Shared folder: Credit", "Shared " +
-  "folder: Branch forms", "Credit workflow", "Payments desk",
-  "Core banking (read only)"];
+/** The shared folders and systems a request can name, as a function:
+ * the broker's words differ from the bank's, so they are read when used
+ * (DB7). Kept under its old name so the barrel's export list is stable. */
+export const IT_TARGETS = (): readonly string[] => [
+  "Shared folder: Finance", "Shared folder: Operations",
+  content("db7.it.folder-credit", "Shared folder: Credit"),
+  `Shared folder: ${officeWords().Office} forms`,
+  content("db7.it.workflow-credit", "Credit workflow"),
+  content("db7.it.desk", "Payments desk"),
+  content("db7.it.core", "Core banking (read only)")];
 
 export const IT_RIGHTS: readonly string[] = ["Read only",
   "Read and edit", "Owner of the folder"];
@@ -184,13 +194,13 @@ export function itOptions(field: ItField, type: string): string[] {
       : IT_KINDS.map((k) => IT_KIND_TEXT[k]);
     case "model": return type === "it-software"
       ? IT_SOFTWARE.map((x) => x.name) : IT_MODELS.map((x) => x.name);
-    case "reason": return [...(REASONS[t] ?? REASONS["it-other"])];
+    case "reason": return [...(REASONS()[t] ?? REASONS()["it-other"])];
     case "urgency": return [...IT_URGENCY];
     case "needed": return neededOptions();
     case "site": return [...IT_SITES()];
     case "fault": return [...IT_FAULTS];
     case "held": return [];
-    case "target": return [...IT_TARGETS];
+    case "target": return [...IT_TARGETS()];
     case "rights": return [...IT_RIGHTS];
     case "topic": return [...IT_TOPICS];
     case "note": return [];

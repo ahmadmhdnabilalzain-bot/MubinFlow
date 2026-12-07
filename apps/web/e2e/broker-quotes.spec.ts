@@ -13,8 +13,8 @@ const BROKER = "/?tenant=sahra";
 const QUOTES = `${BROKER}#/broker/quotes`;
 
 type Seat = "gm" | "employee" | "hr" | "it";
-const SEAT: Record<Seat, RegExp> = { gm: /^General manager/,
-  employee: /^Employee/, hr: /^HR manager/, it: /^IT manager/ };
+const SEAT: Record<Seat, RegExp> = { gm: /^Principal broker/,
+  employee: /^Account handler/, hr: /^HR manager/, it: /^IT manager/ };
 
 async function pickSeat(page: Page, seat: Seat): Promise<void> {
   if (seat === "hr") return;

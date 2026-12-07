@@ -4,6 +4,8 @@ import { useDemo } from "../demo/state";
 import { useMakerChecker } from "../demo/makerChecker";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
+import { Related } from "../broker-links/Related";
+import { relatedOfInvoice } from "../broker-links/model";
 import { Money } from "../ui/Money";
 import b from "../ui/button.module.css";
 import { Card } from "../ui/kit";
@@ -45,6 +47,7 @@ export function InvoicePage(p: { id: string }) {
       {v.owed > 0n ? <LinkCard v={v} /> : null}
       <PlanCard v={v} />
       <Receipts id={inv.id} />
+      <Related groups={relatedOfInvoice(b.book, inv.id)} />
     </div>
   );
 }

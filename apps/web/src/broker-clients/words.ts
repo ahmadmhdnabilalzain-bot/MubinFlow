@@ -47,6 +47,8 @@ export const EN = {
   "sec.messages": "Latest messages",
   "sec.consent": "Consent",
   "sec.docs": "Documents",
+  "sec.invoices": "Premium invoices",
+  "invoice.due": "Due {date}",
   "phone": "Phone",
   "email": "Email",
   "emirate": "Emirate",

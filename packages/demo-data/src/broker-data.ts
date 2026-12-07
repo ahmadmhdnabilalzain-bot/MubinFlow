@@ -5,9 +5,9 @@
  * and its types live in ./broker (session F0b); nothing is added here.
  */
 export { buildBrokerBook } from "./broker/book";
-export { BROKER_TODAY } from "./broker/types";
+export { BROKER_TODAY, IN_FORCE } from "./broker/types";
 export type {
-  BrokerBook, BrokerClient, BrokerStage, Insurer, Opportunity, Quote,
-  QuoteOption, StaffSlot,
+  BrokerBook, BrokerClient, BrokerStage, Household, Insurer, Opportunity,
+  Policy, Quote, QuoteOption, StaffSlot, Vehicle,
 } from "./broker/types";
 export { INSURERS } from "./broker/reference";

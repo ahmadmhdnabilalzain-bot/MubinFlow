@@ -1,3 +1,7 @@
+import { useLocale } from "../i18n/LocaleProvider";
+import { oppRef } from "../broker-links/model";
+import { OPEN_CLIENT, pick } from "../broker-links/words";
+import { RecordLink } from "../broker-links/RecordLink";
 import { useState } from "react";
 import { hrefOf, navigate } from "../demo/route";
 import {
@@ -41,6 +45,7 @@ const DEFAULT_MEDICAL: MedicalRisk = { line: "medical", emirate: "dubai",
 export function Builder(p: { id: string | null; client: string | null;
   renew: string | null }) {
   const bqx = useBq();
+  const { lang } = useLocale();
   const book = brokerBook();
   const year = yearOf(bqx.today);
   const stored = p.id === null ? null : quoteOf(bqx.bq, p.id);
@@ -109,7 +114,7 @@ export function Builder(p: { id: string | null; client: string | null;
     const x = withName(q);
     bqx.put(inStore ? "save" : "create", x, `Saved a draft of ${x.id}.`,
       { meta });
-    navigate("broker-quotes", x.id);
+    navigate("broker", "quotes", x.id);
   };
   const go = (): void => {
     if (needClient) { setError("Name the client or the prospect first.");
@@ -120,7 +125,7 @@ export function Builder(p: { id: string | null; client: string | null;
         validUntil: validityFrom(on, Number(days)) });
       bqx.put("issue", x, `Issued ${x.id}, version ${x.version}.`,
         { meta });
-      navigate("broker-quotes", x.id);
+      navigate("broker", "quotes", x.id);
     } catch (e) {
       if (!(e instanceof QuoteBuilderError)) throw e;
       setError(e.message);
@@ -155,9 +160,11 @@ export function Builder(p: { id: string | null; client: string | null;
       <PageHead title={p.id === null ? W.newQuotation
         : `Quotation ${q.id}, version ${q.version} (draft)`}
         lede={DEMO_PANEL}
-        back={{ label: W.quotations, href: hrefOf("broker-quotes") }} />
-      {policy !== undefined && <p className={s.banner}>
-        {W.renewal(policy.policyNo, policy.end)}</p>}
+        back={{ label: W.quotations, href: hrefOf("broker", "quotes") }} />
+      {policy !== undefined && <p className={s.banner}>{W.renewalOf}{" "}
+        <RecordLink to={{ kind: "policy", id: policy.id,
+          clientId: policy.clientId }}>{policy.policyNo}</RecordLink>
+        {W.renewalRest(policy.end)}</p>}
       <Card as="section" container pad="md" ariaLabel="Client and risk">
         <div className={s.stack}>
           <h2 className={s.h2}>{W.clientRisk}</h2>
@@ -173,8 +180,12 @@ export function Builder(p: { id: string | null; client: string | null;
               options={[["motor", "Motor"], ["medical", "Medical"]]}
               onChange={pickLine} />
           </div>
-          {opp !== undefined && <p className={s.muted}>
-            {W.onOpp(opp.id, opp.stage.replace(/_/g, " "))}</p>}
+          {client !== undefined && <p className={s.muted}>
+            <RecordLink to={{ kind: "client", id: client.id }}>
+              {pick(OPEN_CLIENT, lang)}: {client.name}</RecordLink></p>}
+          {opp !== undefined && <p className={s.muted}>{W.onOppLead}{" "}
+            <RecordLink to={oppRef(opp)}>{opp.id}</RecordLink>
+            {W.stageOf(opp.stage.replace(/_/g, " "))}</p>}
           {risk.line === "motor" ? (
             <MotorForm risk={risk} thisYear={year}
               vehicles={book.vehicles.filter((v) =>

@@ -1,7 +1,10 @@
 import { formatDate } from "../i18n/format";
 import type { Lang } from "../i18n/types";
 import { useLocale } from "../i18n/LocaleProvider";
+import { Related } from "../broker-links/Related";
+import { relatedOfClaim } from "../broker-links/model";
 import { Outside } from "../pay/parts";
+import { brokerBook } from "../broker-clients/source";
 import { Clock } from "../ui/kit/icons";
 import { SectionHeader } from "../ui/kit";
 import { Timeline } from "../ui/kit";
@@ -51,6 +54,7 @@ export function MedicalDetail({ id }: { id: string }) {
       <SectionHeader title={L(W.FOLLOW_UPS)} level={2}
         count={r.overdueCount > 0 ? `${r.overdueCount}` : undefined} />
       <FollowUps rows={r.followUps} L={L} lang={lang} />
+      <Related groups={relatedOfClaim(brokerBook(), r.id)} />
     </>
   );
 }

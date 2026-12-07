@@ -55,6 +55,11 @@ export const W = {
   renewal: (no: string, end: string): string =>
     `Renewal of policy ${no}, ending ${end}. The risk below starts ` +
     "from the current cover.",
+  renewalOf: "Renewal of policy",
+  renewalRest: (end: string): string =>
+    `, ending ${end}. The risk below starts from the current cover.`,
+  onOppLead: "On opportunity",
+  stageOf: (stage: string): string => `, stage ${stage}.`,
   clientRisk: "1. Client and risk", prospectName: "Prospect's name",
   onOpp: (id: string, stage: string): string =>
     `On opportunity ${id}, stage ${stage}.`,

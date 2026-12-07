@@ -162,6 +162,12 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "known-exception list name crm; harmless to leave",
   "apps/web/tests/unit/helpdesk-boundary.test.ts": "the helpdesk's own " +
     "boundary test names the crm folder it must never import",
+  "apps/web/src/nav/broker-places.ts": "places crm areas under the broker " +
+    "word by id; an id with no area is never listed, so harmless to leave",
+  "apps/web/src/home/broker/groups.tsx": "broker Home tiles open crm pages " +
+    "by area id; a tile whose area is gone is left out, harmless to leave",
+  "apps/web/tests/unit/broker-nav.test.ts": "the broker nav test names crm " +
+    "pages; harmless to leave",
   "apps/web/tests/unit/module-state.test.ts": "the helpdesk's crm adapter " +
     "is a reviewed module-level state",
   "apps/web/tests/unit/kernel-registry.test.ts": "the inbox note and " +

@@ -14,6 +14,7 @@ import { AREAS } from "./areas";
 import { BookPanel, CashPanel, InsurersPanel, RetentionPanel }
   from "./BookPanels";
 import { makeCtx } from "./ctx";
+import { Lists } from "./Lists";
 import {
   cashExplain,
   growthExplain,
@@ -68,6 +69,7 @@ export function BrokerInsightsView(_p: ViewProps) {
                 c.lineName)} className={s.hit}>
                 <Money value={bk.nowFils} />
               </Explainable>} />
+          <Lists say={say} ids={["clients"]} />
         </li>
         <li className={s.tile}>
           <StatTile flat informational={false}
@@ -79,6 +81,7 @@ export function BrokerInsightsView(_p: ViewProps) {
                 {bk.growthBps === null ? say("bi.dash")
                   : pctText(bk.growthBps, true)}
               </Explainable>} />
+          <Lists say={say} ids={["clients"]} />
         </li>
         <li className={s.tile}>
           <StatTile flat informational={false}
@@ -91,6 +94,7 @@ export function BrokerInsightsView(_p: ViewProps) {
                 {retention.total.renewed + retention.total.lapsed === 0
                   ? say("bi.dash") : pctText(retention.total.rateBps)}
               </Explainable>} />
+          <Lists say={say} ids={["renewals", "clients"]} />
         </li>
         <li className={s.tile}>
           <StatTile flat informational={false}
@@ -102,6 +106,7 @@ export function BrokerInsightsView(_p: ViewProps) {
               className={s.hit}>
                 <Money value={cash.totals.pastDueFils} />
               </Explainable>} />
+          <Lists say={say} ids={["past-due"]} />
         </li>
       </ul>
       <Segmented<Tab> label={say("bi.viewLabel")} value={tab}

@@ -9,6 +9,7 @@ import b from "../../ui/button.module.css";
 import { useToast } from "../../ui/Toast";
 import { defaultOn, enabled, OPS_MODULES, type OpsModuleId }
   from "./ops-modules";
+import { isBrokerCompany } from "../workforce/start";
 import { NotAvailable, Page, useOps } from "./ui";
 import s from "./ops.module.css";
 import { Card } from "../../ui/kit";
@@ -17,6 +18,11 @@ const SECTORS: readonly { id: OpsSector; label: MessageKey }[] = [
   { id: "bank", label: "swIntelOps.setSectorBank" },
   { id: "insurer", label: "swIntelOps.setSectorInsurer" },
   { id: "sme", label: "swIntelOps.setSectorSme" }];
+
+/** The broker option is offered in the broker company only (F0c). */
+const sectorsHere = (): typeof SECTORS => isBrokerCompany()
+  ? [{ id: "broker", label: "swIntelOps.setSectorBroker" }, ...SECTORS]
+  : SECTORS;
 
 /** `#/intel/ops-settings`: HR's switches and the company's own rules. */
 export function Settings() {
@@ -47,7 +53,7 @@ export function Settings() {
           <select className={s.input} value={set.sector}
             onChange={(e) => change({ sector: e.target.value as OpsSector },
               t("swIntelOps.setSectorChanged"))}>
-            {SECTORS.map((x) => (
+            {sectorsHere().map((x) => (
               <option key={x.id} value={x.id}>{t(x.label)}</option>))}
           </select>
         </label>
