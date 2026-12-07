@@ -1,11 +1,11 @@
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import { addDays } from "@payroll/demo-data/broker/dates";
+import { addDays, diffDays } from "@payroll/demo-data/broker/dates";
 import { BROKER_TODAY } from "@payroll/demo-data/broker/types";
 import { describe, expect, it } from "vitest";
 import {
   groupOf, groupTotals, GROUP_ORDER, remindersFor, renewalRows,
-  renewalStateOf, renewalsWaitingFor, registrationOf, REMINDER_DAYS,
-  type RenewalRow,
+  bandStateOf, renewalStateOf, renewalsWaitingFor, registrationOf,
+  REMINDER_DAYS, type RenewalRow,
 } from "../../src/broker-renewals/schedule";
 
 const book = buildBrokerBook();
@@ -34,11 +34,18 @@ describe("groupOf: the list's bands", () => {
 });
 
 describe("renewalRows on the demo book", () => {
-  it("holds at least four policies in each of the 45, 30 and 15 day " +
-    "bands (the book guarantees four; others may fall in too)", () => {
-    expect(count("d45")).toBeGreaterThanOrEqual(4);
-    expect(count("d30")).toBeGreaterThanOrEqual(4);
-    expect(count("d15")).toBeGreaterThanOrEqual(4);
+  it("lists every policy in force that ends within 90 days", () => {
+    const inForce = book.policies.filter((p) => (p.status === "live"
+      || p.status === "renewal-due") && diffDays(book.today, p.end) <= 90
+      && diffDays(book.today, p.end) >= 0);
+    expect(rows.filter((r) => r.group !== "lapsed").length)
+      .toBe(inForce.length);
+  });
+  it("puts each renewal-due policy in a 45, 30 or 15 day band", () => {
+    const due = rows.filter((r) => r.state !== "lapsed"
+      && book.policies.find((p) => p.id === r.policyId)!.status
+        === "renewal-due");
+    for (const r of due) expect(["d45", "d30", "d15"]).toContain(r.group);
   });
   it("lists every lapsed policy and no renewed or cancelled term", () => {
     const lapsed = book.policies.filter((p) => p.status === "lapsed");
@@ -120,17 +127,27 @@ describe("registration and totals", () => {
 });
 
 describe("shared states and the waiting-for selector", () => {
-  it("names each row's state in the shared vocabulary", () => {
+  it("takes each row's state from the book, else from its day band", () => {
+    const recorded = new Map(book.renewals.map((r) => [r.policyId,
+      r.state]));
     for (const r of rows) {
-      const want = r.group === "lapsed" ? "lapsed"
-        : r.group === "d15" ? "reminder-15"
-          : r.group === "d30" ? "reminder-30" : "reminder-45";
-      expect(renewalStateOf(r)).toBe(want);
+      expect(renewalStateOf(r)).toBe(recorded.get(r.policyId)
+        ?? bandStateOf(r.group));
     }
   });
-  it("lists renewal work for the producer seat only", () => {
-    expect(renewalsWaitingFor(rows, "employee").length).toBe(rows.length);
+  it("gives the producer only the work that waits on them", () => {
+    const mine = renewalsWaitingFor(rows, "employee");
+    for (const r of mine) {
+      expect(r.state).not.toBe("renewal-quoted");
+      expect(r.group).not.toBe("later");
+    }
     expect(renewalsWaitingFor(rows, "gm")).toEqual([]);
     expect(renewalsWaitingFor(rows, "finance_officer")).toEqual([]);
+  });
+  it("shows the quoted renewals as waiting on the client", () => {
+    const quoted = rows.filter((r) => r.state === "renewal-quoted");
+    for (const r of quoted) {
+      expect(renewalsWaitingFor(rows, "employee")).not.toContainEqual(r);
+    }
   });
 });

@@ -1,4 +1,5 @@
 import type { Channel, IsoDate } from "@payroll/demo-data/broker/types";
+import type { RenewalState } from "@payroll/demo-data/broker/types";
 import type { StatusTone } from "../ui/templates";
 import type { Reminder, RenewalGroup, RenewalRow } from "./schedule";
 
@@ -45,19 +46,31 @@ export const STATE_TONE: Record<Reminder["state"], StatusTone> = {
   sent: "done", due: "warn", scheduled: "neutral",
 };
 
-export const RENEWAL_STATE_WORD: Record<
-  "reminder-45" | "reminder-30" | "reminder-15" | "lapsed", string> = {
+/** The shared renewal states (BROKER-STATES), as the client's wording
+ * for each. A waiting state never reads as done. */
+export const RENEWAL_STATE_WORD: Record<RenewalState, string> = {
   "reminder-45": "Reminder 45 days out",
   "reminder-30": "Reminder 30 days out",
   "reminder-15": "Reminder 15 days out",
+  "renewal-quoted": "Renewal quoted: waiting for the client to choose",
+  accepted: "Accepted by the client: waiting for the producer to place it",
+  paid: "Paid: waiting for the producer to issue the renewed policy",
+  renewed: "Renewed",
   lapsed: "Lapsed",
 };
 
-/** Who acts next, in words: a waiting state never reads as done. */
-export const NEXT_WORD = "Waiting for the producer: start the renewal " +
-  "quotation. Not done until a renewal is accepted and paid.";
-export const LAPSED_NEXT_WORD = "Waiting for the producer: contact the " +
-  "client about renewing. Cover has ended.";
+/** Who acts next, by state. */
+export const NEXT_WORD: Record<RenewalState, string> = {
+  "reminder-45": "Waiting for the producer: start the renewal quotation.",
+  "reminder-30": "Waiting for the producer: start the renewal quotation.",
+  "reminder-15": "Waiting for the producer: start the renewal quotation.",
+  "renewal-quoted": "Waiting for the client to accept an option.",
+  accepted: "Waiting for the producer: place the renewal with the insurer.",
+  paid: "Waiting for the producer: issue the renewed policy.",
+  renewed: "Renewed: nothing waits.",
+  lapsed: "Waiting for the producer: contact the client about renewing. " +
+    "Cover has ended.",
+};
 
 /** "Ends 11 Dec 2026, 45 days to go" or "Lapsed 15 days ago". */
 export function whenText(r: RenewalRow): string {

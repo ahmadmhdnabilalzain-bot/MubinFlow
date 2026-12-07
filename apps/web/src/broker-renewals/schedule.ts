@@ -2,8 +2,8 @@ import type { Fils } from "@payroll/engine";
 import { fils } from "@payroll/engine";
 import { diffDays, addDays } from "@payroll/demo-data/broker/dates";
 import type {
-  BrokerBook, BrokerClient, Channel, IsoDate, Insurer, Policy,
-  Vehicle,
+  BrokerBook, BrokerClient, Channel, Insurer, IsoDate, Policy,
+  RenewalState, Vehicle,
 } from "@payroll/demo-data/broker/types";
 
 /**
@@ -59,6 +59,9 @@ export interface RenewalRow {
   reminders: readonly Reminder[];
   /** Motor only: the earliest registration expiry among the vehicles. */
   registrationDue: IsoDate | null;
+  /** The shared renewal state (BROKER-STATES), from the book's record
+   * when there is one, else from the day bands. */
+  state: RenewalState;
 }
 
 /** The group a policy falls in, or null when it is not on the list. */
@@ -99,9 +102,9 @@ const LINE = (p: Policy): RenewalRow["line"] =>
   p.kind.startsWith("motor") ? "motor" : "medical";
 
 /**
- * The rows the renewals page lists: live policies ending within
- * WINDOW_DAYS, and every lapsed policy. Renewed and cancelled terms
- * are left out (they are history, not a renewal to do).
+ * The rows the renewals page lists: policies in force ending within
+ * WINDOW_DAYS (live, or renewal-due), and every lapsed policy. Renewed
+ * and cancelled terms are left out (history, not a renewal to do).
  */
 export function renewalRows(book: BrokerBook, today: IsoDate = book.today)
   : RenewalRow[] {
@@ -109,9 +112,12 @@ export function renewalRows(book: BrokerBook, today: IsoDate = book.today)
     book.clients.find((c) => c.id === id);
   const insurer = (id: string): Insurer | undefined =>
     book.insurers.find((i) => i.id === id);
+  const recorded = new Map(book.renewals.map((r) => [r.policyId, r.state]));
   const rows: RenewalRow[] = [];
   for (const p of book.policies) {
-    if (p.status !== "live" && p.status !== "lapsed") continue;
+    // Cover in force (live, or renewal-due within 45 days) and lapses.
+    if (p.status !== "live" && p.status !== "renewal-due"
+      && p.status !== "lapsed") continue;
     const daysLeft = diffDays(today, p.end);
     const group = groupOf(daysLeft, p.status === "lapsed");
     const c = client(p.clientId);
@@ -123,7 +129,8 @@ export function renewalRows(book: BrokerBook, today: IsoDate = book.today)
       channel: c.preferredChannel,
       reminders: remindersFor(p, c.preferredChannel, today),
       registrationDue: LINE(p) === "motor"
-        ? registrationOf(p, book.vehicles) : null });
+        ? registrationOf(p, book.vehicles) : null,
+      state: recorded.get(p.id) ?? bandStateOf(group) });
   }
   return rows.sort((a, b) => a.daysLeft - b.daysLeft
     || a.policyNo.localeCompare(b.policyNo));
@@ -148,30 +155,31 @@ export function groupTotals(rows: readonly RenewalRow[]): GroupTotal[] {
 /** Days from the end of a lapsed policy to today (zero or more). */
 export const daysLapsed = (r: RenewalRow): number => Math.max(0, -r.daysLeft);
 
-/**
- * The renewal state of a row, in the shared vocabulary (BROKER-STATES:
- * `reminder-45`, `reminder-30`, `reminder-15`, lapsed). A policy in the
- * 46 to 90 day band is still at `reminder-45`: its first reminder has
- * not gone out yet.
- */
-export type RenewalState = "reminder-45" | "reminder-30" | "reminder-15"
-  | "lapsed";
-
-export function renewalStateOf(r: RenewalRow): RenewalState {
-  if (r.group === "lapsed") return "lapsed";
-  if (r.group === "d15") return "reminder-15";
-  if (r.group === "d30") return "reminder-30";
+/** The shared band state for a row with no record in the book. A
+ * policy 46 to 90 days out is still at `reminder-45`: its first reminder
+ * has not gone out yet. */
+export function bandStateOf(g: RenewalGroup): RenewalState {
+  if (g === "lapsed") return "lapsed";
+  if (g === "d15") return "reminder-15";
+  if (g === "d30") return "reminder-30";
   return "reminder-45";
 }
 
-/** The seat that acts next on a renewal (the producer or account
- * handler quotes the renewal; a lapse goes back to the producer). */
-export const NEXT_ACTOR = "employee" as const;
+/** The shared renewal state of a row (the book's record wins). */
+export const renewalStateOf = (r: RenewalRow): RenewalState => r.state;
 
-/** Rows waiting for a seat. Only the producer's seat has renewal work;
- * other seats get an empty list. Used by the Home lists (J1). */
+/** The seat that acts next, by state. A quotation waiting on the client
+ * is not the producer's work; a renewal still 46 to 90 days out has no
+ * step yet. Other seats get no renewal work from this page. */
+export const NEXT_ACTOR: Partial<Record<RenewalState, string>> = {
+  "reminder-45": "employee", "reminder-30": "employee",
+  "reminder-15": "employee", accepted: "employee", paid: "employee",
+  lapsed: "employee",
+};
+
+/** Rows waiting for a seat (the Homes read this, J1). */
 export function renewalsWaitingFor(rows: readonly RenewalRow[],
   seat: string): RenewalRow[] {
-  return seat === NEXT_ACTOR ? rows.filter((r) => r.group !== "later"
-    || r.daysLeft <= WINDOW_DAYS) : [];
+  return rows.filter((r) => r.group !== "later"
+    && NEXT_ACTOR[r.state] === seat);
 }
