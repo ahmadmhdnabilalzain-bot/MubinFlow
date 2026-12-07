@@ -54,6 +54,20 @@ export function inviteByToken(s: Pick<BrokerClientSlice, "brokerInvites">,
     null;
 }
 
+/**
+ * The invite a viewer may use, or null. A signed-in client may open
+ * only their OWN invite: the token is worked out from public inputs
+ * (invite.ts), so another household's link must never sign them in as
+ * someone else. Staff and signed-out visitors open any sent invite.
+ */
+export function inviteFor(s: Pick<BrokerClientSlice, "brokerInvites">,
+  token: string, viewerClientId: string | null): ClientInvite | null {
+  const found = inviteByToken(s, token);
+  if (found === null) return null;
+  return viewerClientId === null || found.clientId === viewerClientId
+    ? found : null;
+}
+
 const addDays = (iso: string, days: number): string => {
   const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
   const t = Date.UTC(y, m - 1, d + days);
