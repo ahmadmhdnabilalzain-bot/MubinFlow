@@ -19,7 +19,7 @@ is the same page. Links are built with `hrefOf`, which writes the alias.
 | vehicle | broker-clients | `#/broker/clients/<client>/vehicle/<id>` | gm, manager, employee, hr | Facts, owner, policies, claims |
 | document | broker-clients | `#/broker/clients/<client>/document/<id>` | gm, manager, employee, hr | A sample paper on the client's file (added by J2) |
 | quotation | broker-quotes | `#/broker/quotes/<id>` | gm, manager, employee | A draft opens the builder; any other state the read page |
-| opportunity | crm | `#/crm/opportunities/<b-id>` or `#/crm/leads/<b-lead-id>` | gm, hr, and seats holding a sales or back-office grant (the CRM rule) | Broker pipeline; ids carry `b-` (a lead-intake opportunity is a lead) |
+| opportunity | crm | `#/crm/opportunities/<b-id>` or `#/crm/leads/<b-lead-id>` | every staff seat but IT and the read-only board (the broker CRM rule, `crmAccess`) | Broker pipeline; ids carry `b-` (a lead-intake opportunity is a lead) |
 | motor claim | broker-motorclaims | `#/broker/motorclaims/claims/<id>` | gm, manager, employee | Routing, garage repair tracker |
 | medical claim | broker-medical-claims | `#/broker/medical-claims/<id>` | gm, manager, employee | Reimbursement or pre-authorisation |
 | endorsement | broker-group-medical | `#/broker/group-medical/<company>/endorsements` | gm, manager, employee | A row of the company's history, no page of its own |
@@ -45,7 +45,8 @@ and `broker/premiums` is not an alias of it).
 | medical claims | `#/broker/medical-claims` | gm, manager, employee |
 | insurer statements | `#/broker/commissions/statements` | gm, back office |
 | expected commission | `#/broker/commissions/expected` | gm, back office |
-| due for renewal | `#/crm/renewals` | the CRM seats |
+| due for renewal | `#/broker/renewals` | gm, manager, employee |
+| CRM renewals | `#/crm/renewals` | the CRM seats (staff, not IT) |
 | client messages | `#/broker/comms/client` | gm, manager, employee |
 
 ## Other broker pages (not records)
@@ -65,7 +66,8 @@ the staff page `#/broker-access/clients`, and the client portal
 | Module | Real route | Alias |
 |---|---|---|
 | broker-clients, broker-compliance (shell pages) | `#/broker/clients`, `#/broker/compliance/<tab>` | none (these are the `broker` section) |
-| broker-quotes | `#/broker-quotes` | `#/broker/quotes` |
+| broker-quotes (shell page) | `#/broker/quotes` | none |
+| broker-renewals (shell page) | `#/broker/renewals` | none |
 | broker-motorclaims | `#/broker-motorclaims/claims` | `#/broker/motorclaims/claims` |
 | broker-medical-claims | `#/broker-medical-claims` | `#/broker/medical-claims` |
 | broker-claimdesk (claims desk) | `#/broker-claimdesk/board`, `/inbox`, `/claim/<id>`, `/settings` | `#/broker/claimdesk/...` |

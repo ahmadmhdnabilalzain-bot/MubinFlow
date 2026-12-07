@@ -48,7 +48,7 @@ describe("route table", () => {
     };
     expect(at({ kind: "policy", id: "P1", clientId: "C1" }))
       .toBe("broker/clients/C1/policy/P1");
-    expect(at({ kind: "quotation", id: "Q1" })).toBe("broker-quotes/Q1");
+    expect(at({ kind: "quotation", id: "Q1" })).toBe("broker/quotes/Q1");
     expect(at({ kind: "motor-claim", id: "M1" }))
       .toBe("broker-motorclaims/claims/M1");
     expect(at({ kind: "medical-claim", id: "M1" }))
@@ -79,7 +79,6 @@ describe("who gets a link", () => {
     for (const role of ["gm", "manager", "employee"] as Role[]) {
       for (const r of SAMPLE) {
         if (r.kind === "statement" && role !== "gm") continue;
-        if (r.kind === "opportunity" && role !== "gm") continue;
         expect(href(role, r), `${role} ${r.kind}`).not.toBeNull();
       }
     }
@@ -123,7 +122,7 @@ describe("who gets a link", () => {
         for (const readOnly of [false, true]) {
           const x = seat(role, { grants: g, ...(readOnly
             ? { readOnly: true } : {}) });
-          const want = crmAccess({ role, grants: g, readOnly }) !== "none";
+          const want = crmAccess({ role, grants: g, readOnly, broker: true }) !== "none";
           const opp = linkFor(x, true, { kind: "opportunity", id: "o",
             lead: false });
           expect(opp !== null, `${role} ${g} ${readOnly}`).toBe(want);
@@ -131,10 +130,8 @@ describe("who gets a link", () => {
         }
       }
     }
-    expect(linkFor(seat("employee"), true, { kind: "opportunity", id: "o",
+    expect(linkFor(seat("it"), true, { kind: "opportunity", id: "o",
       lead: false })).toBeNull();
-    expect(linkFor(seat("employee", { grants: ["sales_rep"] }), true,
-      { kind: "opportunity", id: "o", lead: false })).not.toBeNull();
   });
 
   it("gives the back office the commission pages and gm too", () => {

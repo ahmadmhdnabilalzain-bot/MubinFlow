@@ -6,6 +6,7 @@ import type { WordKey } from "./words";
 const TEXT: Record<ListId, WordKey | null> = {
   clients: "bi.list.clients", premiums: "bi.list.premiums",
   "past-due": "bi.list.pastDue", renewals: "bi.list.renewals",
+  "pipeline-renewals": null,
   "motor-claims": "bi.list.motor", "medical-claims": "bi.list.medical",
   statements: "bi.list.statements", expected: "bi.list.expected",
   quotations: "bi.list.quotations", messages: null,

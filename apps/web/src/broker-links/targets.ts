@@ -43,8 +43,10 @@ export interface Gate {
 
 const BACK_OFFICE = ["finance_officer", "accountant"];
 const ONLY_GM: Gate = { roles: ["gm"], grants: BACK_OFFICE };
-/** The CRM's own rule (crm/access.ts `crmAccess`), written as a gate. */
-const CRM: Gate = { roles: ["gm", "hr"], noIt: true, noReadOnly: true,
+/** The broker CRM's own rule (crm/access.ts `crmAccess`, broker case):
+ * every staff seat but IT and the read-only board; the back office reads. */
+const CRM: Gate = { roles: ["gm", "hr", "manager", "employee"],
+  noIt: true, noReadOnly: true,
   grants: ["sales_manager", "sales_rep", ...BACK_OFFICE] };
 
 export interface KindInfo {
@@ -113,7 +115,7 @@ export function whereOf(r: Ref): Where {
     case "client": return at("broker", "clients", r.id);
     case "policy": case "vehicle": case "document":
       return at("broker", "clients", r.clientId, r.kind, r.id);
-    case "quotation": return at("broker-quotes", r.id);
+    case "quotation": return at("broker", "quotes", r.id);
     case "opportunity": return at("crm", r.lead ? "leads" : "opportunities",
       r.lead ? `b-lead-${r.id}` : `b-${r.id}`);
     case "motor-claim": return at("broker-motorclaims", "claims", r.id);
@@ -130,7 +132,8 @@ export function whereOf(r: Ref): Where {
 /** The lists the figures and tiles open (a list is not a record). */
 export type ListId =
   | "clients" | "premiums" | "past-due" | "quotations" | "motor-claims"
-  | "medical-claims" | "statements" | "expected" | "renewals" | "messages";
+  | "medical-claims" | "statements" | "expected" | "renewals"
+  | "pipeline-renewals" | "messages";
 
 export interface ListInfo {
   where: Where;
@@ -144,7 +147,7 @@ export const LISTS: Readonly<Record<ListId, ListInfo>> = {
   clients: { where: at("broker", "clients"), gate: HR },
   premiums: { where: at("bkprem", "premiums"), gate: HR },
   "past-due": { where: at("bkprem", "past-due"), gate: HR },
-  quotations: { where: at("broker-quotes"), gate: SALES },
+  quotations: { where: at("broker", "quotes"), gate: SALES },
   "motor-claims": { where: at("broker-motorclaims", "claims"),
     gate: SALES },
   "medical-claims": { where: at("broker-medical-claims"), gate: SALES },
@@ -152,7 +155,8 @@ export const LISTS: Readonly<Record<ListId, ListInfo>> = {
     gate: ONLY_GM },
   expected: { where: at("broker-commissions", "expected"),
     gate: ONLY_GM },
-  renewals: { where: at("crm", "renewals"), gate: CRM },
+  renewals: { where: at("broker", "renewals"), gate: SALES },
+  "pipeline-renewals": { where: at("crm", "renewals"), gate: CRM },
   messages: { where: at("broker-comms", "client"), gate: SALES },
 };
 

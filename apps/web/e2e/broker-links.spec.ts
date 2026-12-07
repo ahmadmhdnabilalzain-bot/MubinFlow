@@ -80,20 +80,14 @@ for (const role of SEATS) {
         await expect(page).toHaveURL(/#\/broker\/quotes\/qt-001/);
         await heading(page, /Quotation qt-001/);
         await noSideways(page);
-        // The opportunity opens in the CRM for the seats that may use
-        // it, and is plain text for the others.
+        // The opportunity opens in the broker CRM.
         const opp = page.getByRole("link", { name: "opp-024" });
-        if (role === "gm") {
-          await expect(opp).toBeVisible();
-          await opp.click();
-          await expect(page).toHaveURL(/crm\/opportunities\/b-opp-024/);
-          await expect(page.getByRole("heading", { level: 1 }).first())
-            .toBeVisible();
-          await page.goBack();
-        } else {
-          await expect(opp).toHaveCount(0);
-          await expect(page.getByText("opp-024").first()).toBeVisible();
-        }
+        await expect(opp).toBeVisible();
+        await opp.click();
+        await expect(page).toHaveURL(/crm\/opportunities\/b-opp-024/);
+        await expect(page.getByRole("heading", { level: 1 }).first())
+          .toBeVisible();
+        await page.goBack();
         await link(page, /Dalia Mansoor/).click();
         await heading(page, "Dalia Mansoor");
       });
@@ -122,7 +116,20 @@ for (const role of SEATS) {
   });
 }
 
-test("gm: a renewal opens its client and starts a renewal quotation",
+for (const role of SEATS) {
+  test(`${role}: the renewals list opens the client and a quotation`,
+    async ({ page }) => {
+      await seat(page, role);
+      await page.goto(`${BROKER}#/broker/renewals`);
+      await expect(page.getByRole("heading", { level: 1 }).first())
+        .toBeVisible();
+      await link(page, "Start renewal quotation").click();
+      await expect(page).toHaveURL(/quotes\/new\?renew=/);
+      await heading(page, "New quotation");
+    });
+}
+
+test("gm: a CRM renewal opens its client and starts a renewal quotation",
   async ({ page }) => {
     await seat(page, "gm");
     await page.goto(`${BROKER}#/crm/renewals`);
@@ -135,17 +142,6 @@ test("gm: a renewal opens its client and starts a renewal quotation",
     await heading(page, "New quotation");
     await expect(page.getByText(/Renewal of policy/)).toBeVisible();
   });
-
-for (const role of ["manager", "employee"] as const) {
-  test(`${role}: the CRM renewals page offers no broker link`,
-    async ({ page }) => {
-      await seat(page, role);
-      await page.goto(`${BROKER}#/crm/renewals`);
-      await expect(page.getByRole("link",
-        { name: /Start a renewal quotation|Open the client/ }))
-        .toHaveCount(0);
-    });
-}
 
 test("hr: a claim row falls back to the client's own record page",
   async ({ page }) => {
@@ -201,7 +197,7 @@ test("insights (manager): no link to the commission pages",
 
 test("the bank's renewals page has no broker link", async ({ page }) => {
   await seat(page, "gm");
-  await page.goto("/#/crm/renewals");
+  await page.goto("/?tenant=zarqan#/crm/renewals");
   await expect(page.getByRole("link",
     { name: /Start a renewal quotation|Open the client|Start a quotation/ }))
     .toHaveCount(0);
