@@ -45,3 +45,19 @@ apps/web/src/broker-funnel/link.ts), PF2 health online journey, CO1
 company contacts in the client app and company quote requests, CMP1
 campaigns with personal links, BK1 insurer remittance, cancellations
 and documents expiring, BK2 producer commission into the pay run.
+
+## Owner direction, 19:30 UTC (wins over the above where they differ)
+- The demo starts from a start screen with three doors: Customer
+  (individuals and families), Company (a company's contacts), and the
+  Brokerage (the broker's team). Each opens its own dashboard; all
+  share one back end. Links stay for real marketing, but the demo is
+  shown from the start screen (EN1).
+- Every document is a real attachment: PDF or picture (Emirates ID,
+  registration card, test certificate, trade licence, census). The
+  system reads and checks it and adds notes that never block (for
+  example "This Emirates ID expired on 3 March 2026") (DOC2).
+- An assistant chat on all three sides answers from the person's own
+  data, e.g. "Which hospitals in Sharjah are covered by my policy?",
+  asking a short follow-up (specialty) and then proposing (AI1).
+- The demo reader and the demo assistant say plainly that the live
+  product uses an AI service; no key is asked of the owner.
