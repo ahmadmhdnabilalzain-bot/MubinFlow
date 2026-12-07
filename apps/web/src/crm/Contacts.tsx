@@ -40,7 +40,8 @@ export function ContactList(p: { crm: Crm }) {
   // Where the person first came from: the lead that became this contact.
   const sourceOf = (id: string): string => {
     const lead = w.leads.find((l) => l.contactId === id);
-    if (lead === undefined || lead.source === "") return "";
+    // Only the online quote journey (broker edition) names a source here.
+    if (lead === undefined || lead.source !== "online-quote") return "";
     const f = crm.tpl.leadSources.find((x) => x.id === lead.source);
     return f === undefined ? lead.source : crm.label(f.label);
   };
