@@ -36,6 +36,26 @@ const CHANNELS: readonly (readonly [Channel, number])[] = [
 const EMIRATES: readonly (readonly [Emirate, number])[] = [
   ["Dubai", 55], ["Abu Dhabi", 25], ["Sharjah", 20]];
 
+/** Fictional neighbourhoods, one list per emirate: a second household
+ * with a family name already used is told apart by where it lives. */
+const AREAS: Readonly<Record<Emirate, readonly string[]>> = {
+  "Dubai": ["Jumeirah", "Deira", "Al Barsha", "Mirdif", "Al Quoz"],
+  "Abu Dhabi": ["Khalidiyah", "Mushrif", "Al Reem", "Bateen"],
+  "Sharjah": ["Al Majaz", "Al Nahda", "Muwaileh", "Al Khan"],
+};
+
+/** `Khoury household`, or `Khoury household (Jumeirah)` when that name
+ * is taken; no random draw, so no other figure in the book moves. */
+export function householdName(last: string, emirate: Emirate,
+  taken: Set<string>): string {
+  const plain = `${last} household`;
+  const options = [plain, ...AREAS[emirate].map((a) => `${plain} (${a})`)];
+  const name = options.find((o) => !taken.has(o)) ??
+    `${plain} (${emirate} ${taken.size + 1})`;
+  taken.add(name);
+  return name;
+}
+
 export const COMPANY_COUNT = 15;
 export const PERSON_COUNT = 105;
 
@@ -170,6 +190,7 @@ export function buildClients(names: PersonNames): ClientBlock {
     names.claim(given(female), surname, female ? "female" : "male").name;
 
   // Households: head, spouse, children, a parent now and then.
+  const householdNames = new Set<string>();
   let people = 0;
   let h = 0;
   while (people < 78) {
@@ -218,7 +239,8 @@ export function buildClients(names: PersonNames): ClientBlock {
     if (rng.int(1, 8) === 1) {
       member("parent", rng.int(0, 1) === 1, headYear - 28);
     }
-    const hh: Household = { id: hid, name: `${last} household`,
+    const hh: Household = { id: hid,
+      name: householdName(last, emirate, householdNames),
       headId: head.id, childIds, beneficiaryIds: bene,
       ...(spouseId ? { spouseId } : {}) };
     households.push(hh);
