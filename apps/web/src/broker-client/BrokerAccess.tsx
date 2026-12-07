@@ -69,7 +69,8 @@ export function BrokerAccess() {
                           { name: c.name })}>{say("access.send")}</button>
                       {" "}
                       <span className={s["demo"]} data-testid="invite-why">
-                        {say(late ? "access.notYetLate" : "access.notYet")}</span>
+                        {say(late ? "access.notYetLate"
+                          : "access.notYet")}</span>
                     </>)}
                   {paid && canSend(baseline, mine, book.today) && (
                     <button type="button"

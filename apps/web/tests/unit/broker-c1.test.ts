@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fils } from "@payroll/engine";
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
-import { clientView, hasOverdue, hasPaid, inviteReady } from "../../src/broker-client/scope";
+import { clientView, hasOverdue, hasPaid, inviteReady } from
+  "../../src/broker-client/scope";
 import { withReceipts } from "../../src/broker-premiums/overlay";
 import { BKPREM_INITIAL, reduceBkPrem, type BkPrem, type BkPremAction,
   type Stamp } from "../../src/broker-premiums/state";
