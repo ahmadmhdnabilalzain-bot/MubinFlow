@@ -37,7 +37,7 @@ before the last checks, nothing new). Pictures: `docs/broker/look/fx2/`
 | `pnpm -r typecheck` | 0 |
 | vitest (listed set + `broker-fx2`, quotebuilder) | 0: 94 files, 1402 tests (+2 after the AW13 test, run alone: 22 passed) |
 | `E2E_COMPANY=broker E2E_PORT=4482 ... broker` | 1: 329 passed, 6 failed, 1 skipped. The 6 are `broker-fx1.spec.ts` lines 64, 96, 197 (desktop and phone); the same 3 fail on a clean build of `claude/broker-int`. Not caused by FX2. |
-| `E2E_PORT=4481 ... golden` | see below |
+| `E2E_PORT=4481 ... golden` | 0: 2 passed, golden files byte-identical (never written) |
 | `node scripts/e2e-shard.mjs verify` | `broker-fx2` is in shard `broker`; none named "in no shard" |
 
 Notes: the first broker run hit the shard's 15 minute limit (16 not run); the
