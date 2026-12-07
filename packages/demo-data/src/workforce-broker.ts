@@ -76,7 +76,7 @@ const STAFF: readonly StaffSeed[] = [
     "iban-typo"),
   p("Maryam Al Qassimi", "f", "AE", 1986, "hr", "hr-manager", 8, HQ),
   p("Beatrice Wanjiru", "f", "KE", 1994, "hr", "hr-officer", 4, HQ),
-  p("Anand Iyer", "m", "IN", 1984, "it", "it-manager", 8, HQ,
+  p("Anand Pillai", "m", "IN", 1984, "it", "it-manager", 8, HQ,
     "night-overtime"),
   p("Olivia Preston", "f", "GB", 1993, "it", "systems-engineer", 5, HQ),
 ];
