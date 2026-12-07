@@ -3,13 +3,14 @@ import { buildAppInvites, buildRenewals } from "./extras";
 import {
   buildGarages, buildMotorClaims, buildMotorTerms, CLAIM_SETTINGS,
 } from "./motor-claims";
-import { buildClients } from "./clients";
+import { buildClients, LAST } from "./clients";
 import { buildCommissions } from "./commissions";
 import { buildDocuments } from "./documents";
 import { buildMembers } from "./members";
 import { buildPipeline } from "./pipeline";
 import { buildPolicies } from "./policies";
 import { buildPremiums } from "./premiums";
+import { PersonNames } from "./names";
 import { buildRatingFacts } from "./rating";
 import { INSURERS, NETWORKS, TPAS } from "./reference";
 import { buildMessages } from "./messages";
@@ -25,13 +26,15 @@ import { BROKER_TODAY } from "./types";
  */
 export function buildBrokerBook(): BrokerBook {
   const rating = buildRatingFacts();
-  const { clients, households, consents } = buildClients();
+  // One registry for every person in the book (see names.ts).
+  const names = new PersonNames(LAST);
+  const { clients, households, consents } = buildClients(names);
   const { vehicles, fleets } = buildVehicles(clients);
-  const members = buildMembers(rating.medical);
+  const members = buildMembers(rating.medical, names);
   const { policies, endorsements } = buildPolicies({
     clients, households, vehicles, members, rating });
   const { opportunities, quotes } = buildPipeline({
-    clients, vehicles, rating, policies });
+    clients, vehicles, rating, policies, names });
   const motorTerms = buildMotorTerms(policies, rating.motor);
   const garages = buildGarages();
   const motor = buildMotorClaims(clients, vehicles, policies, motorTerms,

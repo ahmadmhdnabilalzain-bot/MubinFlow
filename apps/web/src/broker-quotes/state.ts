@@ -63,6 +63,14 @@ export type BqAction =
 export const BQ_INITIAL: BqState = { quotes: {}, meta: {},
   templates: [], binding: {}, next: 1 };
 
+/** The next number once `id` is in the store: a quotation issued
+ * straight from the builder (never saved as a draft) takes its number
+ * too, so the next one never reuses it. */
+export function nextAfter(next: number, id: string): number {
+  const n = /^bq-(\d+)$/.exec(id);
+  return n === null ? next : Math.max(next, Number(n[1]) + 1);
+}
+
 export function reduceBq<S extends BrokerQuotesSlice>(s: S, a: BqAction): S {
   const b = s.brokerQuotes;
   const put = (x: BqState): S => ({ ...s, brokerQuotes: x });
@@ -73,7 +81,7 @@ export function reduceBq<S extends BrokerQuotesSlice>(s: S, a: BqAction): S {
           : { ...b.meta, [a.q.id]: a.meta },
         binding: a.bind === undefined ? b.binding
           : { ...b.binding, [a.bind.oppId]: a.bind },
-        next: a.step === "create" ? b.next + 1 : b.next });
+        next: nextAfter(b.next, a.q.id) });
     case "bq-undo": {
       const quotes = { ...b.quotes };
       const meta = { ...b.meta };

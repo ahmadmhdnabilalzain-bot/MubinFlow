@@ -5,6 +5,7 @@ import { StatusChip } from "../ui/kit";
 import { ActionLink } from "../broker-links/RecordLink";
 import { Related } from "../broker-links/Related";
 import { FULL_CLAIM, START_RENEWAL, pick } from "../broker-links/words";
+import { usePremiumStates } from "../broker-premiums/hooks";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
   claimRef, relatedOfClaim, relatedOfDocument, relatedOfPolicy,
@@ -18,8 +19,8 @@ import { useWords } from "./words";
 import s from "./clients.module.css";
 import { Page, Panel, Facts } from "./parts";
 
-const RELATED: Record<DetailKind,
-  (b: BrokerBook, id: string) => Group[]> = {
+const RELATED: Record<DetailKind, (b: BrokerBook, id: string,
+  live?: ReadonlyMap<string, string>) => Group[]> = {
   policy: relatedOfPolicy, claim: relatedOfClaim,
   vehicle: relatedOfVehicle, quote: relatedOfQuote,
   document: relatedOfDocument,
@@ -34,6 +35,7 @@ const RELATED: Record<DetailKind,
 export function Detail(p: { clientId: string; kind: DetailKind;
   id: string }) {
   const say = useWords();
+  const live = usePremiumStates();
   const { lang } = useLocale();
   const { state } = useDemo();
   const raw = brokerBook();
@@ -75,7 +77,7 @@ export function Detail(p: { clientId: string; kind: DetailKind;
       <Panel title={d.title} informational>
         <Facts rows={d.facts.map((f) => [f.label, f.value])} />
       </Panel>
-      <Related groups={RELATED[p.kind](book, p.id)} />
+      <Related groups={RELATED[p.kind](book, p.id, live)} />
     </Page>
   );
 }

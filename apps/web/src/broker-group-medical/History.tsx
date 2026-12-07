@@ -6,13 +6,17 @@ import { useToast } from "../ui/Toast";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import { historyOf, type HistoryRow } from "./history";
-import { nextStatus } from "./state";
+import { invoiceAction, invoiceOf } from "./invoice";
+import { nextStatus, type GmStatus } from "./state";
 import { waitingOn } from "./waiting";
 import { Tabs } from "./Tabs";
 import type { GroupCompany } from "./source";
 import { useGm } from "./useGm";
 import { Why } from "./Why";
 import { say } from "./words";
+
+/** In the accounts already: no undo from here. */
+const LOCKED: readonly GmStatus[] = ["invoiced", "credited", "applied"];
 
 /** The endorsement history: the data set's and this session's. */
 export function History(p: { c: GroupCompany }) {
@@ -30,8 +34,12 @@ export function History(p: { c: GroupCompany }) {
   const advance = (r: HistoryRow): void => {
     const to = nextStatus(r.status, r.totalFils);
     if (to === null) return;
+    if (to === "invoiced" || to === "credited") {
+      dispatch(invoiceAction({ ...r, ...stamp, trail: [] }, stamp));
+    }
     dispatch({ type: "broker-gm-advance", id: r.id, to, step: stamp });
-    toast.show(say(`state.${to}`));
+    toast.show(say(to === "invoiced" ? "invoice.raised"
+      : to === "credited" ? "credit.raised" : `state.${to}`));
   };
   const undo = (r: HistoryRow): void => {
     dispatch({ type: "broker-gm-undo", id: r.id });
@@ -54,6 +62,11 @@ export function History(p: { c: GroupCompany }) {
             <StatusPill tone={r.undone ? "neutral"
               : r.status === "applied" ? "ok" : "warn"}>
               {word(r)}</StatusPill>) },
+          { key: "i", label: say("hist.col.invoice"), render: (r) => {
+            const inv = invoiceOf(state.bkPrem, r.id);
+            return inv === null ? say("invoice.none") : (
+              <a href={`#/bkprem/invoice/${inv.id}`}>{inv.no}</a>);
+          } },
           { key: "x", label: say("hist.col.next"), render: next },
           { key: "t", label: say("hist.col.total"), end: true,
             render: (r) => <Money value={r.totalFils} size="sm" /> },
@@ -69,7 +82,7 @@ export function History(p: { c: GroupCompany }) {
                   && r.totalFils < 0n ? "next.confirmed.credit"
                   : `next.${r.status}`)}</button>)}
             {r.source === "session" && !r.undone && !readOnly &&
-              r.status !== "applied" && (
+              !LOCKED.includes(r.status) && (
               <button type="button" className={`${b.btn} ${b.quiet}`}
                 onClick={() => undo(r)}>{say("undo")}</button>)}
           </>)}

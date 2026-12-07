@@ -52,10 +52,13 @@ export function Builder(p: { id: string | null; client: string | null;
   const stored = p.id === null ? null : quoteOf(bqx.bq, p.id);
   const policy = p.renew === null ? undefined
     : book.policies.find((x) => x.id === p.renew);
-  const startClient = stored?.clientRef ?? policy?.clientId ?? p.client ??
-    "";
+  // A draft made for a prospect keeps "A new prospect" and the name.
+  const storedProspect = stored?.clientRef.startsWith("prospect:") === true
+    ? stored.clientRef.slice("prospect:".length) : null;
+  const startClient = storedProspect !== null ? ""
+    : stored?.clientRef ?? policy?.clientId ?? p.client ?? "";
   const [clientRef, setClientRef] = useState(startClient);
-  const [prospect, setProspect] = useState("");
+  const [prospect, setProspect] = useState(storedProspect ?? "");
   const clientOf = (ref: string): BrokerClient | undefined =>
     book.clients.find((c) => c.id === ref);
   const riskFor = (c: BrokerClient | undefined, line: "motor" | "medical")
