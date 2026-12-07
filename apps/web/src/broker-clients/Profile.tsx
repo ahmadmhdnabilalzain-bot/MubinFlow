@@ -18,7 +18,8 @@ import { useWords, type Say } from "./words";
 import { Missing } from "./Missing";
 import s from "./clients.module.css";
 import {
-  Face, Facts, Figures, Items, Page, Panel, Why, type ListItem,
+  Breakable, Face, Facts, Figures, Items, Page, Panel, Why, type Cell,
+  type ListItem,
 } from "./parts";
 
 const OPEN = new Set(["settled", "declined", "closed"]);
@@ -118,10 +119,12 @@ export function Profile(p: { id: string }) {
           {pr.messages.length === 0 ? <p className={s.muted}>
             {say("no.messages")}</p> : <>
             <MessageList messages={pr.messages} />
-            <a className={s.link} href={here(c.id, "messages")}>
-              {say("all.messages", { n: pr.messageCount })}</a>
-            <ActionLink to={{ kind: "thread", id: c.id }}
-              label={pick(OPEN_CONVERSATION, lang)} /></>}
+            <div className={s.linkRow}>
+              <a className={s.link} href={here(c.id, "messages")}>
+                {say("all.messages", { n: pr.messageCount })}</a>
+              <ActionLink to={{ kind: "thread", id: c.id }}
+                label={pick(OPEN_CONVERSATION, lang)} />
+            </div></>}
         </Panel>
         <Panel title={say("sec.consent")} informational>
           <ul className={s.list} aria-label={say("sec.consent")}>
@@ -131,7 +134,7 @@ export function Profile(p: { id: string }) {
                   {say(`consent.${x.purpose}`)}
                   {x.record === null ? null : <small>
                     {say("consent.on", { when: x.record.at.replace("T", " "),
-                      channel: x.record.channel.replace("_", " ") })}
+                      channel: say(`via.${x.record.channel}`) })}
                   </small>}</span>
                 <StatusChip tone={x.record === null ? "neutral"
                   : x.record.granted ? "positive" : "attention"}>
@@ -191,9 +194,11 @@ function Banners(p: { pr: P; say: Say }) {
 
 function Contact(p: { c: BrokerClient; say: Say }) {
   const { c, say } = p;
-  const rows: [string, string][] = [
-    [say("phone"), c.phone], [say("email"), c.email],
-    [say("emirate"), c.emirate], [say("channel"), c.preferredChannel],
+  const rows: [string, Cell][] = [
+    [say("phone"), c.phone],
+    [say("email"), { node: <Breakable text={c.email} /> }],
+    [say("emirate"), c.emirate],
+    [say("channel"), say(`pref.${c.preferredChannel}`)],
     [say("since"), c.clientSince],
     [say("producer.is"), staff(c.producer)],
     [say("handler.is"), staff(c.handler)],
@@ -235,11 +240,11 @@ function Tree(p: { pr: P; say: Say }) {
   }
   if (pr.company !== null) {
     const co = pr.company;
-    const rows: [string, string][] = [];
+    const rows: [string, Cell][] = [];
     if (co.contact !== null && co.contact !== undefined) {
       rows.push([say("contact.person"), `${co.contact.name}, ` +
         `${co.contact.role}`], [say("phone"), co.contact.phone],
-      [say("email"), co.contact.email]);
+      [say("email"), { node: <Breakable text={co.contact.email} /> }]);
     }
     rows.push([say("employees"), String(co.covered.length)]);
     for (const f of co.fleets) {

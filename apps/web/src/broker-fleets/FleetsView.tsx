@@ -3,7 +3,7 @@ import { useDemo } from "../demo/state";
 import { Outside } from "../pay/parts";
 import { Button } from "../ui/Button";
 import { Money } from "../ui/Money";
-import { FilterList } from "../ui/templates";
+import { FilterList, StatusPill } from "../ui/templates";
 import type { ViewProps } from "../views";
 import {
   brokerBookIfBroker,
@@ -55,7 +55,8 @@ function FleetList({ book }: { book: BrokerBook }) {
       summary={[]} empty={W.empty}
       columns={[
         { key: "name", label: W.fleet, render: (g: FleetGroup) =>
-          <span>{g.name}<small>{KIND_WORD[g.kind]}</small></span> },
+          <span>{g.name}{" "}<StatusPill tone="neutral">
+            {KIND_WORD[g.kind]}</StatusPill></span> },
         { key: "vehicles", label: W.vehicles, render: (g: FleetGroup) =>
           String(g.vehicleIds.length) },
         { key: "policies", label: W.motorPolicies, render:
