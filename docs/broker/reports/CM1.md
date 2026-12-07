@@ -93,7 +93,7 @@ journals and the "commission received" step are kept as they were.
   skipped (skips are the shard's own, none added).
 - `E2E_COMPANY=broker node scripts/e2e-shard.mjs broker`: exit 0, 153
   passed, 1 skipped.
-- `node scripts/e2e-shard.mjs golden` (no GOLDEN_WRITE): GOLDEN_RESULT.
+- `node scripts/e2e-shard.mjs golden` (no GOLDEN_WRITE): exit 0, 2 passed.
 
 ## Look
 
