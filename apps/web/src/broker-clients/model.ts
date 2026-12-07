@@ -1,0 +1,305 @@
+import { fils, type Fils } from "@payroll/engine";
+import type {
+  BrokerBook, BrokerClient, BrokerMessage, Channel, Claim, ClientDocument,
+  ConsentPurpose, ConsentRecord, Fleet, GroupMember, Household, Policy,
+  PolicyKind, PremiumInvoice, Quote, Vehicle,
+} from "./source";
+
+/**
+ * Client 360 (broker edition, W1): pure selectors over the broker book.
+ * No React, no clock (the book's own today is the as-of day), no state.
+ * A client is a person or a company; a person in a household is read
+ * together with the household, so the head's family cover shows on the
+ * spouse's and the children's pages too.
+ */
+
+export type Line = "motor" | "medical";
+
+const DAY = 86_400_000;
+const dayNumber = (iso: string): number =>
+  Math.round(Date.parse(`${iso}T00:00:00Z`) / DAY);
+/** Whole days from `a` to `b` (positive when `b` is later). */
+export const daysBetween = (a: string, b: string): number =>
+  dayNumber(b) - dayNumber(a);
+
+/** How soon a live policy's end counts as "renewal due". */
+export const RENEWAL_WINDOW_DAYS = 90;
+
+export const lineOf = (k: PolicyKind): Line =>
+  k === "motor_comprehensive" || k === "motor_third_party"
+    ? "motor" : "medical";
+
+// ----------------------------------------------------------------- scope
+
+/** The clients read together with `c`: its household, else itself. */
+export function scopeOf(b: BrokerBook, c: BrokerClient): BrokerClient[] {
+  if (c.householdId === undefined) return [c];
+  return b.clients.filter((x) => x.householdId === c.householdId);
+}
+
+const idsOf = (xs: readonly BrokerClient[]): Set<string> =>
+  new Set(xs.map((x) => x.id));
+
+/** Policies held by, or covering, anyone in the scope. */
+export function policiesOf(b: BrokerBook, scope: ReadonlySet<string>)
+  : Policy[] {
+  return b.policies.filter((p) => scope.has(p.clientId) ||
+    p.coveredClientIds.some((id) => scope.has(id)));
+}
+
+const STATUS_ORDER: Record<Policy["status"], number> =
+  { live: 0, lapsed: 1, renewed: 2, cancelled: 3 };
+
+export const byStatusThenEnd = (a: Policy, b: Policy): number =>
+  STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+  a.end.localeCompare(b.end);
+
+// -------------------------------------------------------------- past due
+
+export interface PastDueLine {
+  invoice: PremiumInvoice;
+  paid: Fils;
+  outstanding: Fils;
+  daysLate: number;
+}
+export interface PastDue { total: Fils; lines: PastDueLine[] }
+
+/** Open or part paid invoices past their due day, with what is left. */
+export function pastDueOf(b: BrokerBook, scope: ReadonlySet<string>)
+  : PastDue | null {
+  const lines: PastDueLine[] = [];
+  let total = 0n;
+  for (const inv of b.invoices) {
+    if (!scope.has(inv.clientId)) continue;
+    if (inv.status !== "open" && inv.status !== "part_paid") continue;
+    if (inv.dueOn >= b.today) continue;
+    const paid = b.payments.filter((p) => p.invoiceId === inv.id)
+      .reduce((s, p) => s + p.amountFils, 0n);
+    const left = inv.totalFils - paid;
+    if (left <= 0n) continue;
+    total += left;
+    lines.push({ invoice: inv, paid: fils(paid), outstanding: fils(left),
+      daysLate: daysBetween(inv.dueOn, b.today) });
+  }
+  lines.sort((x, y) => y.daysLate - x.daysLate);
+  return lines.length === 0 ? null : { total: fils(total), lines };
+}
+
+// ------------------------------------------------------------ cross-sell
+
+export interface CrossSell { has: Line; missing: Line }
+
+/** Motor without medical, and the reverse, over live policies only. */
+export function crossSellOf(policies: readonly Policy[]): CrossSell[] {
+  const live = policies.filter((p) => p.status === "live")
+    .map((p) => lineOf(p.kind));
+  const motor = live.includes("motor");
+  const medical = live.includes("medical");
+  if (motor && !medical) return [{ has: "motor", missing: "medical" }];
+  if (medical && !motor) return [{ has: "medical", missing: "motor" }];
+  return [];
+}
+
+// --------------------------------------------------------------- consent
+
+export interface ConsentState {
+  purpose: ConsentPurpose;
+  /** The latest record for the purpose (the one in force), if any. */
+  record: ConsentRecord | null;
+}
+
+export const CONSENT_PURPOSES: readonly ConsentPurpose[] =
+  ["marketing", "call_recording", "data_sharing"];
+
+export function consentsOf(b: BrokerBook, clientId: string)
+  : ConsentState[] {
+  return CONSENT_PURPOSES.map((purpose) => {
+    const mine = b.consents.filter((c) => c.clientId === clientId &&
+      c.purpose === purpose).sort((x, y) => y.at.localeCompare(x.at));
+    return { purpose, record: mine[0] ?? null };
+  });
+}
+
+// -------------------------------------------------------------- the list
+
+export interface ClientRow {
+  client: BrokerClient;
+  lines: Line[];
+  livePolicies: number;
+  /** Soonest end day among live policies; null when none is live. */
+  nextEnd: string | null;
+  renewalDue: boolean;
+  pastDue: Fils | null;
+}
+
+export function clientRows(b: BrokerBook): ClientRow[] {
+  return b.clients.map((client) => {
+    const scope = scopeOf(b, client);
+    const ids = idsOf(scope);
+    const live = policiesOf(b, ids).filter((p) => p.status === "live");
+    const ends = live.map((p) => p.end).sort();
+    const nextEnd = ends[0] ?? null;
+    const lines = (["motor", "medical"] as const)
+      .filter((l) => live.some((p) => lineOf(p.kind) === l));
+    const due = nextEnd !== null &&
+      daysBetween(b.today, nextEnd) <= RENEWAL_WINDOW_DAYS;
+    const pd = pastDueOf(b, ids);
+    return { client, lines, livePolicies: live.length, nextEnd,
+      renewalDue: due, pastDue: pd === null ? null : pd.total };
+  });
+}
+
+export interface ListFilter {
+  text: string;
+  line: Line | "all";
+  producer: string | "all";
+  renewalDue: boolean;
+  pastDue: boolean;
+}
+
+export const NO_FILTER: ListFilter = { text: "", line: "all",
+  producer: "all", renewalDue: false, pastDue: false };
+
+export function filterRows(rows: readonly ClientRow[], f: ListFilter)
+  : ClientRow[] {
+  const q = f.text.trim().toLowerCase();
+  const hay = (c: BrokerClient): string =>
+    `${c.name} ${c.id} ${c.phone} ${c.email}`.toLowerCase();
+  return rows.filter((r) =>
+    (q === "" || hay(r.client).includes(q)) &&
+    (f.line === "all" || r.lines.includes(f.line)) &&
+    (f.producer === "all" || r.client.producer === f.producer) &&
+    (!f.renewalDue || r.renewalDue) && (!f.pastDue || r.pastDue !== null));
+}
+
+export const producersOf = (b: BrokerBook): string[] =>
+  [...new Set(b.clients.map((c) => c.producer))].sort();
+
+// ------------------------------------------------------------ the profile
+
+export interface HouseholdTree {
+  household: Household;
+  head: BrokerClient | null;
+  spouse: BrokerClient | null;
+  children: BrokerClient[];
+  /** Named beneficiaries of the head's personal accident benefit. */
+  beneficiaries: BrokerClient[];
+}
+
+export interface CompanyTree {
+  contact: BrokerClient["contactPerson"] | null;
+  fleets: { fleet: Fleet; vehicles: Vehicle[] }[];
+  /** Staff covered under the company's group medical policies. */
+  covered: GroupMember[];
+}
+
+export interface Profile {
+  client: BrokerClient;
+  household: HouseholdTree | null;
+  company: CompanyTree | null;
+  vehicles: Vehicle[];
+  policies: Policy[];
+  claims: Claim[];
+  quotes: Quote[];
+  messages: BrokerMessage[];
+  messageCount: number;
+  consents: ConsentState[];
+  documents: ClientDocument[];
+  pastDue: PastDue | null;
+  crossSell: CrossSell[];
+}
+
+/** How many of the newest messages the profile shows. */
+export const LATEST_MESSAGES = 5;
+
+const byId = (b: BrokerBook, id: string | undefined): BrokerClient | null =>
+  id === undefined ? null : b.clients.find((c) => c.id === id) ?? null;
+
+function householdTree(b: BrokerBook, c: BrokerClient): HouseholdTree | null {
+  const household = b.households.find((h) => h.id === c.householdId);
+  if (household === undefined) return null;
+  const some = (ids: readonly string[]): BrokerClient[] => ids
+    .map((id) => byId(b, id)).filter((x): x is BrokerClient => x !== null);
+  return { household, head: byId(b, household.headId),
+    spouse: byId(b, household.spouseId), children: some(household.childIds),
+    beneficiaries: some(household.beneficiaryIds) };
+}
+
+function companyTree(b: BrokerBook, c: BrokerClient): CompanyTree {
+  const fleets = b.fleets.filter((f) => f.companyId === c.id).map((fleet) =>
+    ({ fleet, vehicles: b.vehicles.filter((v) => v.fleetId === fleet.id) }));
+  const covered = b.members.filter((m) => m.companyId === c.id &&
+    m.leftOn === undefined);
+  return { contact: c.contactPerson ?? null, fleets, covered };
+}
+
+export function profileOf(b: BrokerBook, id: string): Profile | null {
+  const client = byId(b, id);
+  if (client === null) return null;
+  const scope = scopeOf(b, client);
+  const ids = idsOf(scope);
+  const policies = policiesOf(b, ids).sort(byStatusThenEnd);
+  const opps = new Set(b.opportunities.filter((o) =>
+    o.clientId !== undefined && ids.has(o.clientId)).map((o) => o.id));
+  const all = b.messages.filter((m) => m.clientId === id)
+    .sort((x, y) => y.at.localeCompare(x.at));
+  return {
+    client,
+    household: client.kind === "individual" ? householdTree(b, client) : null,
+    company: client.kind === "company" ? companyTree(b, client) : null,
+    vehicles: b.vehicles.filter((v) => ids.has(v.ownerId)),
+    policies,
+    claims: b.claims.filter((x) => ids.has(x.clientId))
+      .sort((x, y) => y.filedOn.localeCompare(x.filedOn)),
+    quotes: b.quotes.filter((q) => opps.has(q.opportunityId))
+      .sort((x, y) => y.createdOn.localeCompare(x.createdOn)),
+    messages: all.slice(0, LATEST_MESSAGES),
+    messageCount: all.length,
+    consents: consentsOf(b, id),
+    documents: b.documents.filter((d) => ids.has(d.clientId)),
+    pastDue: pastDueOf(b, ids),
+    crossSell: crossSellOf(policies),
+  };
+}
+
+/** Every message for one client, newest first (the full timeline). */
+export const messagesOf = (b: BrokerBook, id: string): BrokerMessage[] =>
+  b.messages.filter((m) => m.clientId === id)
+    .sort((x, y) => y.at.localeCompare(x.at));
+
+export const insurerName = (b: BrokerBook, id: string): string =>
+  b.insurers.find((i) => i.id === id)?.name ?? id;
+
+export type { Channel };
+
+// ------------------------------------------------------ waiting for a seat
+
+/** One piece of pending work, for a Home or To-do list to show. */
+export interface Waiting {
+  clientId: string;
+  /** The seat that acts next (docs/briefs/BROKER-STATES.md). */
+  seat: "employee";
+  /** What it waits for, in the shared words. */
+  what: "overdue-premium";
+  /** The amount overdue, whole fils. */
+  fils: Fils;
+}
+
+/**
+ * Pending work this module knows of: a client whose premium is overdue
+ * waits for the client to pay, and the account handler (the employee
+ * seat) contacts them. Read only: J1 wires it to the Homes.
+ */
+export function waitingFor(b: BrokerBook, seat: Waiting["seat"])
+  : Waiting[] {
+  if (seat !== "employee") return [];
+  const out: Waiting[] = [];
+  for (const c of b.clients) {
+    const pd = pastDueOf(b, new Set([c.id]));
+    if (pd !== null) {
+      out.push({ clientId: c.id, seat, what: "overdue-premium",
+        fils: pd.total });
+    }
+  }
+  return out.sort((x, y) => (x.fils < y.fils ? 1 : x.fils > y.fils ? -1 : 0));
+}

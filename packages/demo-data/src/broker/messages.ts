@@ -4,7 +4,7 @@ import type {
   BrokerClient, BrokerMessage, Channel, ConsentRecord, Policy, Quote,
   Opportunity,
 } from "./types";
-import { BROKER_TODAY } from "./types";
+import { BROKER_TODAY, IN_FORCE } from "./types";
 import { pad, pick, pickWeighted, SEED } from "./util";
 
 /** Calls, SMS, email and WhatsApp chats per client. */
@@ -96,7 +96,7 @@ export function buildMessages(inp: MessageInput): BrokerMessage[] {
 
   // Renewal reminders already sent at 45, 30 and 15 days.
   for (const p of inp.policies) {
-    if (p.status !== "live") continue;
+    if (!IN_FORCE.includes(p.status)) continue;
     const left = diffDays(BROKER_TODAY, p.end);
     const c = inp.clients.find((x) => x.id === p.clientId)!;
     for (const d of [45, 30, 15]) {
