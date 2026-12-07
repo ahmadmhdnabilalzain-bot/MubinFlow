@@ -492,12 +492,18 @@ export interface CommissionSplit {
 export interface ExpectedCommission {
   id: string;
   policyId: string;
+  /** The policy number the insurer's statement should print. */
+  policyNo: string;
   insurerId: string;
   line: CommissionLine;
+  kind: StatementLineKind;
+  /** Set for an endorsement's commission. */
+  endorsementId?: string;
   month: string;
-  /** Net premium the rate applies to. */
+  /** Net premium the rate applies to (negative for a clawback). */
   basisFils: Fils;
   rateBps: bigint;
+  /** Negative for a clawback. */
   expectedFils: Fils;
   splits: readonly CommissionSplit[];
 }
