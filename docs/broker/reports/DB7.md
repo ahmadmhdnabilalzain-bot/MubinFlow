@@ -129,3 +129,21 @@ Process notes:
 - 10059ab17 DB7: web test for the shifts place-of-work words
 - 3b2124560 DB7: keep Arabic shifts lines within 80 characters
 - (this commit) DB7: report and formatting-only line fixes
+
+## Update: merge of claude/broker-main (92197bf64)
+
+Merged the controller's broker-main into this branch (commit 86e368452).
+Conflicts: `packages/demo-data/tests/broker-data.test.ts` (took main's
+wrap) and `apps/web/src/tenant/workforce.ts` (took main's comment; kept
+the DB7 re-export of `officeWords` and `officeWordsAr`).
+
+Checks after the merge:
+- `pnpm -r typecheck`: exit 1. The 11 errors are all in
+  `apps/web/src/broker-clients/` (5) and `apps/web/src/broker-medical-claims/`
+  (6). Known, owned by X1, as the controller stated. Nothing else fails.
+- `node scripts/check-line-length.mjs`: exit 0.
+- Demo-data unit tests: 85 files, 883 tests pass.
+- Web, touched tests (i18n, office-i18n, arabic-parity): pass.
+- Web, `boundaries`, `kernel-registry`: fail on new modules from other
+  fixers (`broker-comms`, `broker-compliance` and others are not yet in
+  the allowlists and section registry). Not DB7 files. Owned by their fixers.
