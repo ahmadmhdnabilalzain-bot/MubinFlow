@@ -2,7 +2,7 @@
    its claim by reference (the motor claims logic's matchReply); what
    cannot be matched waits in a "to file" list for a person. The messages
    are built from the data set, so they are the same on every visit. */
-import type { BrokerBook, Claim } from "@payroll/demo-data/broker/types";
+import type { BrokerBook, Claim } from "./source";
 import { instantMs } from "./clock";
 import { matchReply, type InboxMessage } from "../motorclaims";
 import { isOpen } from "./stage";

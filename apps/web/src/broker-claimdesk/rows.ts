@@ -5,7 +5,7 @@
 import type { Fils } from "@payroll/engine";
 import type {
   BrokerBook, Claim, ClaimKind, Insurer, Policy,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 import { instantMs } from "./clock";
 import { recipientOf } from "./dispatch";
 import {

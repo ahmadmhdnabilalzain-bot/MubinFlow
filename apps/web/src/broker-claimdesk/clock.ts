@@ -2,7 +2,7 @@
    ("YYYY-MM-DDTHH:MM", demo time in Dubai, +04:00) so the story stays
    plain data; timers work in epoch milliseconds. No Date object is
    used: the day arithmetic is the data set's (broker/dates). */
-import { toDays, fromDays } from "@payroll/demo-data/broker/dates";
+import { toDays, fromDays } from "./source";
 
 const MIN_MS = 60_000;
 const DAY_MS = 86_400_000;

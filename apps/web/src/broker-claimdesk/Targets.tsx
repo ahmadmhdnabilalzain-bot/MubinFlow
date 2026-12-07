@@ -4,7 +4,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { SettingsPage, type ChangeLogEntry, type SettingsGroup }
   from "../ui/templates";
 import { useToast } from "../ui/Toast";
-import { deskBook } from "./book";
+import { deskBook } from "./source";
 import { msToInstant } from "./clock";
 import { when } from "./format";
 import { targetsFor, TARGET_KEYS, validHours, type TargetKey }

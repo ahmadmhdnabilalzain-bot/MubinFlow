@@ -1,6 +1,6 @@
 /* The polite follow-up when a target passes (SIMULATED). Motor claims
    use the motor claims logic's own wording; medical claims get theirs. */
-import type { Claim } from "@payroll/demo-data/broker/types";
+import type { Claim } from "./source";
 import { followUpText } from "../motorclaims";
 import type { FollowStep } from "./state";
 

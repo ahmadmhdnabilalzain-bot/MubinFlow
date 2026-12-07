@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useDemo } from "../demo/state";
 import { personFor } from "../demo/time-off";
-import { deskBook } from "./book";
+import { deskBook } from "./source";
 import { deskNow, msToInstant } from "./clock";
 import { rowsOf, countsOf } from "./rows";
 import type { DeskSlice, DeskStamp } from "./state";

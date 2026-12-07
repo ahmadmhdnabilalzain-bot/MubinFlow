@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deskBook } from "../../src/broker-claimdesk/book";
+import { deskBook } from "../../src/broker-claimdesk/source";
 import {
   deskNow, DESK_HOUR, instantMs, msToInstant,
 } from "../../src/broker-claimdesk/clock";

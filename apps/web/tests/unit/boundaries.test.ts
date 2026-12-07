@@ -146,6 +146,8 @@ describe("boundaries", () => {
       "src/ux/people/model.ts",
       "src/ux/people/state.ts",
       "src/commissions/source.ts",
+      // Broker claims desk (W14): its one file that reads the data.
+      "src/broker-claimdesk/source.ts",
       "src/regulated-roles/source.ts",
       "src/reports/builder/clock.ts",
       "src/desk/data.ts",

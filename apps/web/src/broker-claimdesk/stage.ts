@@ -3,7 +3,7 @@
    timers use the motor claims logic (W13c); medical claims reuse the
    same functions (dueAt, isOverdue) with their own step words. */
 import type { Claim, ClaimKind, ClaimStatus }
-  from "@payroll/demo-data/broker/types";
+  from "./source";
 import { dueAt, isOverdue } from "../motorclaims";
 import { instantMs } from "./clock";
 import type { DeskTargets } from "./targets";

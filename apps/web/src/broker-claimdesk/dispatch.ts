@@ -4,7 +4,7 @@
 import type {
   BrokerBook, BrokerClient, Claim, ClientDocument, ContactPoint, Insurer,
   Policy,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 import { PHOTO_ANGLES } from "../motorclaims";
 
 export interface Attachment {
