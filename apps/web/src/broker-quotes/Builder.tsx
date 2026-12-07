@@ -1,6 +1,7 @@
 import { useLocale } from "../i18n/LocaleProvider";
 import { oppRef } from "../broker-links/model";
 import { OPEN_CLIENT, pick } from "../broker-links/words";
+import { dayWords } from "../broker-links/text";
 import { RecordLink } from "../broker-links/RecordLink";
 import { useState } from "react";
 import { hrefOf, navigate } from "../demo/route";
@@ -187,7 +188,7 @@ export function Builder(p: { id: string | null; client: string | null;
       {policy !== undefined && <p className={s.banner}>{W.renewalOf}{" "}
         <RecordLink to={{ kind: "policy", id: policy.id,
           clientId: policy.clientId }}>{policy.policyNo}</RecordLink>
-        {W.renewalRest(policy.end)}{" "}
+        {W.renewalRest(dayWords(policy.end))}{" "}
         {W.carried(policy.planName, EMIRATE_WORD[q.risk.emirate]
           ?? q.risk.emirate)}</p>}
       <Card as="section" container pad="md" ariaLabel="Client and risk">

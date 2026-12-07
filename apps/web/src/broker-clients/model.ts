@@ -10,6 +10,9 @@ import { NO_PREM, pastDueRows, type Books, type InvoiceView } from
 import type { BkPrem } from "../broker-premiums/state";
 import { snapshotOf } from "../broker-compliance/store";
 import type { ConsentNote } from "../broker-compliance/model";
+import type { SentMessage } from "../broker-comms/state";
+import { allRows, threadOf, type TimelineRow }
+  from "../broker-comms/timeline";
 
 /** Cover is in force: live, or live and due for renewal. */
 export const inForce = (p: Policy): boolean => IN_FORCE.includes(p.status);
@@ -234,7 +237,7 @@ export interface Profile {
   policies: Policy[];
   claims: Claim[];
   quotes: Quote[];
-  messages: BrokerMessage[];
+  messages: TimelineRow[];
   messageCount: number;
   consents: ConsentState[];
   documents: ClientDocument[];
@@ -267,8 +270,8 @@ function companyTree(b: BrokerBook, c: BrokerClient): CompanyTree {
 }
 
 export function profileOf(b: BrokerBook, id: string,
-  own: BkPrem = NO_PREM, consentAdded: readonly ConsentNote[] = [])
-  : Profile | null {
+  own: BkPrem = NO_PREM, consentAdded: readonly ConsentNote[] = [],
+  sent: readonly SentMessage[] = []): Profile | null {
   const client = byId(b, id);
   if (client === null) return null;
   const scope = scopeOf(b, client);
@@ -276,8 +279,7 @@ export function profileOf(b: BrokerBook, id: string,
   const policies = policiesOf(b, ids).sort(byStatusThenEnd);
   const opps = new Set(b.opportunities.filter((o) =>
     o.clientId !== undefined && ids.has(o.clientId)).map((o) => o.id));
-  const all = b.messages.filter((m) => m.clientId === id)
-    .sort((x, y) => y.at.localeCompare(x.at));
+  const all = messagesOf(b, id, sent);
   return {
     client,
     household: client.kind === "individual" ? householdTree(b, client) : null,
@@ -298,9 +300,9 @@ export function profileOf(b: BrokerBook, id: string,
 }
 
 /** Every message for one client, newest first (the full timeline). */
-export const messagesOf = (b: BrokerBook, id: string): BrokerMessage[] =>
-  b.messages.filter((m) => m.clientId === id)
-    .sort((x, y) => y.at.localeCompare(x.at));
+export const messagesOf = (b: BrokerBook, id: string,
+  sent: readonly SentMessage[] = []): TimelineRow[] =>
+  threadOf(allRows(b.messages, sent), id).reverse();
 
 export const insurerName = (b: BrokerBook, id: string): string =>
   b.insurers.find((i) => i.id === id)?.name ?? id;

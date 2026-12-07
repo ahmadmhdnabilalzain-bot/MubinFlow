@@ -12,6 +12,7 @@ export function sampleDoc(d: PortalDocument, sc: ClientScope): PdfDoc {
   const pol = sc.policies.find((x) => x.id === d.policyId);
   return {
     kind: "report", title: d.title, subtitle: "SAMPLE - fictional",
+    label: d.kind === "certificate" ? "Certificate" : "Document",
     reference: d.fileName.replace(/\.sample\.pdf$/, "").toUpperCase(),
     generatedOn: sc.today,
     sections: [{ paragraphs: [
@@ -36,7 +37,8 @@ export const receiptNo = (p: PortalPayment): string =>
  * Only what the client paid; never a premium split or commission. */
 export function receiptDoc(p: PortalPayment, sc: ClientScope): PdfDoc {
   return {
-    kind: "report", title: `Receipt ${receiptNo(p)}`,
+    kind: "report", label: "Receipt",
+    title: `Receipt ${receiptNo(p)}`,
     subtitle: "SAMPLE - fictional", reference: receiptNo(p),
     generatedOn: sc.today,
     sections: [{ paragraphs: [

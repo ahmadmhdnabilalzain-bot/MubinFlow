@@ -57,6 +57,8 @@ export interface PdfDoc {
   signers?: PdfSigner[];
   /** A4 landscape for wide tables (default portrait). */
   landscape?: boolean;
+  /** The small label above the title; default the kind's word. */
+  label?: string;
   /** Masks every amount inside the file as "AED ••••••". */
   hideAmounts?: boolean;
   /** The letter's own code (letterCodeOf(letterId, employeeId)). */

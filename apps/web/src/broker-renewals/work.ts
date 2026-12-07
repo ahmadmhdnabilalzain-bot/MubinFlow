@@ -6,7 +6,7 @@ import { sessionNote, sessionTask } from "../home/inbox/session-rows";
 import type { NoteRow, TaskRow } from "../kernel/define";
 import { renewalRows, renewalsWaitingFor, type RenewalRow } from "./schedule";
 import { RENEWALS_HREF } from "./routes";
-import { RENEWAL_STATE_WORD } from "./words";
+import { dayText, RENEWAL_STATE_WORD } from "./words";
 
 /**
  * The producer's renewal work as bell notes and To-do rows. One selector
@@ -29,9 +29,12 @@ const detailOf = (r: RenewalRow): string =>
 
 export function renewalTasks(d: DemoData, s: DemoState): TaskRow[] {
   const me = meOf(d, s);
-  return waiting(d, s).map((r) => sessionTask(me,
-    `brk-ren-task:${r.policyId}`, `Renewal: ${r.clientName}`,
-    detailOf(r), r.end, RENEWALS_HREF));
+  return waiting(d, s).map((r) => {
+    const row = sessionTask(me, `brk-ren-task:${r.policyId}`,
+      `Renewal: ${r.clientName}, ${r.line} cover`, detailOf(r), r.end,
+      RENEWALS_HREF);
+    return { ...row, dueOn: { iso: r.end, display: dayText(r.end) } };
+  });
 }
 
 /** The bell carries the urgent rows only: 15 days to go, or lapsed. */
@@ -39,8 +42,12 @@ export function renewalNotes(d: DemoData, s: DemoState): NoteRow[] {
   const me = meOf(d, s);
   return waiting(d, s)
     .filter((r) => r.group === "d15" || r.group === "lapsed")
-    .map((r) => sessionNote(me, `brk-ren-ask:${r.policyId}:${me}`,
+    .map((r) => longNote(sessionNote(me, `brk-ren-ask:${r.policyId}:${me}`,
       r.end, r.group === "lapsed"
         ? "A policy has lapsed" : "A policy ends within 15 days",
-      `${r.clientName}, ${detailOf(r)}`, RENEWALS_HREF));
+      `${r.clientName}, ${detailOf(r)}`, RENEWALS_HREF), r.end));
 }
+
+/** The note with its date written out ("26 October 2026"). */
+const longNote = (n: NoteRow, iso: string): NoteRow =>
+  ({ ...n, createdOn: { iso, display: dayText(iso) } });

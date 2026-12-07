@@ -57,7 +57,7 @@ export function OppForm(p: { crm: Crm; id?: string }) {
   }
   if (!crm.canWork) {
     return <Page title={say("opp.newTitle",
-      { thing: crm.word("opportunity") })}>
+      { thing: crm.mid("opportunity") })}>
       <p className={s.muted}>{say("opp.readOnly")}</p></Page>;
   }
   const offerType = tpl.offerTypes.find((o) => o.id === offer);
@@ -105,7 +105,7 @@ export function OppForm(p: { crm: Crm; id?: string }) {
   };
   return (
     <Page title={base === undefined ? say("opp.newTitle",
-      { thing: crm.word("opportunity") })
+      { thing: crm.mid("opportunity") })
       : say("opp.editTitle", { name: base.name })}>
       <form className={s.form} noValidate onSubmit={(e) => {
         e.preventDefault();
@@ -245,7 +245,8 @@ function Gate(p: { crm: Crm; opp: CrmOpportunity }) {
               ?? { en: k, ar: k }),
             state: state(lackF.includes(k)) })}</li>))}
       </ul>
-      <p className={s.muted}>{say("opp.gateHint")}</p>
+      <p className={s.muted}>{say(crm.state.crm.sector === "broker"
+        ? "opp.gateHintB" : "opp.gateHint")}</p>
     </div>
   );
 }
