@@ -19,6 +19,7 @@ export const BANK_SEED_WORDS: RegExp = new RegExp("\\b(Teller|" +
 export const SEED_WORDS: Readonly<Record<SectorProfile, RegExp | null>> = {
   bank: BANK_SEED_WORDS,
   insurer: null,
+  broker: null,
   sme: null,
 };
 

@@ -20,13 +20,22 @@ export const salaryFile = (): string => words().salaryFile;
 export const SalaryFile = (): string => words().SalaryFile;
 
 /**
+ * A small or medium company and a broker are not told to report to
+ * the Central Bank: the product names no authority for a broker (it
+ * places risk with insurers and carries none itself).
+ */
+const neutralRegulator = (): boolean => {
+  const p = tenantConfig().sector.profile;
+  return p === "sme" || p === "broker";
+};
+
+/**
  * The authority a regulated client reports to. A bank or an insurer
  * names the Central Bank; any other client sees the neutral word, so a
  * company that is not a bank is never told to report to one.
  */
 export const regulator = (): string =>
-  tenantConfig().sector.profile === "sme" ? "the regulator"
-    : "the Central Bank";
+  neutralRegulator() ? "the regulator" : "the Central Bank";
 export const Regulator = (): string => {
   const r = regulator();
   return r.charAt(0).toUpperCase() + r.slice(1);
@@ -35,5 +44,4 @@ export const Regulator = (): string => {
 /** The same word for a screen in `lang` (Arabic keeps its own words). */
 export const regulatorIn = (lang: "en" | "ar"): string =>
   lang === "en" ? regulator()
-    : tenantConfig().sector.profile === "sme" ? "الجهة المنظِّمة"
-      : "المصرف المركزي";
+    : neutralRegulator() ? "الجهة المنظِّمة" : "المصرف المركزي";

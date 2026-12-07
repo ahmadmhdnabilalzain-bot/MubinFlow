@@ -36,7 +36,8 @@ export interface OpsModule {
 }
 
 const all = (b: boolean, i: boolean, s: boolean)
-  : Record<OpsSector, boolean> => ({ bank: b, insurer: i, sme: s });
+  : Record<OpsSector, boolean> => ({ bank: b, insurer: i, broker: i,
+    sme: s });
 
 export const OPS_MODULES: readonly OpsModule[] = [
   { id: "clash", title: "Calendar clash checker", requires: [],
