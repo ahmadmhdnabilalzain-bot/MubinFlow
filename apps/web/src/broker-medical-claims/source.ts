@@ -18,8 +18,8 @@ import { withSteps, type MedStep } from "./state";
  * Medical claims and pre-authorisation requests (broker edition, W6).
  * Pure: every row is worked out from the broker data set (F0b) and the
  * steps recorded so far (`state.ts`), with no clock and no store. The
- * broker tracks a claim with the third-party administrator (TPA); this product does not pay, grant
- * or decide anything. W14 reads `medicalClaimRows` for its follow-up
+ * broker tracks a claim with the third-party administrator (TPA); this
+ * product does not pay, grant or decide anything. W14 reads `medicalClaimRows` for its follow-up
  * timers, so keep this file free of screen code.
  */
 
