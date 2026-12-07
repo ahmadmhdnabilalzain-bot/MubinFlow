@@ -79,28 +79,36 @@ its name; a real photo is not read and the screen says so.
   registration card, licence and Emirates ID to the client's file. The
   police report reader is untouched.
 
+- PF1 motor online journey, car step (`broker-funnel/StepCar.tsx`): "Or
+  upload your own registration card" and "...test certificate" beside the
+  existing sample-file buttons (kept). The card fills make, model, year,
+  plate, plate emirate and chassis; the test certificate fills the test
+  date and the chassis; the chassis note shows against the form and the
+  other paper. The visitor can always go on.
+- CO1 company requests (`broker-funnel/corporate/Parts.tsx`): the trade
+  licence gets "Or upload your trade licence to read it"; the census and
+  vehicle list upload shows the notes (missing dates of birth, duplicate
+  members, duplicate plates, missing chassis) under the file chooser.
+  CO1's own CSV reading is unchanged. The sample census and vehicle list
+  use CO1's column names, so one file works on both.
+
 ### Left for the controller / other sessions
 
-- PF1, PF2, CO1 and EN1 are not on `claude/broker-int` yet, so I could
-  not wire them. They should import from
-  `apps/web/src/broker-docread/index.ts`:
-  - PF1 motor: `<DocumentUpload kind="registration_card" .../>`, then
-    `kind="test_certificate"` with `context={{ formChassis, policyStart,
-    formName }}`; `onRead` gives `{ fields, notes, confidence }`
-    (`fields.chassis`, `fields.plate`, `fields.year`, `fields.emirate`).
-  - PF2 health: `kind="emirates_id"` per member (`purpose: "health"`),
-    `kind="salary_certificate"`; passport and visa for the visa emirate.
-  - CO1 company: `kind="trade_licence"`, `kind="census"`,
-    `kind="vehicle_list"`; sheets come back with `fields.members`,
-    `fields.vehicles` and the notes.
-  - Or call `readBrokerDocument(kind, { name, mime, bytes }, { today })`
-    directly (pure, no screen).
+- PF2 (health journey) is not on `claude/broker-int` yet. It should
+  import from `apps/web/src/broker-docread/index.ts`:
+  `<DocumentUpload kind="emirates_id" context={{ purpose: "health" }}
+  onRead={...} />` per member, `kind="salary_certificate"`, and
+  `kind="passport_visa"` for the visa emirate. `onRead` gives
+  `{ fields, notes, confidence }`. Or call the pure
+  `readBrokerDocument(kind, { name, mime, bytes }, { today })`.
 - EN1 start screen and any help page: add `<SamplesLink />` (exported
   from `broker-docread/index.ts`; links to `#/broker-docread/samples`).
   I did not touch the start screen.
 - Arabic: the new strings are English only (Arabic is parked for this
   edition); one new Arabic line was added to `broker-portal/words-ar.ts`
   for the new heading.
+- XLSX is read on the DocumentUpload panel; CO1's own census and vehicle
+  list chooser still takes CSV only (its reader is CO1's).
 
 ## Decisions
 
