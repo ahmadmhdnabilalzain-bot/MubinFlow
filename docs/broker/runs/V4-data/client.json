@@ -1,0 +1,42 @@
+{
+ "meta": {
+  "pages": 10,
+  "noH1": [],
+  "couldNot": [],
+  "nodoesnt": [],
+  "leftInQueue": 0,
+  "pagesCount": 10
+ },
+ "hits": [
+  {
+   "page": "#/client/payments",
+   "h1": "Payments",
+   "word": "bank",
+   "sentence": "Bank transfer, 20 October 2026"
+  },
+  {
+   "page": "#/client/documents",
+   "h1": "Documents",
+   "word": "certified",
+   "sentence": "Your certificates and policy papers. Sample files."
+  },
+  {
+   "page": "#/client/documents",
+   "h1": "Documents",
+   "word": "certified",
+   "sentence": "Certificates"
+  },
+  {
+   "page": "#/client/documents",
+   "h1": "Documents",
+   "word": "certified",
+   "sentence": "Insurance certificate OFQ-2026-00084M (SAMPLE)"
+  },
+  {
+   "page": "#/client/documents",
+   "h1": "Documents",
+   "word": "certified",
+   "sentence": "Medical cover certificate NJM-2026-00090H (SAMPLE)"
+  }
+ ]
+}
