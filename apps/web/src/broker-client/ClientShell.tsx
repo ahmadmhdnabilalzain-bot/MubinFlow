@@ -36,7 +36,8 @@ export function ClientShell(p: { route: Route }) {
   const signOut = useSignOut();
   const { route } = p;
   const allowed = route.unknown !== true && mayOpen(seatOf(state), route);
-  const bare = route.section === "home" && route.unknown !== true;
+  const bare = route.section === "home" && route.unknown !== true &&
+    route.rest.length === 0;
   useEffect(() => {
     if (bare) navigate(CLIENT_SECTION);
   }, [bare]);

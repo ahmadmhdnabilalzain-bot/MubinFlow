@@ -139,6 +139,14 @@ export function App() {
     <CommandPalette open={palette !== null} mode={palette ?? "go"}
       onClose={() => setPalette(null)} />
   );
+  // A broker's client gets the client app and nothing else (W15a): the
+  // outside pages below (PRO portal, career page, concerns) are not
+  // theirs either. Only their own invite link opens beside it.
+  if (state.signedIn && state.clientId !== null &&
+    route.section !== "client-invite") {
+    return <Suspense fallback={null}><ClientShell route={route} />
+    </Suspense>;
+  }
   if (route.section === "pro" && route.unknown !== true) {
     const Portal = VIEWS.pro;
     return Portal === undefined ? null : <Portal rest={route.rest} />;
@@ -164,11 +172,6 @@ export function App() {
   }
   if (!state.signedIn && !atWelcome) {
     return <SignIn onSignedIn={signedIn} />;
-  }
-  // A broker's client gets the client app and nothing else (W15a).
-  if (state.clientId !== null && !atWelcome) {
-    return <Suspense fallback={null}><ClientShell route={route} />
-    </Suspense>;
   }
   if (state.readOnly && !atWelcome) {
     return <Suspense fallback={null}><CompanyStatus /></Suspense>;

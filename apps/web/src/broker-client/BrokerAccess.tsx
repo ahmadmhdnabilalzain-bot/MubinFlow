@@ -38,7 +38,7 @@ export function BrokerAccess() {
             const paid = hasPaid(book, id);
             const inv = state.brokerInvites[id];
             return (
-              <tr key={id}>
+              <tr key={id} data-client={id}>
                 <td>{c.name}</td>
                 <td>{say(paid ? "access.paid" : "access.notPaid")}</td>
                 <td>
