@@ -1,4 +1,5 @@
 import { byWorkforce } from "../demo/data/by-workforce";
+import { BROKER_SUPPLIER_NAMES } from "../payables/names-broker";
 import type { Asset, CatId } from "./model";
 
 /**
@@ -35,8 +36,8 @@ const BANK_ASSETS: readonly Asset[] = [
     "Head office, second floor", "Desert Rose Stationery Trading"),
 ];
 
-/** The broker's register: the bank's rows with the pool car's garage
- * named as a fictional "Demo" company (same name as payables). */
+/** The broker's register: the bank's rows with every supplier named as
+ * a fictional "Demo" company (the same names as payables). */
 export const SEED_ASSETS: readonly Asset[] = byWorkforce(BANK_ASSETS,
-  () => BANK_ASSETS.map((a) => a.supplier === "Al Noor Auto Garage LLC"
-    ? { ...a, supplier: "Al Noor Demo Auto Garage LLC" } : a));
+  () => BANK_ASSETS.map((a) => ({ ...a,
+    supplier: BROKER_SUPPLIER_NAMES[a.supplier] ?? a.supplier })));
