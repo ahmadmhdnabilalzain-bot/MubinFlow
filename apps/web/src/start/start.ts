@@ -106,9 +106,16 @@ export function staffSeats(d: DemoData): StaffSeat[] {
   persona("gm", "gm", "Principal broker",
     "The whole brokerage: sales, claims, money and the team.");
   persona("manager", "manager", "Sales team manager",
-    "The team's pipeline, quotations and renewals.");
+    "Sees the whole book and assigns leads.");
   persona("employee", "employee", "Account handler",
-    "Their own clients: quotations, renewals, claims and messages.");
+    "Sees only their own leads and clients.");
+  const second = d.people.people().find((e) =>
+    e.name.en === "Aisha Al Muhairi");
+  if (second !== undefined) {
+    out.push({ key: "salesperson", personId: second.id, who: {
+      role: "employee", meId: second.id }, seat: "Salesperson",
+    sees: "Sees only their own leads and clients." });
+  }
   held("finance", "finance_officer", "Finance officer",
     "Premiums, insurer payments, commission and VAT.");
   held("accountant", "accountant", "Accountant",

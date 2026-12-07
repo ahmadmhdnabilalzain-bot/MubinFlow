@@ -153,6 +153,14 @@ Failures that are not from this change:
 6. For a seat that is not on the cards: brokerage door -> **More sign-in
    options**. The bank: `?tenant=zarqan`, unchanged.
 
+## Late change (controller, 20:31)
+Brokerage door now has seven cards: a Salesperson seat (Aisha Al Muhairi)
+joins Account handler (Jerome Castillo); the manager reads "Sees the whole
+book and assigns leads", the two salespeople "Sees only their own leads
+and clients". Descriptions only: the gating belongs to OB1; no second
+permission system. Merged broker-int again; typecheck, lines, start unit
+test (13) and start spec (9, desktop) pass. No new module (no inventory row).
+
 ## Screenshots
 
 `docs/broker/look/en1/`: start, customer door, customer dashboard,

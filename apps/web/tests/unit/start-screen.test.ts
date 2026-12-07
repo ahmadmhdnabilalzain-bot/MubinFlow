@@ -137,7 +137,8 @@ describe("the brokerage door", () => {
     const d = buildDemoData();
     const seats = staffSeats(d);
     expect(seats.map((x) => x.seat)).toEqual(["Principal broker",
-      "Sales team manager", "Account handler", "Finance officer",
+      "Sales team manager", "Account handler", "Salesperson",
+      "Finance officer",
       "Accountant", "HR"]);
     const by = Object.fromEntries(seats.map((x) => [x.key, x]));
     expect(by["gm"]?.who).toEqual({ role: "gm", meId: null });
