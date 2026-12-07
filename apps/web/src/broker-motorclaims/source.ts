@@ -1,7 +1,8 @@
 import { fils } from "@payroll/engine";
 import { STAFF_WORD } from "../broker-claim-words";
 import {
-  EXTRA_GARAGES, samplePoliceReport, type BrokerBook, type BrokerClient,
+  BROKER_NOW, EXTRA_GARAGES, samplePoliceReport, type BrokerBook,
+  type BrokerClient,
   type Claim, type Garage, type MotorClaimState, type MotorPolicyTerms
   as DataTerms, type PhotoAngle as DataAngle, type PoliceReportFacts,
   type Policy, type Vehicle,
@@ -21,8 +22,11 @@ import type { McCase, ReportRead } from "./state";
 export {
   addDays, buildBrokerBook, claimMessages, GARAGE_SLOTS,
 } from "@payroll/demo-data/broker-w13a";
+/** The demo clock's time of day, "HH:MM". */
+export const BROKER_CLOCK = BROKER_NOW.slice(11, 16);
+
 export type { BrokerBook, Claim, Garage, InsurerMessage,
-  MotorClaimState } from "@payroll/demo-data/broker-w13a";
+  MotorClaimState, Policy } from "@payroll/demo-data/broker-w13a";
 
 /** The data set's photo angles to the logic's (the sides differ). */
 const ANGLE: Record<DataAngle, PhotoAngle> = {
@@ -142,7 +146,8 @@ export function baseCase(l: Linked): McCase | null {
   const m = c?.motor;
   if (c === null || m === undefined) return null;
   const started = c.status === "started";
-  const base = newCase(c.id, c.claimNo, c.policyId);
+  const base = newCase(c.id, c.claimNo, c.policyId, BROKER_CLOCK);
+  const shut = c.history.find((h) => h.status === "closed");
   const photos: McCase["photos"] = {};
   for (const p of m.photos) photos[ANGLE[p.angle]] = p.takenAt.slice(11);
   return { ...base, request: m.route === "garage" ? "repair"
@@ -154,7 +159,10 @@ export function baseCase(l: Linked): McCase | null {
   submittedOn: started ? null : c.filedOn, garageId: m.garageId ?? null,
   truckAt: m.recoveryTruck === true
     ? (c.history[0]?.at.slice(11) ?? "09:00") : null,
-  milestone: milestoneOf(c.status as MotorClaimState) };
+  milestone: milestoneOf(c.status as MotorClaimState),
+  closed: m.route === "garage" && c.status === "closed"
+    ? { on: (shut?.at ?? c.filedOn).slice(0, 10),
+      at: (shut?.at ?? "").slice(11, 16) || BROKER_CLOCK } : null };
 }
 
 const ROUTE_WHY = { garage: "The client asks for the car to be repaired.",
