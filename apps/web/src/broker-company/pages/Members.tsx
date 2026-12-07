@@ -17,6 +17,7 @@ import { membersOf, type CompanyMember } from "../view";
 import { CompanyPage, Figure } from "./Page";
 import { Requests } from "./MemberRequests";
 import s from "../company.module.css";
+import { say } from "../words";
 
 const SHOWN = 12;
 
@@ -42,8 +43,8 @@ export function Members(p: { v: ClientView }) {
   const pol = sc?.policies.find((x) => x.kind === "medical_group" &&
     isLive(x));
   if (sc === null || co === null || pol === undefined) {
-    return (<CompanyPage title="Group medical">
-      <Empty>Your company has no group medical policy in force.</Empty>
+    return (<CompanyPage title={say("gm")}>
+      <Empty>{say("gm.none")}</Empty>
     </CompanyPage>);
   }
   const list = membersOf(co.client.id, state, co.plan.name, sc.today);
@@ -53,21 +54,21 @@ export function Members(p: { v: ClientView }) {
   const emp = list.filter((m) => m.relation === "employee").length;
   const open = list.find((m) => m.id === card);
   return (
-    <CompanyPage title="Group medical"
+    <CompanyPage title={say("gm")}
       lede={`${pol.insurerName}, ${pol.planName}. Cover ends ${
         formatDate(pol.end, lang)}.`}>
       <dl className={s["figures"]}>
-        <Figure label="Members in cover" value={list.filter((m) =>
+        <Figure label={say("gm.cover")} value={list.filter((m) =>
           m.state !== "joining").length} />
-        <Figure label="Employees" value={emp} />
-        <Figure label="Dependants" value={list.length - emp} />
+        <Figure label={say("gm.employees")} value={emp} />
+        <Figure label={say("gm.dependants")} value={list.length - emp} />
       </dl>
       <Requests co={co} list={list} />
       <section aria-labelledby="co-mem" className={s["stack"]}>
-        <SectionHeader id="co-mem" title="Members"
+        <SectionHeader id="co-mem" title={say("gm.members")}
           sub={"Names, category and joining date only. Medical detail " +
             "and claims stay private to each employee."} />
-        <label className={s["field"]}>Find a member
+        <label className={s["field"]}>{say("gm.find")}
           <input value={find} onChange={(e) => setFind(e.target.value)} />
         </label>
         <ul className={s["list"]} data-testid="member-list">
@@ -77,13 +78,13 @@ export function Members(p: { v: ClientView }) {
         {!all && find === "" && hits.length > SHOWN && (
           <button type="button" className={s["pick"]}
             onClick={() => setAll(true)}>
-            Show all {hits.length} members</button>)}
+            {say("gm.all", { n: hits.length })}</button>)}
       </section>
       {open !== undefined && (
         <ECard m={open} insurer={pol.insurerName} no={pol.policyNo}
           end={pol.end} onClose={() => setCard(null)} />)}
       <section aria-labelledby="co-ben" className={s["stack"]}>
-        <SectionHeader id="co-ben" title="Network and benefits"
+        <SectionHeader id="co-ben" title={say("gm.network")}
           sub="The same for every category on this plan." />
         <Card informational pad="md">
           <Facts rows={benefitRows(brokerBook(), pol)} /></Card>
@@ -99,7 +100,7 @@ function Row(p: { m: CompanyMember; onCard: () => void }) {
     <li className={s["member"]} data-member={m.id}>
       <span className={s["item"]}>
         <span className={s["name"]}>{m.name}</span>
-        <span className={s["sub"]}>{m.category} · {m.plan} · Joined{" "}
+        <span className={s["sub"]}>{m.category} · {m.plan} · {say("gm.joined")}{" "}
           <Day iso={m.joinedOn} /></span>
       </span>
       <span className={s["row"]}>
@@ -123,6 +124,6 @@ function ECard(p: { m: CompanyMember; insurer: string; no: string;
         </span>
       </div>
       <button type="button" className={s["pick"]}
-        onClick={p.onClose}>Close the card</button>
+        onClick={p.onClose}>{say("gm.card.close")}</button>
     </section>);
 }

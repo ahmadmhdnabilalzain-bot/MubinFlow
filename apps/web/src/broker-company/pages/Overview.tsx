@@ -13,6 +13,7 @@ import { useCompanyScope, useContact } from "../hooks";
 import { openRequests } from "../view";
 import { CompanyPage, Figure } from "./Page";
 import s from "../company.module.css";
+import { say } from "../words";
 
 /**
  * The company overview: the policies (group medical and fleet motor)
@@ -35,15 +36,15 @@ export function Overview(p: { v: ClientView }) {
     <CompanyPage title={`Welcome, ${contact?.name ?? sc.headName}`}
       lede={`${sc.headName}${contact === null ? "" : `, ${contact.job}`}`}>
       <dl className={s["figures"]}>
-        <Figure label="Policies in force" value={live.length} />
-        <Figure label="Invoices due" value={due.length} />
-        <Figure label="Open requests" value={asks.length} />
-        <Figure label="Staff medical claims"
+        <Figure label={say("ov.policies")} value={live.length} />
+        <Figure label={say("ov.due")} value={due.length} />
+        <Figure label={say("ov.requests")} value={asks.length} />
+        <Figure label={say("claims.med")}
           value={p.v.medicalClaimCount} />
       </dl>
       <section aria-labelledby="co-pol" className={s["stack"]}>
-        <SectionHeader id="co-pol" title="Your policies" />
-        {live.length === 0 && <Empty>No policies in force.</Empty>}
+        <SectionHeader id="co-pol" title={say("ov.yours")} />
+        {live.length === 0 && <Empty>{say("ov.none")}</Empty>}
         {live.map((x) => (
           <Card key={x.id} informational pad="md">
             <div className={s["item"]} data-testid="company-policy">
@@ -51,15 +52,15 @@ export function Overview(p: { v: ClientView }) {
                 <span className={s["name"]}>
                   {KIND_WORD[x.kind]}, {x.planName}</span>
                 {renew.has(x.id)
-                  ? <Chip tone="attention">Renewal due</Chip>
-                  : <Chip tone="positive">In force</Chip>}
+                  ? <Chip tone="attention">{say("ov.renewal")}</Chip>
+                  : <Chip tone="positive">{say("ov.inforce")}</Chip>}
               </div>
               <span>{x.insurerName}</span>
               <span className={s["sub"]}>{x.policyNo}. <Day iso={x.start} />
                 {" to "}<Day iso={x.end} />
                 {x.vehicles.length > 0
                   ? `. ${String(x.vehicles.length)} vehicles` : ""}</span>
-              <span className={s["sub"]}>Yearly cost{" "}
+              <span className={s["sub"]}>{say("fleet.cost")}{" "}
                 <Money value={x.totalFils} /></span>
             </div>
           </Card>))}
@@ -67,26 +68,24 @@ export function Overview(p: { v: ClientView }) {
       {waiting.length > 0 && (
         <Card container pad="md">
           <p className={s["name"]}>
-            {waiting.length === 1 ? "A quotation is waiting for you"
-              : `${String(waiting.length)} quotations are waiting for you`}
+            {waiting.length === 1 ? say("ov.quote.one")
+              : say("ov.quote.many", { n: waiting.length })}
           </p>
           <a className={s["link"]} href="#/client/quotes">
-            Open the quotation</a>
+            {say("ov.quote.open")}</a>
         </Card>)}
       <Requests asks={asks} />
       <Due sc={sc} />
-      <p className={s["note"]}>Demo: this is a sample client app with
-        fictional data.</p>
+      <p className={s["note"]}>{say("ov.demo")}</p>
     </CompanyPage>);
 }
 
 function Requests(p: { asks: ReturnType<typeof openRequests> }) {
   return (
     <section aria-labelledby="co-req" className={s["stack"]}>
-      <SectionHeader id="co-req" title="Your open requests" />
+      <SectionHeader id="co-req" title={say("ov.asks")} />
       {p.asks.length === 0
-        ? <Empty>No open requests. Ask for a joiner, a leaver or a
-          vehicle change from Group medical or Fleet.</Empty>
+        ? <Empty>{say("ov.asks.none")}</Empty>
         : (
           <ul className={s["list"]} data-testid="company-requests">
             {p.asks.map((r) => (
@@ -105,18 +104,18 @@ function Due(p: { sc: ClientScope }) {
   if (due.length === 0) return null;
   return (
     <section aria-labelledby="co-due" className={s["stack"]}>
-      <SectionHeader id="co-due" title="Invoices due" />
+      <SectionHeader id="co-due" title={say("ov.due")} />
       <ul className={s["list"]}>
         {due.map((i) => (
           <li key={i.id} className={s["member"]}>
             <span className={s["item"]}>
               <span className={s["name"]}>{i.invoiceNo}</span>
-              <span className={s["sub"]}>Due <Day iso={i.dueOn} /></span>
+              <span className={s["sub"]}>{say("ov.due.item")} <Day iso={i.dueOn} /></span>
             </span>
             <Money value={i.dueFils} size="sm" />
           </li>))}
       </ul>
       <a className={s["link"]} href="#/client/payments">
-        Open payments</a>
+        {say("ov.pay")}</a>
     </section>);
 }

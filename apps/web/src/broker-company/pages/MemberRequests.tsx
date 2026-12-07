@@ -12,8 +12,9 @@ import type { BrokerGmAction } from "../../broker-group-medical/state";
 import { brokerBook } from "../../broker-client/viewer";
 import { useDemo } from "../../demo/state";
 import { useContact } from "../hooks";
-import type { CompanyMember } from "../view";
+import { markedByCompany, type CompanyMember } from "../view";
 import s from "../company.module.css";
+import { say } from "../words";
 
 type Mode = "joiner" | "newborn" | "leaver";
 const isDay = (v: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -41,8 +42,7 @@ export function Requests(p: { co: GroupCompany;
   const by = contact?.name ?? "Company contact";
   const stamp = { by: `${by} (company)`, role: state.role, on: today };
   const marked = <A extends BrokerGmAction>(a: A): A =>
-    ("endorsement" in a ? { ...a, endorsement: { ...a.endorsement,
-      requestedBy: by } } : a);
+    markedByCompany(a, by);
   const ownerRow = census.find((r) => r.id === f.owner);
   const newborn = mode === "newborn";
   const input = (): NewMemberInput => ({ name: f.name.trim(),
@@ -100,16 +100,16 @@ export function Requests(p: { co: GroupCompany;
   const leavable = p.list.filter((m) => m.state === "in-cover");
   return (
     <section aria-labelledby="co-ask" className={s["stack"]}>
-      <h2 id="co-ask" className={s["name"]}>Ask for a change</h2>
+      <h2 id="co-ask" className={s["name"]}>{say("ask")}</h2>
       <div className={s["tabs"]}>
         {(["joiner", "newborn", "leaver"] as const).map((m) => (
           <button key={m} type="button" className={s["pick"]}
             aria-pressed={mode === m} onClick={() => {
               setMode(mode === m ? null : m);
               setError(null);
-            }}>{m === "joiner" ? "Request a joiner"
-              : m === "newborn" ? "Request a newborn"
-                : "Request a leaver"}</button>))}
+            }}>{say(m === "joiner" ? "ask.joiner"
+              : m === "newborn" ? "ask.newborn"
+                : "ask.leaver")}</button>))}
       </div>
       {(mode === "joiner" || newborn) && (
         <form className={s["form"]} onSubmit={(e) => {
@@ -121,19 +121,19 @@ export function Requests(p: { co: GroupCompany;
           <div className={s["two"]}>
             {!newborn && field("Relation", <select value={f.relation}
               onChange={set("relation")}>
-              <option value="employee">Employee</option>
-              <option value="spouse">Spouse</option>
-              <option value="child">Child</option></select>)}
+              <option value="employee">{say("relation.employee")}</option>
+              <option value="spouse">{say("relation.spouse")}</option>
+              <option value="child">{say("relation.child")}</option></select>)}
             {(newborn || f.relation !== "employee") &&
               field("Employee they depend on", <select value={f.owner}
                 onChange={set("owner")}>
-                <option value="">Choose</option>
+                <option value="">{say("choose")}</option>
                 {employees.map((m) => <option key={m.id} value={m.id}>
                   {m.name}</option>)}</select>)}
             {field("Gender", <select value={f.gender}
               onChange={set("gender")}>
-              <option value="female">Female</option>
-              <option value="male">Male</option></select>)}
+              <option value="female">{say("female")}</option>
+              <option value="male">{say("male")}</option></select>)}
             {field("Date of birth", <input type="date" value={f.dob}
               onChange={set("dob")} />)}
             {field(newborn ? "Emirates ID (if issued)" : "Emirates ID",
@@ -145,14 +145,12 @@ export function Requests(p: { co: GroupCompany;
             {field("Joining date", <input type="date" value={f.on}
               onChange={set("on")} />)}
           </div>
-          <p className={s["note"]}>The charge for the rest of the policy
-            year is worked out by your broker and invoiced after the
-            insurer replies. Demo: nothing is sent to an insurer.</p>
+          <p className={s["note"]}>{say("joiner.note")}</p>
           {error !== null && <p role="alert" className={s["error"]}>
             {error}</p>}
           <div className={s["row"]}>
             <button type="submit" className={`${b["btn"]} ${b["primary"]}`}>
-              Send the request</button></div>
+              {say("send")}</button></div>
         </form>)}
       {mode === "leaver" && (
         <form className={s["form"]} onSubmit={(e) => {
@@ -161,7 +159,7 @@ export function Requests(p: { co: GroupCompany;
         }}>
           {field("Member who leaves", <select value={leaver.id}
             onChange={(e) => setLeaver({ ...leaver, id: e.target.value })}>
-            <option value="">Choose</option>
+            <option value="">{say("choose")}</option>
             {leavable.map((m) => <option key={m.id} value={m.id}>
               {m.name}</option>)}</select>)}
           {field("Last day of cover", <input type="date" value={leaver.on}
@@ -171,7 +169,7 @@ export function Requests(p: { co: GroupCompany;
             {error}</p>}
           <div className={s["row"]}>
             <button type="submit" className={`${b["btn"]} ${b["primary"]}`}>
-              Send the request</button></div>
+              {say("send")}</button></div>
         </form>)}
     </section>);
 }

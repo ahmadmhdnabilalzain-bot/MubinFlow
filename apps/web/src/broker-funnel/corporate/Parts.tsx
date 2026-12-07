@@ -42,7 +42,7 @@ export function Licence(p: { value: string; onChange: (v: string) => void }) {
         onClick={() => p.onChange("trade-licence-sample.pdf")}>
         {say("co.licenceSample")}</button>
       {p.value !== "" && (
-        <span className={s["sample"]}>{p.value}, SAMPLE - fictional</span>)}
+        <span className={s["sample"]}>{p.value}{say("sample")}</span>)}
     </div>);
 }
 

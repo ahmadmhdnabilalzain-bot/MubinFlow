@@ -10,6 +10,7 @@ import { useDemo } from "../../demo/state";
 import { useCompanyScope } from "../hooks";
 import { CompanyPage } from "./Page";
 import s from "../company.module.css";
+import { say } from "../words";
 
 /**
  * Claims for the company: motor claims on the company's vehicles can be
@@ -25,11 +26,11 @@ export function Claims(p: { v: ClientView }) {
   if (sc === null) return null;
   const motor = sc.claims.filter((c) => c.kind === "motor");
   return (
-    <CompanyPage title="Claims"
-      lede="Motor claims on your company vehicles.">
+    <CompanyPage title={say("claims")}
+      lede={say("claims.lede")}>
       <section aria-labelledby="co-cl" className={s["stack"]}>
-        <SectionHeader id="co-cl" title="Your motor claims" />
-        {motor.length === 0 ? <Empty>No motor claims yet.</Empty> : (
+        <SectionHeader id="co-cl" title={say("claims.motor")} />
+        {motor.length === 0 ? <Empty>{say("claims.none")}</Empty> : (
           <ul className={s["list"]} data-testid="company-claims">
             {motor.map((c) => (
               <li key={c.id} className={s["member"]}>
@@ -43,17 +44,15 @@ export function Claims(p: { v: ClientView }) {
           </ul>)}
       </section>
       <section aria-labelledby="co-med" className={s["stack"]}>
-        <SectionHeader id="co-med" title="Staff medical claims" />
+        <SectionHeader id="co-med" title={say("claims.med")} />
         <Card informational pad="md">
-          <p data-testid="medical-count">{p.v.medicalClaimCount === 1
-            ? "1 staff medical claim" : `${String(p.v.medicalClaimCount)
-            } staff medical claims`} this year.</p>
-          <p className={s["note"]}>Medical claims are private to each
-            employee, so only the number is shown.</p>
+          <p data-testid="medical-count">{p.v.medicalClaimCount === 1 ? say("claims.med.one")
+            : say("claims.med.many", { n: p.v.medicalClaimCount })}</p>
+          <p className={s["note"]}>{say("claims.med.note")}</p>
         </Card>
       </section>
       <section aria-labelledby="co-new" className={s["stack"]}>
-        <SectionHeader id="co-new" title="Start a motor claim" />
+        <SectionHeader id="co-new" title={say("claims.start")} />
         <MotorStart scope={sc} />
       </section>
     </CompanyPage>);

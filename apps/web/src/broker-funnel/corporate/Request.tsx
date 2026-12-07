@@ -96,7 +96,7 @@ export function RequestPage(p: { title: string; lede: string;
         <p className={s["lede"]}>{p.lede}</p>
         <p className={s["demo"]}>{say("demo")}</p>
         {ref !== null ? (
-          <div className={s["done"]} role="status">
+          <div className={s["done"]} role="status" data-testid="quote-done">
             <h2 className={s["title"]}>{say("done.title")}</h2>
             <p>{say("done.text")}</p>
             <p className={s["demo"]}>{say("done.ref", { ref })}</p>

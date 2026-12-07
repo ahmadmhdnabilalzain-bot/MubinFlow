@@ -1,5 +1,7 @@
 import { censusOf, liveEndorsements } from "../broker-group-medical/census";
-import type { BrokerGmSlice, GmStatus } from "../broker-group-medical/state";
+import type {
+  BrokerGmAction, BrokerGmSlice, GmStatus,
+} from "../broker-group-medical/state";
 import type { FleetRequest } from "./state";
 import type { GmEndorsement } from "../broker-group-medical/state";
 
@@ -98,3 +100,11 @@ export function openRequests(gm: BrokerGmSlice, fleet: readonly FleetRequest[],
       : "We will tell you when the insurer replies." }));
   return [...people, ...cars];
 }
+
+/** A group medical action marked as asked for by the company's
+ * contact: the staff page then reads "Requested by the company". An
+ * action with no endorsement (an undo) is left as it is. */
+export const markedByCompany = <A extends BrokerGmAction>(a: A,
+  contactName: string): A => "endorsement" in a
+  ? { ...a, endorsement: { ...a.endorsement, requestedBy: contactName } }
+  : a;

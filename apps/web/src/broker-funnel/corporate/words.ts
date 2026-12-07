@@ -10,6 +10,7 @@ export const W = {
   "gm.title": "Get a quotation for your staff medical cover",
   "gm.lede": "Tell us about your staff. A broker prepares the " +
     "quotation and shares it with you; nothing here is a price.",
+  "sample": ", SAMPLE - fictional",
   "demo": "Demo: files are read with a simulated reader and nothing is " +
     "sent outside this demo.",
   "company": "Your company",

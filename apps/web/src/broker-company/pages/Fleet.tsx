@@ -15,6 +15,7 @@ import { aedToFils } from "../../broker-funnel/corporate/parse";
 import { useCompanyScope, useContact } from "../hooks";
 import { CompanyPage, Figure } from "./Page";
 import s from "../company.module.css";
+import { say } from "../words";
 
 type Mode = "add" | "remove";
 
@@ -38,8 +39,8 @@ export function Fleet(p: { v: ClientView }) {
   const [error, setError] = useState<string | null>(null);
   const pol = sc?.policies.find((x) => x.line === "motor" && isLive(x));
   if (sc === null || pol === undefined) {
-    return (<CompanyPage title="Fleet"><Empty>Your company has no
-      fleet policy in force.</Empty></CompanyPage>);
+    return (<CompanyPage title={say("fleet")}><Empty>
+      {say("fleet.none")}</Empty></CompanyPage>);
   }
   const set = (k: keyof typeof f) => (e: { target: { value: string } }):
     void => { setF({ ...f, [k]: e.target.value }); setError(null); };
@@ -87,23 +88,23 @@ export function Fleet(p: { v: ClientView }) {
     <label className={s["field"]}>{label}{el}</label>;
   const open = pol.vehicles.find((v) => v.id === cert);
   return (
-    <CompanyPage title="Fleet"
+    <CompanyPage title={say("fleet")}
       lede={`${pol.insurerName}, ${pol.planName}. ${pol.policyNo}.`}>
       <dl className={s["figures"]}>
-        <Figure label="Vehicles" value={pol.vehicles.length} />
-        <Figure label="Cover ends" value={formatDate(pol.end, lang)} />
+        <Figure label={say("fleet.vehicles")} value={pol.vehicles.length} />
+        <Figure label={say("fleet.ends")} value={formatDate(pol.end, lang)} />
       </dl>
-      <p className={s["note"]}>Yearly cost <Money value={pol.totalFils} /></p>
+      <p className={s["note"]}>{say("fleet.cost")} <Money value={pol.totalFils} /></p>
       <section aria-labelledby="co-vreq" className={s["stack"]}>
-        <h2 id="co-vreq" className={s["name"]}>Ask for a change</h2>
+        <h2 id="co-vreq" className={s["name"]}>{say("ask")}</h2>
         <div className={s["tabs"]}>
           {(["add", "remove"] as const).map((m) => (
             <button key={m} type="button" className={s["pick"]}
               aria-pressed={mode === m} onClick={() => {
                 setMode(mode === m ? null : m);
                 setError(null);
-              }}>{m === "add" ? "Request to add a vehicle"
-                : "Request to remove a vehicle"}</button>))}
+              }}>{m === "add" ? say("fleet.ask.add")
+                : say("fleet.ask.remove")}</button>))}
         </div>
         {mode !== null && (
           <form className={s["form"]} onSubmit={(e) => {
@@ -128,48 +129,46 @@ export function Fleet(p: { v: ClientView }) {
               <div className={s["two"]}>
                 {field("Vehicle to remove", <select value={f.remove}
                   onChange={set("remove")}>
-                  <option value="">Choose</option>
+                  <option value="">{say("choose")}</option>
                   {pol.vehicles.map((v) => <option key={v.id} value={v.id}>
                     {v.plate}, {v.label}</option>)}</select>)}
                 {field("Cover ends", <input type="date" value={f.on}
                   min={today} onChange={set("on")} />)}
               </div>)}
-            <p className={s["note"]}>Your broker works out the charge or
-              credit for the rest of the policy year and asks the insurer.
-              Demo: nothing is sent to an insurer.</p>
+            <p className={s["note"]}>{say("fleet.note")}</p>
             {error !== null && <p role="alert" className={s["error"]}>
               {error}</p>}
             <div className={s["row"]}>
               <button type="submit"
                 className={`${b["btn"]} ${b["primary"]}`}>
-                Send the request</button></div>
+                {say("send")}</button></div>
           </form>)}
         {mine.length > 0 && (
           <ul className={s["list"]} data-testid="fleet-requests">
             {mine.map((x) => (
               <li key={x.id} className={s["member"]}>
                 <span className={s["item"]}>
-                  <span className={s["name"]}>{x.kind === "fleet-add"
-                    ? "Add" : "Remove"} {x.plate}</span>
-                  <span className={s["sub"]}>From <Day iso={x.effectiveOn} />
+                  <span className={s["name"]}>{say(x.kind === "fleet-add"
+                    ? "add.vehicle" : "remove.vehicle")}: {x.plate}</span>
+                  <span className={s["sub"]}>{say("from")} <Day iso={x.effectiveOn} />
                   </span></span>
-                <Chip tone="info">{x.status === "requested" ? "Requested"
-                  : "With your account handler"}</Chip>
+                <Chip tone="info">{x.status === "requested" ? say("state.requested")
+                  : say("state.handler")}</Chip>
               </li>))}
           </ul>)}
       </section>
       <section aria-labelledby="co-veh" className={s["stack"]}>
-        <SectionHeader id="co-veh" title="Vehicles" />
+        <SectionHeader id="co-veh" title={say("fleet.vehicles")} />
         <ul className={s["list"]} data-testid="fleet-list">
           {pol.vehicles.map((v) => (
             <li key={v.id} className={s["member"]} data-vehicle={v.id}>
               <span className={s["item"]}>
                 <span className={s["name"]}>{v.label}</span>
-                <span className={s["sub"]}>{v.plate} · registration ends{" "}
+                <span className={s["sub"]}>{v.plate} · {say("reg.ends")}{" "}
                   <Day iso={v.registrationExpiry} /></span></span>
               <button type="button" className={s["pick"]}
                 aria-label={`Certificate of ${v.plate}`}
-                onClick={() => setCert(v.id)}>Certificate</button>
+                onClick={() => setCert(v.id)}>{say("certificate")}</button>
             </li>))}
         </ul>
       </section>
@@ -177,13 +176,13 @@ export function Fleet(p: { v: ClientView }) {
         <Card container pad="md">
           <div className={s["card"]} data-testid="vehicle-certificate">
             <span className={s["sub"]}>{pol.insurerName}</span>
-            <span className={s["name"]}>Insurance certificate</span>
+            <span className={s["name"]}>{say("certificate.title")}</span>
             <span>{open.label}, {open.plate}</span>
             <span className={s["sub"]}>{pol.policyNo}. Valid to{" "}
               <Day iso={pol.end} /></span>
           </div>
           <button type="button" className={s["pick"]}
-            onClick={() => setCert(null)}>Close the certificate</button>
+            onClick={() => setCert(null)}>{say("certificate.close")}</button>
         </Card>)}
     </CompanyPage>);
 }
