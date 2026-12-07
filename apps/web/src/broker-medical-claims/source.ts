@@ -4,8 +4,9 @@ import type {
   Claim,
   ClaimFollowUp,
   ClaimKind,
-  ClaimStatus,
+  ClaimState,
   ClaimStatusEntry,
+  MedicalClaimState,
   StaffSlot,
 } from "@payroll/demo-data/broker/types";
 
@@ -18,13 +19,15 @@ import type {
  * timers, so keep this file free of screen code.
  */
 
+type ClaimStatus = MedicalClaimState;
+
 /** The two kinds this module owns (motor claims are W13's). */
 export const MEDICAL_KINDS: readonly ClaimKind[] =
   ["medical_reimbursement", "pre_auth"];
 
 /** A claim no longer waits on the administrator. */
 const CLOSED: readonly ClaimStatus[] =
-  ["settled", "declined", "authorised", "closed"];
+  ["paid", "declined", "authorised", "closed"];
 
 export type FollowUpState = "done" | "overdue" | "due" | "later";
 
@@ -82,8 +85,8 @@ export function followUpState(f: ClaimFollowUp, today: string)
 }
 
 /** Whether a claim still waits on the administrator. */
-export function isOpen(status: ClaimStatus): boolean {
-  return !CLOSED.includes(status);
+export function isOpen(status: ClaimState): boolean {
+  return !CLOSED.includes(status as ClaimStatus);
 }
 
 function rowOf(book: BrokerBook, today: string, c: Claim)
@@ -99,7 +102,7 @@ function rowOf(book: BrokerBook, today: string, c: Claim)
     id: c.id,
     claimNo: c.claimNo,
     kind: c.kind,
-    status: c.status,
+    status: c.status as ClaimStatus,
     open: isOpen(c.status),
     claimantName: c.claimantName,
     clientId: c.clientId,
