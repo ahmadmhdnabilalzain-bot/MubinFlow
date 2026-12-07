@@ -194,10 +194,16 @@ describe("who sees the page, and where it is on", () => {
     }
   });
 
-  it("the module is for the broker sector only", () => {
+  it("the module is for the broker sector only", async () => {
     expect(mod.id).toBe(MODULE_ID);
     expect(mod.sectors).toEqual(["broker"]);
-    expect(mod.sections).toEqual(["broker"]);
+    // The one "broker" section belongs to broker-shell (the registry
+    // allows one owner); this module adds its page under it.
+    expect("sections" in mod).toBe(false);
+    // Loaded here, after the registry, so the page glob finds it whole.
+    const { default: pages } =
+      await import("../../src/broker-compliance/pages");
+    expect(Object.keys(pages)).toEqual(["compliance"]);
   });
 
   it("is on for the broker company and off for the bank and others", () => {

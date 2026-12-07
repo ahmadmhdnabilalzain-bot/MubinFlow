@@ -6,13 +6,13 @@ import { PageHead } from "../ui/templates";
 import type { FactValue } from "./detail";
 import s from "./clients.module.css";
 
-/** One row of a short list: opens its page; `right` sits at the end. */
+/** One row of a short list: opens its page; `end` sits at the end. */
 export interface ListItem {
   key: string;
   href: string;
   title: ReactNode;
   sub?: ReactNode;
-  right?: ReactNode;
+  end?: ReactNode;
 }
 
 /** A short list whose every row is a link (never a dead click). */
@@ -24,7 +24,7 @@ export function Items(p: { items: readonly ListItem[]; label: string }) {
           <RowLink href={x.href} className={s.item}>
             <span className={s.itemMain}>{x.title}
               {x.sub === undefined ? null : <small>{x.sub}</small>}</span>
-            {x.right === undefined ? <span /> : <span>{x.right}</span>}
+            {x.end === undefined ? <span /> : <span>{x.end}</span>}
           </RowLink>
         </li>))}
     </ul>

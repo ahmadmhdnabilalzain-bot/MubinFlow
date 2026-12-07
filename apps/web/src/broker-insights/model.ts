@@ -39,6 +39,11 @@ export function ratioBps(a: bigint, b: bigint): number {
 /** A real policy term: the data set also holds "-prev" history rows. */
 const isTerm = (p: Policy): boolean => !p.id.endsWith("-prev");
 
+/** Cover is in force: live, or live and due for renewal (shared
+ * vocabulary, BROKER-STATES.md). */
+const isLive = (p: Policy): boolean =>
+  p.status === "live" || p.status === "renewal-due";
+
 export const inForceOn = (p: Policy, day: IsoDate): boolean =>
   p.start <= day && day <= p.end &&
   !(p.cancelledOn !== undefined && p.cancelledOn <= day);
@@ -228,7 +233,7 @@ export function retentionView(b: BrokerBook): RetentionView {
     return { line, renewed, lapsed,
       rateBps: ratioBps(BigInt(renewed), BigInt(renewed + lapsed)) };
   };
-  const soon = b.policies.filter((p) => isTerm(p) && p.status === "live" &&
+  const soon = b.policies.filter((p) => isTerm(p) && isLive(p) &&
     p.end >= b.today && p.end <= addDays(b.today, 90));
   return { from, to: b.today, total: row("all", ended),
     byLine: LINES.map((l) => row(l, ended.filter((p) => lineOf(p) === l))),
@@ -365,7 +370,7 @@ function tier(v: number, steps: readonly (readonly [number, number])[],
 
 export function leadRows(b: BrokerBook): LeadRow[] {
   const liveBy = (id: string | undefined): number => id === undefined ? 0
-    : b.policies.filter((p) => p.clientId === id && p.status === "live")
+    : b.policies.filter((p) => p.clientId === id && isLive(p))
       .length;
   const open = b.opportunities.filter((o) => o.stage !== "issued");
   return open.map((o): LeadRow => {
@@ -438,7 +443,7 @@ export function lastContact(b: BrokerBook, clientId: string)
 
 export function churnRows(b: BrokerBook): ChurnRow[] {
   const yearAgo = addDays(b.today, -365);
-  const due = b.policies.filter((p) => isTerm(p) && p.status === "live" &&
+  const due = b.policies.filter((p) => isTerm(p) && isLive(p) &&
     p.end >= b.today && p.end <= addDays(b.today, RENEWAL_WINDOW_DAYS));
   return due.map((p): ChurnRow => {
     const pastDue = b.invoices.some((i) => i.clientId === p.clientId &&
@@ -494,7 +499,7 @@ const covers = (p: Policy, clientId: string): boolean =>
   p.clientId === clientId || p.coveredClientIds.includes(clientId);
 
 export function crossSellRows(b: BrokerBook): CrossRow[] {
-  const live = b.policies.filter((p) => isTerm(p) && p.status === "live");
+  const live = b.policies.filter((p) => isTerm(p) && isLive(p));
   const motor = live.filter((p) => lineOf(p) === "motor");
   const medical = live.filter((p) => lineOf(p) !== "motor");
   const rows: CrossRow[] = [];

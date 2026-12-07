@@ -8,7 +8,7 @@ import { Money } from "../../ui/Money";
 import type { OnPortalAction } from "../actions";
 import { Chip, Day, Empty, Pick, PortalPage } from "../parts";
 import { isLive, type ClientScope, type PortalClaim } from "../scope";
-import { CLAIM_KIND, CLAIM_STATUS } from "../words";
+import { CLAIM_KIND, CLAIM_STATUS, useWords } from "../words";
 import s from "../portal.module.css";
 
 type Start = "none" | "motor" | "medical";
@@ -30,24 +30,23 @@ export function dirhamsToFils(text: string) {
 export function PortalClaims(p: { scope: ClientScope;
   motorIntake?: ReactNode; onAction?: OnPortalAction }) {
   const sc = p.scope;
+  const say = useWords();
   const [start, setStart] = useState<Start>("none");
   const [sent, setSent] = useState<PortalClaim[]>([]);
   const all = [...sent, ...sc.claims];
   return (
-    <PortalPage title="Claims"
-      lede="Start a claim and follow it here.">
+    <PortalPage title={say("claims.title")}
+      lede={say("claims.lede")}>
       <section aria-labelledby="pt-new" className={s.stack}>
-        <SectionHeader id="pt-new" title="Start a claim" />
-        <Pick label="Claim type" value={start}
-          options={[{ value: "none", label: "Choose" },
-            { value: "motor", label: "Motor accident" },
-            { value: "medical", label: "Medical bill" }]}
+        <SectionHeader id="pt-new" title={say("claims.start")} />
+        <Pick label={say("claims.type")} value={start}
+          options={[{ value: "none", label: say("claims.choose") },
+            { value: "motor", label: say("claims.motor") },
+            { value: "medical", label: say("claims.medical") }]}
           onChange={setStart} />
         {start === "motor" && (p.motorIntake ?? (
           <Card informational pad="md">
-            <p className={s.note}>The motor claim form (client intake)
-              opens here once it is connected. Until then, message your
-              account handler.</p>
+            <p className={s.note}>{say("claims.motorSoon")}</p>
           </Card>))}
         {start === "medical" && (
           <MedicalForm sc={sc} onSent={(c) => {
@@ -56,8 +55,9 @@ export function PortalClaims(p: { scope: ClientScope;
           }} {...(p.onAction ? { onAction: p.onAction } : {})} />)}
       </section>
       <section aria-labelledby="pt-my" className={s.stack}>
-        <SectionHeader id="pt-my" title="My claims" count={all.length} />
-        {all.length === 0 && <Empty>You have no claims.</Empty>}
+        <SectionHeader id="pt-my" title={say("claims.mine")}
+          count={all.length} />
+        {all.length === 0 && <Empty>{say("claims.none")}</Empty>}
         <ul className={s.list}>
           {all.map((c) => {
             const st = CLAIM_STATUS[c.status];
@@ -71,14 +71,18 @@ export function PortalClaims(p: { scope: ClientScope;
                       <Chip tone={st.tone}>{st.word}</Chip>
                     </div>
                     <span>{c.claimNo}, {c.claimantName}</span>
-                    <span className={s.sub}>{c.insurerName}. Filed{" "}
+                    <span className={s.sub}>{c.insurerName}.{" "}
+                      {say("claims.filed")}{" "}
                       <Day iso={c.filedOn} /></span>
                     <span>{st.tell}</span>
                     {c.lastNote !== "" && (
-                      <span className={s.sub}>Latest: {c.lastNote}</span>)}
-                    <span className={s.sub}>Claimed{" "}
+                      <span className={s.sub}>
+                        {say("claims.latest", { note: c.lastNote })}
+                      </span>)}
+                    <span className={s.sub}>{say("claims.claimed")}{" "}
                       <Money value={c.claimedFils} />
-                      {c.settledFils !== undefined && <>. Paid{" "}
+                      {c.settledFils !== undefined && <>
+                        {say("claims.paid")}{" "}
                         <Money value={c.settledFils} /></>}</span>
                   </div>
                 </Card>
@@ -93,6 +97,7 @@ export function PortalClaims(p: { scope: ClientScope;
 
 function MedicalForm(p: { sc: ClientScope; onSent: (c: PortalClaim) => void;
   onAction?: OnPortalAction }) {
+  const say = useWords();
   const pols = p.sc.policies.filter((x) => x.line === "medical"
     && isLive(x));
   const [polId, setPolId] = useState(pols[0]?.id ?? "");
@@ -103,18 +108,18 @@ function MedicalForm(p: { sc: ClientScope; onSent: (c: PortalClaim) => void;
   const [bill, setBill] = useState(false);
   const [err, setErr] = useState("");
   if (!pol) {
-    return <Card informational pad="md"><p className={s.note}>You need
-      an active medical policy to claim a medical bill.</p></Card>;
+    return <Card informational pad="md"><p className={s.note}>
+      {say("claims.needPolicy")}</p></Card>;
   }
   const people = pol.people.length > 0 ? pol.people
     : p.sc.people.slice(0, 1);
   const person = who || people[0]?.name || "";
   const submit = (): void => {
     const f = dirhamsToFils(amount);
-    if (f === null || f <= 0n) { setErr("Enter the bill amount."); return; }
-    if (on > p.sc.today) { setErr("The visit cannot be in the future.");
+    if (f === null || f <= 0n) { setErr(say("claims.errAmount")); return; }
+    if (on > p.sc.today) { setErr(say("claims.errFuture"));
       return; }
-    if (!bill) { setErr("Attach the bill."); return; }
+    if (!bill) { setErr(say("claims.errBill")); return; }
     setErr("");
     p.onAction?.({ type: "portal-claim-start", policyId: pol.id,
       person, amountFils: f, treatedOn: on });
@@ -128,27 +133,26 @@ function MedicalForm(p: { sc: ClientScope; onSent: (c: PortalClaim) => void;
   return (
     <Card container pad="md">
       <div className={s.stack}>
-        <label className={s.field}>Policy
+        <label className={s.field}>{say("claims.policy")}
           <select value={polId} onChange={(e) => setPolId(e.target.value)}>
             {pols.map((x) => <option key={x.id} value={x.id}>
               {x.planName} {x.policyNo}</option>)}</select></label>
-        <label className={s.field}>Who was treated
+        <label className={s.field}>{say("claims.who")}
           <select value={person} onChange={(e) => setWho(e.target.value)}>
             {people.map((x) => <option key={x.id}>{x.name}</option>)}
           </select></label>
-        <label className={s.field}>Date of visit
+        <label className={s.field}>{say("claims.visit")}
           <input type="date" value={on} max={p.sc.today}
             onChange={(e) => setOn(e.target.value)} /></label>
-        <AmountInput className={s.field} label="Amount on the bill (AED)"
+        <AmountInput className={s.field} label={say("claims.amount")}
           value={amount} onChange={setAmount} />
         <label className={s.row}>
           <input type="checkbox" checked={bill}
             onChange={(e) => setBill(e.target.checked)} />
-          <span>Attach the bill (sample file)</span></label>
+          <span>{say("claims.attach")}</span></label>
         {err !== "" && <p className={s.note} role="alert">{err}</p>}
-        <Button variant="primary" onClick={submit}>Send claim</Button>
-        <p className={s.note}>Demo: the claim is simulated. Your account
-          handler follows it with the insurer.</p>
+        <Button variant="primary" onClick={submit}>{say("claims.send")}</Button>
+        <p className={s.note}>{say("claims.demo")}</p>
       </div>
     </Card>
   );

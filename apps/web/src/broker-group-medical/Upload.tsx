@@ -103,7 +103,8 @@ export function Upload(p: { c: GroupCompany; census: CensusRow[];
         <ul className={s.list}>
           {mine.map((u) => (
             <li key={u.id} className={s.line}>
-              <span>{u.fileName}, {u.rows} rows, {formatDate(u.on, lang)}
+              <span>{u.fileName}, {say("up.rows", { n: u.rows })},{" "}
+                {formatDate(u.on, lang)}
                 {u.undone ? `, ${say("undone")}` : ""}</span>
               {!u.undone && !readOnly && (
                 <button type="button" className={`${b.btn} ${b.quiet}`}

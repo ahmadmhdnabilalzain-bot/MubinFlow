@@ -1,5 +1,5 @@
 import type { ClaimKind, ClaimState, MedicalClaimState }
-  from "@payroll/demo-data/broker/types";
+  from "./source";
 import type { Lang } from "../i18n/types";
 
 /**

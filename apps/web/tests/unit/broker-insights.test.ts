@@ -27,7 +27,8 @@ const ins = buildInsights(book);
 const say = sayIn("en");
 const sum = (xs: readonly bigint[]): bigint => xs.reduce((n, x) => n + x, 0n);
 const live = (p: { id: string; status: string }): boolean =>
-  p.status === "live" && !p.id.endsWith("-prev");
+  (p.status === "live" || p.status === "renewal-due") &&
+  !p.id.endsWith("-prev");
 
 describe("book of business", () => {
   it("in-force premium is the sum of the policies in force today", () => {
@@ -136,8 +137,9 @@ describe("cash flow by line", () => {
   });
 
   it("past due is the unpaid part of invoices past their due date", () => {
-    const due = book.invoices.filter((i) => (i.status === "open" ||
-      i.status === "part_paid") && i.dueOn < book.today);
+    const due = book.invoices.filter((i) => (i.status === "invoiced" ||
+      i.status === "link-sent" || i.status === "part-paid" ||
+      i.status === "overdue") && i.dueOn < book.today);
     expect(ins.cash.pastDueCount).toBe(due.length);
     expect(ins.cash.totals.pastDueFils).toBeGreaterThan(0n);
     expect(ins.cash.totals.pastDueFils).toBeLessThanOrEqual(
@@ -198,7 +200,7 @@ describe("renewal risk", () => {
     expect(ins.churn.length).toBeGreaterThan(0);
     for (const r of ins.churn) {
       const p = book.policies.find((x) => x.id === r.policyId)!;
-      expect(p.status).toBe("live");
+      expect(["live", "renewal-due"]).toContain(p.status);
       expect(r.daysLeft).toBeGreaterThanOrEqual(0);
       expect(r.daysLeft).toBeLessThanOrEqual(90);
       expect(r.score).toBe(r.factors.reduce((n, f) => n + f.points, 0));
@@ -210,7 +212,8 @@ describe("renewal risk", () => {
   it("a past-due invoice of the client is 25 points, none is 0", () => {
     for (const r of ins.churn) {
       const past = book.invoices.some((i) => i.clientId === r.clientId &&
-        (i.status === "open" || i.status === "part_paid") &&
+        (i.status === "invoiced" || i.status === "link-sent" ||
+          i.status === "part-paid" || i.status === "overdue") &&
         i.dueOn < book.today);
       expect(r.factors.find((f) => f.id === "pastdue")!.points)
         .toBe(past ? 25 : 0);

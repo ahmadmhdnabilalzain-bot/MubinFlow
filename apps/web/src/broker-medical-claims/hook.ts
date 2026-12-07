@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { buildBrokerBook } from "./source";
 import { medicalClaimRows, type MedicalClaimRow } from "./source";
 
 /**

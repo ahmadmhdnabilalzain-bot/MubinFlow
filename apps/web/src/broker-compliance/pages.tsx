@@ -2,9 +2,8 @@ import type { ComponentType } from "react";
 import type { ViewProps } from "../kernel/ui";
 import { ComplianceView } from "./ComplianceView";
 
-const PAGES: Record<string, ComponentType<ViewProps>> = {
+/** What this module adds under `#/broker/`: its first path part. */
+const pages: Record<string, ComponentType<ViewProps>> = {
   compliance: ComplianceView,
 };
-
-/** `#/broker/compliance/<tab>`: found by broker-shell's glob. */
-export default PAGES;
+export default pages;

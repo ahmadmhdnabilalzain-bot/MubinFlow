@@ -1,6 +1,6 @@
 import type { AuditAddition } from "../demo/audit-state";
-import type { ClientDocument } from "@payroll/demo-data/broker/types";
-import type { BrokerBook } from "@payroll/demo-data/broker/types";
+import type { ClientDocument } from "./source";
+import type { BrokerBook } from "./source";
 import {
   type ActivityRow, type ConsentNote, noteFromRecord, nameIndex,
   newestFirst,

@@ -1,10 +1,10 @@
 import {
   FACILITY_DETAIL, NETWORK_GARAGES, PHARMACIES, SPECIALTIES,
   type NetworkGarage, type Settlement, type Specialty,
-} from "@payroll/demo-data/broker/extra-w15b";
+} from "./source";
 import type {
   BrokerBook, Emirate, NetworkTier,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 import type { PortalPolicy } from "./scope";
 import { medicalPlan } from "./cover";
 
