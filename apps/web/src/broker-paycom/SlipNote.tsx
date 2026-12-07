@@ -30,7 +30,7 @@ export function CommissionSlipNote(p: { employeeId: string;
         <p className={s.lede}>{W.slipLede}</p>
         <ul className={s.list}>
           <li className={s.row}>
-            <span className={s.who}>Commission</span>
+            <span className={s.who}>{W.commission}</span>
             <Money value={totalOf([l])} size="sm" tween={false} />
             <span className={s.links}>
               <ExplainLink explanation={why}>{W.why}</ExplainLink>

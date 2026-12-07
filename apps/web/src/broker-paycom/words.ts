@@ -30,6 +30,17 @@ export const W = {
   perfTitle: "Producer performance",
   perfPeriod: "October 2026",
   perfFigure: "Premium written this month",
+  perfInk: "Ink bars reached their month target.",
+  perfChart: "Premium written this month, by producer and handler",
+  colPerson: "Person",
+  colMonth: "Premium this month",
+  colTarget: "Against target",
+  colYear: "Premium this year",
+  colSold: "Sold",
+  colKept: "Renewals kept",
+  colEarned: "Commission earned",
+  colPaid: "Commission paid",
+  commission: "Commission",
   perfNote: "Demo: sample policies and sample targets. A producer is " +
     "counted on the policies they placed and an account handler on the " +
     "policies they service; premium is net of VAT.",

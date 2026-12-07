@@ -47,15 +47,15 @@ export function Performance() {
     <ReportPage title={W.perfTitle} period={W.perfPeriod}
       figure={{ label: W.perfFigure, value: <Money
         value={fils(month)} size="lg" tween={false} /> }}
-      meta={<span>Ink bars reached their month target.</span>}
-      columns={[{ label: "Person" },
-        { label: "Premium this month", end: true, money: true },
-        { label: "Against target", end: true, money: true },
-        { label: "Premium this year", end: true, money: true },
-        { label: "Sold", end: true },
-        { label: "Renewals kept", end: true },
-        { label: "Commission earned", end: true, money: true },
-        { label: "Commission paid", end: true, money: true }]}
+      meta={<span>{W.perfInk}</span>}
+      columns={[{ label: W.colPerson },
+        { label: W.colMonth, end: true, money: true },
+        { label: W.colTarget, end: true, money: true },
+        { label: W.colYear, end: true, money: true },
+        { label: W.colSold, end: true },
+        { label: W.colKept, end: true },
+        { label: W.colEarned, end: true, money: true },
+        { label: W.colPaid, end: true, money: true }]}
       rows={cells}
       total={["All five", { fils: fils(month) }, "",
         { fils: fils(sum((r) => r.premiumYtd)) },
@@ -68,7 +68,7 @@ export function Performance() {
       rowHref={state.role === "gm" ? (i) => splitHref(rows[i]!.slot)
         : undefined}
       chart={<BarChart data={bars} height={220}
-        label="Premium written this month, by producer and handler" />}
+        label={W.perfChart} />}
       note={`${W.perfNote} ${DEMO_LINE}`}
       csvName="broker-producer-performance-2026-10" crumbs={[]} />
   );
