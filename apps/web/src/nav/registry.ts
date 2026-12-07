@@ -59,6 +59,11 @@ export function roleAllows(a: Area, who: Viewer): boolean {
 
 const keyOf = (r: AreaRoute): string[] => [r.section, ...(r.rest ?? [])];
 
+/** Every area as this company lists it (the broker company places some
+ * under its own word and opens the sales pages to its sales seats:
+ * nav/broker-places.ts). Any other company gets the registry as it is. */
+const allAreas = (): readonly Area[] => ALL_AREAS.map(placeArea);
+
 /**
  * The security pages a Feature switches setting gates. A switched-off
  * page is refused by URL as well as hidden from the navigation.
@@ -117,7 +122,7 @@ export function mayOpen(role: Viewer, r: AreaRoute): boolean {
   const path = keyOf(r);
   let best: Area[] = [];
   let len = 0;
-  for (const a of ALL_AREAS) {
+  for (const a of allAreas()) {
     if (a.status !== "live" || typeof a.route === "function") continue;
     const k = keyOf(a.route);
     if (k.length < 2 || k.length > path.length || k.length < len) continue;
@@ -135,7 +140,7 @@ export function mayOpen(role: Viewer, r: AreaRoute): boolean {
   // A section root whose one area has a one-segment route (for example
   // #/forecast): the area's role rule decides, so a seat it excludes is
   // refused by URL and not only by the view.
-  const root = ALL_AREAS.filter((a) => a.status === "live" &&
+  const root = allAreas().filter((a) => a.status === "live" &&
     typeof a.route !== "function" &&
     NEW_FEATURE_SECTIONS.includes(a.route.section) &&
     keyOf(a.route).length >= 1 &&
@@ -144,7 +149,7 @@ export function mayOpen(role: Viewer, r: AreaRoute): boolean {
   if (root.length > 0) return root.some((a) => roleAllows(a, seat));
   const front = UNLISTED[r.section] ?? HIRE_FRONTS[r.section];
   if (front === undefined) return true;
-  const a = ALL_AREAS.find((x) => x.id === front);
+  const a = allAreas().find((x) => x.id === front);
   return a !== undefined && roleAllows(a, role);
 }
 
@@ -174,7 +179,7 @@ export function grantOpens(grants: readonly GrantId[], r: AreaRoute)
   const path = keyOf(r);
   let best: Area[] = [];
   let len = 0;
-  for (const a of ALL_AREAS) {
+  for (const a of allAreas()) {
     if (a.status !== "live" || typeof a.route === "function") continue;
     const k = keyOf(a.route);
     if (k.length < 2 || k.length > path.length || k.length < len) continue;
@@ -239,9 +244,8 @@ export function isReachable(a: Area, role: Viewer): boolean {
 }
 
 export function areasFor(role: Viewer, section?: SectionId): Area[] {
-  // The broker company lists some areas under its own word (placeArea).
-  return ALL_AREAS.filter((a) => isReachable(a, role)).map(placeArea)
-    .filter((a) => section === undefined || a.section === section);
+  return allAreas().filter((a) => isReachable(a, role) &&
+    (section === undefined || a.section === section));
 }
 
 export interface PanelGroup {

@@ -15,17 +15,31 @@ export interface Seat {
   role: "hr" | "gm" | "manager" | "employee" | "it";
   grants: readonly GrantId[];
   readOnly: boolean;
+  /** The broker company's CRM: its sales seats work it (J1). */
+  broker?: boolean;
 }
 
 export const seatOfState = (s: { role: Seat["role"];
-  seatGrants: readonly GrantId[]; readOnly: boolean }): Seat =>
-  ({ role: s.role, grants: s.seatGrants, readOnly: s.readOnly });
+  seatGrants: readonly GrantId[]; readOnly: boolean;
+  crm?: { sector?: "broker" | undefined } }): Seat =>
+  ({ role: s.role, grants: s.seatGrants, readOnly: s.readOnly,
+    ...(s.crm?.sector === "broker" ? { broker: true } : {}) });
 
 const has = (s: Seat, g: string): boolean =>
   (s.grants as readonly string[]).includes(g);
 
 export function crmAccess(seat: Seat): CrmAccess {
   if (seat.readOnly || seat.role === "it") return "none";
+  // The broker's CRM is its sales desk: the sales team manager manages,
+  // the producers work their own, the back office only reads.
+  if (seat.broker === true) {
+    if (seat.role === "hr" || seat.role === "gm" ||
+      seat.role === "manager" || has(seat, "sales_manager")) {
+      return "manager";
+    }
+    return has(seat, "finance_officer") || has(seat, "accountant")
+      ? "read" : "rep";
+  }
   if (seat.role === "hr" || seat.role === "gm" ||
     has(seat, "sales_manager")) return "manager";
   if (has(seat, "sales_rep")) return "rep";

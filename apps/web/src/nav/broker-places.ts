@@ -19,29 +19,35 @@ import type { Area } from "./types";
 export interface Place {
   group: string;
   label?: string;
+  /** Replaces the area's own roles in the broker company. */
+  roles?: readonly Role[];
 }
+
+/** The sales seats of a broker: the CRM pages are the pipeline, leads
+ * and renewals, which the sales team manager and the producers work. */
+const SALES: readonly Role[] = ["hr", "gm", "manager", "employee"];
 
 export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   // Clients: who they are, what we hold of theirs, how we reach them.
   "broker-clients.list": { group: "clients" },
-  "crm.contacts": { group: "clients", label: "Contacts and companies" },
+  "crm.contacts": { group: "clients", roles: SALES, label: "Contacts and companies" },
   "broker-docs.onboarding": { group: "clients" },
   "broker-docs.scan": { group: "clients" },
   "broker-comms.inbox": { group: "clients" },
   "broker-comms.templates": { group: "clients" },
   "broker-client.access": { group: "clients" },
   // Sales: pipeline, quotations, renewals, binding.
-  "crm.overview": { group: "sales", label: "Sales overview" },
-  "crm.leads": { group: "sales" },
-  "crm.pipeline": { group: "sales", label: "Pipeline" },
+  "crm.overview": { group: "sales", roles: SALES, label: "Sales overview" },
+  "crm.leads": { group: "sales", roles: SALES },
+  "crm.pipeline": { group: "sales", roles: SALES, label: "Pipeline" },
   "broker-quotes.list": { group: "sales" },
   "broker-quotes.new": { group: "sales" },
-  "crm.quotes": { group: "sales", label: "Pipeline quotations" },
-  "crm.renewals": { group: "sales", label: "Renewals" },
-  "broker.bind-issue": { group: "sales" },
-  "crm.activities": { group: "sales", label: "Follow-ups and calls" },
-  "crm.nudges": { group: "sales" },
-  "crm.reports": { group: "sales" },
+  "crm.quotes": { group: "sales", roles: SALES, label: "Pipeline quotations" },
+  "crm.renewals": { group: "sales", roles: SALES, label: "Renewals" },
+  "broker.bind-issue": { group: "sales", roles: SALES },
+  "crm.activities": { group: "sales", roles: SALES, label: "Follow-ups and calls" },
+  "crm.nudges": { group: "sales", roles: SALES },
+  "crm.reports": { group: "sales", roles: SALES },
   // Claims.
   "broker-motorclaims.list": { group: "claims", label: "Motor claims" },
   "broker-motorclaims.intake": { group: "claims" },
@@ -72,6 +78,7 @@ export function placeArea(a: Area): Area {
   const hit = CACHE.get(a);
   if (hit !== undefined) return hit;
   const moved: Area = { ...a, section: "broker", group: at.group,
+    ...(at.roles === undefined ? {} : { roles: at.roles }),
     ...(at.label === undefined ? {} : { label: { en: at.label,
       ar: a.label.ar } }) };
   CACHE.set(a, moved);
