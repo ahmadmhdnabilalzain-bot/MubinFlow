@@ -1,10 +1,10 @@
 import type { Fils } from "@payroll/engine";
 import { fils } from "@payroll/engine";
-import { diffDays, addDays } from "@payroll/demo-data/broker/dates";
+import { diffDays, addDays } from "./source";
 import type {
   BrokerBook, BrokerClient, Channel, Insurer, IsoDate, Policy,
   RenewalState, Vehicle,
-} from "@payroll/demo-data/broker/types";
+} from "./source";
 
 /**
  * Renewal reminders for the broker (W2). Pure: the same book and the

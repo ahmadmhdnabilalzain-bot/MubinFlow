@@ -152,6 +152,8 @@ describe("CRM reaches the core, never finance internals", () => {
     i18n: "format helpers and the language provider",
     home: "session-rows: notes and tasks rows for Home",
     payrun: "flow/view meOf only (as payables does): who is signed in",
+    "broker-links": "the broker edition's record links, shown only on a " +
+      "broker company's renewal rows (crm/Renewals.tsx)",
   };
 
   it("scans the module's files", () => {

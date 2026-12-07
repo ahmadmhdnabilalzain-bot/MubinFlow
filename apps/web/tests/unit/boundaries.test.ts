@@ -43,6 +43,7 @@ describe("boundaries", () => {
     const allowed = [
       "src/broker-insights/source.ts",
       "src/broker-docs/source.ts",
+      "src/broker-renewals/source.ts",
       "src/broker-comms/source.ts",
       "src/broker-compliance/source.ts",
       "src/broker-portal/source.ts",

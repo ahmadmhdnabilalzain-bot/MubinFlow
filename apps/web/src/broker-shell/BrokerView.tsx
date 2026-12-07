@@ -32,10 +32,10 @@ export function collectPages(files: Record<string, { default: Pages }>)
   return out;
 }
 
-/** Collected on first use, not at load: a page's own imports may lead
- * back here, and its default export is not ready until it has loaded. */
-let pages: Pages | undefined;
-const pagesNow = (): Pages => (pages ??= collectPages(FILES));
+/** The pages are collected when the view draws, not at load: a page's
+ * own imports may lead back here before its default export is ready,
+ * and nothing is kept at module level. */
+const pagesNow = (): Pages => collectPages(FILES);
 
 /** `#/broker` alone names no page: it lands on the clients list. */
 function ToClients() {

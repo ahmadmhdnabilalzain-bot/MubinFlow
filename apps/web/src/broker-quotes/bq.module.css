@@ -2,8 +2,6 @@
 .stack {
   display: grid;
   gap: var(--space-4);
-  padding-block-end: calc(var(--phone-bar-h, 0px) + var(--phone-nav-h, 0px) +
-    env(safe-area-inset-bottom));
 }
 
 .muted {
@@ -109,6 +107,8 @@
 
 .line {
   display: flex;
+  min-block-size: 44px;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
 }
@@ -122,8 +122,101 @@
 }
 
 .check input {
-  inline-size: 20px;
-  block-size: 20px;
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* The 44 px press area is the input; the 20 px box is drawn inside. */
+.check input::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1.5px solid var(--color-divider-strong);
+  border-radius: calc(var(--radius-control) / 2);
+  background: var(--color-surface-2);
+}
+
+.check input[type="radio"]::before {
+  border-radius: 50%;
+}
+
+.check input:checked::before {
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 4px var(--color-accent-soft),
+    inset 0 0 0 20px var(--color-accent-text);
+}
+
+.check input:focus-visible {
+  outline: var(--focus-w) solid var(--color-focus);
+  outline-offset: calc(var(--focus-gap) * -1);
+}
+
+/* The insurer cards share their rows (head, price, note, one row per
+ * add-on, button), so a row sits at one height across every card. */
+.cmp {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  column-gap: var(--space-3);
+  row-gap: var(--space-3);
+}
+
+.cmpCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span var(--rows);
+  row-gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-control);
+  min-inline-size: 0;
+}
+
+.cmpCard > p {
+  margin: 0;
+  align-self: start;
+}
+
+.cmpLines {
+  display: contents;
+  list-style: none;
+}
+
+.cmpLines > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
+  min-block-size: 44px;
+  font-size: var(--text-sm);
+}
+
+.cmpHead {
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.cmpLines > li > span:last-child:not(:first-child) {
+  white-space: nowrap;
+}
+
+.cmpHead small {
+  white-space: nowrap;
+  color: var(--color-text-muted);
 }
 
 .band {
@@ -229,4 +322,19 @@
   .step:hover {
     background: var(--color-accent-soft);
   }
+}
+
+/* The head's two downloads: spaced, each 44 px to press. */
+.downloads {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.downloads a,
+.downloads button {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
 }

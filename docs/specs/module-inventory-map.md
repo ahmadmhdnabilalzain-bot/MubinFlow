@@ -201,6 +201,9 @@ owns a state slice.
 | `broker-quotes` | broker-quotes | - | broker | same | - | yes |
 | `broker-docs` | broker-docs | - | broker | same | - | yes |
 | `broker-motorclaims` | broker-motorclaims | - | broker | same | - | yes |
+| `broker-motorclaims-reimburse` | reimburse | - | broker | - | - | yes |
+| `broker-motorclaims-total-loss` | total-loss | - | broker | - | - | - |
+| `broker-renewals` | broker-renewals | - | broker | broker | - | yes |
 | `broker-commission` | same | - | broker | broker-commissions | - | yes |
 | `broker-fleets` | broker-fleets | - | broker | broker-fleets | 0 | yes |
 | `broker-claimdesk` | same | - | broker | same | - | yes |

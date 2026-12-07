@@ -25,3 +25,37 @@
 .fault { display: grid; gap: 4px; font-size: 13px; margin: 8px 0 0; padding: 0;
   list-style: none; }
 .msg { font-size: 13px; display: grid; gap: 2px; }
+
+/* The policy choices: one card per policy, the whole card presses. */
+.choices {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.choice {
+  display: grid;
+  gap: var(--space-1);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.choiceNo { font-weight: 600; font-size: var(--text-md); }
+.choiceName { font-size: var(--text-md); }
+.choiceMeta { font-size: var(--text-sm); color: var(--color-text-muted); }
+@media (hover: hover) {
+  .choice:hover { background: var(--color-accent-soft); }
+}
+.choice:focus-visible {
+  outline: var(--focus-w) solid var(--color-focus);
+  outline-offset: var(--focus-gap);
+}
