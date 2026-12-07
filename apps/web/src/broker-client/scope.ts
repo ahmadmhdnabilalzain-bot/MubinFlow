@@ -150,19 +150,32 @@ export function clientView(book: BrokerBook, clientId: string)
     consents: book.consents.filter((c) => mine.has(c.clientId)) };
 }
 
+const premiumsOf = (book: BrokerBook, clientId: string) => {
+  const own = clientScope(book, clientId);
+  return book.invoices.filter((i) => own.invoiceIds.has(i.id) &&
+    i.kind === "premium");
+};
+
+/** Ready for the app invite: a premium paid and none overdue. */
+export const inviteReady = (book: BrokerBook, clientId: string): boolean =>
+  hasPaid(book, clientId) && !hasOverdue(book, clientId);
+
+/** True when any premium of the household is overdue: it is not ready
+ * for the app invite, whatever else it has paid. */
+export const hasOverdue = (book: BrokerBook, clientId: string): boolean =>
+  premiumsOf(book, clientId).some((i) => i.status === "overdue");
+
 /**
  * True when the household has paid a premium: an invoice `paid` in
  * full, or `part-paid` on an instalment plan whose first instalment is
  * in (BROKER-STATES: "paid" enables "Send app invite"). The condition
  * for the broker to send the app invite (W15a).
  */
-export const hasPaid = (book: BrokerBook, clientId: string): boolean => {
-  const own = clientScope(book, clientId);
-  return book.invoices.some((i) => own.invoiceIds.has(i.id) &&
-    i.kind === "premium" && (i.status === "paid" ||
-    (i.status === "part-paid" && book.instalmentPlans.some((p) =>
-      p.invoiceId === i.id && p.instalments[0]?.paymentId !== undefined))));
-};
+export const hasPaid = (book: BrokerBook, clientId: string): boolean =>
+  premiumsOf(book, clientId).some((i) =>
+    i.status === "paid" || (i.status === "part-paid" &&
+    book.instalmentPlans.some((p) => p.invoiceId === i.id &&
+      p.instalments[0]?.paymentId !== undefined)));
 
 /** Invoices still owing: invoiced, link sent, part paid or overdue. */
 export const OWING: readonly string[] = ["invoiced", "link-sent",

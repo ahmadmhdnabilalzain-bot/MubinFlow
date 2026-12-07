@@ -3,8 +3,8 @@ import { useDemo } from "../demo/state";
 import { Money } from "../ui/Money";
 import { StatusChip } from "../ui/kit";
 import { FilterList } from "../ui/templates";
-import { brokerBook } from "./source";
 import { clientRows, producersOf, type ClientRow } from "./model";
+import { brokerBook } from "./source";
 import { useWords } from "./words";
 import s from "./clients.module.css";
 
