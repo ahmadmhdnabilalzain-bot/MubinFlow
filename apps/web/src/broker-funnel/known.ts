@@ -1,4 +1,5 @@
-import { linkOfToken, quoteToken, type QuoteLink } from "./link";
+import { linkOfToken, quoteToken, type QuoteLine, type QuoteLink }
+  from "./link";
 import type { AboutForm } from "./types";
 
 /**
@@ -20,6 +21,8 @@ export interface KnownPerson {
 export interface Prefill {
   leadId: string;
   campaignId: string | null;
+  /** The line of cover the link was sent for. */
+  line: QuoteLine;
   about: Pick<AboutForm, "name" | "mobile" | "email">;
 }
 
@@ -41,15 +44,24 @@ export const linksOf = (people: readonly KnownPerson[]): QuoteLink[] =>
   people.map((p) => ({ leadId: p.leadId, campaignId: p.campaignId,
     line: "motor" as const }));
 
-/** What a personal token prefills, or null for a token nobody holds. */
-export function prefillOf(token: string, people: readonly KnownPerson[]):
-  Prefill | null {
-  const hit = linkOfToken(token, linksOf(people));
-  const who = hit === null ? undefined
-    : people.find((p) => p.leadId === hit.leadId);
-  return hit === null || who === undefined ? null : { leadId: hit.leadId,
-    campaignId: hit.campaignId, about: { name: who.name,
-      mobile: who.phone, email: who.email } };
+/** A campaign recipient's link with their name (passed in by the page
+ * from the campaigns module, so this file names no campaign type). */
+export type CampaignLink = QuoteLink & { name: string };
+
+/** What a personal token prefills, or null for a token nobody holds: a
+ * lead's own link, or a link a campaign sent (with that campaign and
+ * line; a recipient who is not a lead is greeted by name only). */
+export function prefillOf(token: string, people: readonly KnownPerson[],
+  campaign: readonly CampaignLink[] = []): Prefill | null {
+  const hit = linkOfToken(token, [...linksOf(people), ...campaign]);
+  if (hit === null) return null;
+  const who = people.find((p) => p.leadId === hit.leadId);
+  const sent = campaign.find((c) => c.leadId === hit.leadId &&
+    c.campaignId === hit.campaignId && c.line === hit.line);
+  const name = who?.name ?? sent?.name;
+  return name === undefined ? null : { leadId: hit.leadId,
+    campaignId: hit.campaignId, line: hit.line, about: { name,
+      mobile: who?.phone ?? "", email: who?.email ?? "" } };
 }
 
 export const personalLink = (p: KnownPerson): string =>

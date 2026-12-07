@@ -161,7 +161,7 @@ export type SourceKey = "pay-run" | "salary-file" | "stmt-match" |
  */
 export type BrokerSource = "broker-invoice" | "broker-credit" |
   "broker-receipt" | "broker-commission" | "broker-shares" |
-  "broker-commission-received";
+  "broker-commission-received" | "broker-remittance";
 
 export interface Journal {
   id: string;
@@ -225,7 +225,7 @@ const SERIES = { manual: "MJ", reversal: "RV", file: "PF", stmt: "BM",
 export const BROKER_SERIES: Record<BrokerSource, string> = {
   "broker-invoice": "BI", "broker-credit": "BN", "broker-receipt": "BR",
   "broker-commission": "CM", "broker-shares": "CS",
-  "broker-commission-received": "CR" };
+  "broker-commission-received": "CR", "broker-remittance": "RM" };
 
 /** The broker's rule id: one rule per source, kept on the journal. */
 export const brokerRule = (k: BrokerSource): string => `broker-${k.slice(7)}`;

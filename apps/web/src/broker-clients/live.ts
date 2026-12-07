@@ -1,16 +1,20 @@
 import { useMemo } from "react";
 import { useBook } from "../broker-book/hook";
+import { withCancelled } from "../broker-premiums/cancel";
 import { withFunnel } from "../broker-funnel/overlay";
 import { useDemo } from "../demo/state";
 import { brokerBook, type BrokerBook } from "./source";
 
-/** The whole book with the public journeys' buyers (nobody's book yet). */
+/** The whole book: the data set (with the policies cancelled in the
+ * story) plus the clients who bought from the public quote journey
+ * (their policy, vehicle and invoice). Nobody holds a journey's buyer
+ * until the manager gives it out. */
 function useWholeBook(): BrokerBook {
   const { state } = useDemo();
-  return useMemo(() => withFunnel(brokerBook(), state.brokerFunnel),
-    [state.brokerFunnel]);
+  return useMemo(() => withCancelled(withFunnel(brokerBook(),
+    state.brokerFunnel), state.bkPrem), [state.brokerFunnel,
+    state.bkPrem]);
 }
-
 /** The book Client 360 reads: the data set plus the clients who bought
  * from the public quote journey (their policy, vehicle and invoice),
  * with the assignments applied and, for a salesperson, only their own

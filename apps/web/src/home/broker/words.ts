@@ -39,6 +39,7 @@ export const W = {
   tiles: {
     newLeads: "New leads to assign",
     policies: "Policies in force",
+    expiry: "Client documents expiring",
     premium: "Annual premium in force",
     overdue: "Overdue premiums",
     late: "Past the insurer follow-up target",
