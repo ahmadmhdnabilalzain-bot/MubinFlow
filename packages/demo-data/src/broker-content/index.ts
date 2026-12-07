@@ -25,3 +25,8 @@ import "./erp";
 import "./goals";
 import "./appraisal";
 import "./okr";
+import "./learning";
+import "./gov";
+import "./messages";
+import "./policies";
+import "./safety";
