@@ -1,3 +1,9 @@
+import { byWorkforce } from "../demo/data/by-workforce";
+import {
+  brokerCustomers,
+  brokerInvoices,
+  brokerQuotes,
+} from "./seed-broker";
 import type {
   Customer,
   DocLine,
@@ -28,7 +34,7 @@ const cust = (n: number, name: string, nameAr: string, trn: string,
   terms: number, contact: string): Customer => ({ id: `cust-s${n}`, name,
   nameAr, trn, terms, contact, by: MAKER, on: "2026-08-03" });
 
-export const SEED_CUSTOMERS: readonly Customer[] = [
+const BANK_CUSTOMERS: readonly Customer[] = [
   cust(1, "Al Manara Logistics LLC", "المنارة للخدمات اللوجستية ذ.م.م",
     "100345678900003", 30, "accounts@almanara.example"),
   cust(2, "Sahra Hospitality Group", "مجموعة صحراء للضيافة",
@@ -39,11 +45,15 @@ export const SEED_CUSTOMERS: readonly Customer[] = [
     "Omar Saleh"),
 ];
 
+/** The bank's customers, or the broker's own while that company is on. */
+export const SEED_CUSTOMERS: readonly Customer[] = byWorkforce(
+  BANK_CUSTOMERS, () => brokerCustomers(BANK_CUSTOMERS));
+
 const line = (doc: string, n: number, description: string, qty: number,
   unitPrice: number, taxCode: DocLine["taxCode"] = "SR"): DocLine =>
   ({ id: `${doc}-l${n}`, description, qty, unitPrice, taxCode });
 
-export const SEED_QUOTES: readonly Quote[] = [
+const BANK_QUOTES: readonly Quote[] = [
   { id: "quote-s1", number: "QT-0001", customerId: "cust-s1",
     date: "2026-08-04", lines: [
       line("quote-s1", 1, "Payroll outsourcing service, August", 1,
@@ -60,6 +70,9 @@ export const SEED_QUOTES: readonly Quote[] = [
     note: "The customer chose to wait until next year.", invoiceId: null },
 ];
 
+export const SEED_QUOTES: readonly Quote[] = byWorkforce(BANK_QUOTES,
+  () => brokerQuotes(BANK_QUOTES));
+
 const inv = (n: number, customerId: string, date: string, terms: number,
   lines: DocLine[], quoteId: string | null = null): Invoice => ({
   id: `inv-s${n}`, number: `INV-${String(n).padStart(4, "0")}`,
@@ -67,7 +80,7 @@ const inv = (n: number, customerId: string, date: string, terms: number,
   submittedBy: MAKER, signedBy: CHECKER, signedOn: date, returnReason: "",
   dupReason: "", quoteId });
 
-export const SEED_INVOICES: readonly Invoice[] = [
+const BANK_INVOICES: readonly Invoice[] = [
   inv(1, "cust-s1", "2026-08-10", 30, [
     line("inv-s1", 1, "Payroll outsourcing service, August", 1, 1_200_000),
     line("inv-s1", 2, "Payslip printing", 50, 1_000)], "quote-s1"),
@@ -80,6 +93,9 @@ export const SEED_INVOICES: readonly Invoice[] = [
   inv(4, "cust-s1", "2026-09-20", 30, [
     line("inv-s4", 1, "Consulting day", 2, 350_000)]),
 ];
+
+export const SEED_INVOICES: readonly Invoice[] = byWorkforce(BANK_INVOICES,
+  () => brokerInvoices(BANK_INVOICES));
 
 /** The seeded void: INV-0004 was credited in full (CN-0001). */
 export const SEED_VOIDS: Readonly<Record<string, VoidInfo>> = {
@@ -106,7 +122,7 @@ export const SEED_STATEMENT: readonly StatementLine[] = [
 ];
 
 /** How many invoice numbers and credit notes the seed has used. */
-export const SEED_INV_NUMBERS = SEED_INVOICES.length;
+export const SEED_INV_NUMBERS = BANK_INVOICES.length;
 export const SEED_CN_NUMBERS = Object.keys(SEED_VOIDS).length;
 
 /** Every id the seed holds: opening history, posted only as the demo

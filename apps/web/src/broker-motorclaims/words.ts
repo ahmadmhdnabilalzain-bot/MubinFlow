@@ -33,8 +33,8 @@ export const W = {
   applies: "Excess applies", notApplies: "Excess does not apply",
   toConfirm: "Excess to be confirmed",
   // Intake
-  demoIntake: "Demo: the claims link, the police report reader and the " +
-    "messages are simulated with sample data.",
+  demoIntake: "Demo: the claim, the police report reader and the messages " +
+    "are simulated with sample data.",
   notMotor: "That policy is not a motor policy.",
   policyWith: (no: string, insurer: string) =>
     `Policy ${no} with ${insurer}.`,

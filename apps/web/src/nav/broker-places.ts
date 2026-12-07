@@ -73,9 +73,27 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-commission.splits": { group: "back-office" },
   "broker-commission.expected": { group: "back-office" },
   "broker-commission.vat": { group: "back-office" },
+  // The sales ledger (invoices to clients, receipts, aged balances) is
+  // a back-office job; it keeps its own seats and leaves the payroll
+  // finance links (journal, gratuity, cost, assets) behind.
+  "sales.customers": { group: "back-office" },
+  "sales.quotes": { group: "back-office" },
+  "sales.invoices": { group: "back-office" },
+  "sales.receipts": { group: "back-office" },
+  "sales.aging": { group: "back-office" },
   "broker-insights.book": { group: "insights" },
   "broker-compliance.audit": { group: "compliance" },
 };
+
+/** Office-running areas a broker's office does not have (IT stock,
+ * equipment records, company cars, traffic fines, fleet reminders).
+ * The broker company lists them for no seat, so the Home chip row
+ * keeps only what a broker office also has. Any other company still
+ * lists them. */
+export const BROKER_HIDDEN: ReadonlySet<string> = new Set([
+  "it.stock", "it.assets", "fleet.vehicles", "fleet.fines",
+  "fleet.reminders",
+]);
 
 /** The area as this company lists it: in the broker company, an area in
  * the table moves under the Insurance word. Any other company gets the
@@ -85,6 +103,11 @@ export function placeArea(a: Area): Area {
   const hit = CACHE.get(a);
   if (hit !== undefined) return hit;
   const at = BROKER_PLACES[a.id];
+  if (BROKER_HIDDEN.has(a.id)) {
+    const off: Area = { ...a, roles: [] };
+    CACHE.set(a, off);
+    return off;
+  }
   const placed: Area = at === undefined ? a
     : { ...a, section: "broker", group: at.group,
       ...(at.roles === undefined ? {} : { roles: at.roles }),

@@ -72,7 +72,10 @@ describe("who opens the pages", () => {
       expect([r, mayUse(seat(r))]).toEqual([r, false]);
     }
     expect(maySign(seat("employee", ["accountant"]))).toBe(false);
-    expect(maySign(seat("employee", ["finance_officer"]))).toBe(true);
+    // CM1: the principal broker signs off (BROKER.md); the back office
+    // prepares and marks lines but does not sign.
+    expect(maySign(seat("gm"))).toBe(true);
+    expect(maySign(seat("employee", ["finance_officer"]))).toBe(false);
   });
 });
 
