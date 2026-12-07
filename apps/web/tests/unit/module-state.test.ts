@@ -26,6 +26,8 @@ const CENTRAL: Record<string, string> = {
   // The Engagement extras' switch mirror: written by the switch reducer
   // from the story (as talentx/switch/mirror.ts does), read by the nav.
   "src/engage/xtra/mirror.ts": "the extras' switches, mirrored from state",
+  "src/broker-claimdesk/book.ts": "the broker data set, built once; " +
+    "pure and deterministic, holds nothing of the story",
   "src/kernel/ui.ts": "the module screens, built once",
   "src/kernel/opp-port.ts": "the pipeline port: wired once by the crm " +
     "module, and a scope that lasts only inside one call",
