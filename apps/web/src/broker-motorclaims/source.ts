@@ -147,7 +147,8 @@ export function baseCase(l: Linked): McCase | null {
     fault: true },
   photos, route: started ? null : m.route, routeReason: ROUTE_WHY[m.route],
   submittedOn: started ? null : c.filedOn, garageId: m.garageId ?? null,
-  truckAt: m.recoveryTruck === true ? "on file" : null,
+  truckAt: m.recoveryTruck === true
+    ? (c.history[0]?.at.slice(11) ?? "09:00") : null,
   milestone: milestoneOf(c.status as MotorClaimState) };
 }
 

@@ -17,13 +17,14 @@ export function History(p: { book: BrokerBook; claim: Claim }) {
       <ul className={s.stack}>
         {p.claim.history.map((h) => (
           <li key={`${h.status}${h.at}`} className={s.msg}>
-            <strong>{STATE_WORD[h.status as MotorClaimState]}, {h.at}</strong>
+            <strong>{STATE_WORD[h.status as MotorClaimState]},
+              {" "}{h.at.replace("T", " ")}</strong>
             <span>{h.note}</span>
           </li>
         ))}
         {replies.map((m) => (
           <li key={m.id} className={s.msg}>
-            <strong>{m.subject}, {m.at}</strong>
+            <strong>{m.subject}, {m.at.replace("T", " ")}</strong>
             <span>{m.body}</span>
           </li>
         ))}
