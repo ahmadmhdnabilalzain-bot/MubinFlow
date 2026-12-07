@@ -21,11 +21,19 @@ import type { InvoiceView, PlanView } from "./world";
 const METHOD_KEY = { card: "bkPrem.payCard", wallet: "bkPrem.payWallet",
   instalment: "bkPrem.payInstalment" } as const;
 
+const safeDecode = (x: string): string => {
+  try { return decodeURIComponent(x); } catch { return x; }
+};
+
 /** One invoice: its figures, a Demo payment link, its plan, receipts. */
 export function InvoicePage(p: { id: string }) {
   const { t, lang } = useLocale();
   const { b, client, policy } = useNames();
-  const v = b.invoices.find((x) => x.inv.id === p.id);
+  // The route takes the record id (inv-0090) or the printed invoice
+  // number (INV-2026-00090), so a copied number opens the invoice.
+  const key = safeDecode(p.id).trim().toLowerCase();
+  const v = b.invoices.find((x) => x.inv.id.toLowerCase() === key
+    || x.inv.invoiceNo.toLowerCase() === key);
   const crumbs = [{ label: t("bkPrem.title"), href: "#/bkprem/premiums" }];
   if (v === undefined) {
     return <PageHead title={t("bkPrem.notFound")} crumbs={crumbs} />;

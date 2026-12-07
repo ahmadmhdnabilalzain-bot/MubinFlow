@@ -4,7 +4,8 @@ import { DownloadPdf } from "../../pdf";
 import type { OnPortalAction } from "../actions";
 import { sampleDoc } from "../docs";
 import { Day, Empty, PortalPage } from "../parts";
-import type { ClientScope, PortalDocument } from "../scope";
+import { certificateReady, type ClientScope, type PortalDocument }
+  from "../scope";
 import { useWords, type WordKey } from "../words";
 import s from "../portal.module.css";
 
@@ -44,11 +45,15 @@ export function PortalDocuments(p: { scope: ClientScope;
                       {d.expiresOn && <span className={s.sub}>
                         {say("docs.valid")} <Day iso={d.expiresOn} />
                       </span>}
+                      {d.kind === "certificate" && d.policyId !== undefined
+                        && !certificateReady(sc, d.policyId) ? (
+                          <span className={s.note}>
+                            {say("docs.certWait")}</span>) : (
                       <DownloadPdf doc={() => sampleDoc(d, sc)}
                         filename={d.fileName}
                         onRun={() => p.onAction?.({
                           type: "portal-document-download",
-                          documentId: d.id })} />
+                          documentId: d.id })} />)}
                     </div>
                   </Card>
                 </li>

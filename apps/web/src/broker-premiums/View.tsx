@@ -121,7 +121,9 @@ function PastDueList() {
       lede={t("bkPrem.pastDueLede")} rows={[...b.pastDue]}
       rowKey={(x) => x.invoiceId}
       summary={[{ label: t("bkPrem.summaryCount"),
-        value: b.pastDue.length }]}
+        value: b.pastDue.length },
+      { label: t("bkPrem.summaryPastDue"), value: <Money value={fils(
+        b.pastDue.reduce((n, x) => n + x.owed, 0n))} size="sm" /> }]}
       searchText={(x) => `${x.invoiceNo} ${client.get(x.clientId) ?? ""}`}
       rowHref={(x) => href(x.invoiceId)}
       columns={[

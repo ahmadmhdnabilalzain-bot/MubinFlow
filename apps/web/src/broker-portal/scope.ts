@@ -275,3 +275,78 @@ export const openClaims = (s: ClientScope): PortalClaim[] =>
 
 /** A date a number of days on (for tests and "due in" words). */
 export const dayPlus = (iso: string, n: number): string => addDays(iso, n);
+
+/** The part of a motor claim kept in the story that the client's list
+ * needs (broker-motorclaims `McCase`, narrowed so this file never
+ * reads that module's store). */
+export interface StoryClaim {
+  id: string;
+  claimNo: string;
+  policyId: string;
+  submittedOn: string | null;
+  route: string | null;
+  account?: { on: string } | undefined;
+}
+
+/** A medical claim sent from the app, as the list needs it. */
+export interface StoryMedical {
+  id: string;
+  claimNo: string;
+  policyId: string;
+  person: string;
+  amountFils: Fils;
+  treatedOn: string;
+  filedOn: string;
+}
+
+/**
+ * The household's own scope with the motor claims submitted in the
+ * story added (a claim the client started in the app, or one a handler
+ * started for them). Only claims on the household's own policies and
+ * only once submitted: a draft is not a claim yet. A claim the handler
+ * has routed reads "with your handler", never the routing itself.
+ */
+export function withStoryClaims(sc: ClientScope,
+  cases: Readonly<Record<string, StoryClaim>>,
+  medical: readonly StoryMedical[] = []): ClientScope {
+  const mine = new Map(sc.policies.map((p) => [p.id, p]));
+  const known = new Set(sc.claims.map((c) => c.id));
+  const added: PortalClaim[] = [];
+  for (const c of Object.values(cases)) {
+    const pol = mine.get(c.policyId);
+    if (pol === undefined || c.submittedOn === null || known.has(c.id)) {
+      continue;
+    }
+    added.push({ id: c.id, claimNo: c.claimNo, kind: "motor",
+      policyId: pol.id, policyNo: pol.policyNo, claimantName: sc.headName,
+      insurerName: pol.insurerName, incidentOn: c.account?.on
+        ?? c.submittedOn, filedOn: c.submittedOn, claimedFils: 0n as Fils,
+      status: c.route === null ? "submitted" : "received", lastNote: "",
+      lastAt: c.submittedOn, summary: "Motor accident" });
+  }
+  for (const m of medical) {
+    const pol = mine.get(m.policyId);
+    if (pol === undefined || known.has(m.id)) continue;
+    added.push({ id: m.id, claimNo: m.claimNo,
+      kind: "medical_reimbursement", policyId: pol.id,
+      policyNo: pol.policyNo, claimantName: m.person,
+      insurerName: pol.insurerName, incidentOn: m.treatedOn,
+      filedOn: m.filedOn, claimedFils: m.amountFils, status: "submitted",
+      lastNote: "", lastAt: m.filedOn, summary: "Medical reimbursement" });
+  }
+  return added.length === 0 ? sc
+    : { ...sc, claims: [...added.reverse(), ...sc.claims] };
+}
+
+/**
+ * A policy's certificate is available once its premium is paid in
+ * full, or the first instalment of a plan is (BROKER-STATES: premium
+ * and payment). A policy with no premium invoice on the household's
+ * list has nothing to wait for.
+ */
+export function certificateReady(sc: ClientScope, policyId: string)
+  : boolean {
+  const mine = sc.invoices.filter((i) => i.policyId === policyId
+    && i.kind === "premium");
+  return mine.every((i) => i.paid || i.instalments[0]?.paid === true);
+}

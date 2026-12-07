@@ -101,6 +101,13 @@ export type ClientClaim = Omit<Claim, "followUps" | "history"> & {
   history: readonly { status: Claim["status"]; at: string }[];
 };
 
+/** A document without who uploaded it: that is staff. */
+export type ClientDocumentView = Omit<ClientDocument, "uploadedBy">;
+/** A message without the staff slot that wrote or took it. */
+export type ClientMessage = Omit<BrokerMessage, "staff">;
+/** A consent answer without the staff slot that recorded it. */
+export type ClientConsent = Omit<ConsentRecord, "recordedBy">;
+
 export interface ClientView {
   scope: ClientScope;
   people: readonly ClientPerson[];
@@ -110,9 +117,9 @@ export interface ClientView {
   invoices: readonly PremiumInvoice[];
   payments: readonly Payment[];
   paymentLinks: readonly PaymentLink[];
-  documents: readonly ClientDocument[];
-  messages: readonly BrokerMessage[];
-  consents: readonly ConsentRecord[];
+  documents: readonly ClientDocumentView[];
+  messages: readonly ClientMessage[];
+  consents: readonly ClientConsent[];
 }
 
 const PERSON_KEYS = ["id", "name", "relation", "dob", "nationality",
@@ -145,10 +152,28 @@ export function clientView(book: BrokerBook, clientId: string)
     payments: book.payments.filter((p) => myInvoice.has(p.invoiceId)),
     paymentLinks: book.paymentLinks.filter((l) =>
       myInvoice.has(l.invoiceId)),
-    documents: book.documents.filter((d) => scope.documentIds.has(d.id)),
-    messages: book.messages.filter((m) => mine.has(m.clientId)),
-    consents: book.consents.filter((c) => mine.has(c.clientId)) };
+    documents: book.documents.filter((d) => scope.documentIds.has(d.id))
+      .map(({ uploadedBy: _u, ...rest }) => rest),
+    messages: book.messages.filter((m) => mine.has(m.clientId))
+      .map(({ staff: _s, ...rest }) => rest),
+    consents: book.consents.filter((c) => mine.has(c.clientId))
+      .map(({ recordedBy: _r, ...rest }) => rest) };
 }
+
+const premiumsOf = (book: BrokerBook, clientId: string) => {
+  const own = clientScope(book, clientId);
+  return book.invoices.filter((i) => own.invoiceIds.has(i.id) &&
+    i.kind === "premium");
+};
+
+/** Ready for the app invite: a premium paid and none overdue. */
+export const inviteReady = (book: BrokerBook, clientId: string): boolean =>
+  hasPaid(book, clientId) && !hasOverdue(book, clientId);
+
+/** True when any premium of the household is overdue: it is not ready
+ * for the app invite, whatever else it has paid. */
+export const hasOverdue = (book: BrokerBook, clientId: string): boolean =>
+  premiumsOf(book, clientId).some((i) => i.status === "overdue");
 
 /**
  * True when the household has paid a premium: an invoice `paid` in
@@ -156,13 +181,11 @@ export function clientView(book: BrokerBook, clientId: string)
  * in (BROKER-STATES: "paid" enables "Send app invite"). The condition
  * for the broker to send the app invite (W15a).
  */
-export const hasPaid = (book: BrokerBook, clientId: string): boolean => {
-  const own = clientScope(book, clientId);
-  return book.invoices.some((i) => own.invoiceIds.has(i.id) &&
-    i.kind === "premium" && (i.status === "paid" ||
-    (i.status === "part-paid" && book.instalmentPlans.some((p) =>
-      p.invoiceId === i.id && p.instalments[0]?.paymentId !== undefined))));
-};
+export const hasPaid = (book: BrokerBook, clientId: string): boolean =>
+  premiumsOf(book, clientId).some((i) =>
+    i.status === "paid" || (i.status === "part-paid" &&
+    book.instalmentPlans.some((p) => p.invoiceId === i.id &&
+      p.instalments[0]?.paymentId !== undefined)));
 
 /** Invoices still owing: invoiced, link sent, part paid or overdue. */
 export const OWING: readonly string[] = ["invoiced", "link-sent",

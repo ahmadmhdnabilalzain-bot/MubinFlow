@@ -192,7 +192,7 @@ export function booksOf(base: BrokerBook, s: BkPrem,
     let due = inv.dueOn;
     if (owed > 0n) {
       if (plan === null) {
-        if (inv.dueOn < today) pastDue = owed;
+        if (inv.dueOn < today || inv.status === "overdue") pastDue = owed;
       } else {
         const missed = plan.instalments.filter((i) => !i.paid
           && i.dueOn < today);
@@ -216,6 +216,29 @@ export function booksOf(base: BrokerBook, s: BkPrem,
     .sort((a, b) => b.daysLate - a.daysLate ||
       a.invoiceNo.localeCompare(b.invoiceNo));
   return { book, invoices, receipts, credits, pastDue };
+}
+
+/** No premium activity yet: the data set alone. */
+export const NO_PREM: BkPrem = { links: [], plans: [] };
+
+/**
+ * THE past-due rule, used by Home, Insights, Client 360 and the
+ * premiums past-due page, so one figure shows everywhere. An invoice
+ * is overdue when it still owes money and either its state is
+ * "overdue" or it is unpaid or part paid past its due day by the demo
+ * clock. With an instalment plan only the instalments missed by the
+ * demo clock are overdue, so a part paid invoice whose instalments are
+ * on time is not. Credit notes and settled invoices never are.
+ */
+export function pastDueRows(book: BrokerBook, own: BkPrem = NO_PREM):
+  readonly PastDue[] {
+  return booksOf(book, own).pastDue;
+}
+
+/** Overdue amount per invoice id, for callers that group it. */
+export function pastDueByInvoice(rows: readonly PastDue[]):
+  Map<string, Fils> {
+  return new Map(rows.map((x) => [x.invoiceId, x.owed]));
 }
 
 /** What W1's banner and W2's renewal list read: the past-due amount

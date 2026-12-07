@@ -3,11 +3,15 @@ import { brokerBook } from "../../broker-clients/source";
 import { checkAll } from "../../broker-commission/model";
 import { booksOfState } from "../../broker-premiums/issued";
 import { waitingFor as gmWaiting } from "../../broker-group-medical/waiting";
+import { deskNow } from "../../broker-claimdesk/clock";
+import { rowsOf } from "../../broker-claimdesk/rows";
+import { BROKER_NOW, deskBook } from "../../broker-claimdesk/source";
+import type { DeskSlice } from "../../broker-claimdesk/state";
 import { useDemo } from "../../demo/state";
 import type { DemoState } from "../../demo/state";
 import {
   bookGlance, clientsOf, commissionWait, crossSellCount, linksOut,
-  medicalOverdue, messagesWaiting, motorPastTarget, MY_SLOT, openClaims,
+  deskToCall, messagesWaiting, MY_SLOT, openClaims,
   overdueOwed, pipelineByStage, premiumsDue, quoteWait, renewalWindows,
   renewalsAtRisk,
 } from "./model";
@@ -26,7 +30,7 @@ function bookEndorsements(book: ReturnType<typeof brokerBook>)
 
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
-  "brokerComSign" | "brokerQuotes" | "gmEndorsements">;
+  "brokerComSign" | "brokerQuotes" | "gmEndorsements"> & DeskSlice;
 
 /**
  * Everything the four Homes (and the broker inbox) read, worked out
@@ -40,6 +44,9 @@ function work(state: FactState) {
   const books = booksOfState(book, state);
   const checks = checkAll(book, state.brokerComRes);
   const mine = clientsOf(book, MY_SLOT);
+  // Claims past the insurer target: the claims desk's own "To call".
+  const desk = deskToCall(rowsOf(deskBook(), state,
+    deskNow(BROKER_NOW, 0)));
   const gm = state.gmEndorsements === undefined ? undefined
     : { gmEndorsements: state.gmEndorsements };
   return {
@@ -51,8 +58,8 @@ function work(state: FactState) {
     owedMine: overdueOwed(books, mine),
     due: premiumsDue(books),
     links: linksOut(book),
-    motorLate: motorPastTarget(book).length,
-    medicalLate: medicalOverdue(book).length,
+    motorLate: desk.motor,
+    medicalLate: desk.medical,
     openMine: openClaims(book, mine).length,
     commission: commissionWait(checks, state.brokerComSign),
     cross: crossSellCount(book),
@@ -80,5 +87,7 @@ export function factsOf(state: FactState): Facts {
 export function useFacts(): Facts {
   const { state } = useDemo();
   return useMemo(() => factsOf(state), [state.bkPrem, state.brokerComRes,
-    state.brokerComSign, state.brokerQuotes, state.gmEndorsements]);
+    state.brokerComSign, state.brokerQuotes, state.gmEndorsements,
+    state.bcdDispatches, state.bcdFollowUps, state.bcdCalls,
+    state.bcdTargets]);
 }

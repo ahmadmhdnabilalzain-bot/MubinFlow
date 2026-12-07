@@ -130,9 +130,10 @@ function rowOf(book: BrokerBook, today: string, c: Claim)
  * change first. A claim with no administrator on file is still listed
  * (the name is empty) so no claim disappears from the list.
  */
-export function medicalClaimRows(book: BrokerBook): MedicalClaimRow[] {
+export function medicalClaimRows(book: BrokerBook,
+  extra: readonly Claim[] = []): MedicalClaimRow[] {
   const today = book.today;
-  return book.claims
+  return [...book.claims, ...extra]
     .filter((c) => MEDICAL_KINDS.includes(c.kind))
     .map((c) => rowOf(book, today, c))
     .sort((a, b) => b.lastChangeAt.localeCompare(a.lastChangeAt)
