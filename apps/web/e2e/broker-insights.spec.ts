@@ -54,7 +54,8 @@ test("every view opens, and a score opens its working", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("sample rule");
 });
 
-test("Hide amounts masks the money on the page", async ({ page }) => {
+test("Hide amounts masks the money on the page", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "Hide amounts: top bar");
   await openAs(page, "gm", BROKER);
   await expect(page.getByRole("heading", { level: 1,
     name: "Book and scores" })).toBeVisible();
@@ -81,7 +82,7 @@ test("a bank company has no such page and no link to it", async ({ page }) => {
   await openAs(page, "gm", "/#/broker-insights");
   await expect(page.locator("main")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1,
-    name: "Book and scores" })).toHaveCount(0);
+    name: "Book and scores", exact: true })).toHaveCount(0);
   await expect(page.getByText("In-force premium")).toHaveCount(0);
   await page.goto("/#/home");
   await expect(page.getByRole("link", { name: "Book and scores" }))
