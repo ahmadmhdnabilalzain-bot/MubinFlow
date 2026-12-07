@@ -1,7 +1,10 @@
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
+import { formatDate } from "../../i18n/format";
+import { useLocale } from "../../i18n/LocaleProvider";
 import { Money } from "../../ui/Money";
 import { Chip, Day, Empty, PortalPage } from "../parts";
+import type { PortalQuote } from "../quotes";
 import { portalHref } from "../routes";
 import {
   isLive, openClaims, openInvoices, renewalsDue, type ClientScope,
@@ -15,8 +18,11 @@ import s from "../portal.module.css";
  * any open claim. Nothing here is the broker's: no commission, no fees
  * from insurers, no staff.
  */
-export function PortalHome(p: { scope: ClientScope }) {
+export function PortalHome(p: { scope: ClientScope;
+  quotes?: readonly PortalQuote[] }) {
   const sc = p.scope;
+  const { lang } = useLocale();
+  const quotes = p.quotes ?? [];
   const say = useWords();
   const live = sc.policies.filter(isLive);
   const due = openInvoices(sc);
@@ -35,10 +41,29 @@ export function PortalHome(p: { scope: ClientScope }) {
       </dl>
       <section aria-labelledby="pt-attn" className={s.stack}>
         <SectionHeader id="pt-attn" title={say("home.attention")}
-          count={due.length + renew.length + claims.length} />
-        {due.length + renew.length + claims.length === 0
+          count={quotes.length + due.length + renew.length
+            + claims.length} />
+        {quotes.length + due.length + renew.length + claims.length === 0
           && <Empty>{say("home.nothing")}</Empty>}
         <ul className={s.list}>
+          {quotes.map((x) => (
+            <li key={x.id}>
+              <Card href={portalHref("quotes", x.id)} pad="md">
+                <div className={s.item}>
+                  <span className={s.title}>{x.state === "open"
+                    ? say("quotes.homeOpen", { n: x.options.length,
+                      date: formatDate(x.validUntil ?? "", lang) })
+                    : x.state === "accepted" && x.chosen !== null
+                      ? say("quotes.homeChosen", { letter: x.chosen.letter })
+                      : say("quotes.homeExpired")}</span>
+                  {x.state === "accepted" && x.chosen !== null && (
+                    <span className={s.sub}>{say("quotes.chosen", {
+                      letter: x.chosen.letter, date: formatDate(
+                        x.chosen.at.slice(0, 10), lang) })}</span>)}
+                </div>
+              </Card>
+            </li>
+          ))}
           {due.map((i) => (
             <li key={i.id}>
               <Card href={portalHref("payments")} pad="md">

@@ -14,6 +14,8 @@ export interface BrokerComSlice {
   brokerComRes: Record<string, Resolution>;
   /** Statement id to who signed it off. */
   brokerComSign: Record<string, Stamp>;
+  /** Statement id to who marked its money as received. */
+  brokerComRecv: Record<string, Stamp>;
 }
 
 export type BrokerComAction =
@@ -22,10 +24,12 @@ export type BrokerComAction =
   | { type: "broker-com-unresolve"; statementId: string; id: string;
     policyNo: string }
   | { type: "broker-com-sign"; statementId: string; stamp: Stamp }
-  | { type: "broker-com-unsign"; statementId: string };
+  | { type: "broker-com-unsign"; statementId: string }
+  | { type: "broker-com-receive"; statementId: string; stamp: Stamp }
+  | { type: "broker-com-unreceive"; statementId: string };
 
 export const BROKER_COM_INITIAL: BrokerComSlice = { brokerComRes: {},
-  brokerComSign: {} };
+  brokerComSign: {}, brokerComRecv: {} };
 
 export function reduceBrokerCom<S extends BrokerComSlice>(s: S,
   a: BrokerComAction): S {
@@ -44,8 +48,20 @@ export function reduceBrokerCom<S extends BrokerComSlice>(s: S,
         : { ...s, brokerComSign: { ...s.brokerComSign,
           [a.statementId]: a.stamp } };
     case "broker-com-unsign": {
+      // Money already marked received keeps its sign-off.
+      if (s.brokerComRecv[a.statementId] !== undefined) return s;
       const { [a.statementId]: _gone, ...rest } = s.brokerComSign;
       return { ...s, brokerComSign: rest };
+    }
+    case "broker-com-receive":
+      // Only a signed-off statement can be marked received, once.
+      return s.brokerComSign[a.statementId] === undefined ||
+        s.brokerComRecv[a.statementId] !== undefined ? s
+        : { ...s, brokerComRecv: { ...s.brokerComRecv,
+          [a.statementId]: a.stamp } };
+    case "broker-com-unreceive": {
+      const { [a.statementId]: _gone, ...rest } = s.brokerComRecv;
+      return { ...s, brokerComRecv: rest };
     }
   }
 }

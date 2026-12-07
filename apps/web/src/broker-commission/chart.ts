@@ -1,13 +1,27 @@
 import { fils, type Fils } from "@payroll/engine";
+import { accountOf } from "../ledger/accounts";
 
 /**
- * The broker's own chart of accounts, for the money a broker earns and
- * owes (commission, fees, VAT on brokerage, producer shares). It lives
- * here and in no shared file: the shared chart (ledger/accounts.ts) is
- * not edited. The codes carry a BK prefix so they cannot be mistaken
- * for the shared ones. A posting hook (W9b) may map them later.
+ * The accounts of the broker's commission journals. There is ONE chart:
+ * the ledger's own (ledger/accounts.ts). The brokerage VAT page and the
+ * ledger journals use the same codes, so a figure on one page is the
+ * figure on the other. Nothing is added to the shared chart.
+ *
+ *   1310 trade receivables   commission and VAT an insurer owes us
+ *   4010 income              commission earned, net of VAT
+ *   2310 output VAT          5% on the brokerage invoices
+ *   6420 agent fees          the producer and handler shares of it
+ *   2020 accrued expenses    those shares, owed to the staff
+ *   1010 cash                commission received
  */
 export type AccountKind = "asset" | "liability" | "income" | "expense";
+
+export const RECEIVABLE = "1310";
+export const INCOME = "4010";
+export const OUTPUT_VAT = "2310";
+export const SHARE_COST = "6420";
+export const SHARE_OWED = "2020";
+export const CASH = "1010";
 
 export interface BrokerAccount {
   code: string;
@@ -16,23 +30,35 @@ export interface BrokerAccount {
   note: string;
 }
 
+const own = (code: string, kind: AccountKind, note: string)
+  : BrokerAccount => ({ code, name: accountOf(code)?.name ?? code, kind,
+  note });
+
 export const BROKER_ACCOUNTS: readonly BrokerAccount[] = [
-  { code: "BK-1210", name: "Commission receivable from insurers",
-    kind: "asset", note: "Brokerage invoiced to an insurer, not yet paid." },
-  { code: "BK-2150", name: "VAT on brokerage income", kind: "liability",
-    note: "5% on commission and fees, owed on the broker's invoices." },
-  { code: "BK-2310", name: "Producer commission payable",
-    kind: "liability", note: "Producer and handler shares not yet paid." },
-  { code: "BK-4100", name: "Commission income", kind: "income",
-    note: "Commission earned from insurers, net of VAT." },
-  { code: "BK-4200", name: "Broker fee income", kind: "income",
-    note: "Fees the broker charges its clients, net of VAT." },
-  { code: "BK-5100", name: "Producer commission cost", kind: "expense",
-    note: "The producer and handler shares of commission." },
+  own(RECEIVABLE, "asset", "Commission and VAT invoiced to an insurer " +
+    "and not yet paid (premium owed by clients sits here too)."),
+  own(CASH, "asset", "Commission received from an insurer."),
+  own(OUTPUT_VAT, "liability", "5% on commission and fees, owed on the " +
+    "broker's invoices."),
+  own(SHARE_OWED, "liability", "Producer and handler shares not yet " +
+    "paid out."),
+  own(INCOME, "income", "Commission and fees earned, net of VAT."),
+  own(SHARE_COST, "expense", "The producer and handler shares of " +
+    "commission."),
 ];
 
-const NAME = new Map(BROKER_ACCOUNTS.map((a) => [a.code, a.name]));
-export const accountName = (code: string): string => NAME.get(code) ?? code;
+/** What each code means for a broker, said beside the ledger's name. */
+const ROLE: Readonly<Record<string, string>> = {
+  [RECEIVABLE]: "commission and premium owed", [INCOME]: "commission " +
+    "and fee income", [OUTPUT_VAT]: "VAT on brokerage income",
+  [SHARE_COST]: "producer shares", [SHARE_OWED]: "producer shares owed",
+  [CASH]: "commission received" };
+
+/** The ledger's name for the code, with the broker's meaning of it. */
+export const accountName = (code: string): string => {
+  const name = accountOf(code)?.name ?? code;
+  return ROLE[code] === undefined ? name : `${name} (${ROLE[code]})`;
+};
 
 export interface JournalLine {
   entry: string;
@@ -51,16 +77,24 @@ const none = fils(0n);
 export function invoiceLines(entry: string, net: Fils, vat: Fils)
   : JournalLine[] {
   return [
-    { entry, account: "BK-1210", debit: fils(net + vat), credit: none },
-    { entry, account: "BK-4100", debit: none, credit: net },
-    { entry, account: "BK-2150", debit: none, credit: vat },
+    { entry, account: RECEIVABLE, debit: fils(net + vat), credit: none },
+    { entry, account: INCOME, debit: none, credit: net },
+    { entry, account: OUTPUT_VAT, debit: none, credit: vat },
   ];
 }
 
 /** Producer and handler shares: cost against what is owed to them. */
 export function sharesLines(entry: string, shares: Fils): JournalLine[] {
   return [
-    { entry, account: "BK-5100", debit: shares, credit: none },
-    { entry, account: "BK-2310", debit: none, credit: shares },
+    { entry, account: SHARE_COST, debit: shares, credit: none },
+    { entry, account: SHARE_OWED, debit: none, credit: shares },
+  ];
+}
+
+/** Commission received: cash in, the receivable down. */
+export function receiptLines(entry: string, paid: Fils): JournalLine[] {
+  return [
+    { entry, account: CASH, debit: paid, credit: none },
+    { entry, account: RECEIVABLE, debit: none, credit: paid },
   ];
 }

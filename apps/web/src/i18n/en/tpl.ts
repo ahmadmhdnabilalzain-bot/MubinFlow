@@ -42,6 +42,7 @@ export const tpl = {
   more: "More actions",
   hiddenCsv: "Show amounts to download",
   sources: "Fictional demo data. Rules as we read them.",
+  sourcesDemo: "Fictional demo data.",
   next: "Next",
   history: "History",
   summary: "Summary",

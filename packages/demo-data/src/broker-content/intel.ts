@@ -30,6 +30,8 @@ registerContent("broker", "intel.decisionText", {
       "year end.",
     measure: "Online renewal share, monthly" },
   "dc-006": { measure: "Overtime hours; policy issuing errors" },
+  "dc-007": { title: "Open a risk and conduct analyst position",
+    measure: "Open review count, risk and conduct report" },
 });
 
 /** Alumni: the last job as the broker names it (see the label table). */
@@ -105,3 +107,15 @@ registerContent("broker", "intel.lawSourceOverlay", {
  */
 registerContent("broker", "pension.notComputed",
   NATIONAL_PENSION_NOT_COMPUTED);
+
+/** The payroll bank-file table: the routing table's real bank names
+ * become fictional "Demo" banks for the broker (keyed by the shipped
+ * name; routing codes are unchanged). */
+registerContent("broker", "intel.bankNames", {
+  "Dubai Islamic Bank": "Palm Demo Islamic Bank",
+  "Emirates Islamic": "Marina Demo Islamic Bank",
+  "Emirates NBD": "Harbour Demo Bank",
+  "Mashreq": "Dune Demo Bank",
+  "Abu Dhabi Commercial Bank": "Oasis Demo Commercial Bank",
+  "RAK Bank": "Ridge Demo Bank",
+});

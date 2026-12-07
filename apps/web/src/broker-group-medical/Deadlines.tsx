@@ -12,8 +12,9 @@ import { say } from "./words";
 export function Deadlines(p: { c: GroupCompany; rows: Deadline[] }) {
   const { lang } = useLocale();
   const when = (d: number): string => d < 0
-    ? say("dl.past", { n: -d }) : d === 0 ? say("dl.today")
-      : say("dl.in", { n: d });
+    ? say(d === -1 ? "dl.past.one" : "dl.past", { n: -d })
+    : d === 0 ? say("dl.today")
+      : say(d === 1 ? "dl.in.one" : "dl.in", { n: d });
   const note = (d: Deadline): string => d.kind === "visa"
     ? say("dl.note.visa", { emirate: d.emirate })
     : d.kind === "cover" ? say("dl.note.cover") : say("dl.note.eid");

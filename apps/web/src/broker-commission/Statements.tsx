@@ -7,8 +7,9 @@ import { totalsOf, type StatementCheck } from "./model";
 import { useChecks } from "./use";
 import { DEMO_LINE, HOME_CRUMB, href, MONTH_TEXT, W } from "./words";
 
-export const statusOf = (c: StatementCheck, signed: boolean)
-  : { word: string; tone: StatusTone } => signed
+export const statusOf = (c: StatementCheck, signed: boolean,
+  received = false): { word: string; tone: StatusTone } => received
+  ? { word: "Received", tone: "done" } : signed
   ? { word: "Signed off", tone: "done" }
   : c.exceptions.length === 0 ? { word: "Ready to sign off", tone: "ok" }
     : c.open === 0 ? { word: "Ready to sign off", tone: "ok" }
@@ -33,7 +34,7 @@ export function Statements() {
         { key: "d", label: W.receivedOn, render: (c) =>
           formatDate(c.statement.receivedOn, lang) },
         { key: "n", label: W.lines, end: true, render: (c) =>
-          String(c.statement.lines.length) },
+          String(c.lines.length) },
         { key: "e", label: W.expected, end: true, render: (c) =>
           <PhoneLabel label={W.expected}>
             <Money value={c.expected} size="sm" /></PhoneLabel> },
@@ -45,7 +46,7 @@ export function Statements() {
             <Money value={c.difference} size="sm" signed /></PhoneLabel> },
         { key: "s", label: W.status, render: (c) => {
           const s = statusOf(c, state.brokerComSign[c.statement.id] !==
-            undefined);
+            undefined, state.brokerComRecv[c.statement.id] !== undefined);
           return <StatusPill tone={s.tone}>{s.word}</StatusPill>;
         } },
       ]}

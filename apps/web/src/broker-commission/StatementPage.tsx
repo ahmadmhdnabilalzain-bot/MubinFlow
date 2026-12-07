@@ -10,16 +10,12 @@ import s from "./broker-commission.module.css";
 import { differenceWhy } from "./explain";
 import {
   EXCEPTION_WORD, LINE_WORD, RESOLUTION_ACTION, RESOLUTION_WORD, rateText,
-  type BrokerException, type CheckLine, type ResolutionKind,
-  type StatementCheck,
+  stepsFor, type BrokerException, type CheckLine, type StatementCheck,
 } from "./model";
 import { statusOf } from "./Statements";
 import { lineState, STATE_WORD } from "./waiting";
 import { useChecks, useSteps } from "./use";
 import { DEMO_LINE, HOME_CRUMB, href, MONTH_TEXT, W } from "./words";
-
-const STEPS: readonly ResolutionKind[] = ["chase", "dispute", "accept",
-  "hold"];
 
 function Exception(p: { c: StatementCheck; e: BrokerException }) {
   const st = useSteps();
@@ -47,11 +43,10 @@ function Exception(p: { c: StatementCheck; e: BrokerException }) {
         </div>
       ) : st.can && !locked ? (
         <div className={s.actions}>
-          {[e.proposed, ...STEPS.filter((k) => k !== e.proposed)].map(
-            (k) => (
-              <button key={k} type="button" className={`${b.btn} ${
-                b.secondary}`} onClick={() => st.resolve(c, e, k)}>
-                {RESOLUTION_ACTION[k]}</button>))}
+          {stepsFor(e).map((k) => (
+            <button key={k} type="button" className={`${b.btn} ${
+              b.secondary}`} onClick={() => st.resolve(c, e, k)}>
+              {RESOLUTION_ACTION[k]}</button>))}
         </div>
       ) : null}
     </li>
@@ -62,7 +57,8 @@ function LineRow(p: { l: CheckLine; c: StatementCheck }) {
   const { l, c } = p;
   const { state } = useDemo();
   const word = STATE_WORD[lineState(c, l.exceptionId, state.brokerComRes,
-    state.brokerComSign[c.statement.id] !== undefined)];
+    state.brokerComSign[c.statement.id] !== undefined,
+    state.brokerComRecv[c.statement.id] !== undefined)];
   return (
     <li className={s.item}>
       <h3>{l.policyNo}</h3>
@@ -90,11 +86,16 @@ export function StatementPage(p: { id: string }) {
   const c = checks.find((x) => x.statement.id === p.id);
   if (c === undefined) return <Outside />;
   const signedBy = state.brokerComSign[c.statement.id];
-  const status = statusOf(c, signedBy !== undefined);
-  const next = signedBy !== undefined
-    ? `Signed off on ${formatDate(signedBy.on, lang)}.`
-    : c.open > 0 ? `${c.open} lines need a step before sign-off.`
-      : "Every line is resolved. It can be signed off.";
+  const gotBy = state.brokerComRecv[c.statement.id];
+  const status = statusOf(c, signedBy !== undefined, gotBy !== undefined);
+  const next = gotBy !== undefined
+    ? `Commission marked as received on ${formatDate(gotBy.on, lang)}.`
+    : signedBy !== undefined
+      ? `Signed off on ${formatDate(signedBy.on, lang)}. Next: mark the ` +
+        "commission as received when the money arrives."
+      : c.open > 0 ? `${c.open} ${c.open === 1 ? "line needs"
+        : "lines need"} a step before sign-off.`
+        : "Every line is resolved. It can be signed off.";
   return (
     <RecordTabs title={c.insurer.name}
       lede={`${MONTH_TEXT} commission statement. ${DEMO_LINE}`}
@@ -108,10 +109,18 @@ export function StatementPage(p: { id: string }) {
         { label: W.difference, value: <Explainable
           explanation={differenceWhy(c)}><Money value={c.difference}
             size="md" signed /></Explainable> }]}
-      actions={st.canSign ? signedBy !== undefined ? (
+      actions={signedBy !== undefined && st.can ? gotBy !== undefined ? (
         <button type="button" className={`${b.btn} ${b.secondary}`}
-          onClick={() => st.unsign(c)}>{W.takeBack}</button>
+          onClick={() => st.unreceive(c)}>{W.takeBackReceived}</button>
       ) : (
+        <>
+          <button type="button" className={`${b.btn} ${b.primary}`}
+            onClick={() => st.receive(c)}>{W.markReceived}</button>
+          {st.canSign && (
+            <button type="button" className={`${b.btn} ${b.secondary}`}
+              onClick={() => st.unsign(c)}>{W.takeBack}</button>)}
+        </>
+      ) : st.canSign ? (
         <button type="button" className={`${b.btn} ${b.primary}`}
           disabled={!c.signable} onClick={() => st.sign(c)}>
           {W.signOff}</button>) : undefined}

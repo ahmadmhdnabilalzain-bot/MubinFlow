@@ -59,7 +59,9 @@ export function brokerPostings(b: Books): OtherPosting[] {
     out.push({ id: `broker:prem:${v.credit ? "endorse-credit" : "issue"}:${
       i.id}`, date: i.issuedOn, by: BY, lines: lines.filter((l) =>
       l.debit !== 0n || l.credit !== 0n),
-    detail: `${word} invoice ${i.invoiceNo}${p === undefined ? ""
+    source: v.credit ? "broker-credit" : "broker-invoice",
+    detail: `${v.credit ? `${word} credit note` : `${word} invoice`} ${
+      i.invoiceNo}${p === undefined ? ""
       : `, policy ${p.policyNo}, ${lineOf(p)}`}` });
   }
   for (const x of b.book.payments) {
@@ -75,7 +77,8 @@ export function brokerPostings(b: Books): OtherPosting[] {
   for (const c of b.credits) {
     if (c.total === 0n) continue;
     out.push({ id: `broker:prem:cancel:${c.policyId}`, date: c.on,
-      by: BY, detail: `Credit note ${c.no}, policy cancelled: ${c.reason}`,
+      by: BY, source: "broker-credit",
+      detail: `Credit note ${c.no}, policy cancelled: ${c.reason}`,
       lines: [dr(PAYABLES, c.net), dr(OUTPUT_VAT, c.vat),
         cr(RECEIVABLES, c.total)].filter((l) => l.debit !== 0n ||
         l.credit !== 0n) });
@@ -87,7 +90,7 @@ const invoiceNo = (b: Books, id: string): string =>
   b.invoices.find((v) => v.inv.id === id)?.inv.invoiceNo ?? id;
 
 const payment = (id: string, date: string, amount: Fils, detail: string):
-  OtherPosting => ({ id, date, by: BY, detail,
+  OtherPosting => ({ id, date, by: BY, detail, source: "broker-receipt",
   lines: [dr(CASH, amount), cr(RECEIVABLES, amount)] });
 
 /** True only for a broker tenant. */

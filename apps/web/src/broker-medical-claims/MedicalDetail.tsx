@@ -16,6 +16,7 @@ import {
   StatusPill,
 } from "../ui/templates";
 import { toneOf } from "./MedicalList";
+import { Steps } from "./Steps";
 import type { MedicalClaimRow, MedicalFollowUp } from "./source";
 import { useMedicalRows } from "./hook";
 import * as W from "./words";
@@ -46,9 +47,11 @@ export function MedicalDetail({ id }: { id: string }) {
       <SectionHeader title={L(W.CLIENT_LINE)} level={2}
         sub={L(W.CLIENT_LINE_HINT)} />
       <p>{clientLine}</p>
+      <Steps r={r} />
       <SectionHeader title={L(W.DETAILS)} level={2} />
       <KeyValues items={details(r, L, lang)} />
-      <p>{L(W.CLAIMED_WHY)}</p>
+      <p>{L(r.kind === "pre_auth" ? W.CLAIMED_WHY_PRE
+        : W.CLAIMED_WHY)}</p>
       <SectionHeader title={L(W.HISTORY)} level={2} />
       <Timeline label={L(W.HISTORY)} items={history} />
       <SectionHeader title={L(W.FOLLOW_UPS)} level={2}
@@ -71,7 +74,8 @@ function details(r: MedicalClaimRow, L: (p: W.Pair) => string,
     { label: L(W.F_FILED), value: formatDate(r.filedOn, lang) },
     { label: L(W.COL_CLAIMED), value: <Money value={r.claimedFils}
       size="sm" /> },
-    { label: L(W.F_PAID), value: r.settledFils === undefined
+    { label: L(r.kind === "pre_auth" ? W.F_AUTHORISED : W.F_PAID),
+      value: r.settledFils === undefined
       ? L(W.NOT_PAID) : <Money value={r.settledFils} size="sm" /> },
     { label: L(W.F_HANDLER), value: handlerWord(r.handler) },
   ];

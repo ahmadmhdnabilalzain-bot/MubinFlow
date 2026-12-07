@@ -5,6 +5,8 @@ import { accountName, BROKER_ACCOUNTS } from "./chart";
 import { vatWhy } from "./explain";
 import { brokerageInvoices, incomeSummary, monthJournal, payeeStatements }
   from "./model";
+import { formatDate } from "../i18n/format";
+import { useLocale } from "../i18n/LocaleProvider";
 import { useChecks } from "./use";
 import { DEMO_LINE, MONTH_TEXT, W } from "./words";
 
@@ -15,9 +17,11 @@ import { DEMO_LINE, MONTH_TEXT, W } from "./words";
  */
 export function Vat() {
   const { book, checks } = useChecks();
+  const { lang } = useLocale();
   const invoices = brokerageInvoices(checks);
   const inc = incomeSummary(book, checks);
-  const journal = monthJournal(checks, payeeStatements(book, checks));
+  const journal = monthJournal(checks, payeeStatements(book, checks),
+    inc.feeInvoices);
   const rows: Cell[][] = invoices.map((i) => [i.no, i.insurer.name,
     { fils: i.net }, { fils: i.vat }, { fils: i.total }]);
   return (
@@ -47,7 +51,27 @@ export function Vat() {
               value={inc.vat} size="sm" /> },
             { label: W.incomeWithVat, value: <Money value={inc.total}
               size="sm" /> }]} />
+          {inc.feeInvoices.length > 0 && (
+            <>
+              <h3>{W.feeInvoicesHead}</h3>
+              <ul className={s.list}>
+                {inc.feeInvoices.map((f) => (
+                  <li key={f.id} className={s.item}>
+                    <a href={`#/bkprem/invoice/${encodeURIComponent(
+                      f.id)}`}>{`${f.invoiceNo}, ${formatDate(
+                      f.issuedOn, lang)}`}</a>
+                    <span className={s.figures}>
+                      <span>{W.feeLine} <Money value={f.netFils}
+                        size="sm" /></span>
+                      <span>{`VAT at 5%`} <Money value={f.vatFils}
+                        size="sm" /></span>
+                    </span>
+                  </li>))}
+              </ul>
+            </>)}
           <h3>{W.journalHead}</h3>
+          <p>{W.journalLede} <a href="#/ledger/journals">{
+            W.journalLink}</a></p>
           <ul className={s.list}>
             {journal.map((l, i) => (
               <li key={`${l.entry}:${l.account}:${String(i)}`}
