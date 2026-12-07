@@ -253,7 +253,8 @@ describe("the staff side of a purchase with no yes", () => {
         a.subject.startsWith("Send the declaration to the insurer"));
       expect(task).toBeDefined();
       expect(task!.doneOn).toBeNull();
-      expect(task!.owner).toBe("emp-017");
+      // New online leads wait with the sales team manager (FX7 #9).
+      expect(task!.owner).toBe("emp-016");
     });
 
   it("a second purchase gets the next ids", () => {

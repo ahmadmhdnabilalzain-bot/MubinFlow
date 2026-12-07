@@ -211,6 +211,11 @@ export interface HealthLeadAction {
   offerType: string;
   emirate: string;
   note: string;
+  /** "campaign" for a campaign's personal link; default "online-quote". */
+  source?: string;
+  /** Who the story's tasks wait with (the sales team manager, who
+   * gives the lead out); the lead and opportunity have no owner. */
+  tasksTo?: string;
   by: string;
   on: string;
 }
@@ -236,6 +241,9 @@ export interface HealthSaleAction {
   totalFils: number;
   /** A "yes" in the declaration: the insurer looks first. */
   review: boolean;
+  /** As on HealthLeadAction. */
+  source?: string;
+  tasksTo?: string;
   by: string;
   on: string;
 }

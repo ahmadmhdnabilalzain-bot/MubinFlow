@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDemo } from "../../demo/state";
 import { inviteHref, inviteToken } from "../../broker-client/invite";
-import type { QuoteLink } from "../link";
+import type { Prefill } from "../known";
 import { StepCompare } from "./StepCompare";
 import { StepDeclare } from "./StepDeclare";
 import { StepDone } from "./StepDone";
@@ -10,7 +10,7 @@ import { StepWho } from "./StepWho";
 import { applicantOf, emptyForm, formProblem, type Form } from "./form";
 import type { Answer, Answers, PayMethod } from "./model";
 import { offers, toggleCompare } from "./plans";
-import { buyActions, saveActions } from "./actions";
+import { buyActions, saveActions, trackAction } from "./actions";
 import { TODAY } from "./source";
 import { deskEmirate } from "./state";
 import { say } from "./words";
@@ -25,10 +25,12 @@ const STEPS: readonly Step[] = ["who", "compare", "declare", "pay", "done"];
  * shell: the link is the access. Demo: the panel and the payment are
  * simulated. Everything staff see is made in the story (state.ts).
  */
-export function HealthJourney(p: { link: QuoteLink | null }) {
+export function HealthJourney(p: { pre: Prefill | null }) {
   const { state, dispatch } = useDemo();
   const [step, setStep] = useState<Step>("who");
-  const [form, setForm] = useState<Form>(() => emptyForm());
+  const [form, setForm] = useState<Form>(() => emptyForm(
+    p.pre === null ? {} : { name: p.pre.about.name,
+      email: p.pre.about.email, phone: p.pre.about.mobile }));
   const [problem, setProblem] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [planId, setPlanId] = useState<string | null>(null);
@@ -43,6 +45,18 @@ export function HealthJourney(p: { link: QuoteLink | null }) {
       x.contact.email === email);
   const policyNo = sale === undefined ? null : (state.crm.placements ?? [])
     .find((x) => x.id === sale.placementId)?.policyNo ?? null;
+  const track = (s: "opened" | "started" | "quotes" | "bought",
+    premium = 0): void => {
+    const a = trackAction(p.pre, s, TODAY, premium);
+    if (a !== null) dispatch(a);
+  };
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    track("opened");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const go = (to: Step): void => {
     setStep(to);
     if (typeof window.scrollTo === "function") {
@@ -55,19 +69,22 @@ export function HealthJourney(p: { link: QuoteLink | null }) {
     if (why !== null) return;
     for (const x of saveActions(applicant.contact,
       applicant.people.length > 1, applicant.emirate,
-      p.link?.campaignId ?? null, `${applicant.people.length} member${
+      p.pre?.campaignId ?? null, `${applicant.people.length} member${
         applicant.people.length === 1 ? "" : "s"}, ${deskEmirate(
         applicant.emirate)}.`, TODAY)) dispatch(x);
+    track("started");
+    track("quotes");
     setPicked([]);
     go("compare");
   };
   const pay = (method: PayMethod): void => {
     if (planId === null) return;
     const buy = { applicant, planId, answers, method, on: TODAY,
-      campaignId: p.link?.campaignId ?? null };
+      campaignId: p.pre?.campaignId ?? null };
     const acts = buyActions(buy, state.bfHealth.sales.length + 1);
     if (acts === null) return;
     for (const x of acts) dispatch(x);
+    track("bought", offer === undefined ? 0 : Number(offer.price.net));
     setEmail(applicant.contact.email.trim());
     go("done");
   };
@@ -92,7 +109,7 @@ export function HealthJourney(p: { link: QuoteLink | null }) {
               : {})}>{say(`step.${x}`)}</li>))}
         </ol>
         {step === "who" && (
-          <StepWho form={form} problem={problem} fromLink={p.link !== null}
+          <StepWho form={form} problem={problem} fromLink={p.pre !== null}
             onChange={setForm} onNext={next} />)}
         {step === "compare" && (
           <StepCompare applicant={applicant} all={all} picked={picked}

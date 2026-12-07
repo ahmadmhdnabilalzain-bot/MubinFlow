@@ -33,6 +33,7 @@ export function StepCompare(p: { applicant: Applicant;
   const n = p.applicant.people.length;
   const tiers = TIERS.filter((t) => p.all.some((o) => o.plan.tier === t));
   const whyOffer = p.all.find((o) => o.plan.id === why);
+  const comparing = table && chosen.length > 0;
   const set = (patch: Partial<Filter>): void =>
     setFilter({ ...filter, ...patch });
   return (
@@ -42,7 +43,7 @@ export function StepCompare(p: { applicant: Applicant;
         people: n === 1 ? say("compare.people.one")
           : say("compare.people.many", { n }),
         emirate: EMIRATE_WORD[p.applicant.emirate] })}</p>
-      <div className={s["filters"]}>
+      {!comparing && <div className={s["filters"]}>
         <label className={s["field"]}>{say("filter.insurer")}
           <select value={filter.insurer}
             onChange={(e) => set({ insurer: e.target.value })}>
@@ -75,15 +76,15 @@ export function StepCompare(p: { applicant: Applicant;
           <input type="checkbox" checked={filter.maternity}
             onChange={(e) => set({ maternity: e.target.checked })} />
           {say("filter.maternity")}</label>
-      </div>
-      <p className={s["hint"]} role="status">
-        {say("plans.count", { n: rows.length })}</p>
+      </div>}
+      {!comparing && <p className={s["hint"]} role="status">
+        {say("plans.count", { n: rows.length })}</p>}
       {whyOffer !== undefined && (
         <WhyPrice offer={whyOffer} onClose={() => setWhy(null)} />)}
-      {table && chosen.length > 0 && (
+      {comparing && (
         <CompareTable offers={chosen} onClose={() => setTable(false)}
           onChoose={p.onChoose} />)}
-      {rows.length === 0 ? <p>{say("plans.none")}</p> : (
+      {comparing ? null : rows.length === 0 ? <p>{say("plans.none")}</p> : (
         <ul className={s["cards"]}>
           {rows.map((o) => (
             <PlanCard key={o.plan.id} offer={o}
@@ -93,7 +94,7 @@ export function StepCompare(p: { applicant: Applicant;
               onWhy={() => setWhy(o.plan.id)}
               onChoose={() => p.onChoose(o.plan.id)} />))}
         </ul>)}
-      <div className={s["bar"]}>
+      {!comparing && <div className={s["bar"]}>
         <span>{chosen.length === 0 ? say("bar.none")
           : say("bar.compare", { n: chosen.length })}</span>
         <span className={s["row"]}>
@@ -105,7 +106,7 @@ export function StepCompare(p: { applicant: Applicant;
             onClick={() => setTable(true)}>
             {say("bar.compare", { n: chosen.length })}</button>
         </span>
-      </div>
+      </div>}
       <div className={s["actions"]}>
         <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
           onClick={p.onBack}>{say("back")}</button>

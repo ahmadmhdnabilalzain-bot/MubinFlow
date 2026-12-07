@@ -42,15 +42,12 @@ export function handlerWord(owner: string): string {
   return "your account handler";
 }
 
-/** How an owner is named in a filter. */
-export function ownerLabel(owner: string): string {
-  const role: Readonly<Record<string, string>> = {
-    PB: "Principal broker", SM: "Sales team manager", PR: "Producer",
-    AH: "Account handler" };
-  const slot = slotOfEmp(owner);
-  return slot === undefined ? "Team member"
-    : role[slot.slice(0, 2)] ?? "Team member";
-}
+/** How an owner is named in a filter: the person's name, then what
+ * they do (names come from the roster, passed in by the screen). */
+export const ownerLabel = (owner: string, name: string | undefined,
+  job: string | undefined): string =>
+  name === undefined ? owner : job === undefined ? name
+    : `${name} (${job})`;
 
 const firstWord = (name: string): string =>
   name.trim().split(/\s+/)[0] ?? "";

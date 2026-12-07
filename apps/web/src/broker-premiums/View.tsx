@@ -9,7 +9,7 @@ import { FilterList, StatusPill, type StatusTone } from "../ui/templates";
 import type { ViewProps } from "../views";
 import { Cash } from "./Cash";
 import { InvoicePage } from "./InvoicePage";
-import { useBooks } from "./hooks";
+import { useBooks, useHeldPremium } from "./hooks";
 import s from "./bkprem.module.css";
 import { premiumStateOf, type InvoiceView, type PastDue,
   type PremiumState } from "./world";
@@ -69,16 +69,20 @@ function Premiums() {
         : t("bkPrem.kindFee");
   const owed = b.invoices.reduce((n, v) => n + v.owed, 0n);
   const late = b.invoices.reduce((n, v) => n + v.pastDue, 0n);
+  const held = useHeldPremium();
   return (
     <FilterList title={t("bkPrem.title")}
-      lede={`${t("bkPrem.lede")} ${t("bkPrem.demoNote")}`}
+      lede={`${t("bkPrem.lede")} ${t("bkPrem.demoNote")}${held.count > 0
+        ? ` ${t("bkPrem.heldNote")}` : ""}`}
       rows={[...b.invoices]} rowKey={(v) => v.inv.id}
       summary={[{ label: t("bkPrem.summaryCount"),
         value: b.invoices.length },
       { label: t("bkPrem.summaryOwed"), value: <Money value={
         fils(owed)} size="sm" /> },
       { label: t("bkPrem.summaryPastDue"), value: <Money value={
-        fils(late)} size="sm" /> }]}
+        fils(late)} size="sm" /> },
+      ...(held.count === 0 ? [] : [{ label: t("bkPrem.summaryHeld"),
+        value: <Money value={fils(held.totalFils)} size="sm" /> }])]}
       searchText={(v) => `${v.inv.invoiceNo} ${client.get(
         v.inv.clientId) ?? ""} ${policy.get(v.inv.policyId ?? "") ?? ""}`}
       rowHref={(v) => href(v.inv.id)}

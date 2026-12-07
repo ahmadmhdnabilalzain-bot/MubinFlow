@@ -8,6 +8,7 @@ import {
   NATIONALITY_GROUPS, SALARY_BANDS, VISA_EMIRATES, type Gender,
   type NationalityGroup, type Relation, type SalaryBand, type VisaEmirate,
 } from "./model";
+import { TODAY } from "./source";
 import { say, type WordKey } from "./words";
 import s from "./health.module.css";
 
@@ -66,13 +67,17 @@ export function StepWho(p: { form: Form; fromLink: boolean;
                 hintClass={s["hint"]} onChange={(v) => p.onChange(
                   editPerson(f, x.id, { dob: v }))} /></label>
             <label className={s["field"]}>{say("who.gender")}
-              <select value={x.gender} onChange={(e) =>
+              <select value={x.gender} aria-invalid={bad &&
+                x.gender === ""} onChange={(e) =>
                 p.onChange(editPerson(f, x.id,
-                  { gender: text(e) as Gender }))}>
+                  { gender: text(e) as Gender | "" }))}>
+                <option value="">{say("who.choose")}</option>
                 <option value="female">{say("who.female")}</option>
                 <option value="male">{say("who.male")}</option>
               </select></label>
           </div>
+          <p className={s["hint"]}>{say(x.relation === "child"
+            ? "who.dobChild" : "who.genderHelp")}</p>
           {x.relation !== "self" && (
             <div className={s["row"]}>
               <button type="button"
@@ -92,9 +97,11 @@ export function StepWho(p: { form: Form; fromLink: boolean;
       <fieldset className={s["group"]}>
         <div className={s["grid"]}>
           <label className={s["field"]}>{say("who.nationality")}
-            <select value={f.nationality} onChange={(e) =>
+            <select value={f.nationality} aria-invalid={bad &&
+              f.nationality === ""} onChange={(e) =>
               p.onChange({ ...f,
-                nationality: text(e) as NationalityGroup })}>
+                nationality: text(e) as NationalityGroup | "" })}>
+              <option value="">{say("who.choose")}</option>
               {NATIONALITY_GROUPS.map((n) => (
                 <option key={n} value={n}>{say(`nat.${n}`)}</option>))}
             </select></label>
@@ -105,8 +112,10 @@ export function StepWho(p: { form: Form; fromLink: boolean;
                 <option key={n} value={n}>{say(`emirate.${n}`)}</option>))}
             </select></label>
           <label className={s["field"]}>{say("who.salary")}
-            <select value={f.salary} onChange={(e) =>
-              p.onChange({ ...f, salary: text(e) as SalaryBand })}>
+            <select value={f.salary} aria-invalid={bad &&
+              f.salary === ""} onChange={(e) =>
+              p.onChange({ ...f, salary: text(e) as SalaryBand | "" })}>
+              <option value="">{say("who.choose")}</option>
               {SALARY_BANDS.map((n) => (
                 <option key={n} value={n}>{say(`salary.${n}`)}</option>))}
             </select></label>

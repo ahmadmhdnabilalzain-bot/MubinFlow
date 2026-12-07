@@ -6,7 +6,7 @@ import { FleetRequest, GroupMedicalRequest } from "./corporate";
 import { HealthJourney } from "./health/HealthJourney";
 import { MotorJourney } from "./MotorJourney";
 import { campaignPeople } from "../broker-campaigns/links";
-import { knownPeople, prefillOf } from "./known";
+import { firstName, knownPeople, prefillOf } from "./known";
 import { QUOTE_LINES, type QuoteLine } from "./link";
 import { useSay } from "./words";
 import s from "./funnel.module.css";
@@ -18,7 +18,8 @@ import s from "./funnel.module.css";
  * name and mobile are filled in). Anything else is "This link is not
  * available". A line whose journey is not built yet says so plainly.
  */
-function Page(p: { children: ReactNode; motor?: boolean }) {
+function Page(p: { children: ReactNode; motor?: boolean;
+  who?: string | undefined }) {
   const say = useSay();
   const { data } = useDemo();
   // The broker's own name and the way back to its start screen; the
@@ -33,6 +34,9 @@ function Page(p: { children: ReactNode; motor?: boolean }) {
           {say(p.motor === true ? "brand" : "brand.all")}</p>
         {broker && (
           <a className={s["back"]} href="#/">{say("back.start")}</a>)}
+        {p.who !== undefined && (
+          <p className={s["welcome"]} data-welcome>
+            {say("welcome", { name: firstName(p.who) })}</p>)}
       </header>
       {p.children}
     </div>);
@@ -64,14 +68,20 @@ export function Journey(p: ViewProps) {
       text={say("nolink.text")} /></Page>;
   }
   if (line === "motor") {
-    return <Page motor><MotorJourney link={key} pre={pre} /></Page>;
+    return (
+      <Page motor who={pre?.about.name}>
+        <MotorJourney link={key} pre={pre} /></Page>);
   }
   // The company requests (CO1) open from the same route, no sign-in.
   if (line === "fleet") return <Page><FleetRequest link={null} /></Page>;
   if (line === "group-medical") {
     return <Page><GroupMedicalRequest link={null} /></Page>;
   }
-  if (line === "health") return <Page><HealthJourney link={null} /></Page>;
+  if (line === "health") {
+    return (
+      <Page who={pre?.about.name}>
+        <HealthJourney pre={pre} /></Page>);
+  }
   return <Page><Panel title={say("soon.title")}
     text={say("soon.text")} /></Page>;
 }
