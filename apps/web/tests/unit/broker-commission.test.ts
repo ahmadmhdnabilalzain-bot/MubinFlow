@@ -135,3 +135,27 @@ describe("5% VAT on brokerage income and the broker's journal", () => {
     expect(t.received).toBe(fils(cs.reduce((n, c) => n + c.received, 0n)));
   });
 });
+
+import { lineState, waitingFor } from "../../src/broker-commission/waiting";
+
+describe("shared Commission states and who waits", () => {
+  it("a mismatch is never resolved until a step is taken", () => {
+    const e = cs.flatMap((c) => c.exceptions)[0]!;
+    const c = cs.find((x) => x.statement.id === e.statementId)!;
+    expect(lineState(c, e.id, {}, false)).toBe("mismatch");
+    expect(lineState(c, e.id, { [e.id]: { kind: "accept", by: "x",
+      role: "gm", on: "2026-10-27" } }, false)).toBe("resolved");
+    expect(lineState(c, null, {}, false)).toBe("matched");
+    expect(lineState(c, null, {}, true)).toBe("received");
+  });
+
+  it("back office waits on open lines; the principal on sign-off", () => {
+    const w = waitingFor(cs, {});
+    expect(w.filter((x) => x.seat === "back-office").length)
+      .toBe(cs.filter((c) => c.open > 0).length);
+    expect(w.filter((x) => x.seat === "gm").length)
+      .toBe(cs.filter((c) => c.open === 0).length);
+    expect(waitingFor(cs, Object.fromEntries(cs.map((c) =>
+      [c.statement.id, 1])))).toEqual([]);
+  });
+});

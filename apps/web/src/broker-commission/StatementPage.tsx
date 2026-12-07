@@ -1,4 +1,5 @@
 import { Explainable } from "../components/explain/Explain";
+import { useDemo } from "../demo/state";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
 import b from "../ui/button.module.css";
@@ -13,6 +14,7 @@ import {
   type StatementCheck,
 } from "./model";
 import { statusOf } from "./Statements";
+import { lineState, STATE_WORD } from "./waiting";
 import { useChecks, useSteps } from "./use";
 import { DEMO_LINE, HOME_CRUMB, href, MONTH_TEXT, W } from "./words";
 
@@ -56,12 +58,15 @@ function Exception(p: { c: StatementCheck; e: BrokerException }) {
   );
 }
 
-function LineRow(p: { l: CheckLine }) {
-  const { l } = p;
+function LineRow(p: { l: CheckLine; c: StatementCheck }) {
+  const { l, c } = p;
+  const { state } = useDemo();
+  const word = STATE_WORD[lineState(c, l.exceptionId, state.brokerComRes,
+    state.brokerComSign[c.statement.id] !== undefined)];
   return (
     <li className={s.item}>
       <h3>{l.policyNo}</h3>
-      <p>{LINE_WORD[l.kind]}. {l.status === "matched" ? W.matched
+      <p>{LINE_WORD[l.kind]}. {word}. {l.status === "matched" ? W.matched
         : EXCEPTION_WORD[l.status]}.</p>
       <div className={s.figures}>
         <span>{W.expected} {l.expected === null ? "none"
@@ -118,7 +123,7 @@ export function StatementPage(p: { id: string }) {
               <Exception key={e.id} c={c} e={e} />)}</ul> },
         { id: "lines", label: W.allLines, count: c.lines.length,
           render: () => <ul className={s.list}>{c.lines.map((l) =>
-            <LineRow key={l.key} l={l} />)}</ul> },
+            <LineRow key={l.key} l={l} c={c} />)}</ul> },
         { id: "about", label: W.about, render: () => (
           <KeyValues items={[
             { label: W.insurer, value: c.insurer.name },

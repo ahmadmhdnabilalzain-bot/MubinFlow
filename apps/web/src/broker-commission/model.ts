@@ -424,7 +424,7 @@ export function incomeSummary(book: BrokerBook,
   cs: readonly StatementCheck[]): IncomeSummary {
   const inv = brokerageInvoices(cs);
   const fees = book.invoices.filter((i) => i.kind === "broker_fee" &&
-    i.status !== "cancelled" &&
+    i.status !== "credited" && i.status !== "refunded" &&
     i.issuedOn.slice(0, 7) === BROKER_STATEMENT_MONTH);
   const sum = (xs: readonly bigint[]): Fils =>
     fils(xs.reduce((n, x) => n + x, 0n));
