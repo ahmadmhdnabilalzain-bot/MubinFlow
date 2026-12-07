@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
 import b from "../ui/button.module.css";
 import { Card } from "../ui/kit";
-import { Empty, PageHead } from "../ui/templates";
+import { Empty, PageFoot, PageHead } from "../ui/templates";
+import tpl from "../ui/templates/templates.module.css";
 import { useToast } from "../ui/Toast";
 import { claimHref, DESK_HOME, when } from "./format";
 import { inboxView, seededInbox, type InboxItem } from "./inbox";
@@ -27,7 +28,7 @@ export function Inbox() {
   const refOf = (id: string): string => d.book.claims
     .find((c) => c.id === id)?.claimNo ?? id;
   return (
-    <div>
+    <div className={tpl.page}>
       <PageHead title={say("inbox.title")}
         lede={`${say("inbox.lede")} ${say("demo")}`}
         back={{ label: say("claim.back"), href: DESK_HOME }} />
@@ -71,6 +72,7 @@ export function Inbox() {
               </li>))}
           </ul>}
       </section>
+      <PageFoot />
     </div>
   );
 }
