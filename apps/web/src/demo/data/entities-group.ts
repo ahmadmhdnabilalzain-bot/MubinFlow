@@ -9,6 +9,8 @@ import {
   type RateRow,
   type Ccy,
 } from "../../entities/types";
+import { brokerEntities } from "./entities-broker";
+import { byWorkforce } from "./by-workforce";
 
 /**
  * The fictional group beside the demo bank (LEDGER 24cx). Everything
@@ -23,7 +25,7 @@ const cc = (code: string, en: string, ar: string): CostCentre =>
 const BANK_FOOT = bi("Fictional company for demonstration.",
   "شركة وهمية للعرض التوضيحي.");
 
-export const ENTITIES: readonly Entity[] = [
+const BANK_ENTITIES: readonly Entity[] = [
   { id: MAIN_ENTITY, name: bi("Zarqan Demo Bank", "بنك زرقان التجريبي"),
     licence: "CN-1000001", authority: bi("Dubai Economy and Tourism",
       "اقتصاد وسياحة دبي"), baseCcy: "AED",
@@ -78,6 +80,11 @@ export const ENTITIES: readonly Entity[] = [
     costCentres: [cc("IND-DEL", "Delivery", "التنفيذ"),
       cc("IND-QA", "Quality", "الجودة")] },
 ];
+
+/** The bank's group, or the broker's while that workforce is active
+ * (entities-broker.ts): same ids, same shape. */
+export const ENTITIES: readonly Entity[] = byWorkforce(BANK_ENTITIES,
+  brokerEntities);
 
 const pay = (ccy: Ccy, basic: number, housing: number,
   transport: number): MonthlyPay => ({ ccy,

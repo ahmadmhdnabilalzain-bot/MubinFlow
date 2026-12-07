@@ -6,7 +6,8 @@ import { goalViews, reportingLineOf, type GoalView } from "./wp2";
 import { departmentText, jobTitleText, managerIdFor } from "./wp3";
 import { jobCatalogue } from "./wpd-structure";
 import { kpiLibrary } from "./wpd-templates";
-import { deptLabel, jobLabel, theEmployer } from "./workforce";
+import { content, deptLabel, jobLabel, theEmployer }
+  from "./workforce";
 
 /**
  * The company grade ladder, FICTIONAL. Ten grades (the roster's own
@@ -231,7 +232,7 @@ export function reportsTo(c: DemoCompany, employeeId: string)
  * Role profiles: purpose, responsibilities, KPIs
  * ---------------------------------------------------------------- */
 
-const ROLES = (): Record<string, [string, string[]]> => ({
+const SHIPPED_ROLES = (): Record<string, [string, string[]]> => ({
   "general-manager": [`Runs ${theEmployer()} day to day and answers to the ` +
     "board for its results.", ["Sets the yearly plan and budget",
     "Chairs the management committee",
@@ -322,6 +323,11 @@ const ROLES = (): Record<string, [string, string[]]> => ({
       "Closes access requests within two days",
       "Monitors the core systems"]],
 });
+
+/** The active workforce's profiles, else the shipped ones. */
+const ROLES = (): Record<string, [string, string[]]> =>
+  content<() => Record<string, [string, string[]]>>("roleProfiles",
+    SHIPPED_ROLES)();
 
 export interface RoleProfile {
   jobKey: string;

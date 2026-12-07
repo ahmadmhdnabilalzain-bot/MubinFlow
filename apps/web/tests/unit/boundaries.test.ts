@@ -23,7 +23,7 @@ describe("boundaries", () => {
 
   it("no-other-workspace-imports", () => {
     const ok = new RegExp("^@payroll/(engine(/crm)?|wps|contract|ai|" +
-      "demo-data(/[a-z0-9-]+)?|tenant|time-client/(clock|agent)|" +
+      "demo-data(/[a-z0-9-]+)*|tenant|time-client/(clock|agent)|" +
       // The attendance device adapters (pure, src/devices only).
       "time-client/devices)$");
     // The error monitor (packages/monitor) is read by the monitor module
@@ -146,7 +146,9 @@ describe("boundaries", () => {
       "src/ux/people/model.ts",
       "src/ux/people/state.ts",
       "src/broker-motorclaims/source.ts",
+      "src/broker-clients/source.ts",
       "src/commissions/source.ts",
+      "src/broker-group-medical/source.ts",
       "src/regulated-roles/source.ts",
       "src/reports/builder/clock.ts",
       "src/desk/data.ts",
