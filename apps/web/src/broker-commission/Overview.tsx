@@ -24,8 +24,8 @@ export function Overview() {
     <ReportPage title="Commission from insurers" period={MONTH_TEXT}
       figure={{ label: "Commission received this month",
         value: <Money value={t.received} size="lg" tween={false} /> }}
-      meta={<span>{`${signed} of ${checks.length} statements signed off. ` +
-        `${t.open} lines still to resolve.`}</span>}
+      meta={<span>{`Statements signed off: ${signed} of ` +
+        `${checks.length}. Lines still to resolve: ${t.open}.`}</span>}
       columns={[{ label: "Insurer" },
         { label: "Expected", end: true, money: true },
         { label: "Received", end: true, money: true },
