@@ -20,13 +20,25 @@ import { pad, pickWeighted, SEED } from "./util";
  */
 interface Step { dir: "in" | "out"; subject: string; text: string;
   call: string }
-/** After the story: a long thread only ends in thanks, never repeats. */
+/** After the story: a long thread goes on with questions the app can
+ * answer, each asked once; only a very long one starts over. */
+const ASK = (q: string, a: string): Step[] => [
+  { dir: "in", subject: "A question", text: q, call: `You asked: ${q}` },
+  { dir: "out", subject: "Your answer", text: a, call: `Your handler `
+    + `answered: ${a}` }];
 const AFTER: readonly Step[] = [
-  { dir: "in", subject: "Thank you", text: "Thank you, that is all I "
-    + "need.", call: "You thanked your handler." },
-  { dir: "out", subject: "Any time", text: "You are welcome. Message me "
-    + "here whenever you need me.", call: "Your handler said to get in "
-    + "touch any time." },
+  ...ASK("Thank you, that is all I need.", "You are welcome. Message me "
+    + "here whenever you need me."),
+  ...ASK("Where are my policy papers?", "They are on your Documents "
+    + "page, under certificates and schedules."),
+  ...ASK("Where is the nearest garage or hospital?", "Open My cover and "
+    + "go to My network. It lists sample places."),
+  ...ASK("How do I start a claim?", "Open Claims and press Start a "
+    + "claim. I take it from there."),
+  ...ASK("Can I pay by card?", "Yes. Open Payments and choose card, "
+    + "wallet or instalments (Demo)."),
+  ...ASK("Is my phone number on file right?", "Please check it under "
+    + "Profile and tell me if it needs a change."),
 ];
 const story = (policyNo: string | undefined): readonly Step[] => [
   { dir: "out", subject: "Welcome",
@@ -170,7 +182,7 @@ function tell(msgs: readonly Omit<BrokerMessage, "id">[],
     const pol = policies.find((x) => homeOf(x.clientId) === home
       && IN_FORCE.includes(x.status));
     const steps = story(pol?.policyNo);
-    const step = steps[k] ?? AFTER[(k - steps.length) % 2]!;
+    const step = steps[k] ?? AFTER[(k - steps.length) % AFTER.length]!;
     const { subject: _drop, ...rest } = m;
     return { ...rest, direction: step.dir,
       ...(m.channel === "email" ? { subject: step.subject } : {}),
