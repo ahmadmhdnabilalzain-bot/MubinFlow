@@ -186,9 +186,11 @@ describe("no link on a public journey leads to the sign-in or staff", () => {
       expect(text, f).not.toMatch(/broker-docread\/samples/);
       for (const m of text.matchAll(/href=["{`]+([^"}`]*)/g)) {
         const to = m[1]!;
-        // A written address: the start screen or a quote link only. A
-        // name in braces is the sample CSV's data link (Parts.tsx).
-        const ok = /^#\/(get-quote\/.*)?$/.test(to) || to === "href" ||
+        // A written address: the start screen, a quote link, or (FX11,
+        // a signed-in client's way back) the customer app's own Home.
+        // A name in braces is the sample CSV's data link (Parts.tsx).
+        const ok = /^#\/(get-quote\/.*|client)?$/.test(to) ||
+          to === "href" ||
           to.startsWith("quoteHref(");
         expect(ok, `${f}: ${to}`).toBe(true);
       }

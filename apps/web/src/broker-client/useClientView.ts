@@ -4,7 +4,7 @@ import { withReceipts } from "../broker-premiums/overlay";
 import { withFunnel } from "../broker-funnel/overlay";
 import { invoiceNosOf, policyNosOf, withOnlineSales }
   from "../broker-funnel/health/book";
-import { useDemo } from "../demo/state";
+import { useDemo, type DemoState } from "../demo/state";
 import { withLiveClaims } from "./live";
 import { clientView, type ClientView } from "./scope";
 import type { BrokerBook } from "./source";
@@ -20,12 +20,22 @@ export function useLiveBook(): BrokerBook {
   const { state } = useDemo();
   const sales = state.bfHealth.sales;
   const placements = state.crm?.placements;
-  return useMemo(() => withOnlineSales(withFunnel(withReceipts(
-    brokerBook(), state.bkPrem), state.brokerFunnel), sales,
-  policyNosOf(sales, placements), { money: true,
-    invoiceNos: invoiceNosOf(sales, placements, invoiceBaseOf(
-      brokerBook())) }),
+  return useMemo(() => withHealthSales(withFunnel(withReceipts(
+    brokerBook(), state.bkPrem), state.brokerFunnel), state),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   [state.bkPrem, state.brokerFunnel, sales, placements]);
+}
+
+/** A book with the online health purchases added as clients (the
+ * buyers), policy and invoice numbers from the desk. One layering for
+ * the client app and for the assistant (broker-assist/visible.ts). */
+export function withHealthSales(book: BrokerBook,
+  state: Pick<DemoState, "bfHealth" | "crm">): BrokerBook {
+  const sales = state.bfHealth.sales;
+  const placements = state.crm?.placements;
+  return withOnlineSales(book, sales, policyNosOf(sales, placements),
+    { money: true, invoiceNos: invoiceNosOf(sales, placements,
+      invoiceBaseOf(brokerBook())) });
 }
 
 /** The signed-in client's own records, or null for anyone else. The

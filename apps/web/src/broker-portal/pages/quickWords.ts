@@ -4,7 +4,7 @@ import { portalHref } from "../routes";
  * The words and targets of Home's quick actions (QuickActions.tsx).
  * English only: Arabic is parked for the broker edition.
  */
-export const NEW_QUOTE = "#/get-quote/motor";
+export const NEW_QUOTE = "#/client/get-quote";
 /** The assistant opens in place (the floating Ask), so its tile stays
  * on Home and a press opens the panel (askOpen.ts). */
 export const ASSISTANT_HREF = "#/client";
@@ -24,8 +24,8 @@ export const ACTIONS: readonly Action[] = [
   { id: "pay", title: "Pay", line: "Card, wallet or instalments (demo).",
     href: portalHref("payments") },
   { id: "quote", title: "Get a new quote",
-    line: "Compare options for another car or person.",
-    href: NEW_QUOTE, fallback: portalHref("quotes") },
+    line: "Choose motor or health cover and compare quotes.",
+    href: NEW_QUOTE },
   { id: "network", title: "Find a hospital or garage",
     line: "The networks your cover uses.", href: NETWORK_HREF },
   { id: "docs", title: "Documents", line: "Your cards and certificates.",

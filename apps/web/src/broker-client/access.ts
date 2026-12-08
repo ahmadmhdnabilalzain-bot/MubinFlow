@@ -40,6 +40,7 @@ export const CLIENT_OFF_NAV = [
   { id: "members", rest: ["members"] },
   { id: "fleet", rest: ["fleet"] },
   { id: "request", rest: ["request"] },
+  { id: "getquote", rest: ["get-quote"] },
 ] as const;
 export type ClientPageId = ClientButtonId |
   (typeof CLIENT_OFF_NAV)[number]["id"];
@@ -66,6 +67,7 @@ const WORDS: Readonly<Record<string, readonly string[]>> = {
   members: ["request", "card", "network"],
   fleet: ["request", "certificate"],
   request: ["fleet", "group-medical"],
+  "get-quote": [],
 };
 
 /** Roots only a company contact opens (the corporate side). */

@@ -6,7 +6,8 @@ import { FleetRequest, GroupMedicalRequest } from "./corporate";
 import { HealthJourney } from "./health/HealthJourney";
 import { MotorJourney } from "./MotorJourney";
 import { campaignPeople } from "../broker-campaigns/links";
-import { firstName, knownPeople, prefillOf } from "./known";
+import { useClientView } from "../broker-client/useClientView";
+import { firstName, knownPeople, prefillOf, type Prefill } from "./known";
 import { QUOTE_LINES, type QuoteLine } from "./link";
 import { useSay } from "./words";
 import s from "./funnel.module.css";
@@ -25,6 +26,9 @@ function Page(p: { children: ReactNode; motor?: boolean;
   // The broker's own name and the way back to its start screen; the
   // bank's page keeps the plain bar it always had.
   const broker = isBrokerCompany();
+  // A signed-in client came from their app: back goes to it, not to
+  // the start screen.
+  const own = useDemo().state.clientId !== null;
   return (
     <div className={s["page"]}>
       <header className={s["head"]}>
@@ -33,7 +37,12 @@ function Page(p: { children: ReactNode; motor?: boolean;
             {data.companyName.en}{" "}</span>}
           {say(p.motor === true ? "brand" : "brand.all")}</p>
         {broker && (
-          <a className={s["back"]} href="#/">{say("back.start")}</a>)}
+          own ? (
+            <a className={s["back"]} href="#/client">
+              {say("back.account")}</a>
+          ) : (
+            <a className={s["back"]} href="#/">{say("back.start")}</a>
+          ))}
         {p.who !== undefined && (
           <p className={s["welcome"]} data-welcome>
             {say("welcome", { name: firstName(p.who) })}</p>)}
@@ -50,6 +59,24 @@ function Panel(p: { title: string; text: string }) {
     </main>);
 }
 
+/** A signed-in client opening a line of cover: their own name, mobile
+ * and email are filled in (a company contact has no personal form).
+ * No lead and no campaign, so nothing is counted anywhere. */
+function useOwnPrefill(line: QuoteLine | null): Prefill | null {
+  const { state } = useDemo();
+  const view = useClientView();
+  const me = view?.people.find((x) => x.id === view.scope.clientId);
+  const name = me?.name;
+  const phone = me?.phone ?? "";
+  const email = me?.email ?? "";
+  const mine = state.contactId === null && line !== null &&
+    name !== undefined;
+  return useMemo(() => !mine || line === null || name === undefined
+    ? null : { leadId: state.clientId ?? "", campaignId: null, line,
+      about: { name, mobile: phone, email } },
+  [mine, line, name, phone, email, state.clientId]);
+}
+
 export function Journey(p: ViewProps) {
   const say = useSay();
   const { state } = useDemo();
@@ -61,7 +88,8 @@ export function Journey(p: ViewProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const sent = useMemo(() => campaignPeople(state),
     [state.brokerCampaigns]);
-  const pre = open === null ? prefillOf(key, people, sent) : null;
+  const mine = useOwnPrefill(open);
+  const pre = open === null ? prefillOf(key, people, sent) : mine;
   const line: QuoteLine | null = open ?? pre?.line ?? null;
   if (line === null) {
     return <Page><Panel title={say("nolink.title")}
