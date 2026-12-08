@@ -119,3 +119,10 @@ and documents expiring, BK2 producer commission into the pay run.
   green and merged, update handover fully, then deploy." Order: merge
   all, full checkpoint green, handover fully updated and pushed, then
   deploy (Render srv-dc3urhajnfac73avp20g via claude/quirky-wozniak-b7xkvr).
+
+## 8 December, after 01:30 (controller notes)
+
+- ~01:30 owner: complained of a 30-minute stall (never block on one long command).
+- ~02:20 owner: asked for a better two-page client PDF; then "pdf is good but the logo doesnt follow mubinflow.ae" (restyled to the site's wordmark, colours, Montserrat). Contact details for the closing panel still to come from the owner.
+- ~03:00 owner: asked for video prompts (3-minute launch trailer; two 3-minute scenario films: individual health as a broker-generated lead, corporate fleet where the company approaches the broker; whole process; male British voice-over; 16:9; for Fable 5.2 on another account).
+- 03:39 deploy started (Render dep-dcbnnpjrjlhs73c3k8b0, commit 58e0daba1), per the 01:05 deploy word, after all sessions merged, checkpoint green and the handover updated.
