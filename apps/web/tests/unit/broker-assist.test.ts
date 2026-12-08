@@ -70,8 +70,12 @@ describe("broker assistant: network follow-up flow", () => {
       expect(r.pending).toMatchObject({ intent: "network",
         emirate: "Sharjah", place: "hospital" });
       const labels = r.buttons.map((b) => b.label);
-      expect(labels).toEqual(expect.arrayContaining(["Paediatrics",
-        "Orthopaedics", "Maternity", "Dental", "General practice"]));
+      // Only care the Sharjah hospitals of his network offer, in the
+      // words of the network page's filter (FX3; was a fixed list).
+      expect(labels).toEqual(expect.arrayContaining(["Children",
+        "Maternity", "General", "Try another emirate"]));
+      expect(labels).not.toContain("Dental");
+      expect(labels).not.toContain("Heart");
     });
 
   it("lists his network's facilities once the care is chosen", () => {
@@ -86,7 +90,7 @@ describe("broker assistant: network follow-up flow", () => {
 
   it("a button's own question is complete without any memory", () => {
     const r1 = reply("hospitals in Sharjah", faisal);
-    const ask = r1.buttons.find((b) => b.label === "Paediatrics");
+    const ask = r1.buttons.find((b) => b.label === "Children");
     expect(ask !== undefined && "ask" in ask).toBe(true);
     const r2 = reply((ask as { ask: string }).ask, faisal);
     expect(text(r2)).toContain("Yasmin Demo Hospital");
