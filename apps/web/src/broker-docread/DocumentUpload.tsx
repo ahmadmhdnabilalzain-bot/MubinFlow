@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 import { intake } from "./intake";
 import { isSheetKind, KIND_TITLE, type DocKind } from "./kinds";
 import { ReadingCard } from "./ReadingCard";
+import { SamplePanel } from "./SamplePanel";
 import { BROKER_TODAY } from "./source";
 import type { BrokerReading, CheckCtx } from "./types";
 import { W } from "./words";
@@ -31,7 +32,7 @@ export interface DocumentUploadProps {
   context?: Omit<CheckCtx, "today"> | undefined;
   /** A heading of the page's own; the paper's title by default. */
   label?: string | undefined;
-  /** Hide the "Sample documents" link (a page that shows its own). */
+  /** Hide the sample panel (a page that shows its own). */
   hideSamples?: boolean | undefined;
 }
 
@@ -112,11 +113,9 @@ export function DocumentUpload(p: DocumentUploadProps) {
             disabled={busy} onClick={() => cam.current?.click()}>
             {W.photo}</button>
         )}
-        {p.hideSamples !== true && (
-          <a className={s.link} href="#/broker-docread/samples">
-            {W.samplesLink}</a>
-        )}
       </div>
+      {p.hideSamples !== true && (
+        <SamplePanel kind={p.kind} onUse={(f) => void run([f])} />)}
       <input ref={pick} type="file" multiple hidden
         accept={sheet ? W.acceptSheet : W.accept}
         aria-label={`${W.choose}: ${title}`} onChange={(e) => {

@@ -21,10 +21,15 @@ export function campaignLinks(s: Pick<CampaignsSlice, "brokerCampaigns">)
     ({ leadId: r.id, campaignId: c.id, line: c.line })));
 }
 
-/** The same recipients with their names, for the quote journey to greet
+/** The same recipients with their names and, for a client, the email
+ * and mobile the book holds, for the quote journey to greet and fill in
  * a campaign recipient who is not a lead (a contact or a client). */
 export function campaignPeople(s: Pick<CampaignsSlice, "brokerCampaigns">)
-  : (QuoteLink & { name: string })[] {
-  return allCampaigns(s).flatMap((c) => c.recipients.map((r) =>
-    ({ leadId: r.id, campaignId: c.id, line: c.line, name: r.name })));
+  : (QuoteLink & { name: string; email: string; phone: string })[] {
+  const clients = new Map(buildBrokerBook().clients.map((x) =>
+    [x.id, x] as const));
+  return allCampaigns(s).flatMap((c) => c.recipients.map((r) => ({
+    leadId: r.id, campaignId: c.id, line: c.line, name: r.name,
+    email: clients.get(r.id)?.email ?? "",
+    phone: clients.get(r.id)?.phone ?? "" })));
 }

@@ -1,3 +1,4 @@
+import { SALESPEOPLE, SLOT_EMP } from "../../src/broker-book/staff";
 import { PACKS, resolvePack, type TenantConfig } from "@payroll/tenant";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildDemoSource } from "../../src/demo/data/adapter";
@@ -17,7 +18,7 @@ import { brokerBook, SLOT_TARGETS } from
   "../../src/broker-commission/source";
 import {
   attainment, commissionLines, linesOf, PAY_SLOTS, performance,
-  SLOT_PERSON, totalOf,
+  totalOf,
 } from "../../src/broker-paycom/model";
 import { payComPostings } from "../../src/broker-paycom/postings";
 import { applyCommission } from "../../src/broker-paycom/run";
@@ -49,7 +50,9 @@ describe("split to pay line", () => {
     expect(lines.map((l) => l.slot)).toEqual([...PAY_SLOTS]);
     for (const l of lines) {
       expect(BigInt(l.amount), l.slot).toBe(PINNED[l.slot]);
-      expect(l.employeeId).toBe(SLOT_PERSON[l.slot]);
+      expect(l.employeeId).toBe(SLOT_EMP[l.slot]);
+      const seat = SALESPEOPLE.find((s) => s.slot === l.slot)!;
+      expect(l.employeeId).toBe(seat.emp);
     }
     expect(new Set(lines.map((l) => l.employeeId)).size).toBe(5);
   });

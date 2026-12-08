@@ -9,7 +9,7 @@ export const EN = {
   "title": "{company}",
   "lede": "Choose who you are to see the app as they see it.",
   "demo": "Demo: all three see the same live data.",
-  "door.customer": "I am a customer",
+  "door.customer": "I am a client",
   "door.customer.line": "Individuals and families: cars and health cover.",
   "door.company": "I am a company",
   "door.company.line": "A company insuring its staff and its cars.",

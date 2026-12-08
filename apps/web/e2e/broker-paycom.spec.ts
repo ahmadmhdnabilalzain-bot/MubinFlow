@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { findMoney } from "../src/ui/moneyScan";
 import { pastStart } from "./broker-start-helpers";
+import { findMoney } from "../src/ui/moneyScan";
 
 /**
  * Commission in pay and producer performance (BK2). HR adds the
@@ -15,9 +15,9 @@ const signInAs = async (page: Page, who: string): Promise<void> => {
   await page.goto(BROKER);
   await page.evaluate(() => localStorage.removeItem("signedIn"));
   await page.reload();
-  await pastStart(page, new RegExp(`Sign in as\\s*${who}`));
-  await page.getByRole("button", { name: new RegExp(`Sign in as\\s*${who}`) })
-    .first().click();
+  const seat = new RegExp(`Sign in as\\s*${who}`);
+  await pastStart(page, seat);
+  await page.getByRole("button", { name: seat }).first().click();
   await page.waitForLoadState("domcontentloaded");
 };
 
@@ -34,7 +34,7 @@ test("HR adds the commission to the pay run, the payslip shows it, undo " +
   const card = page.getByTestId("broker-paycom");
   await expect(card).toContainText("5 people");
   await expect(card).toContainText(/AED\s*7,547\.44/);
-  await expect(card).toContainText("Saeed Al Ketbi");
+  await expect(card).toContainText("Rakib Uddin");
   const main = page.getByRole("main");
   await expect(main).toContainText(/AED\s*936,803\.51/);
   await page.getByTestId("bpc-add").click();
@@ -42,7 +42,7 @@ test("HR adds the commission to the pay run, the payslip shows it, undo " +
   // The run's totals moved by exactly the commission.
   await expect(main).toContainText(/AED\s*944,350\.95/);
   expect(await noSideways(page)).toBe(true);
-  await go(page, "#/people/emp-008/payslip");
+  await go(page, "#/people/emp-018/payslip");
   const slip = page.getByTestId("commission-slip");
   await expect(slip).toContainText("Commission");
   await expect(slip).toContainText(/AED\s*2,363\.64/);
@@ -59,6 +59,39 @@ test("HR adds the commission to the pay run, the payslip shows it, undo " +
   await expect(main).toContainText(/AED\s*936,803\.51/);
 });
 
+test("the salary file carries the commission, undo takes it out",
+  async ({ page }) => {
+    await signInAs(page, "Maryam");
+    await go(page, "#/pay-run");
+    await page.getByTestId("bpc-add").click();
+    await expect(page.getByTestId("bpc-undo")).toBeVisible();
+    await expect(page.getByTestId("bpc-file-note")).toContainText("Demo");
+    await go(page, "#/pay-run/pay");
+    const main = page.getByRole("main");
+    // The file's total moved by the commission of the five (all in it).
+    await expect(main).toContainText(/AED\s*918,950\.95/);
+    await expect(main).not.toContainText(/AED\s*911,403\.51/);
+    // PR-01's own line (Rakib Uddin since the one slot table, SL1):
+    // 8,250.00 fixed, 4,400.00 variable plus 2,363.64 commission,
+    // 15,013.64 in all.
+    const row = main.locator("tr", { hasText: "Rakib Uddin" });
+    await expect(row).toContainText(/AED\s*15,013\.64/);
+    await page.locator("summary", { hasText: /Show the file as/ }).click();
+    const raw = page.locator("pre").first();
+    await expect(raw).toContainText("EDR,99000000000018");
+    await expect(raw).toContainText("6763.64");
+    await expect(raw).toContainText("918950.95");
+    // The Sign step's figure is the same file total.
+    await go(page, "#/pay-run/approve");
+    await expect(page.getByRole("main")).toContainText(/AED\s*918,950\.95/);
+    expect(await noSideways(page)).toBe(true);
+    await go(page, "#/pay-run");
+    await page.getByTestId("bpc-undo").click();
+    await go(page, "#/pay-run/pay");
+    await expect(main).toContainText(/AED\s*911,403\.51/);
+    await expect(main).not.toContainText(/AED\s*918,950\.95/);
+  });
+
 // FX6: Noura is the Office manager, not the sales team manager, so the
 // page is Vikram's (the sales team manager) and Yousef's.
 for (const who of ["Yousef", "Vikram"]) {
@@ -68,7 +101,7 @@ for (const who of ["Yousef", "Vikram"]) {
     await expect(page.getByRole("heading", { level: 1,
       name: "Producer performance" })).toBeVisible();
     await expect(page.getByRole("main")).toContainText(/AED\s*305,214\.00/);
-    await expect(page.getByRole("main")).toContainText("Saeed Al Ketbi");
+    await expect(page.getByRole("main")).toContainText("Rakib Uddin");
     expect(await noSideways(page)).toBe(true);
   });
 }

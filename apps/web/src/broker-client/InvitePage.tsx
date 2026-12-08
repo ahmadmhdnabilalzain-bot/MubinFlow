@@ -3,7 +3,7 @@ import { navigate } from "../demo/route";
 import { useDemo } from "../demo/state";
 import { useSignInGate } from "../shell/sign-in-gate";
 import b from "../ui/button.module.css";
-import { CLIENT_SECTION } from "./access";
+import { CLIENT_INVITE_SECTION, CLIENT_SECTION } from "./access";
 import { DEMO_CODE, passwordProblem } from "./invite";
 import { inviteFor, stateToday } from "./state";
 import { brokerBook } from "./viewer";
@@ -31,6 +31,13 @@ export function InvitePage(p: { rest: string[] }) {
   const [tried, setTried] = useState(false);
   useEffect(() => {
     if (invite !== null) dispatch({ type: "broker-invite-open", token });
+  }, [invite === null, token]); // eslint-disable-line
+  // The address shows the page, not the invite's own id: the id is
+  // kept in the open page, so the visitor never reads or copies it.
+  useEffect(() => {
+    if (invite !== null && location.hash.includes(token)) {
+      history.replaceState(null, "", `#/${CLIENT_INVITE_SECTION}`);
+    }
   }, [invite === null, token]); // eslint-disable-line
   if (invite === null || stateToday(invite, brokerBook().today) ===
     "expired") {

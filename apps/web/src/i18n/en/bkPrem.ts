@@ -51,6 +51,11 @@ export const bkPrem = {
   noPastDue: "Nothing is past due.",
   summaryOwed: "Owed in total",
   summaryPastDue: "Past due",
+  summaryHeld: "Premium held",
+  heldNote: "Premium held is money collected online while the insurer " +
+    "reviews a health declaration with a yes. It becomes an invoice " +
+    "when the insurer issues the policy. If the insurer declines, it is " +
+    "refunded in full.",
   summaryCount: "Invoices",
   receiptsTitle: "Receipts from payment links",
   noReceipts: "No payment link has been paid yet.",

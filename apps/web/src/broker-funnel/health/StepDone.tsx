@@ -2,6 +2,7 @@ import { Money } from "../../ui/Money";
 import b from "../../ui/button.module.css";
 import { fils } from "@payroll/engine";
 import type { OnlineSale } from "./model";
+import { MemberLines } from "./MemberLines";
 import { insurerName } from "./plans";
 import { say } from "./words";
 import s from "./health.module.css";
@@ -29,13 +30,17 @@ export function StepDone(p: { sale: OnlineSale; policyNo: string | null;
         <h3 className={s["h3"]}>{say("done.receipt")}</h3>
         <dl className={s["sum"]}>
           <div><dt>{say("done.receiptNo")}</dt><dd>{x.receiptNo}</dd></div>
+        </dl>
+        <MemberLines lines={x.members.map((m) => ({ key: m.id,
+          name: m.name, fils: fils(BigInt(m.premiumFils)) }))} />
+        <dl className={s["sum"]}>
           <div><dt>{say("pay.net")}</dt>
             <dd><Money value={fils(BigInt(x.netFils))} size="md" /></dd>
           </div>
           <div><dt>{say("pay.vat")}</dt>
             <dd><Money value={fils(BigInt(x.vatFils))} size="md" /></dd>
           </div>
-          <div><dt>{say("pay.total")}</dt>
+          <div><dt>{say("done.total")}</dt>
             <dd><Money value={fils(BigInt(x.totalFils))} size="lg" /></dd>
           </div>
         </dl>

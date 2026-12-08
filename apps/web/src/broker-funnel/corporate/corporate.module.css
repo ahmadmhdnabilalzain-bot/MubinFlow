@@ -58,3 +58,4 @@
 .error { margin: 0; font-size: var(--text-sm); }
 .done { padding: var(--space-4); border: 1px solid var(--color-divider);
   border-radius: var(--radius-card); display: grid; gap: var(--space-2); }
+.hint { color: var(--color-text-muted); font-size: var(--text-sm); }

@@ -53,19 +53,41 @@ export function StepCar(p: { car: CarForm; about: AboutForm; turn: number;
       (f["emirate"] ?? "").trim().toLowerCase());
     const year = Number(f["year"]);
     const test = toIso(f["testDate"] ?? "");
-    setC((was) => ({ ...was,
-      files: { ...was.files, ...(r.kind === "test_certificate"
-        ? { test: true } : { cardFront: true, cardBack: true }) },
-      ...(r.kind === "registration_card" ? {
-        ...(f["make"] ? { make: f["make"] } : {}),
-        ...(f["model"] ? { model: f["model"] } : {}),
-        ...(Number.isInteger(year) && year > 1900 ? { year: String(year) }
+    setC((was) => {
+      const next: CarForm = { ...was,
+        files: { ...was.files, ...(r.kind === "test_certificate"
+          ? { test: true } : { cardFront: true, cardBack: true }) },
+        ...(r.kind === "registration_card" ? {
+          ...(f["make"] ? { make: f["make"] } : {}),
+          ...(f["model"] ? { model: f["model"] } : {}),
+          ...(Number.isInteger(year) && year > 1900
+            ? { year: String(year) } : {}),
+          ...(f["plate"] ? { plate: f["plate"] } : {}),
+          ...(emirate === undefined ? {} : { plateEmirate: emirate }) }
           : {}),
-        ...(f["plate"] ? { plate: f["plate"] } : {}),
-        ...(emirate === undefined ? {} : { plateEmirate: emirate }) } : {}),
-      ...(r.kind === "test_certificate" && test !== null
-        ? { testDate: test } : {}),
-      ...(f["chassis"] ? { chassis: f["chassis"].toUpperCase() } : {}) }));
+        ...(r.kind === "test_certificate" && test !== null
+          ? { testDate: test } : {}),
+        ...(f["chassis"] ? { chassis: f["chassis"].toUpperCase() } : {}) };
+      // A new car on the card changes what it is worth: a value that no
+      // longer fits is replaced by the suggested one, still editable.
+      const y = Number(next.year);
+      if (r.kind === "registration_card" && y > 0) {
+        const range = valueRange(next.body, y, p.today);
+        const v = Number(next.value);
+        if (next.value === "" || v < range.min || v > range.max) {
+          next.value = String(range.suggested);
+        }
+      }
+      return next;
+    });
+  };
+  /** The Emirates ID gives the driver's date of birth when the box is
+   * empty. Its notes (an ID that has ended) sit beside it and never
+   * stop the visitor. */
+  const fromId = (r: BrokerReading): void => {
+    const born = toIso(r.fields["dob"] ?? "");
+    setC((was) => was.dob === "" && born !== null ? { ...was, dob: born }
+      : was);
   };
   const files = c.files;
   const go = (e: FormEvent): void => {
@@ -100,7 +122,7 @@ export function StepCar(p: { car: CarForm; about: AboutForm; turn: number;
             label={say("up.own")} context={{ formName: p.about.name,
               formChassis: c.chassis }} />
           <DocumentUpload kind="test_certificate" onRead={fromFile}
-            label={say("up.ownTest")} hideSamples
+            label={say("up.ownTest")}
             context={{ formName: p.about.name, formChassis: c.chassis }} />
         </>)}
         {fresh && (
@@ -165,6 +187,9 @@ export function StepCar(p: { car: CarForm; about: AboutForm; turn: number;
             error={err("yearsNoClaim")}
             onChange={(v) => set({ yearsNoClaim: v })} />
         </div>
+        <DocumentUpload kind="emirates_id" onRead={fromId}
+          label={say("up.ownId")} context={{ formName: p.about.name,
+            purpose: "motor", formDob: c.dob }} />
         <Upload label={say("up.noClaims")} done={files.noClaims === true}
           file="no-claims-letter.pdf"
           onAdd={() => addFile(["noClaims"], null)} />

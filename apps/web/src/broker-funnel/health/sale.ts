@@ -38,9 +38,11 @@ export function applicantProblem(a: Applicant, today: string):
   if (a.people.length > 8) return "At most eight members.";
   for (const p of a.people) {
     if (p.name.trim() === "") return "Every member needs a name.";
-    if (!DAY.test(p.dob) || p.dob > today) {
-      return `Check the date of birth of ${p.name}.`;
+    if (DAY.test(p.dob) && p.dob > today) {
+      return `The date of birth of ${p.name} is after today. A baby ` +
+        "can be added once born.";
     }
+    if (!DAY.test(p.dob)) return `Check the date of birth of ${p.name}.`;
   }
   for (const p of a.people) {
     const age = ageOn(p.dob, today);

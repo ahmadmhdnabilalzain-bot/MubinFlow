@@ -57,7 +57,7 @@ const SPECS: readonly Spec[] = [
     goal: "renewals", line: "motor", channel: "whatsapp",
     sentOn: "2026-09-14", share: 100, rates: [78, 52, 40],
     body: "Hello {first name}, your motor cover is due for renewal " +
-      "soon. See your options here: {link}. {handler} can help.",
+      "soon. See your options here: {link}. For help, ask {handler}.",
     eligible: (c, b) => mine(b, c.id).some((p) => isMotor(p)
       && p.end >= "2026-09-14" && p.end <= "2026-12-31"),
     bought: (c, b, on) => mine(b, c.id).filter(isMotor)

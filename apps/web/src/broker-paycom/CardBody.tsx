@@ -12,7 +12,7 @@ import { useToast } from "../ui/Toast";
 import { mayAdd } from "./access";
 import { lineWhy } from "./explain";
 import { linesOf, MONTH, totalOf } from "./model";
-import { DEMO_LINE, peopleWord, splitHref, W } from "./words";
+import { DEMO_LINE, fileNote, peopleWord, splitHref, W } from "./words";
 import s from "./broker-paycom.module.css";
 
 /**
@@ -78,6 +78,8 @@ export default function CardBody() {
           <p className={s.note} data-testid="bpc-added">
             {W.addedBy} {data.employee(added.by).name[lang]} on{" "}
             {added.on}.</p>)}
+        {added !== null && <p className={s.note} data-testid="bpc-file-note">
+          {fileNote()}</p>}
         {reason !== null && added === null && (
           <p className={s.note}>{reason}</p>)}
         <p className={s.note}>{DEMO_LINE}</p>

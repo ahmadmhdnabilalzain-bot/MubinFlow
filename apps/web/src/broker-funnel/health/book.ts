@@ -5,6 +5,9 @@ import type {
 import {
   ONLINE_PLANS, type BrokerBook, type Emirate,
 } from "./source";
+import {
+  medicalInvoiceNos, type IssuedPlacement,
+} from "../../broker-premiums/issued";
 import type { BrokerClientRow, HouseholdRow, PolicyRow } from "./book-rows";
 
 /**
@@ -32,7 +35,8 @@ export type PolicyNos = Readonly<Record<string, string | null>>;
 
 export function withOnlineSales(book: BrokerBook,
   sales: readonly OnlineSale[], policyNos: PolicyNos = {},
-  opts: { money: boolean } = { money: true }): BrokerBook {
+  opts: { money: boolean; invoiceNos?: PolicyNos } = { money: true }):
+  BrokerBook {
   if (sales.length === 0) return book;
   const clients: BrokerClientRow[] = [];
   const households: HouseholdRow[] = [];
@@ -77,12 +81,13 @@ export function withOnlineSales(book: BrokerBook,
       producer: "PR-01", handler: "AH-01", issuedOn: x.boughtOn });
     if (opts.money) {
       const invId = `inv-ol-${x.id.slice(-4)}`;
-      invoices.push({ id: invId, invoiceNo: `INV-ON-${x.id.slice(-4)}`,
+      invoices.push({ id: invId, invoiceNo: opts.invoiceNos?.[x.id] ??
+          `INV-ON-${x.id.slice(-4)}`,
         clientId: head.id, policyId: polId, kind: "premium",
         issuedOn: x.boughtOn, dueOn: x.boughtOn,
         netFils: fils(BigInt(x.netFils)), vatFils: fils(BigInt(x.vatFils)),
         totalFils: fils(BigInt(x.totalFils)), status: "paid" });
-      payments.push({ id: `pay-ol-${x.id.slice(-4)}`, invoiceId: invId,
+      payments.push({ id: x.receiptNo, invoiceId: invId,
         clientId: head.id, at: `${x.boughtOn}T10:00`,
         amountFils: fils(BigInt(x.totalFils)), method: "card" });
     }
@@ -127,6 +132,19 @@ export function policyNosOf(sales: readonly OnlineSale[],
   for (const x of sales) {
     out[x.id] = placements?.find((p) => p.id === x.placementId)?.policyNo
       ?? null;
+  }
+  return out;
+}
+
+/** Each sale's invoice number, from the premium book's own numbering
+ * (broker-premiums issued.ts), so every screen shows the same one. */
+export function invoiceNosOf(sales: readonly OnlineSale[],
+  placements: readonly IssuedPlacement[] | undefined, base: number):
+  PolicyNos {
+  const nos = medicalInvoiceNos(placements, base);
+  const out: Record<string, string | null> = {};
+  for (const x of sales) {
+    out[x.id] = nos.get(x.placementId ?? "") ?? null;
   }
   return out;
 }
