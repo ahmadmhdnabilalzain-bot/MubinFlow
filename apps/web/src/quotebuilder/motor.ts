@@ -163,7 +163,7 @@ export function rateMotor(risk: MotorRisk, t: MotorInsurerTable,
   const subtotal = sumFils([premium, addOnsTotal]);
   const vat = vatOf(subtotal);
   why.push(`VAT at 5% on ${aed(subtotal)} is ${aed(vat)} ` +
-    "(rounded half up to the fil).");
+    "(rounded half up to the fils).");
   const young = risk.driverAge < t.youngDriver.underAge;
   const excess = sumFils([t.excess[risk.cover],
     young ? t.youngDriver.extraExcess : ZERO]);

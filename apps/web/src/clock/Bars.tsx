@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { indicatorBar } from "@payroll/time-client/clock";
 import { useDemo } from "../demo/state";
 import { useLocale } from "../i18n/LocaleProvider";
+import { isBrokerCompany } from "../broker-client/viewer";
 import { meOf, sessionOf } from "./model";
 import { isTextEntry } from "./phoneBar";
 import { useClockActions } from "./useClock";
@@ -61,7 +62,9 @@ export function PhoneClock() {
   const c = useClockActions();
   const typing = useTextFocus();
   const next = c.kinds[0];
-  if (state.readOnly || next === undefined || typing) {
+  // A brokerage has no arrival to log: the bar would cover the page.
+  if (state.readOnly || next === undefined || typing ||
+    isBrokerCompany()) {
     return <>{c.sheets}</>;
   }
   return (

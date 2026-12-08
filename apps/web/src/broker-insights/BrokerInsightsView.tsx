@@ -8,6 +8,7 @@ import { Segmented } from "../ui/Button";
 import { StatTile, StatusChip } from "../ui/kit";
 import { Money } from "../ui/Money";
 import { PageHead } from "../ui/templates";
+import { withTap44 } from "../ui/Tap44";
 import tpl from "../ui/templates/templates.module.css";
 import type { ViewProps } from "../views";
 import { AREAS } from "./areas";
@@ -42,7 +43,7 @@ const TABS: readonly Tab[] = ["book", "insurers", "retention", "cash",
  * back-office seats the grant opens it for) only; the IT seat and a
  * bank company are refused. Every figure opens its working.
  */
-export function BrokerInsightsView(_p: ViewProps) {
+function BrokerInsightsPage(_p: ViewProps) {
   const say = useWords();
   const { lang } = useLocale();
   const { state } = useDemo();
@@ -139,3 +140,6 @@ export function BrokerInsightsView(_p: ViewProps) {
     </div>
   );
 }
+
+/** The view, with 44 px targets on a phone (broker only). */
+export const BrokerInsightsView = withTap44(BrokerInsightsPage);

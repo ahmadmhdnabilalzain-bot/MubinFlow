@@ -155,3 +155,10 @@
   gap: var(--space-2);
   font-size: var(--text-sm);
 }
+
+/* A link in a broker renewal row is a 44 px target. */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

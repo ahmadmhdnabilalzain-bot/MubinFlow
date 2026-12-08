@@ -12,6 +12,7 @@ export const AREAS: readonly Area[] = [
     group: "insights",
     label: { en: "Producer performance", ar: "Producer performance" },
     status: "live", archetype: "custom", roles: ["gm", "manager"],
+    exceptGrants: ["branch_manager"],
     route: { section: "broker-performance" },
     blurb: "What each producer and account handler wrote, sold and " +
       "kept this month and this year, and the commission it earned, " +

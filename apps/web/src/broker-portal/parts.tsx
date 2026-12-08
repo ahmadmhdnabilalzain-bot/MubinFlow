@@ -30,7 +30,9 @@ export function Facts(p: { rows: readonly CoverRow[] }) {
         <div key={r.label} className={s.fact}>
           <dt>{r.label}</dt>
           <dd>{r.money !== undefined ? <Money value={r.money} />
-            : r.text}</dd>
+            : r.text}
+            {r.note !== undefined && (
+              <small className={s.sub}> {r.note}</small>)}</dd>
         </div>
       ))}
     </dl>

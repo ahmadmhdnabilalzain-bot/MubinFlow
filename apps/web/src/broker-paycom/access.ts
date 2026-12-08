@@ -13,5 +13,9 @@ export const mayAdd = (s: Seat): boolean => !s.readOnly &&
 export const maySeeCard = (s: Pick<DemoState, "role">): boolean =>
   s.role === "hr" || s.role === "gm";
 
-export const maySeePerformance = (s: Pick<DemoState, "role">): boolean =>
-  s.role === "gm" || s.role === "manager";
+/** The office managers (branch manager seat) are managers too, but
+ * they are not the sales team manager: they never read it. */
+export const maySeePerformance = (
+  s: Pick<DemoState, "role" | "seatGrants">): boolean =>
+  s.role === "gm" || (s.role === "manager" &&
+    !s.seatGrants.includes("branch_manager"));

@@ -3,7 +3,8 @@ import { buildBrokerBook, type BrokerBook } from "./source";
 import { withCancelled } from "./cancel";
 import { useDemo } from "../demo/state";
 import { withFunnelBase } from "../broker-funnel/overlay";
-import { withOnlineSales } from "../broker-funnel/health/book";
+import { policyNosOf, withOnlineSales }
+  from "../broker-funnel/health/book";
 import { booksOfState } from "./issued";
 import { useBook } from "../broker-book/hook";
 import { booksIn } from "./scope";
@@ -29,12 +30,14 @@ export function useAllBooks(): Books {
   // A client who bought online has no row in the data set: the book
   // gets theirs (no invoice: that comes from the issued placement).
   const sales = state.bfHealth.sales;
-  const base = useMemo(() => withOnlineSales(withFunnelBase(raw,
-    state.brokerFunnel), sales, {}, { money: false }),
-  [raw, state.brokerFunnel, sales]);
   const placements = state.crm?.placements;
+  const base = useMemo(() => withOnlineSales(withFunnelBase(raw,
+    state.brokerFunnel), sales, policyNosOf(sales, placements),
+  { money: false }), [raw, state.brokerFunnel, sales, placements]);
+  const healthSales = state.crm?.healthSales;
   return useMemo(() => booksOfState(base, { bkPrem: state.bkPrem,
-    crm: { placements } }), [base, state.bkPrem, placements]);
+    crm: { placements, healthSales } }),
+  [base, state.bkPrem, placements, healthSales]);
 }
 
 /** The live premium state of every invoice (invoice id to state),
@@ -54,4 +57,19 @@ export function useLiveBook(): BrokerBook {
   const base = useMemo(() => buildBrokerBook(), []);
   return useMemo(() => withCancelled(base, state.bkPrem),
     [base, state.bkPrem]);
+}
+
+/** Money collected online for a health sale whose declaration has a
+ * yes: the insurer has not issued the policy, so there is no invoice
+ * yet. Finance sees it as held premium until the insurer replies. */
+export function useHeldPremium(): { count: number; totalFils: bigint } {
+  const { state } = useDemo();
+  const sales = state.bfHealth.sales;
+  const placements = state.crm?.placements;
+  return useMemo(() => {
+    const held = sales.filter((x) => x.review && !(placements ?? []).some(
+      (p) => p.id === x.placementId && p.policyNo !== null));
+    return { count: held.length, totalFils: held.reduce(
+      (n, x) => n + BigInt(x.totalFils), 0n) };
+  }, [sales, placements]);
 }

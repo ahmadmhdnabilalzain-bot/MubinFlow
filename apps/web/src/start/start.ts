@@ -4,6 +4,7 @@ import { personaOf, type SignedIn } from "../demo/sign-in";
 import { titleOf } from "../broker-book/staff";
 import type { GrantId } from "../nav/seats";
 import { parseHash } from "../demo/route";
+import { salespersonOf } from "../broker-book/staff";
 
 /**
  * The broker's start screen: who is looking at the demo. Pure rules
@@ -116,7 +117,13 @@ export function staffSeats(d: DemoData): StaffSeat[] {
   if (second !== undefined) {
     out.push({ key: "salesperson", personId: second.id, who: {
       role: "employee", meId: second.id },
+<<<<<<< HEAD
     seat: titleOf(second.id) ?? "Account handler",
+=======
+    // The title is the slot table's (broker-book staff.ts), the same
+    // one every page shows once the person is signed in.
+    seat: salespersonOf(second.id)?.job ?? "Account handler",
+>>>>>>> origin/claude/broker-int
     sees: "Sees only their own leads and clients." });
   }
   held("finance", "finance_officer", "Finance officer",

@@ -32,7 +32,8 @@ export function Overview(p: { v: ClientView }) {
   const live = sc.policies.filter(isLive);
   const due = openInvoices(sc);
   const renew = new Set(renewalsDue(sc).map((x) => x.id));
-  const asks = openRequests(state, state.bkCoFleet, p.v.scope.clientId);
+  const asks = openRequests(state, state.bkCoFleet, p.v.scope.clientId,
+    state.brokerFleetEndorsements);
   const waiting = quotes.filter((q) => q.state === "open");
   return (
     <CompanyPage title={`Welcome, ${contact?.name ?? sc.headName}`}

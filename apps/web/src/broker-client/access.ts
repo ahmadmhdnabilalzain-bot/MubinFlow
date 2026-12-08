@@ -39,6 +39,7 @@ export const CLIENT_OFF_NAV = [
   { id: "quotes", rest: ["quotes"] },
   { id: "members", rest: ["members"] },
   { id: "fleet", rest: ["fleet"] },
+  { id: "request", rest: ["request"] },
 ] as const;
 export type ClientPageId = ClientButtonId |
   (typeof CLIENT_OFF_NAV)[number]["id"];
@@ -64,10 +65,12 @@ const WORDS: Readonly<Record<string, readonly string[]>> = {
   quotes: [],
   members: ["request", "card", "network"],
   fleet: ["request", "certificate"],
+  request: ["fleet", "group-medical"],
 };
 
 /** Roots only a company contact opens (the corporate side). */
-export const COMPANY_ONLY: readonly string[] = ["members", "fleet"];
+export const COMPANY_ONLY: readonly string[] = ["members", "fleet",
+  "request"];
 
 /** The buttons of a company contact's app, in order. Overview is
  * home; claims, payments, documents and messages are the shared pages. */

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAssistantAsked } from "../broker-portal/askOpen";
 import { setNetworkPreset } from "../broker-portal/preset";
 import { holdDraft } from "../broker-comms/draft";
 import { useDemo } from "../demo/state";
@@ -8,7 +9,8 @@ import { ctxOf } from "./ctx";
 import { reply } from "./engine";
 import { brokerBookOnce } from "./book";
 import type { Button, Pending, Reply } from "./types";
-import { W, SUGGEST } from "./words";
+import { suggestionsOf } from "./suggest";
+import { W } from "./words";
 import s from "./ask.module.css";
 
 /**
@@ -41,6 +43,10 @@ export function AskDock() {
   const end = useRef<HTMLLIElement>(null);
   const who = ctx?.viewer.kind ?? "individual";
 
+  const asked = useAssistantAsked();
+  useEffect(() => {
+    if (asked > 0) setOpen(true);
+  }, [asked]);
   useEffect(() => {
     if (open) input.current?.focus();
   }, [open]);
@@ -92,7 +98,7 @@ export function AskDock() {
         {turns.length === 0 && (<li className={s.app}>
           <p>{W.empty}</p>
           <ul className={s.steps}>
-            {SUGGEST[who].map((q) => (<li key={q}>
+            {suggestionsOf(ctx).map((q) => (<li key={q}>
               <button type="button" className={s.step}
                 onClick={() => ask(q)}>{q}</button></li>))}
           </ul></li>)}

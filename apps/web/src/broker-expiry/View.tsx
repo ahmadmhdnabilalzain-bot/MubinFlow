@@ -7,6 +7,7 @@ import { Outside } from "../shell/Outside";
 import b from "../ui/button.module.css";
 import { FilterList, StatusPill } from "../ui/templates";
 import { useToast } from "../ui/Toast";
+import { slotWord } from "../broker-links/text";
 import type { ViewProps } from "../views";
 import { brokerBook } from "../broker-commission/source";
 import { useBook } from "../broker-book/hook";
@@ -65,7 +66,7 @@ export function BrokerExpiryView(p: ViewProps) {
         { key: "c", label: W.client, render: (i) => i.clientName },
         { key: "w", label: W.expires, render: (i) =>
           `${formatDate(i.expiresOn, lang)}, ${whenWords(i.days)}` },
-        { key: "h", label: W.handler, render: (i) => i.handler },
+        { key: "h", label: W.handler, render: (i) => slotWord(i.handler) },
         { key: "s", label: W.step, render: (i) => {
           const t = bkExp.tasks[i.id];
           const r = bkExp.reminders[i.id];
@@ -88,7 +89,8 @@ export function BrokerExpiryView(p: ViewProps) {
               onClick={() => {
                 dispatch({ type: "bkexp-task", id: i.id,
                   handler: i.handler, stamp });
-                toast.show(`Task made for ${i.handler}: ${taskText(i)}`,
+                toast.show(`Task made for ${slotWord(i.handler)}: ` +
+                  taskText(i),
                   () => dispatch({ type: "bkexp-task-undo", id: i.id }));
               }}>{W.makeTask}</button>
           ) : (

@@ -1,7 +1,7 @@
 import type { Fils } from "@payroll/engine";
 import { useDemo } from "../demo/state";
 import { formatDate } from "../i18n/format";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useCommissionT } from "./outside";
 import { itemHref } from "../item/href";
 import { Money } from "../ui/Money";
 import { FilterList } from "../ui/templates";
@@ -32,7 +32,7 @@ interface Row {
  * is the company's setting.
  */
 export function Clawbacks() {
-  const { lang, t } = useLocale();
+  const { lang, t } = useCommissionT();
   const { state } = useDemo();
   const days = windowDays(state);
   const rows: Row[] = statements(days).flatMap((s) => s.clawbacks.map((c) =>

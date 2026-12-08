@@ -4,6 +4,7 @@ import { useDemo } from "../demo/state";
 import { Card, SectionHeader } from "../ui/kit";
 import { NotFound } from "../people/papers/Outside";
 import { checklistOf, requiredDocs } from "./onboarding";
+import { dayWords } from "../broker-links/text";
 import { demoSender } from "./port";
 import type { OnboardStep } from "./state";
 import { useBrokerBook } from "./useBrokerBook";
@@ -92,7 +93,7 @@ export function OnboardingDetail(p: { clientId: string }) {
       {log.length === 0 ? <p className={s.lede}>{LOG_EMPTY}</p> : (
         <ol className={s.log}>
           {log.map((e) => (
-            <li key={e.id}>{e.on}, {STEP_WORD[e.step]}
+            <li key={e.id}>{dayWords(e.on)}, {STEP_WORD[e.step]}
               {e.docKind !== null ? `: ${e.docKind.replace(/_/g, " ")}`
                 : ""}, {e.channel}, {RECEIPT_WORD} {e.ref}</li>
           ))}

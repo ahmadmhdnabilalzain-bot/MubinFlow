@@ -26,6 +26,7 @@ export { BarChart, compact, Waterfall } from "./Chart";
 export type { BarDatum, WaterfallStep } from "./Chart";
 export { PageFoot } from "./PageFoot";
 export { Empty } from "./Empty";
+export { Page } from "./Page";
 export { Loading } from "./Loading";
 export { RowDecision } from "./RowDecision";
 export type { RowChoice } from "./RowDecision";

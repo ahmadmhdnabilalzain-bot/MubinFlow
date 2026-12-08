@@ -194,12 +194,6 @@ export function Builder(p: { id: string | null; client: string | null;
       <Card as="section" container pad="md" ariaLabel="Client and risk">
         <div className={s.stack}>
           <h2 className={s.h2}>{W.clientRisk}</h2>
-          <div className={s.bar}>
-            {templates.map((t) => (
-              <button key={t.id} type="button" className={s.chip}
-                onClick={() => addTemplate(t)}>
-                {W.startFrom(t.name)}</button>))}
-          </div>
           <div className={s.grid}>
             <SelectField label={W.client} value={clientRef}
               options={[["", "A new prospect"], ...book.clients.map((c) =>
@@ -211,6 +205,12 @@ export function Builder(p: { id: string | null; client: string | null;
             <SelectField label={W.line} value={risk.line}
               options={[["motor", "Motor"], ["medical", "Medical"]]}
               onChange={pickLine} />
+          </div>
+          <div className={s.bar}>
+            {templates.map((t) => (
+              <button key={t.id} type="button" className={s.chip}
+                onClick={() => addTemplate(t)}>
+                {W.startFrom(t.name)}</button>))}
           </div>
           {client !== undefined && <p className={s.muted}>
             <RecordLink to={{ kind: "client", id: client.id }}>

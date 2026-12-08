@@ -6,7 +6,7 @@ import {
 } from "./Parts";
 import { readVehicles, VEHICLE_SAMPLE } from "./parse";
 import { CompanyFields, RequestPage, useCompanyForm } from "./Request";
-import { fleetRequestIn } from "./submit";
+import { fleetRequestIn, type CompanyForm } from "./submit";
 import { say } from "./words";
 import s from "./corporate.module.css";
 
@@ -16,16 +16,18 @@ import s from "./corporate.module.css";
  * file by the demo's simulated reader), the current insurer and the
  * renewal date make one CRM opportunity and a task for the handler.
  */
-export function FleetRequest(p: { link: QuoteLink | null }) {
+export function FleetRequest(p: { link: QuoteLink | null;
+  /** The company's own app: its details come filled in. */
+  prefill?: Partial<CompanyForm>; embedded?: boolean }) {
   const today = brokerBook().today;
-  const { f, set } = useCompanyForm();
+  const { f, set } = useCompanyForm(p.prefill);
   const [file, setFile] = useState({ text: "", name: "" });
   const read = useMemo(() => file.text === "" ? null
     : readVehicles(file.text, today), [file.text, today]);
   const rows = read?.rows ?? [];
   return (
     <RequestPage title={say("fleet.title")} lede={say("fleet.lede")}
-      f={f} today={today}
+      f={f} today={today} embedded={p.embedded === true}
       missing={rows.length === 0 ? say("needFile") : null}
       build={() => fleetRequestIn(f, rows, file.name, today,
         p.link)}>

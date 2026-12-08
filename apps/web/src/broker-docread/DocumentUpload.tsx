@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 import { intake } from "./intake";
 import { isSheetKind, KIND_TITLE, type DocKind } from "./kinds";
 import { ReadingCard } from "./ReadingCard";
+import { SamplePanel } from "./SamplePanel";
 import { BROKER_TODAY } from "./source";
 import type { BrokerReading, CheckCtx } from "./types";
 import { W } from "./words";
@@ -31,6 +32,9 @@ export interface DocumentUploadProps {
   context?: Omit<CheckCtx, "today"> | undefined;
   /** A heading of the page's own; the paper's title by default. */
   label?: string | undefined;
+  /** The visible heading when the page already names the paper (a
+   * picker above says which one); the labels keep the paper's title. */
+  heading?: string | undefined;
   /** Hide the "Sample documents" link (a page that shows its own). */
   hideSamples?: boolean | undefined;
 }
@@ -101,7 +105,7 @@ export function DocumentUpload(p: DocumentUploadProps) {
         setOver(false);
         void run(Array.from(e.dataTransfer.files));
       }}>
-      <h2 id={`${id}-t`} className={s.dropTitle}>{title}</h2>
+      <h2 id={`${id}-t`} className={s.dropTitle}>{p.heading ?? title}</h2>
       <p className={s.muted}>{W.drop}</p>
       <div className={s.row}>
         <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
@@ -112,11 +116,9 @@ export function DocumentUpload(p: DocumentUploadProps) {
             disabled={busy} onClick={() => cam.current?.click()}>
             {W.photo}</button>
         )}
-        {p.hideSamples !== true && (
-          <a className={s.link} href="#/broker-docread/samples">
-            {W.samplesLink}</a>
-        )}
       </div>
+      {p.hideSamples !== true && (
+        <SamplePanel kind={p.kind} onUse={(f) => void run([f])} />)}
       <input ref={pick} type="file" multiple hidden
         accept={sheet ? W.acceptSheet : W.accept}
         aria-label={`${W.choose}: ${title}`} onChange={(e) => {

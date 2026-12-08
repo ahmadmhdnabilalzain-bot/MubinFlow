@@ -11,6 +11,7 @@ import { History } from "./History";
 import { BookRefusal } from "../broker-book/Refusal";
 import { useBook } from "../broker-book/hook";
 import { Missing } from "./Missing";
+import { policyPremium } from "./premium";
 import { book, companyOf } from "./source";
 import type { GmAdded } from "./state";
 import { TABS, type Tab } from "./Tabs";
@@ -56,6 +57,9 @@ export function CompanyPage(p: { id: string; tab: string | undefined }) {
         .map((e) => [e.subjectId, e.status] as const));
       const waiting = pendingOf(state, c.client.id);
       const a = totalsOf(censusOf(c.client.id, appliedOnly(state)), today);
+      const net = policyPremium(c.client.id, state, today)!.netFils;
+      const netApplied = policyPremium(c.client.id, appliedOnly(state),
+        today)!.netFils;
       const tag = (k: "stat.members" | "stat.annual"): string => waiting === 0
         ? say(k) : say("stat.ifApply", { label: say(k) });
       return <Census c={c} rows={census} today={today} states={states}
@@ -63,11 +67,10 @@ export function CompanyPage(p: { id: string; tab: string | undefined }) {
         summary={[
         { label: tag("stat.members"), value: `${String(t.members)} (${
           String(t.employees)} + ${String(t.dependants)})` },
-        { label: tag("stat.annual"), value: <Money value={t.annualFils}
-          size="sm" /> },
+        { label: tag("stat.annual"), value: <Money value={net} size="sm" /> },
         ...(waiting === 0 ? [] : [
           { label: say("stat.applied"), value: <>{`${String(a.members)}, `}
-            <Money value={a.annualFils} size="sm" /></> },
+            <Money value={netApplied} size="sm" /></> },
           { label: waiting === 1 ? say("stat.pending1")
             : say("stat.pending", { n: waiting }), value: "" }]),
         { label: say("col.ends"), value: formatDate(c.policy.end, lang) },

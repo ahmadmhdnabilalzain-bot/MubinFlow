@@ -78,7 +78,7 @@ export function Detail(p: { clientId: string; kind: DetailKind;
           label={pick(FULL_CLAIM, lang)} />}
         {!renewable ? null : <ActionLink
           to={{ kind: "quotation", id: "new" }}
-          query={`?renew=${policy.id}`}
+          query={`?renew=${policy.id}`} button="primary"
           label={pick(START_RENEWAL, lang)} />}</>}>
       <p className={s.muted}><StatusChip tone="neutral">{d.sub}
       </StatusChip></p>

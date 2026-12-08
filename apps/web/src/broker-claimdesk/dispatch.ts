@@ -6,6 +6,7 @@ import type {
   Policy,
 } from "./source";
 import { PHOTO_ANGLES } from "../motorclaims";
+import { dayWords } from "../broker-links/text";
 
 export interface Attachment {
   id: string;
@@ -93,7 +94,7 @@ export function notificationFor(book: Pick<BrokerBook, "tpas">, c: Claim,
     `Please register this ${KIND_WORD[c.kind]} for our client.`, "",
     `Claim reference: ${c.claimNo}`, `Policy: ${p.policyNo}`,
     `Client: ${client.name}`, `Claimant: ${c.claimantName}`,
-    `Date of incident: ${c.incidentOn}`,
+    `Date of incident: ${dayWords(c.incidentOn)}`,
     ...(c.motor === undefined ? [] : [
       `Police report no.: ${c.motor.police.reportNo}`,
       `Vehicle plate: ${c.motor.police.plate}`]),

@@ -27,8 +27,13 @@ export function QuoteCard(p: { card: Card; chosen: boolean;
   const c = p.card;
   const r = c.rated;
   const label = (code: string): string => say(`addon.${code}` as never);
-  const agency = r.addOns.some((a) => a.code === "agency_repair" &&
+  const agencyAdd = r.addOns.find((a) => a.code === "agency_repair" &&
     a.selected);
+  // Said plainly: repairs at the agency are in the price either because
+  // the insurer includes them, or because the visitor asked for them.
+  const repair = agencyAdd === undefined ? "q.repair.network"
+    : agencyAdd.status === "included" ? "q.repair.agencyIncluded"
+      : "q.repair.agency";
   const optional = r.addOns.filter((a) => a.status === "optional");
   const ticked = r.addOns.filter((a) => a.status === "optional" &&
     a.selected).map((a) => a.code as string);
@@ -52,7 +57,7 @@ export function QuoteCard(p: { card: Card; chosen: boolean;
       <ul className={s["facts"]}>
         <li>{say("q.excess", { amount: aed(r.excess) })}</li>
         {c.cover === "comprehensive" && (
-          <li>{say(agency ? "q.repair.agency" : "q.repair.network")}</li>)}
+          <li>{say(repair)}</li>)}
         <li><strong>{say("q.included")}:</strong> {c.included.length === 0
           ? say("q.none") : c.included.map(label).join(", ")}</li>
       </ul>

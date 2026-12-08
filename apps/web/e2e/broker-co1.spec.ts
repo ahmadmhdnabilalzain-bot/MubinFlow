@@ -140,7 +140,7 @@ test.describe("the company contact", () => {
       await expect(page.getByTestId("by-company").first())
         .toContainText("Requested by the company");
       await go(page, "#/broker-fleets/company:cli-001");
-      await expect(page.getByTestId("company-fleet-requests"))
+      await expect(page.getByTestId("fl-endorsement").first())
         .toContainText("DX A 9001");
     });
 });
@@ -156,8 +156,8 @@ test.describe("the public group medical request", () => {
       await expect(h1(page)).toHaveText(
         "Get a quotation for your staff medical cover");
       await page.getByLabel("Company name").fill("Falcon Demo Cargo LLC");
-      await page.getByRole("button", { name: "Use a sample trade licence" })
-        .click();
+      await page.getByRole("button", {
+        name: "Use this sample: Sample: trade licence" }).click();
       await page.getByLabel("Contact name").fill("Hind Sabry");
       await page.getByLabel("Email").fill("hind@falcon.demo.example");
       await page.getByLabel("Phone").fill("+971 4 555 0100");

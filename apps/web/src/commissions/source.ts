@@ -43,11 +43,18 @@ export function windowDays(s: Pick<AgentComSlice, "agentSettings">): number {
   return e?.value ?? configuredWindow();
 }
 
+/** In the broker company a sample broker firm carries "Demo" in its
+ * name, like every company of the broker data. */
+const demoed = (x: AgentStatement): AgentStatement =>
+  tenantConfig().sector.profile !== "broker" || x.payee.kind !== "broker"
+    || /demo/i.test(x.payee.name) ? x
+    : { ...x, payee: { ...x.payee, name: `${x.payee.name} (Demo)` } };
+
 export const statements = (days: number): AgentStatement[] =>
-  agentStatements(days);
+  agentStatements(days).map(demoed);
 
 export const totals = (days: number): AgentTotals =>
-  agentTotals(statements(days));
+  agentTotals(agentStatements(days));
 
 export const statementOf = (days: number, id: string):
   AgentStatement | null =>

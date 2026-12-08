@@ -53,7 +53,7 @@ describe("list rows name each figure on phone", () => {
       expect(view).toContain(`<PhoneLabel label={W.${w}}>`);
     }
     expect(COMMISSION.expected).toBe("Expected");
-    expect(COMMISSION.received).toBe("Received");
+    expect(COMMISSION.received).toBe("On the statement");
     expect(COMMISSION.difference).toBe("Difference");
   });
 });

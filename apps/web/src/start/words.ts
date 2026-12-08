@@ -8,8 +8,13 @@ import { useLocale } from "../i18n/LocaleProvider";
 export const EN = {
   "title": "{company}",
   "lede": "Choose who you are to see the app as they see it.",
+<<<<<<< HEAD
   "demo": "Demo: one set of data; each seat sees what its role allows.",
   "door.customer": "I am a customer",
+=======
+  "demo": "Demo: all three see the same live data.",
+  "door.customer": "I am a client",
+>>>>>>> origin/claude/broker-int
   "door.customer.line": "Individuals and families: cars and health cover.",
   "door.company": "I am a company",
   "door.company.line": "A company insuring its staff and its cars.",
@@ -22,6 +27,9 @@ export const EN = {
   "soon": "Coming next",
   "company.title": "Which company?",
   "company.lede": "Pick a company contact to open the company dashboard.",
+  "company.sees": "Sees the whole company: staff cover and fleet.",
+  "company.note": "Demo: roles are not narrowed yet. Both contacts of " +
+    "a company see all of its pages.",
   "brokerage.title": "Who works at the brokerage?",
   "brokerage.lede": "Pick a seat. Each one sees a different dashboard.",
   "brokerage.more": "More sign-in options",

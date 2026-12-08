@@ -51,6 +51,8 @@ export function roleAllows(a: Area, who: Viewer): boolean {
   // A read-only seat (the chairman) reaches only what its grants list.
   if (seat.readOnly === true) return grantsOpen(seat.grants, a.id);
   const role = seat.role;
+  if (a.exceptGrants !== undefined && seat.grants.some((g) =>
+    a.exceptGrants?.includes(g) === true)) return false;
   if (a.roles === undefined || a.roles.includes(role)) return true;
   if (role === "it" && a.section === "setup" && a.noIt !== true &&
     a.roles.includes("hr")) return true;

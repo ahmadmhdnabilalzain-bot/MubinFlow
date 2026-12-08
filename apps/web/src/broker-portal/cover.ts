@@ -17,6 +17,8 @@ export interface CoverRow {
   label: string;
   text?: string | undefined;
   money?: Fils | undefined;
+  /** A rule that goes with the row, in small words under the value. */
+  note?: string | undefined;
 }
 
 export type AddOnState = "included" | "optional" | "not_offered";
@@ -65,8 +67,8 @@ export function benefitRows(b: BrokerBook, p: PortalPolicy): CoverRow[] {
         : "Third party liability" },
       ...(comp ? [{ label: "Agreed vehicle value",
         money: p.sumInsuredFils }] : []),
-      ...(comp && r ? [{ label: "Excess on each claim",
-        money: r.excessFils }] : []),
+      ...(comp && r ? [{ label: "Excess", money: r.excessFils,
+        ...excessNote(termsRow(b, p.id)) }] : []),
       { label: "Repairs", text: comp ? (addOnsOf(b, p).find((a) =>
         a.kind === "agency_repair")?.state === "included"
         ? "Agency repair" : "The insurer's network garages")
@@ -111,7 +113,7 @@ const MOTOR_TERMS: readonly TermsBlock[] = [
     "Damage you cause to other people and their property.",
     "Cover applies to the vehicles listed on your schedule."] },
   { heading: "What you pay", points: [
-    "The excess on each claim, shown under My cover.",
+    "Your excess, shown under My cover.",
     "Anything outside the cover or limits in your schedule."] },
   { heading: "If something happens", points: [
     "Stop safely and get a police accident report where one is "
@@ -192,7 +194,23 @@ export const TERMS_DEMO_LINE =
   + "is what counts.";
 
 /** Said when the data holds no value: no cover is invented. */
+/** An add-on name inside a sentence: lower case, but GCC stays GCC. */
+const inSentence = (label: string): string =>
+  label.startsWith("GCC") ? label : label.toLowerCase();
+
 export const ASK_HANDLER = "Ask your account handler.";
+
+/** The excess rule, in the words the terms use (one source). */
+const EXCESS_RULE = { always: "The excess applies on every claim.",
+  at_fault: "The excess applies only when you are at fault." } as const;
+
+const excessRule = (t: MotorPolicyTerms): string =>
+  t.excessAppliesWhen === "always" ? EXCESS_RULE.always
+    : EXCESS_RULE.at_fault;
+
+/** The rule beside the excess row; none when the terms are not on file. */
+const excessNote = (t: MotorPolicyTerms | undefined)
+  : { note?: string } => t === undefined ? {} : { note: excessRule(t) };
 
 const line = (text: string, money?: Fils): TermsLine =>
   money === undefined ? { text } : { text, money };
@@ -236,10 +254,8 @@ function motorSections(b: BrokerBook, p: PortalPolicy): TermsSection[] {
       : "Replacement car: not included."));
     covered.push(line(t.roadsideHelp ? "Roadside help: included."
       : "Roadside help: not included."));
-    pays.push(line("Excess on each claim: {money}", t.excessFils));
-    pays.push(line(t.excessAppliesWhen === "always"
-      ? "The excess applies on every claim."
-      : "The excess applies only when you are at fault."));
+    pays.push(line("Excess: {money}", t.excessFils));
+    pays.push(line(excessRule(t)));
     pays.push(...ageBands(t));
     happens.push(line(t.cashSettlementAllowed
       ? "Cash settlement is possible" + (t.insurerAgreementFirst
@@ -249,7 +265,7 @@ function motorSections(b: BrokerBook, p: PortalPolicy): TermsSection[] {
   const opt = addOnsOf(b, p).filter((a) => a.state === "optional");
   if (opt.length > 0) {
     pays.push(line("Optional add-ons cost extra: "
-      + opt.map((a) => a.label.toLowerCase()).join(", ") + "."));
+      + opt.map((a) => inSentence(a.label)).join(", ") + "."));
   }
   return [
     { heading: "What is covered", lines: covered },

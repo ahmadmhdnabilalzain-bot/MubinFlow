@@ -1,8 +1,8 @@
 import { dayWords } from "../broker-links/text";
 import { useMemo, useState } from "react";
 import { useDemo } from "../demo/state";
-import { Card, SectionHeader } from "../ui/kit";
-import { FilterList } from "../ui/templates";
+import { Card } from "../ui/kit";
+import { FilterList, Page, PageHead } from "../ui/templates";
 import { useBrokerBook } from "./useBrokerBook";
 import { navigate } from "../demo/route";
 import { type SampleReading, type ScanKind, SCAN_KINDS, SCAN_TITLE,
@@ -65,9 +65,8 @@ export function ScanPage() {
     book.clients.find((c) => c.id === id)?.name ?? id;
 
   return (
-    <div className={s.page}>
-      <SectionHeader level={2} title={W.title}
-        sub={SCAN_LEDE} />
+    <Page>
+      <PageHead title={W.title} lede={SCAN_LEDE} />
       <Card className={s.form}>
         <fieldset className={s.field}>
           <legend>{W.paper}</legend>
@@ -136,7 +135,7 @@ export function ScanPage() {
       )}
       {note !== "" && <p role="status" className={s.note}>{note}</p>}
 
-      <FilterList title={W.filedHead}
+      {filed.length > 0 && <FilterList title={W.filedHead}
         lede="Taking a reading back marks it undone; the trail keeps it."
         rows={filed} rowKey={(r) => String(r.id)} summary={[]}
         searchText={(r) => `${nameOf(r.clientId)} ${r.kind}`}
@@ -152,10 +151,10 @@ export function ScanPage() {
                 id: r.id })}>{W.takeBack}</button>) },
         ]}
         rowHref={(r) => `#/broker-docs/onboarding/${r.clientId}`}
-        empty="No documents filed yet." />
+        empty="No documents filed yet." />}
       <button type="button" className={s.link}
         onClick={() => navigate("broker-docs", "onboarding")}>
         {W.checklists}</button>
-    </div>
+    </Page>
   );
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useLinks, useListLinks } from "./useLinks";
 import type { ListId, Ref } from "./targets";
+import b from "../ui/button.module.css";
 import s from "./links.module.css";
 
 /**
@@ -14,10 +15,14 @@ export function RecordLink(p: { to: Ref; children: ReactNode }) {
 }
 
 /** A link in an action row, drawn only when the seat may open it. */
-export function ActionLink(p: { to: Ref; label: string; query?: string }) {
+export function ActionLink(p: { to: Ref; label: string; query?: string;
+  /** Drawn as a 44 px button (the page's main action), not a link. */
+  button?: "primary" | "secondary" }) {
   const href = useLinks()(p.to);
   return href === null ? null
-    : <a className={s.link} href={`${href}${p.query ?? ""}`}>{p.label}</a>;
+    : <a className={p.button === undefined ? s.link
+      : `${b.btn} ${b[p.button]}`}
+    href={`${href}${p.query ?? ""}`}>{p.label}</a>;
 }
 
 /** Links to the lists behind a page's figures, each drawn only when the

@@ -1,6 +1,6 @@
 import { fils } from "@payroll/engine";
 import { useDemo } from "../demo/state";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useCommissionT } from "./outside";
 import { ReportPage } from "../ui/templates";
 import { NotPayroll } from "./NotPayroll";
 import type { Cell } from "../ui/templates";
@@ -19,7 +19,7 @@ const LINES = [["motor", "swMisc.comLineMotor"],
 
 export function Report() {
   const { state } = useDemo();
-  const { t } = useLocale();
+  const { t } = useCommissionT();
   const all = statements(windowDays(state));
   const rows: Cell[][] = LINES.map(([id, label]) => {
     const lines = all.flatMap((s) => s.lines.filter((l) => l.line === id));

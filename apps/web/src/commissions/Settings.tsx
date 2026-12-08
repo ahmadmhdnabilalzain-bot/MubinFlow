@@ -1,7 +1,7 @@
 import { useDemo } from "../demo/state";
 import { personFor } from "../demo/time-off";
 import { formatDate } from "../i18n/format";
-import { useLocale } from "../i18n/LocaleProvider";
+import { useCommissionT } from "./outside";
 import {
   SettingsPage,
   type ChangeLogEntry,
@@ -23,7 +23,7 @@ const KEY = "clawbackWindowDays";
  */
 export function CommissionSettings() {
   const { data, state, dispatch } = useDemo();
-  const { lang, t } = useLocale();
+  const { lang, t } = useCommissionT();
   const toast = useToast();
   const say = useSay();
   const days = windowDays(state);

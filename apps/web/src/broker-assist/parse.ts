@@ -87,14 +87,24 @@ export function nameIn(q: string, names: readonly { id: string;
   return one.length === 1 ? one[0] : undefined;
 }
 
-/** Specialty buttons offered when the kind of care is missing. */
-export const CARE_CHOICES: ReadonlyArray<[Specialty, string]> = [
-  ["paediatrics", "Paediatrics"], ["orthopaedics", "Orthopaedics"],
-  ["maternity", "Maternity"], ["dental", "Dental"],
-  ["general", "General practice"], ["cardiology", "Cardiology"]];
+/** The care words of the network page's filter, one set for both. */
+export { SPECIALTY_WORD as SPECIALTY_LABEL } from "../broker-portal/network";
 
-export const SPECIALTY_LABEL: Record<Specialty, string> = {
-  general: "General practice", paediatrics: "Paediatrics",
-  maternity: "Maternity", cardiology: "Cardiology", dental: "Dental",
-  optical: "Optical", orthopaedics: "Orthopaedics",
-  dermatology: "Dermatology" };
+/** "Try another emirate", or a bare "those" follow-up. */
+export const anotherEmirate = (q: string): boolean =>
+  norm(q).includes(" another emirate");
+export const ofThose = (q: string): boolean =>
+  /\b(those|them|these|that list)\b/i.test(q);
+
+/** The client of the book named in the question, other than `own`:
+ * a person by full name, a company by its first word ("Dunes"). */
+export function otherNamed(q: string, own: string,
+  names: readonly { id: string; name: string; company: boolean }[]):
+  boolean {
+  const w = norm(q);
+  return names.some((n) => n.id !== own && (has(w, n.name.toLowerCase())
+    || (n.company && firstWord(n.name).length > 3 &&
+      has(w, firstWord(n.name)))));
+}
+
+const firstWord = (n: string): string => n.toLowerCase().split(" ")[0] ?? "";

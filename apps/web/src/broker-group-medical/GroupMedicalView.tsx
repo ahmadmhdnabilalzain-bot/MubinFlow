@@ -7,6 +7,7 @@ import { Outside } from "../shell/Outside";
 import type { ViewProps } from "../views";
 import { censusOf, deadlinesOf, totalsOf } from "./census";
 import { CompanyPage } from "./CompanyPage";
+import { policyPremium } from "./premium";
 import { changesThisMonth } from "./history";
 import s from "./group-medical.module.css";
 import { useBook } from "../broker-book/hook";
@@ -37,6 +38,8 @@ function Companies() {
   const figures = (g: GroupCompany) => {
     const census = censusOf(g.client.id, state);
     return { t: totalsOf(census, today),
+      net: policyPremium(g.client.id, state, today)?.netFils ??
+        g.policy.premiumFils,
       near: deadlinesOf(census, g.policy.end, today).length,
       open: changesThisMonth(state, g.client.id, today) };
   };
@@ -60,7 +63,7 @@ function Companies() {
         { key: "p", label: say("stat.annual"), end: true,
           render: (g) => (
           <PhoneLabel label={say("stat.annual")}>
-            <Money value={figures(g).t.annualFils} size="sm" />
+            <Money value={figures(g).net} size="sm" />
           </PhoneLabel>) },
         { key: "e", label: say("col.ends"), render: (g) => (
           <PhoneLabel label={say("col.ends")}>

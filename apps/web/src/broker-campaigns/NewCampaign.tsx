@@ -133,7 +133,7 @@ export function NewCampaign() {
             <h3 className={s.h3}>{EN.preview}</h3>
             <p className={s.body} data-testid="cmp-preview">
               {sample === undefined ? body : renderMessage(body, sample,
-                personalLink(sample, id, line))}</p>
+                EN.linkShort)}</p>
             {sample !== undefined && (
               <p className={s.note}>{EN.previewFor} {sample.name}</p>)}
           </div>

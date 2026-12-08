@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { PRODUCT_NAME } from "../brand";
 import { useDemo, type Role } from "../demo/state";
 import { type SignedIn } from "../demo/sign-in";
+import { syncRoute } from "../demo/route";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { Card } from "../ui/kit";
@@ -55,7 +56,13 @@ export function StartScreen(p: { onSignedIn(role: Role): void }) {
     if (out.kind === "code-step") setPending({ method, who });
     else {
       setPending(null);
-      if (out.kind === "signed-in") p.onSignedIn(who.role);
+      if (out.kind === "signed-in") {
+        // The new seat starts at its own Home, not at the last seat's page.
+        history.replaceState(null, "", `${location.pathname}${
+          location.search}#/home`);
+        syncRoute();
+        p.onSignedIn(who.role);
+      }
     }
   };
   if (pending !== null) {
@@ -121,12 +128,14 @@ export function StartScreen(p: { onSignedIn(role: Role): void }) {
   if (view === "company") {
     const company = (id: string): string => brokerBook().clients.find((c) =>
       c.id === id)?.name ?? id;
-    return frame(say("company.title"), say("company.lede"),
+    return frame(say("company.title"), say("company.lede"), <>
       <ul className={s.list}>
         {companyContactsOffered().map((c) => person(c.id,
           contactSignIn(c.companyId, c.id), c.name, c.id, c.job,
-          company(c.companyId)))}
-      </ul>);
+          `${company(c.companyId)}. ${say("company.sees")}`))}
+      </ul>
+      <p className={s.demo} data-testid="company-roles-note">
+        {say("company.note")}</p></>);
   }
   if (view === "brokerage") {
     return frame(say("brokerage.title"), say("brokerage.lede"),

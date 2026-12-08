@@ -166,6 +166,8 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "placements for the staff book",
   "apps/web/tests/unit/broker-funnel-health.test.ts": "walks the crm " +
     "story of an online purchase",
+  "apps/web/tests/unit/broker-fx7.test.ts": "walks the crm story of an " +
+    "online purchase (owner, value, numbers)",
   "apps/web/e2e/broker-health-journey.spec.ts": "opens the crm leads and " +
     "activities an online purchase made",
   "apps/web/src/broker-clients/live.ts": "Client 360 reads the crm " +
@@ -195,6 +197,10 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "port to check the opportunity a quote request makes",
   "apps/web/e2e/broker-co1.spec.ts": "opens the crm pipeline to see " +
     "the opportunity a company's quote request made",
+  "apps/web/e2e/broker-fx5.spec.ts": "opens the crm activities to see " +
+    "the task a company's vehicle request made for the handler",
+  "apps/web/tests/unit/broker-fx5.test.ts": "wires the crm pipeline " +
+    "port to check the handler task a vehicle request makes",
   "apps/web/src/home/broker/facts.ts": "broker Home facts read the " +
     "crm slice for issued placements",
   "apps/web/src/home/broker/BrokerHome.tsx": "the manager's Home lists " +

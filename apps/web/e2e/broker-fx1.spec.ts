@@ -105,8 +105,13 @@ test.describe("an online purchase seen by the desk (7, 8)", () => {
         .click();
       await page.getByRole("button", { name: /^Pay AED/ }).click();
       await h1(page, "Your policy is issued");
+<<<<<<< HEAD
       await asStaff(page, "manager", "broker/clients/fnc-0001");
       await expect(page.getByText("Receipt RCT-F0001")).toBeVisible();
+=======
+      await asStaff(page, "employee", "broker/clients/fnc-0001");
+      await expect(page.getByText("Receipt RCT-2026-90001")).toBeVisible();
+>>>>>>> origin/claude/broker-int
       await go(page, "#/crm/contacts");
       await page.getByRole("searchbox").fill("Mariam");
       await expect(page.locator("li").filter({ hasText: "Mariam Al Demo" })
@@ -216,8 +221,8 @@ test.describe("the public company requests (12)", () => {
         "the company name, the trade licence, the contact name, " +
         "a valid email, the phone and a vehicle list");
       await page.getByLabel("Company name").fill("Falcon Demo Cargo LLC");
-      await page.getByRole("button", { name: "Use a sample trade licence" })
-        .click();
+      await page.getByRole("button", {
+        name: "Use this sample: Sample: trade licence" }).click();
       await page.getByLabel("Contact name").fill("Hind Sabry");
       await page.getByLabel("Email").fill("hind@falcon.demo.example");
       await page.getByLabel("Phone").fill("+971 4 555 0100");

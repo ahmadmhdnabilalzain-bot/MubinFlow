@@ -6,7 +6,7 @@ import {
   CENSUS_SAMPLE, readCensus, summariseCensus, type CensusSummary,
 } from "./parse";
 import { CompanyFields, RequestPage, useCompanyForm } from "./Request";
-import { groupMedicalRequestIn } from "./submit";
+import { groupMedicalRequestIn, type CompanyForm } from "./submit";
 import { say, type WKey } from "./words";
 import s from "./corporate.module.css";
 
@@ -28,7 +28,7 @@ function Summary(p: { c: CensusSummary }) {
       <div className={s["figure"]}><dt>{say("fig.ages")}</dt>
         <dd>{count(c.byAgeBand)}</dd></div>
       <div className={s["figure"]}><dt>{say("fig.gender")}</dt>
-        <dd>{`female: ${String(c.byGender.female)}, male: ${
+        <dd>{`Female: ${String(c.byGender.female)}, Male: ${
           String(c.byGender.male)}`}</dd></div>
       <div className={s["figure"]}><dt>{say("fig.category")}</dt>
         <dd>{count(c.byCategory)}</dd></div>
@@ -41,9 +41,11 @@ function Summary(p: { c: CensusSummary }) {
  * gender, category and dependants; with the current insurer, renewal
  * date and the wanted network it makes one CRM opportunity and a task.
  */
-export function GroupMedicalRequest(p: { link: QuoteLink | null }) {
+export function GroupMedicalRequest(p: { link: QuoteLink | null;
+  /** The company's own app: its details come filled in. */
+  prefill?: Partial<CompanyForm>; embedded?: boolean }) {
   const today = brokerBook().today;
-  const { f, set } = useCompanyForm();
+  const { f, set } = useCompanyForm(p.prefill);
   const [file, setFile] = useState({ text: "", name: "" });
   const [tier, setTier] = useState<(typeof TIERS)[number]>("standard");
   const read = useMemo(() => file.text === "" ? null
@@ -52,7 +54,8 @@ export function GroupMedicalRequest(p: { link: QuoteLink | null }) {
   const sum = useMemo(() => summariseCensus(rows, today), [rows, today]);
   return (
     <RequestPage title={say("gm.title")} lede={say("gm.lede")} f={f}
-      today={today} missing={rows.length === 0 ? say("needCensus") : null}
+      embedded={p.embedded === true} today={today}
+      missing={rows.length === 0 ? say("needCensus") : null}
       build={() => groupMedicalRequestIn(f, sum,
         say(`tier.${tier}` as WKey), file.name, today, p.link)}>
       <CompanyFields f={f} set={set} today={today} />

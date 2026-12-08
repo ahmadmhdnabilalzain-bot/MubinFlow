@@ -21,17 +21,21 @@ type SpecialtyFilter = Specialty | "all";
  * My network. Medical: the hospitals, clinics and pharmacies of my
  * plan's network tier, by emirate and specialty, with direct billing or
  * pay-and-claim shown. Motor: my repair type and the insurer's network
- * garages near me. Sample places only.
+ * garages near me. Sample places only. With `only` (a policy id) the
+ * page shows that policy's network and nothing else: hospitals under the
+ * medical policy, garages under the motor policy.
  */
 export function MyNetwork(p: { scope: ClientScope; book: BrokerBook;
   /** Inside another page (My cover): a section, not a page. */
-  embedded?: boolean }) {
+  embedded?: boolean;
+  /** One policy's network only (My cover, the policy being read). */
+  only?: string | undefined }) {
   const { scope: sc, book } = p;
   const say = useWords();
-  const medical = sc.policies.filter((x) => x.line === "medical"
-    && isLive(x));
-  const motor = sc.policies.filter((x) => x.line === "motor"
-    && isLive(x));
+  const mine = sc.policies.filter((x) => p.only === undefined
+    || x.id === p.only);
+  const medical = mine.filter((x) => x.line === "medical" && isLive(x));
+  const motor = mine.filter((x) => x.line === "motor" && isLive(x));
   const [emirate, setEmirate] = useState<EmirateFilter>("all");
   const [spec, setSpec] = useState<SpecialtyFilter>("all");
   // The chat assistant can open this page with a filter already set.

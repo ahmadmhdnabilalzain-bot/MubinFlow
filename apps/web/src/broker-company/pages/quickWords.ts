@@ -19,8 +19,8 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
     href: "#/client/payments" },
   { id: "fleet", title: "Quote a new fleet",
     line: "Request a quotation for more vehicles.",
-    href: "#/get-quote/fleet" },
+    href: "#/client/request/fleet" },
   { id: "group", title: "Quote group medical",
     line: "Request a quotation for staff health cover.",
-    href: "#/get-quote/group-medical" },
+    href: "#/client/request/group-medical" },
 ];

@@ -104,14 +104,56 @@ const SCALE: Record<string, number> = {
   "ins-ofuq": 9400, "ins-hayat": 10200,
 };
 
+/**
+ * What each insurer does differently from the table, apart from price:
+ * its own co-pay, deductible, dental and optical allowance, wellness
+ * check and pre-existing waiting period. Deltas on the tier's shape
+ * (never below zero; an allowance a tier does not have stays none), so
+ * two insurers' plans of one level differ in at least one benefit.
+ */
+interface Perk {
+  consultBp: number;
+  deductible: number;
+  dental: number;
+  optical: number;
+  wellness: number;
+  preMonths: number;
+}
+
+const NO_PERK: Perk = { consultBp: 0, deductible: 0, dental: 0,
+  optical: 0, wellness: 0, preMonths: 0 };
+
+const PERKS: Record<string, Perk> = {
+  "ins-najma": NO_PERK,
+  "ins-wahat": { ...NO_PERK, dental: 1000, optical: 300, wellness: 200,
+    preMonths: -2 },
+  "ins-sadaf": { ...NO_PERK, deductible: 250, preMonths: -3 },
+  "ins-ofuq": { ...NO_PERK, consultBp: 1000, preMonths: 3 },
+  "ins-hayat": { ...NO_PERK, deductible: -250, wellness: 100,
+    optical: 200 },
+};
+
+const lift = (base: number, delta: number): number =>
+  base === 0 && delta > 0 ? base : Math.max(0, base + delta);
+
 const EMIRATES: readonly Emirate[] = ["Dubai", "Abu Dhabi", "Sharjah"];
 
 const scaled = (whole: number, bp: number): Fils =>
   // Whole dirhams x scale, half up to the dirham, then to fils.
   aed(Math.floor((whole * bp + 5000) / 10000));
 
-function planFor(insurerId: string, sh: Shape): OnlinePlan {
+function planFor(insurerId: string, tier: Shape): OnlinePlan {
   const bp = SCALE[insurerId] ?? 10000;
+  const k = PERKS[insurerId] ?? NO_PERK;
+  const sh: Shape = { ...tier,
+    consult: Math.max(0, tier.consult + (tier.consult === 0 ? 0
+      : k.consultBp)),
+    deductible: Math.max(0, tier.deductible + k.deductible),
+    dental: lift(tier.dental, k.dental),
+    optical: lift(tier.optical, k.optical),
+    wellness: lift(tier.wellness, k.wellness),
+    waits: [Math.max(0, tier.waits[0] + k.preMonths), tier.waits[1],
+      tier.waits[2]] };
   const premiumByBandFils = {} as Record<AgeBand, Fils>;
   ONLINE_BANDS.forEach((band, i) => {
     premiumByBandFils[band] = scaled(sh.bands[i]!, bp);

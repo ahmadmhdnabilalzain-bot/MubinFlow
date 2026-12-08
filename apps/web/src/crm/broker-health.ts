@@ -39,6 +39,29 @@ const withHealth = <S extends CrmHost>(s: S, patch: Leads,
   ...(sale === undefined ? {} : { healthSales: { ...s.crm.healthSales,
     [sale.key]: sale } }) } });
 
+/** Nobody owns an online lead or buyer until the sales team manager
+ * gives it out (broker-book, OB1): the story is told by the handler's
+ * seat so every rule applies, then what it made is handed back to the
+ * queue (owner empty), as the motor journey's rows are. */
+const release = <S extends CrmHost>(s: S, a: { leadId: string | null;
+  oppId: string | null; by: string; tasksTo: string }): S => {
+  const c = s.crm;
+  const lead = c.leads.find((l) => l.id === a.leadId);
+  const mine = (id: string | null | undefined, o: string): boolean =>
+    id !== null && id !== undefined && o === a.by;
+  return { ...s, crm: { ...c,
+    leads: c.leads.map((l) => l.id === a.leadId ? { ...l, owner: "" } : l),
+    opps: c.opps.map((o) => o.id === a.oppId ? { ...o, owner: "" } : o),
+    companies: c.companies.map((x) => mine(lead?.companyId, x.owner) &&
+      x.id === lead?.companyId ? { ...x, owner: "" } : x),
+    contacts: c.contacts.map((x) => mine(lead?.contactId, x.owner) &&
+      x.id === lead?.contactId ? { ...x, owner: "" } : x),
+    // The tasks wait on the sales team manager, who gives the lead out.
+    activities: c.activities.map((x) => x.owner === a.by &&
+      (x.recordId === a.leadId || x.recordId === a.oppId)
+      ? { ...x, owner: a.tasksTo } : x) } };
+};
+
 /** An unfinished quote: the lead and one follow-up task. */
 export function healthLead<S extends CrmHost>(s: S, a: HealthLeadAction,
   reduce: Reduce): S {
@@ -47,7 +70,7 @@ export function healthLead<S extends CrmHost>(s: S, a: HealthLeadAction,
   const on = a.on;
   const first = reduce(s, { type: "crm-lead-save", by, on, lead: {
     id: "", name: a.name, contactName: a.name, email: a.email,
-    phone: a.phone, source: "online-quote", offerType: a.offerType,
+    phone: a.phone, source: a.source ?? "online-quote", offerType: a.offerType,
     values: { emirate: a.emirate }, note: a.note } });
   const leadId = first === s ? null : madeOf(s, first, leads);
   if (leadId === null) return s;
@@ -57,7 +80,9 @@ export function healthLead<S extends CrmHost>(s: S, a: HealthLeadAction,
       note: a.note, recordKind: "lead", recordId: leadId, owner: by,
       due: on } });
   const followUpId = second === first ? null : madeOf(first, second, acts);
-  return withHealth(second, { [a.key]: { leadId, followUpId } });
+  return withHealth(release(second, { leadId, oppId: null, by,
+    tasksTo: a.tasksTo ?? by }),
+    { [a.key]: { leadId, followUpId } });
 }
 
 /** The purchase, told through the CRM's own steps. */
@@ -77,20 +102,24 @@ export function healthSale<S extends CrmHost>(s: S, a: HealthSaleAction,
   if (known === undefined) {
     cur = healthLead(cur, { type: "broker-health-lead", key: a.key,
       name: a.name, email: a.email, phone: a.phone,
-      offerType: a.offerType, emirate: a.emirate, note: a.note, by, on },
+      offerType: a.offerType, emirate: a.emirate, note: a.note,
+      ...(a.source === undefined ? {} : { source: a.source }),
+      ...(a.tasksTo === undefined ? {} : { tasksTo: a.tasksTo }), by, on },
     reduce);
   }
   const leadId = cur.crm.healthLeads?.[a.key]?.leadId ?? null;
   const followUpId = cur.crm.healthLeads?.[a.key]?.followUpId ?? null;
   const record = (oppId: string | null, placementId: string | null): S =>
-    withHealth(cur, {}, { key: a.saleId, leadId, oppId, placementId });
+    withHealth(release(cur, { leadId, oppId, by,
+      tasksTo: a.tasksTo ?? by }), {},
+      { key: a.saleId, leadId, oppId, placementId });
   if (leadId === null) return record(null, null);
   if (followUpId !== null) {
     go({ type: "crm-activity-done", id: followUpId, by, on });
   }
   const before = cur;
   if (!go({ type: "crm-lead-convert", id: leadId, by, on,
-    oppName: `${a.name}: ${a.planName} (online)`, value: a.totalFils,
+    oppName: `${a.name}: ${a.planName} (online)`, value: a.netFils,
     closeBy: on })) return record(null, null);
   const oppId = leads(cur).find((l) => l.id === leadId)?.oppId ??
     madeOf(before, cur, opps);
