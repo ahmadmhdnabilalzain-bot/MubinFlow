@@ -67,3 +67,6 @@ Assertions I changed, because a salesperson used to see other books or the wordi
 | e2e golden (4481) | 2 passed |
 | e2e core (4483) | 215 passed, 13 skipped |
 | e2e people (4499) | 496 passed, 58 skipped (rerun with a 90 min limit; the first run hit its 25 min limit with phone-only timeouts on bank specs) |
+| after the last merge of `claude/broker-int` (conflicts resolved in 6 files, kept both sides) | unit set 122 files, 1732 tests pass; e2e broker 423 passed, 1 skipped, 4 failed: `broker-assist.spec.ts` "Faisal Barakat: hospitals in Sharjah, then Children" (customer app network page, FX4), which fails the same way on the untouched `claude/broker-int` (checked on a clean worktree), so it is not from OB2; e2e golden 2 passed |
+
+Note for the record: an earlier commit on this branch (`bd846f16`) carried merge conflict markers by my mistake; `025562d3` resolved them and every file now builds, type-checks and passes the checks above. Not re-run after the last merge: payables, people and core (they passed before it; the merge only brought other sessions' changes).
