@@ -60,6 +60,7 @@ tests/unit/broker-funnel-staff.test.ts
 tests/unit/broker-funnel-validate.test.ts
 tests/unit/broker-fx1.test.ts
 tests/unit/broker-fx11.test.ts
+tests/unit/broker-fx14.test.ts
 tests/unit/broker-fx2.test.ts
 tests/unit/broker-fx4.test.ts
 tests/unit/broker-fx5.test.ts
@@ -94,6 +95,7 @@ tests/unit/broker-portal-scope.test.ts
 tests/unit/broker-portal-terms.test.ts
 tests/unit/broker-premiums-instalments.test.ts
 tests/unit/broker-premiums.test.ts
+tests/unit/broker-property.test.ts
 tests/unit/broker-quotes-kept.test.ts
 tests/unit/broker-quotes-rating-floor.test.ts
 tests/unit/broker-quotes.test.ts
