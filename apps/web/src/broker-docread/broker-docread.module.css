@@ -39,6 +39,10 @@
   align-items: center;
   gap: var(--space-3);
 }
+/* N14: Take a photo is 44 px high on every screen. */
+.photo {
+  min-block-size: 44px;
+}
 .muted {
   margin: 0;
   font-size: var(--text-sm);

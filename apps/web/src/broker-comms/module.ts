@@ -14,7 +14,8 @@ declare module "../demo/state" {
   interface SectionMap { "broker-comms": true }
 }
 
-const TYPES = { "broker-comms-send": true } as const;
+const TYPES = { "broker-comms-send": true,
+  "broker-comms-receive": true } as const;
 
 /**
  * Broker client communications (broker edition, W5): one timeline of

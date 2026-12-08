@@ -9,7 +9,7 @@ export default {
   itemKinds: [],
   fixKinds: [],
   reducers: [
-    "broker-comms-send",
+    "broker-comms-send", "broker-comms-receive",
   ],
   stateKeys: [
     "brokerSent",

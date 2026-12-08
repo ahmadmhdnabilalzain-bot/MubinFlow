@@ -15,6 +15,9 @@ import { PortalHome } from "./pages/PortalHome";
 import { PortalMessages } from "./pages/PortalMessages";
 import { PortalPayments } from "./pages/PortalPayments";
 import { PortalQuotes } from "./pages/PortalQuotes";
+import { BROKER_NOW } from "../broker-comms/source";
+import { storedThread } from "../broker-comms/thread";
+import { useContact } from "../broker-company/hooks";
 import { acceptByClient, clientQuotes } from "./quotes";
 import { portalScope, withStoryClaims, type ClientScope } from "./scope";
 
@@ -104,7 +107,16 @@ const Documents: Page = ({ v }) => {
 const Messages: Page = ({ v }) => {
   const sc = useScope(v);
   const act = useAct();
-  return sc ? <PortalMessages scope={sc} onAction={act} /> : <></>;
+  const { state, dispatch } = useDemo();
+  const clientId = v.scope.clientId;
+  const stored = useMemo(() => storedThread(state.brokerSent, clientId),
+    [state.brokerSent, clientId]);
+  const from = useContact()?.name ?? sc?.headName ?? "";
+  return sc ? (
+    <PortalMessages scope={sc} onAction={act} stored={stored}
+      onSend={(body) => dispatch({ type: "broker-comms-receive", clientId,
+        from, body, at: BROKER_NOW })} />
+  ) : <></>;
 };
 
 /** The client's own quotations from the store, and the accept step. */
