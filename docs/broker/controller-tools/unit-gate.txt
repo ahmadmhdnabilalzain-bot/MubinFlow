@@ -61,6 +61,7 @@ tests/unit/broker-fx4.test.ts
 tests/unit/broker-fx5.test.ts
 tests/unit/broker-fx6.test.ts
 tests/unit/broker-fx7.test.ts
+tests/unit/broker-fx8.test.ts
 tests/unit/broker-gm1.test.ts
 tests/unit/broker-gm2.test.ts
 tests/unit/broker-group-medical-view.test.tsx

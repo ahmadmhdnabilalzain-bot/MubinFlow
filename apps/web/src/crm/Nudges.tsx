@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { isBrokerCompany } from "../broker-client/viewer";
 import b from "../ui/button.module.css";
 import { Card, StatusChip } from "../ui/kit";
 import type { KitTone } from "../ui/kit";
@@ -18,7 +17,8 @@ export function NudgeView(p: { crm: Crm }) {
   const tasks = crm.w.activities.filter((a) => a.origin === "nudge");
   const log = [...crm.state.crm.messages].reverse();
   // Broker: two empty blocks read as one line (the bank keeps both).
-  const quiet = isBrokerCompany() && tasks.length === 0 && log.length === 0;
+  const quiet = crm.state.crm.sector === "broker" &&
+    tasks.length === 0 && log.length === 0;
   const picked = rows.find((r) => r.q.id === pick);
   return (
     <Page title={say("nud.title")}>
