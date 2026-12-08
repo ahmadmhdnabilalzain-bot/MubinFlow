@@ -8,6 +8,7 @@
 export { buildBrokerBook } from "./broker/book";
 export { lineOf, splitsFor } from "./broker/commissions";
 export { INSURERS } from "./broker/reference";
+export { commissionRate } from "./broker/home-online";
 export { vatOf } from "./broker/util";
 export { SLOT_TARGETS } from "./broker/targets";
 export type { SlotTarget } from "./broker/targets";

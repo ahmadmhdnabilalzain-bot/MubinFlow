@@ -100,6 +100,7 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
         </section>
       )}
       {pol.line === "medical" && <HowToClaim />}
+      {pol.line !== "home" && (
       <section aria-labelledby="pt-card" className={s.stack}>
         <SectionHeader id="pt-card" title={say("cover.cards")}
           sub={waiting ? undefined : say("cover.cards.sub")} />
@@ -119,7 +120,7 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
         </ul>
         {!waiting && cardsOf(pol).length === 0 && (
           <Empty>{say("cover.nocards")}</Empty>)}
-      </section>
+      </section>)}
       <section aria-labelledby="pt-terms" className={s.stack}>
         <SectionHeader id="pt-terms" title={say("cover.terms")} />
         <Card container pad="md">

@@ -1,6 +1,7 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
 import { seededRng } from "../rng";
 import { addDays, diffDays, monthOf } from "./dates";
+import { commissionRate } from "./home-online";
 import { INSURERS, SPLIT_BPS } from "./reference";
 import type {
   CommissionLine, CommissionSplit, Endorsement, ExpectedCommission,
@@ -43,7 +44,7 @@ export function buildCommissions(policies: readonly Policy[],
   const push = (p: Policy, kind: StatementLineKind, month: string,
     basis: Fils, extra: Partial<ExpectedCommission> = {}): void => {
     const line = lineOf(p);
-    const rate = insurer(p.insurerId).commissionBps[line];
+    const rate = commissionRate(insurer(p.insurerId), line);
     const total = bpsOf(basis, rate);
     expected.push({ id: `xc-${pad(expected.length + 1, 4)}`,
       policyId: p.id, policyNo: p.policyNo, insurerId: p.insurerId, line,

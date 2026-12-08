@@ -25,7 +25,7 @@ export interface IssuedPlacement {
 
 export interface IssuedInvoice {
   inv: PremiumInvoice;
-  line: "motor" | "medical";
+  line: "motor" | "medical" | "home";
   payment: Payment | null;
 }
 
@@ -83,7 +83,7 @@ policyIds: ReadonlyMap<string, string> = new Map()): IssuedInvoice[] {
     const clientId = clientIds.has(comp) ? comp : (x.companyId ?? "");
     const id = `inv-iss-${x.id}`;
     out.push({ line: (x.offerType ?? "").startsWith("motor")
-      ? "motor" : "medical",
+      ? "motor" : x.offerType === "home" ? "home" : "medical",
     inv: { id, invoiceNo: medical.get(x.id) ??
       `INV-${x.policyNo.replace(/^[A-Z]+-/, "")}`,
       clientId, ...(policyIds.has(x.id) ? { policyId: policyIds.get(x.id)! }
@@ -110,7 +110,8 @@ export interface BooksState {
 const policyIdsOf = (s: BooksState): ReadonlyMap<string, string> =>
   new Map(Object.entries(s.crm?.healthSales ?? {}).flatMap(([id, x]) =>
     x.placementId === null ? [] : [[x.placementId,
-      `pol-ol-${id.slice(-4)}`] as const]));
+      `pol-${id.startsWith("hsl-") ? "hm" : "ol"}-${id.slice(-4)}`] as
+      const]));
 
 /** The premium books of the story as it stands: the data set, the
  * steps taken here and the policies issued in Bind and issue. */

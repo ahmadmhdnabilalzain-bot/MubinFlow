@@ -1,5 +1,5 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
-import { INSURERS, lineOf as commissionLine } from
+import { commissionRate, INSURERS, lineOf as commissionLine } from
   "../broker-commission/source";
 import { diffDays, vatOf, type BrokerBook, type Policy } from "./source";
 import type { BkCancel, BkPrem, CancelReason } from "./state";
@@ -46,8 +46,9 @@ export function cancelFigures(p: Policy, on: string): CancelFigures {
   const refundNet = mulDiv(p.premiumFils, BigInt(left), BigInt(term),
     "HALF_UP");
   const refundVat = vatOf(refundNet);
-  const rateBps = INSURERS.find((i) => i.id === p.insurerId)
-    ?.commissionBps[commissionLine(p)] ?? 0n;
+  const ins = INSURERS.find((i) => i.id === p.insurerId);
+  const rateBps = ins === undefined ? 0n
+    : commissionRate(ins, commissionLine(p));
   const clawback = mulDiv(refundNet, rateBps, 10000n, "HALF_UP");
   return { term, left, refundNet, refundVat,
     refundTotal: fils(refundNet + refundVat), rateBps, clawback,

@@ -121,7 +121,8 @@ export const WHO_WORD: Record<Who, string> = {
 };
 
 export const LINE_WORD = {
-  motor: "Motor", health: "Health", fleet: "Company fleet",
+  motor: "Motor", health: "Health", home: "Home",
+  fleet: "Company fleet",
   "group-medical": "Company group medical",
 } as const;
 

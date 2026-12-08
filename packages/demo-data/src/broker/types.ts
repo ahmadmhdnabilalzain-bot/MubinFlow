@@ -68,7 +68,7 @@ export interface Insurer {
   model: "conventional" | "takaful";
   lines: readonly BrokerLine[];
   /** Commission rate in basis points of the net premium, by line. */
-  commissionBps: Readonly<Record<CommissionLine, bigint>>;
+  commissionBps: Readonly<Record<Exclude<CommissionLine, "home">, bigint>>;
   claimsContact: ContactPoint;
   paymentTerms: {
     /** Days after the broker issues the invoice that cover must be

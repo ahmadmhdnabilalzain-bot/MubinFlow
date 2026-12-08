@@ -67,6 +67,11 @@ export const SAMPLE_LABEL: Record<string, string> = {
   "trade-ok": "Sample: trade licence",
   "passport-ok": "Sample: passport and visa",
   "salary-ok": "Sample: salary certificate",
+  "deed-ok": "Sample: title deed",
+  "deed-other-name": "Sample: title deed in another name",
+  "tenancy-ok": "Sample: tenancy contract",
+  "tenancy-expired": "Sample: expired tenancy contract",
+  "tenancy-size": "Sample: tenancy contract, different size",
   "census": "Sample: staff census, one date of birth missing",
   "vehicles": "Sample: vehicle list, one chassis number missing",
 };

@@ -29,6 +29,7 @@ export function withHomeSeeds(book: BrokerBook): BrokerBook {
   const renewals: RenewalRecord[] = [];
   HOME_SEEDS.forEach((spec, i) => {
     const insurer = homeInsurerById(spec.insurerId)!;
+    const owner = book.clients.find((c) => c.id === spec.clientId)!;
     const q = quoteHome(spec.input, insurer);
     const { start, end } = seedTerm(book.today, spec);
     const left = diffDays(book.today, end);
@@ -45,8 +46,8 @@ export function withHomeSeeds(book: BrokerBook): BrokerBook {
       premiumFils: fils(BigInt(q.netFils)),
       vatFils: fils(BigInt(q.vatFils)),
       totalFils: fils(BigInt(q.totalFils)), vehicleIds: [],
-      coveredClientIds: [], memberIds: [], producer: spec.producer,
-      handler: spec.handler, home: homeDetails(spec.input, insurer,
+      coveredClientIds: [], memberIds: [], producer: owner.producer,
+      handler: owner.handler, home: homeDetails(spec.input, insurer,
         spec.address), issuedOn: addDays(start, -2) });
     const invId = `inv-hm-s${i + 1}`;
     invoices.push({ id: invId, invoiceNo: `INV-2026-H${pad(i + 1)}`,
@@ -61,7 +62,7 @@ export function withHomeSeeds(book: BrokerBook): BrokerBook {
       kind: "policy_schedule", title: `Policy schedule, ${no}`,
       fileName: `schedule-${no.toLowerCase()}.pdf`, policyId: spec.id,
       issuedOn: start, expiresOn: end, uploadedOn: start,
-      uploadedBy: spec.handler, sample: true });
+      uploadedBy: owner.handler, sample: true });
     if (status === "renewal-due") {
       renewals.push({ policyId: spec.id, state: left <= 15
         ? "reminder-15" : left <= 30 ? "reminder-30" : "reminder-45" });

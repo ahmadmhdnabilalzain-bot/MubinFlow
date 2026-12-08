@@ -2,7 +2,7 @@ import type { Fils } from "@payroll/engine";
 import { addDays, diffDays } from "./source";
 import type {
   BrokerBook, BrokerLine, CoverLine, Channel, ClaimKind, ClaimState,
-  DocumentKind,
+  DocumentKind, HomeDetails,
   Emirate, InvoiceKind, PaymentMethod,
   PolicyKind, PolicyStatus, Vehicle,
 } from "./source";
@@ -55,6 +55,8 @@ export interface PortalPolicy {
   insurerName: string;
   planName: string;
   medicalPlanId?: string | undefined;
+  /** A home policy: the home and what is covered. */
+  home?: HomeDetails | undefined;
   status: PolicyStatus;
   start: string;
   end: string;
@@ -183,6 +185,7 @@ export function portalScope(view: ClientView, book: BrokerBook)
       line: lineOfKind(p.kind),
       insurerId: p.insurerId, insurerName: insurer(p.insurerId),
       planName: p.planName, medicalPlanId: p.medicalPlanId,
+      home: p.home,
       status: p.status, start: p.start, end: p.end,
       daysToEnd: diffDays(today, p.end),
       sumInsuredFils: p.sumInsuredFils, totalFils: p.totalFils,

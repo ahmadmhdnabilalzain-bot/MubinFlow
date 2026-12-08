@@ -163,6 +163,7 @@ export const EN = {
   "claims.choose": "What happened?",
   "claims.motor": "Motor accident",
   "claims.medical": "Medical bill",
+  "claims.home": "Home: water, theft, fire or damage",
   "claims.motorSoon": "The motor claim form (client intake) opens here "
     + "once it is connected. Until then, message your account handler.",
   "claims.needMotor": "You have no motor policy in force to claim on. " +

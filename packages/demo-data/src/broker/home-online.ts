@@ -1,6 +1,6 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
 import { addDays } from "./dates";
-import type { Emirate, HomeDetails } from "./types";
+import type { CommissionLine, Emirate, HomeDetails } from "./types";
 import { BROKER_VAT_BPS } from "./types";
 import { aed } from "./util";
 
@@ -384,8 +384,6 @@ export interface HomeSeedSpec {
   input: HomeInput;
   /** Days from the demo day to the end of cover (can be far ahead). */
   endInDays: number;
-  handler: "AH-01" | "AH-02";
-  producer: "PR-01" | "PR-02" | "PR-03";
 }
 
 const base = (o: Partial<HomeInput>): HomeInput => ({
@@ -395,14 +393,15 @@ const base = (o: Partial<HomeInput>): HomeInput => ({
   liabilityAed: 0, accidental: false, moreAccommodation: false, ...o });
 
 export const HOME_SEEDS: readonly HomeSeedSpec[] = [
-  { id: "pol-hm-s1", clientId: "cli-099", insurerId: "ins-wahat",
-    address: "Apartment 1204, Demo Gardens Tower, Al Majaz, Sharjah",
-    input: base({ emirate: "sharjah", areaSqm: 95, builtYear: 2018,
+  { id: "pol-hm-s1", clientId: "cli-026", insurerId: "ins-wahat",
+    address: "Apartment 1204, Demo Gardens Tower, Al Reem Island, " +
+      "Abu Dhabi",
+    input: base({ emirate: "abu-dhabi", areaSqm: 95, builtYear: 2018,
       security: ["smoke", "guard"],
       contentsFils: Number(aed(90_000)),
       belongingsFils: Number(aed(15_000)) }),
-    endInDays: 12, handler: "AH-01", producer: "PR-02" },
-  { id: "pol-hm-s2", clientId: "cli-016", insurerId: "ins-sadaf",
+    endInDays: 12 },
+  { id: "pol-hm-s2", clientId: "cli-041", insurerId: "ins-sadaf",
     address: "Villa 31, Demo Palms Community, Khalifa City, Abu Dhabi",
     input: base({ emirate: "abu-dhabi", dwelling: "villa",
       tenure: "owner", areaSqm: 420, builtYear: 2012,
@@ -411,30 +410,34 @@ export const HOME_SEEDS: readonly HomeSeedSpec[] = [
       contentsFils: Number(aed(380_000)),
       belongingsFils: Number(aed(40_000)), helpers: 1,
       liabilityAed: 250_000 }),
-    endInDays: 26, handler: "AH-02", producer: "PR-01" },
-  { id: "pol-hm-s3", clientId: "cli-053", insurerId: "ins-najma",
-    address: "Villa 8, Demo Meadows Community, Al Reef, Abu Dhabi",
-    input: base({ emirate: "abu-dhabi", dwelling: "villa",
-      tenure: "owner", areaSqm: 330, builtYear: 2019,
-      security: ["alarm", "smoke"],
+    endInDays: 26 },
+  { id: "pol-hm-s3", clientId: "cli-036", insurerId: "ins-najma",
+    address: "Villa 8, Demo Meadows Community, Arabian Ranches, Dubai",
+    input: base({ dwelling: "villa", tenure: "owner", areaSqm: 330,
+      builtYear: 2019, security: ["alarm", "smoke"],
       buildingFils: Number(aed(1_650_000)),
       contentsFils: Number(aed(260_000)), helpers: 2,
       accidental: true, liabilityAed: 100_000 }),
-    endInDays: 42, handler: "AH-01", producer: "PR-01" },
-  { id: "pol-hm-s4", clientId: "cli-021", insurerId: "ins-ofuq",
-    address: "Apartment 507, Demo Corniche Residence, Khalid Lagoon, " +
-      "Sharjah",
-    input: base({ emirate: "sharjah", tenure: "owner", areaSqm: 140,
-      builtYear: 2009, security: ["smoke"],
-      contentsFils: Number(aed(150_000)) }),
-    endInDays: 118, handler: "AH-02", producer: "PR-02" },
-  { id: "pol-hm-s5", clientId: "cli-022", insurerId: "ins-najma",
-    address: "Apartment 2210, Demo Marina Heights, Dubai Marina, Dubai",
-    input: base({ areaSqm: 85, builtYear: 2021,
-      security: ["guard", "cctv", "smoke"],
-      contentsFils: Number(aed(70_000)),
-      belongingsFils: Number(aed(10_000)), liabilityAed: 100_000 }),
-    endInDays: 251, handler: "AH-01", producer: "PR-01" },
+    endInDays: 42 },
+  { id: "pol-hm-s4", clientId: "cli-016", insurerId: "ins-ofuq",
+    address: "Villa 22, Demo Oasis Community, Yas Island, Abu Dhabi",
+    input: base({ emirate: "abu-dhabi", dwelling: "villa",
+      tenure: "owner", areaSqm: 380, builtYear: 2015,
+      security: ["alarm", "smoke"],
+      buildingFils: Number(aed(2_100_000)),
+      contentsFils: Number(aed(320_000)), helpers: 1,
+      liabilityAed: 250_000 }),
+    endInDays: 330 },
+  { id: "pol-hm-s5", clientId: "cli-053", insurerId: "ins-najma",
+    address: "Villa 8, Demo Meadows Community, Al Reef, Abu Dhabi",
+    input: base({ emirate: "abu-dhabi", dwelling: "villa",
+      tenure: "owner", areaSqm: 300, builtYear: 2020,
+      security: ["alarm", "cctv", "smoke"],
+      buildingFils: Number(aed(1_800_000)),
+      contentsFils: Number(aed(250_000)),
+      belongingsFils: Number(aed(25_000)), helpers: 1,
+      liabilityAed: 100_000 }),
+    endInDays: 350 },
 ];
 
 /** First day and last day of the seeded policies, from the demo day. */
@@ -445,3 +448,13 @@ export function seedTerm(today: string, spec: HomeSeedSpec):
 }
 
 export type { Fils };
+
+/** The commission rate an insurer pays on a line, basis points. Home
+ * rates are this file's; the data's insurers carry the other three. */
+export function commissionRate(insurer: { id: string;
+  commissionBps: Readonly<Record<string, bigint>> },
+line: CommissionLine): bigint {
+  return line === "home"
+    ? BigInt(homeInsurerById(insurer.id)?.commissionBps ?? 0)
+    : insurer.commissionBps[line] ?? 0n;
+}

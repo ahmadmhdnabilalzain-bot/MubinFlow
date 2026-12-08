@@ -9,6 +9,7 @@ export type Rule =
   | "expired" | "expiring" | "name" | "chassis" | "reg-before-start"
   | "new-driver" | "under-25" | "trade-in-year" | "census-dob"
   | "census-duplicate" | "wrong-paper" | "list-duplicate"
+  | "home-emirate" | "home-size"
   | "list-chassis" | "unreadable";
 
 export interface Note {
@@ -44,10 +45,13 @@ export interface CheckCtx {
   /** The demo's today (ISO). Never read from the system clock. */
   today: string;
   /** "motor" adds the driver rules to an Emirates ID. */
-  purpose?: "motor" | "health" | "company" | "other";
+  purpose?: "motor" | "health" | "home" | "company" | "other";
   formName?: string;
   formChassis?: string;
   formDob?: string;
+  formEmirate?: string;
+  /** Square metres the buyer typed for the home. */
+  formArea?: number;
   policyStart?: string;
   policyEnd?: string;
   /** Fields of the other papers already read for this person or car. */
