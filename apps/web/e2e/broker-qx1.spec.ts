@@ -84,7 +84,7 @@ test("the fourth option says up to three; sharing says waiting; v2 " +
     .toHaveValue("Three Max");
   await page.getByRole("button", { name: "Issue quotation" }).click();
   await page.getByRole("button", { name: "Record acceptance" }).click();
-  await page.getByRole("button", { name: "Version 1" }).click();
+  await page.getByRole("button", { name: "Version 1", exact: true }).click();
   await expect(page.getByText("Replaced by version 2").first())
     .toBeVisible();
 });
