@@ -49,6 +49,9 @@ export interface Area {
   stopsPay?: boolean;
   /** Roles that see the area; all roles when left out. */
   roles?: readonly Role[];
+  /** Seat names (grants) that never see the area, whatever their role:
+   * the broker's office managers are managers but not the sales team's. */
+  exceptGrants?: readonly string[];
   /**
    * True for a Setup area that lists "hr" but shows people's pay or
    * records: the IT manager does not inherit it, so search never offers

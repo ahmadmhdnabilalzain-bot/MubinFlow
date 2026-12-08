@@ -1,0 +1,15 @@
+/* A phone's thumb needs 44 px: links and buttons on the broker's
+   finance pages are padded to it. No box of its own. */
+.tap { display: contents; }
+
+@media (max-width: 640px) {
+  .tap a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .tap button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -93,7 +93,9 @@ test("the salary file carries the commission, undo takes it out",
     await expect(main).not.toContainText(/AED\s*918,950\.95/);
   });
 
-for (const who of ["Yousef", "Noura"]) {
+// FX6: Noura is the Office manager, not the sales team manager, so the
+// page is Vikram's (the sales team manager) and Yousef's.
+for (const who of ["Yousef", "Vikram"]) {
   test(`${who} reads the producer performance page`, async ({ page }) => {
     await signInAs(page, who);
     await go(page, "#/broker-performance");

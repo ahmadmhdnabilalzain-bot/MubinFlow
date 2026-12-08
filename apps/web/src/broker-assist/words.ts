@@ -25,14 +25,40 @@ export const W = {
   careKind: "Which kind of care are you looking for?",
   emirateAsk: "Which emirate?",
   showAll: "Show all on the network page",
+  anotherEmirate: "Try another emirate",
+  anyCare: "Show all",
+  healthQuote: "Get a health quote",
+  openCover: "Open my cover",
+  messageHandler: "Message my handler",
+  noMedicalPolicy: "I cannot see a current medical policy on your " +
+    "account. A health quote shows what is on offer.",
+  onlyYou: "I can only answer for you, the signed-in client, so I " +
+    "cannot answer about another client.",
+  onlyCo: "I can only answer for the signed-in company, so I cannot " +
+    "answer for another company.",
+} as const;
+
+/** Network sentences, built from the page's own words. */
+export const N = {
+  none: (what: string, e: string, care: string, net: string): string =>
+    `I found no ${what} in ${e}${care} in your ${net}.`,
+  found: (n: number, what: string, e: string, care: string,
+    net: string): string => `${n} ${what} in ${e}${care} in your ${net}:`,
+  more: (n: number): string => `And ${n} more on the network page.`,
+  also: (e: string, names: string): string =>
+    `Also on your network in ${e}: ${names}.`,
 } as const;
 
 export const SUGGEST = {
-  individual: ["Which hospitals in Sharjah are covered?",
-    "What does my car policy cover?", "What do I owe?",
-    "When does my policy renew?"],
-  company: ["How many employees are covered?",
-    "Which invoices are due?", "What does category B cover?"],
+  network: "Which hospitals in Sharjah are covered?",
+  car: "What does my car policy cover?",
+  medical: "What does my medical policy cover?",
+  owe: "What do I owe?",
+  renew: "When does my policy renew?",
+  headcount: "How many employees are covered?",
+  groupNetwork: "Which hospitals in Sharjah does our group cover?",
+  invoices: "Which invoices are due?",
+  fleet: "When does our fleet policy renew?",
   staff: ["Which clients are overdue?", "Renewals due in 30 days",
     "Quotations waiting for clients", "What are today's tasks?"],
 } as const;

@@ -15,10 +15,12 @@ export function Overview() {
   const sum = (f: (a: (typeof accounts)[number]) => bigint) =>
     fils(accounts.reduce((n, a) => n + f(a), 0n));
   const rows: Cell[][] = accounts.map((a) => [a.insurer.name,
-    { fils: a.collected }, { fils: a.remitted }, { fils: a.toRemit },
+    { fils: a.collected }, { fils: a.history.collected },
+    { fils: a.inBooks }, { fils: a.toRemit },
     { fils: fils(a.commission + a.vat) }]);
   const total: Cell[] = ["All insurers", { fils: sum((a) => a.collected) },
-    { fils: sum((a) => a.remitted) }, { fils: sum((a) => a.toRemit) },
+    { fils: sum((a) => a.history.collected) },
+    { fils: sum((a) => a.inBooks) }, { fils: sum((a) => a.toRemit) },
     { fils: sum((a) => a.commission + a.vat) }];
   return (
     <ReportPage title={W.title} period={W.lede}
@@ -30,12 +32,14 @@ export function Overview() {
         <a href={W.statementsHref}>{W.statementsLink}</a></span>}
       columns={[{ label: W.insurer },
         { label: W.collected, end: true, money: true },
-        { label: W.remitted, end: true, money: true },
+        { label: W.historyCol, end: true, money: true },
+        { label: W.inBooksCol, end: true, money: true },
         { label: W.toRemit, end: true, money: true },
         { label: W.ref, end: true, money: true }]}
       rows={rows} total={total}
       rowHref={(r) => href("insurer", accounts[r]!.insurer.id)}
-      note={DEMO_LINE} csvName="insurer-accounts" crumbs={[]}
+      note={`${W.inBooksNote} ${DEMO_LINE}`}
+      csvName="insurer-accounts" crumbs={[]}
       actions={<a href={href("prepare")}>{W.prepare}</a>} />
   );
 }

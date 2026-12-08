@@ -15,6 +15,8 @@ export function Overview() {
   const t = totalsOf(checks);
   const signed = checks.filter((c) =>
     state.brokerComSign[c.statement.id] !== undefined).length;
+  const cash = checks.filter((c) =>
+    state.brokerComRecv[c.statement.id] !== undefined).length;
   const rows: Cell[][] = checks.map((c) => [c.insurer.name,
     { fils: c.expected }, { fils: c.received },
     { fils: c.difference, signed: true }, c.open]);
@@ -25,6 +27,7 @@ export function Overview() {
       figure={{ label: W.receivedThisMonth,
         value: <Money value={t.received} size="lg" tween={false} /> }}
       meta={<span>{`Statements signed off: ${signed} of ` +
+        `${checks.length}. Commission received in cash: ${cash} of ` +
         `${checks.length}. Lines still to resolve: ${t.open}.`}</span>}
       columns={[{ label: W.insurer },
         { label: W.expected, end: true, money: true },

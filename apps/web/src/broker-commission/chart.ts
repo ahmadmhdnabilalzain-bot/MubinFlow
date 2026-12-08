@@ -34,7 +34,8 @@ const own = (code: string, kind: AccountKind, note: string)
   : BrokerAccount => ({ code, name: accountOf(code)?.name ?? code, kind,
   note });
 
-export const BROKER_ACCOUNTS: readonly BrokerAccount[] = [
+/** Read when drawn, so the ledger's name follows the company. */
+export const brokerAccounts = (): readonly BrokerAccount[] => [
   own(RECEIVABLE, "asset", "Commission and VAT invoiced to an insurer " +
     "and not yet paid (premium owed by clients sits here too)."),
   own(CASH, "asset", "Commission received from an insurer."),
@@ -47,10 +48,13 @@ export const BROKER_ACCOUNTS: readonly BrokerAccount[] = [
     "commission."),
 ];
 
+/** The same list once, for readers that need only the codes. */
+export const BROKER_ACCOUNTS: readonly BrokerAccount[] = brokerAccounts();
+
 /** What each code means for a broker, said beside the ledger's name. */
 const ROLE: Readonly<Record<string, string>> = {
-  [RECEIVABLE]: "commission and premium owed", [INCOME]: "commission " +
-    "and fee income", [OUTPUT_VAT]: "VAT on brokerage income",
+  [RECEIVABLE]: "commission and premium owed",
+  [OUTPUT_VAT]: "VAT on brokerage income",
   [SHARE_COST]: "producer shares", [SHARE_OWED]: "producer shares owed",
   [CASH]: "commission received" };
 

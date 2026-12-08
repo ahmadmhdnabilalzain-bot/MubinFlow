@@ -92,6 +92,16 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-compliance.audit": { group: "compliance" },
 };
 
+/** The generic commissions module is, for a broker, the outside agents
+ * (Demo): sample agents paid on their own, apart from the insurer
+ * statements. They keep their place; only the words change. */
+const BROKER_RELABEL: Readonly<Record<string, string>> = {
+  "commissions.statements": "Outside agents (Demo)",
+  "commissions.clawbacks": "Outside agents: cancelled policies (Demo)",
+  "commissions.settings": "Outside agents: settings (Demo)",
+  "commissions.report": "Outside agents: commission report (Demo)",
+};
+
 /** Office-running areas a broker's office does not have (IT stock,
  * equipment records, company cars, traffic fines, fleet reminders).
  * The broker company lists them for no seat, so the Home chip row
@@ -115,7 +125,9 @@ export function placeArea(a: Area): Area {
     CACHE.set(a, off);
     return off;
   }
-  const placed: Area = at === undefined ? a
+  const relabel = BROKER_RELABEL[a.id];
+  const placed: Area = at === undefined ? relabel === undefined ? a
+    : { ...a, label: { en: relabel, ar: relabel } }
     : { ...a, section: "broker", group: at.group,
       ...(at.roles === undefined ? {} : { roles: at.roles }),
       ...(at.label === undefined ? {} : { label: { en: at.label,

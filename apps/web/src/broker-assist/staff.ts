@@ -1,3 +1,4 @@
+import { day } from "./dates";
 import { ROUTE } from "./routes";
 import { say, money, type Ctx, type Line, type Reply } from "./types";
 import { W } from "./words";
@@ -20,7 +21,8 @@ export function renewals(c: Ctx, days: 15 | 30 | 45): Reply {
     lines: [say(`${rows.length} renewals are due in ${days} days ` +
       `(15 days: ${s.renewals.d15}, 30: ${s.renewals.d30}, 45: ${
         s.renewals.d45}).`), ...rows.slice(0, 5).map((r) => say(
-      `${r.client}: ${r.policyNo} ends ${r.end}, in ${r.daysLeft} days.`))],
+      `${r.client}: ${r.policyNo} ends ${day(r.end)}, in ${
+        r.daysLeft} days.`))],
     buttons: [{ label: "Open renewals", href: ROUTE.renewals },
       ...(rows[0] === undefined ? [] : [{ label: `Draft a reminder for ${
         rows[0].client}`, ask: `Draft a renewal reminder for ${
@@ -77,7 +79,8 @@ export function holds(c: Ctx, id: string | undefined): Reply {
   return { intent: "client-holds", used: "The client's file",
     lines: [say(`${cl.name} holds ${ps.length} live ${
       ps.length === 1 ? "policy" : "policies"}:`),
-    ...ps.map((x) => say(`${x.policyNo}, ${x.planName}, ends ${x.end}.`))],
+    ...ps.map((x) => say(`${x.policyNo}, ${x.planName}, ends ${
+      day(x.end)}.`))],
   buttons: [{ label: `Open ${cl.name}`,
     href: ROUTE.client(id) }] };
 }
@@ -90,7 +93,8 @@ export function draft(c: Ctx, id: string | undefined): Reply {
   const pol = c.book.policies.find((x) => x.clientId === cl.id &&
     (x.status === "live" || x.status === "renewal-due"));
   const text = `Dear ${cl.name}, your policy ${pol?.policyNo ?? ""} ends ` +
-    `on ${pol?.end ?? ""}. Shall we review your options before then?`;
+    `on ${pol === undefined ? "" : day(pol.end)}. Shall we review your ` +
+    "options before then?";
   return { intent: "draft", used: "The renewal reminder template",
     lines: [say("A draft is ready. Nothing is sent."), say(text)],
     buttons: [{ label: "Open it in messages",

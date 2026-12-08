@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { navigate } from "../demo/route";
 import { useDemo } from "../demo/state";
-import { useLocale } from "../i18n/LocaleProvider";
+import { OutsideNote, useCommissionT } from "./outside";
 import { itemHref } from "../item/href";
 import { Outside } from "../pay/parts";
 import { NotPayroll } from "./NotPayroll";
@@ -39,10 +39,10 @@ export function CommissionsView(p: ViewProps) {
   if (!allowed) return <Outside />;
   switch (page) {
     case undefined: return null;
-    case "statements": return <Statements />;
-    case "clawbacks": return <Clawbacks />;
-    case "report": return <Report />;
-    case "settings": return <CommissionSettings />;
+    case "statements": return <><OutsideNote /><Statements /></>;
+    case "clawbacks": return <><OutsideNote /><Clawbacks /></>;
+    case "report": return <><OutsideNote /><Report /></>;
+    case "settings": return <><OutsideNote /><CommissionSettings /></>;
     default: return <Outside />;
   }
 }
@@ -50,7 +50,7 @@ export function CommissionsView(p: ViewProps) {
 function Statements() {
   const { month, status, actions, line } = useMonth();
   const { state } = useDemo();
-  const { t } = useLocale();
+  const { t } = useCommissionT();
   const days = windowDays(state);
   const rows = statements(days);
   return (
