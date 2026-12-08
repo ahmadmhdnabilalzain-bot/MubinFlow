@@ -15,6 +15,8 @@ import { useRunDetail } from "../demo/useRunDetail";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Icon } from "../ui/Icon";
 import { Money } from "../ui/Money";
+import { useMaskText } from "../ui/mask";
+import { accountPanel } from "../broker-paycom/runwords";
 import { Avatar } from "../ui/Avatar";
 import { ChangeNote, CountChange, monthName, SignedMoney } from "./Change";
 import { RollMoney } from "./Roll";
@@ -69,7 +71,7 @@ export function ReviewStep() {
         </div>
       </div>
       <FlagPanel kinds={["no-account", "invalid-account"]}
-        title={t("flags.accountPanel")} />
+        title={accountPanel(t("flags.accountPanel"))} />
       <div className={s.totals}>
         <StatTile flat informational={false}
           className={`${s.total} ${s.totalLead}`}
@@ -178,6 +180,7 @@ function PersonLine(p: { p: PersonRow; i: number; typo: boolean;
   month: string }) {
   const { t } = useLocale();
   const d = useRunDetail();
+  const mask = useMaskText();
   const r = p.p;
   const flag = !r.inFile ? t("payrun.held") : p.typo ? t("payrun.ibanTypo")
     : null;
@@ -188,7 +191,7 @@ function PersonLine(p: { p: PersonRow; i: number; typo: boolean;
       <span className={s.rowMain}>
         <span className={s.name}>{r.name}</span>
         <span className={s.reason}>
-          {r.significant ? r.reasons.join("; ") : r.department}
+          {r.significant ? mask(r.reasons.join("; ")) : r.department}
         </span>
         {flag !== null && (
           <span className={s.flag}>

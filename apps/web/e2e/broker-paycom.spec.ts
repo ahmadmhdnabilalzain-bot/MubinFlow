@@ -46,7 +46,8 @@ test("HR adds the commission to the pay run, the payslip shows it, undo " +
   const slip = page.getByTestId("commission-slip");
   await expect(slip).toContainText("Commission");
   await expect(slip).toContainText(/AED\s*2,363\.64/);
-  await expect(slip.getByRole("link", { name: "Their split lines" }))
+  // HR may not open the split page, so HR reads the lines (BK4).
+  await expect(slip.getByRole("button", { name: "Their split lines" }))
     .toBeVisible();
   // A person with no commission has no such line.
   await go(page, "#/people/emp-001/payslip");

@@ -1,4 +1,7 @@
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
+import { useOptionalDemo } from "../../demo/state";
+import { auditWithCommission } from "../../broker-paycom/views";
+import { useCommissionAdded } from "../../broker-paycom/use";
 import type { AuditData } from "./data";
 
 let pending: Promise<AuditData> | null = null;
@@ -16,7 +19,12 @@ export function loadAuditData(): Promise<AuditData> {
 
 /** Suspends the first time; the Reports router wraps it in Suspense. */
 export function useAuditData(): AuditData {
-  return use(loadAuditData());
+  const base = use(loadAuditData());
+  const added = useCommissionAdded();
+  const data = useOptionalDemo()?.data;
+  // October's payroll register with the broker's commission (views.ts).
+  return useMemo(() => data === undefined ? base
+    : auditWithCommission(base, added, data), [base, added, data]);
 }
 
 /** For Setup screens that cannot suspend: `null` while it loads. */

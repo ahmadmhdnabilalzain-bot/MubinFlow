@@ -1,5 +1,6 @@
 import { ExplainLink } from "../components/explain";
-import { payeeStatements, PAYEE_WORD } from "../broker-commission/model";
+import { payeeStatements, PAYEE_WORD, type PayeeStatement }
+  from "../broker-commission/model";
 import { useChecks } from "../broker-commission/use";
 import { runPhase } from "../demo/derive";
 import { useDemo } from "../demo/state";
@@ -12,8 +13,34 @@ import { useToast } from "../ui/Toast";
 import { mayAdd } from "./access";
 import { lineWhy } from "./explain";
 import { linesOf, MONTH, totalOf } from "./model";
-import { DEMO_LINE, fileNote, peopleWord, splitHref, W } from "./words";
+import type { PayComLine } from "./state";
+import { SplitTable, SplitToggle, useSplitLines } from "./SplitLines";
+import { DEMO_LINE, fileNote, peopleWord, W } from "./words";
 import s from "./broker-paycom.module.css";
+
+/** One person's row: the figure, Why this figure, and their lines. */
+function Row(p: { line: PayComLine; payees: PayeeStatement[] }) {
+  const { data, state } = useDemo();
+  const { lang } = useLocale();
+  const split = useSplitLines();
+  const l = p.line;
+  const name = data.employee(l.employeeId).name[lang];
+  const mine = p.payees.find((x) => x.payee === l.slot);
+  const mayOpen = state.role === "gm";
+  return (
+    <li className={s.row}>
+      <span className={s.who}>{name}
+        <small>{PAYEE_WORD(l.slot)}</small></span>
+      <Money value={totalOf([l])} size="sm" tween={false} />
+      <span className={s.links}>
+        <ExplainLink explanation={lineWhy(l, name, mine)}>
+          {W.why}</ExplainLink>
+        <SplitToggle slot={l.slot} mayOpen={mayOpen} state={split} />
+      </span>
+      <SplitTable slot={l.slot} mayOpen={mayOpen} state={split}
+        statement={mine} />
+    </li>);
+}
 
 /**
  * The card itself: what the statements give the five people, with Add
@@ -49,21 +76,8 @@ export default function CardBody() {
           <Money value={totalOf(lines)} size="md" tween={false} />
         </p>
         <ul className={s.list}>
-          {lines.map((l) => {
-            const name = data.employee(l.employeeId).name[lang];
-            const why = lineWhy(l, name, payees.find((p) =>
-              p.payee === l.slot));
-            return (
-              <li key={l.slot} className={s.row}>
-                <span className={s.who}>{name}
-                  <small>{PAYEE_WORD(l.slot)}</small></span>
-                <Money value={totalOf([l])} size="sm" tween={false} />
-                <span className={s.links}>
-                  <ExplainLink explanation={why}>{W.why}</ExplainLink>
-                  <a href={splitHref(l.slot)}>{W.lines}</a>
-                </span>
-              </li>);
-          })}
+          {lines.map((l) => (
+            <Row key={l.slot} line={l} payees={payees} />))}
         </ul>
         <div className={s.actions}>
           {added === null ? (

@@ -8,6 +8,7 @@ import { Money } from "../../ui/Money";
 import { PageHead } from "../../ui/templates";
 import b from "../../ui/button.module.css";
 import { useToast } from "../../ui/Toast";
+import { checkedLine, notesLine } from "../../broker-paycom/runwords";
 import { whyNotSign } from "./chain";
 import { ChainList } from "./ChainList";
 import { CloseCard } from "./CloseCard";
@@ -38,7 +39,7 @@ export function CheckPage() {
   const note = why === null ? null : why === "off" ? say("why.off")
     : why === "signed" ? say("why.signed") : why === "issued"
       ? say("why.issued") : why === "same-person" ? say("why.same")
-        : why === "done" ? say("why.done") : why === "wrong-seat"
+        : why === "done" ? checkedLine(say("why.done")) : why === "wrong-seat"
           ? say("why.seat") : say("why.notNext");
   return (
     <section aria-labelledby="check-title" className={s.step}>
@@ -65,8 +66,9 @@ export function CheckPage() {
             <StatTile flat label={say("check.file", { n: h.sifPeople })}
               value={<Money value={h.sifTotalFils} size="lg" />} />
           </div>
-          <p className={f.foot}>{open === 0 ? say("check.allChecked")
-            : say("check.openChecks", { n: open })}</p>
+          <p className={f.foot}>{notesLine(open === 0
+            ? say("check.allChecked") : say("check.openChecks", { n: open }),
+          open)}</p>
           {finance && mine && (
             <div className={s.approveActions}>
               <button type="button"

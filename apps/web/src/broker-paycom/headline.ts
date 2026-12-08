@@ -3,6 +3,8 @@ import type { DemoData } from "../demo/data/types";
 import { keepBase } from "../demo/sign-in";
 import type { PayComAdded } from "./state";
 import { totalOf } from "./model";
+import { slipExplain, slipWith } from "./slip";
+import { commissionRecon } from "./recon";
 
 /**
  * The pay run's headline figures with the commission laid on them, the
@@ -32,13 +34,40 @@ export function withCommission(d: DemoData,
   const hit = byAdded.get(added);
   if (hit !== undefined) return hit;
   const all = totalOf(added.lines);
+  const inFile = inFileOf(d, added);
+  const byPerson = new Map(added.lines.map((l) => [l.employeeId, l]));
+  const bySlip = new Map(added.lines.flatMap((l) => {
+    const slip = d.people.payslip(l.employeeId);
+    return slip === null ? [] : [[slip.id, { l, slip }] as const];
+  }));
   const view: DemoData = { ...d, headline: () => {
     const h = d.headline();
+    // Net pay is the file plus what is held out: a person held out of
+    // the file keeps their commission in the held amount.
     return { ...h, grossTotalFils: fils(h.grossTotalFils + all),
       netTotalFils: fils(h.netTotalFils + all),
       employerCostFils: fils(h.employerCostFils + all),
-      sifTotalFils: fils(h.sifTotalFils + inFileOf(d, added)) };
-  } };
+      sifTotalFils: fils(h.sifTotalFils + inFile),
+      heldNetFils: fils(h.heldNetFils + all - inFile) };
+  },
+  people: { ...d.people,
+    payslip: (id) => {
+      const slip = d.people.payslip(id);
+      return slip === null ? slip : slipWith(slip, byPerson.get(id));
+    },
+    explain: (slipId, traceId, label, lang) => {
+      const base = () => d.people.explain(slipId, traceId, label, lang);
+      const hit = bySlip.get(slipId);
+      return hit === undefined ? base() : slipExplain(hit.slip, hit.l,
+        d.employee(hit.l.employeeId).name[lang], traceId, base);
+    } },
+  departments: () => d.departments().map((r) => {
+    const add = added.lines.filter((l) => d.employee(l.employeeId)
+      .department.en === r.name.en);
+    return add.length === 0 ? r : { ...r,
+      costFils: fils(r.costFils + totalOf(add)) };
+  }),
+  recon: commissionRecon(d.recon, added) };
   keepBase(view, d);
   byAdded.set(added, view);
   return view;

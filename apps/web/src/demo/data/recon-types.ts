@@ -40,7 +40,8 @@ export type {
   StatementLine,
 };
 
-export type ReconRun = Omit<ReconInput, "expected" | "statement">;
+export type ReconRun = Omit<ReconInput, "expected" | "statement"> &
+  Partial<Pick<ReconInput, "expected" | "statement">>;
 
 export interface ReconData {
   periods: readonly ReconPeriod[];

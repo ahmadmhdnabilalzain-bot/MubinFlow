@@ -38,8 +38,10 @@ export function adaptRecon(c: DemoCompany): ReconData {
     files: () => statementFiles(c),
     statement, expected, tie: (p) => expectedTie(c, p),
     returned: (p) => sampleReturnedLines(c, p),
-    reconcile: (p, run) => reconcile({ ...run, expected: expected(p),
-      statement: statement(p) }),
+    // A run that brings its own expected items and statement (the
+    // broker's commission, broker-paycom/recon.ts) is matched as given.
+    reconcile: (p, run) => reconcile({ expected: expected(p),
+      statement: statement(p), ...run }),
     canSignOff, classWord: CLASS_WORD, resolutionWord: RESOLUTION_WORD,
     toleranceRules: TOLERANCE_RULES(), maskIban, text: aedText,
     note: RECON_NOTE(),
