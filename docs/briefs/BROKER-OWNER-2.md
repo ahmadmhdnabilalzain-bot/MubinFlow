@@ -90,3 +90,22 @@ and documents expiring, BK2 producer commission into the pay run.
   missed. I don't want to repeat myself there for any reason."
 - The full handover: docs/briefs/HANDOVER-NOW.md here, and
   docs/broker/HANDOVER.md on claude/broker-int.
+
+## Owner direction, about 01:00 UTC 8 December: property lines
+- Compared with consumer insurance apps: "later our AI will be live of
+  course. Arabic is later too. But home insurance, offices, factories are
+  needed."
+- So the broker edition needs property insurance, built the same way as
+  motor and health (online quote for individuals; request and quotation
+  for companies; policy, documents, claims, renewals, commission):
+  1. Home insurance for individuals (building and/or contents, owner or
+     tenant, emirate, sum insured, optional cover such as personal
+     belongings away from home, domestic helper).
+  2. Commercial property for companies: offices and shops (property all
+     risks, contents, business interruption, money, fidelity, public
+     liability), and factories and warehouses (property all risks with
+     stock and machinery, machinery breakdown, fire and allied perils,
+     business interruption). Request with an asset or location list,
+     multi-insurer quotation by the staff, survey note, policy, claims.
+- Realistic UAE prices, fictional insurers with "Demo", British spelling,
+  never "approved". Live AI and Arabic stay later.
