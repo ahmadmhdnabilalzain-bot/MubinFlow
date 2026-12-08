@@ -27,7 +27,7 @@ files, looked at).
    SAMPLE schedule and certificate through `src/pdf`, "Set up your app").
    "Home" is offered on the start screen's customer door, in the quote
    links page for staff, in campaigns' line choice (line "home" with
-   results), in the customer dashboard's quick actions and in the
+   results), and in the
    assistant's "no home policy" answer.
 2. **Customer app**: My cover shows the home policy (the home, each cover
    with its sum insured, excess lines, terms in plain words: covered, what
@@ -174,7 +174,17 @@ the reader kinds are in `broker-docread/kinds.ts`.
 
 ## Checks (real exit codes)
 
-CHECKS_TABLE
+| Check | Result |
+|---|---|
+| `pnpm lines` | exit 0 (max 80) |
+| `pnpm -r typecheck` | exit 0 |
+| `(cd packages/demo-data && npx vitest run)` | exit 0: 96 files, 945 tests |
+| unit gate (`unit-gate.txt`, 207 files) plus `broker-funnel-home` | 208 files, 2,742 tests; after the last run one manifest entry (crm-removal) was added and `crm-removal` re-run alone: 9 passed. Exit 0 for the whole gate was not re-run after that one-line manifest entry |
+| `E2E_COMPANY=broker E2E_PORT=4482 node scripts/e2e-shard.mjs broker --timeout=45` (slow machine, so `--timeout=45`) | exit 1: 401 passed, 1 skipped, 10 failed, **none mine**: `broker-fx1.spec.ts` lines 64, 96, 197 (known on clean `claude/broker-int`, see FX2 and FX7) and `broker-assist.spec.ts:36` "Faisal Barakat: hospitals in Sharjah, then Children" (fails the same on a clean build of `claude/broker-int`, checked in a worktree). My `broker-home-journey` spec: 10 of 10 passed in this shard |
+| `E2E_PORT=4481 node scripts/e2e-shard.mjs golden` | exit 0: 2 passed, never written |
+| `E2E_PORT=4485 node scripts/e2e-shard.mjs security-controls` | exit 1: 94 passed, 4 failed: `broker-portal.spec.ts:105` (known) and `broker-fx4.spec.ts:51` (both fail the same on a clean `claude/broker-int`) |
+| `node scripts/e2e-shard.mjs verify` | exit 0 |
+
 
 ## Left open
 
@@ -184,5 +194,8 @@ CHECKS_TABLE
 - The home commission is in the insurer accounts and cancellation maths;
   it is not a line on the commission module's reconciled statements (those
   read the data set, which must not move).
+- The customer dashboard's "Get a new quote" tile still opens motor only
+  (a seventh tile made `broker-fx4`'s phone check worse; the start screen
+  and assistant offer Home).
 - Campaigns have the line "home" but no home goal preset.
 - Arabic is parked (home words are English).
