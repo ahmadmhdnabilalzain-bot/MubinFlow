@@ -76,7 +76,8 @@ test.describe("the visitor who leaves at the quotes (1, 2, 3)", () => {
         .first().check();
       expect(await order(page)).toEqual(before);
       // The visitor leaves here. Staff: one follow-up task, not two.
-      await asStaff(page, "employee", "crm/activities");
+      // OB2: an online lead nobody holds is the manager's.
+      await asStaff(page, "manager", "crm/activities");
       await page.reload();
       const task = "Follow up the unfinished online quote";
       await expect(page.getByText(task, { exact: true })).toHaveCount(1);
@@ -104,7 +105,7 @@ test.describe("an online purchase seen by the desk (7, 8)", () => {
         .click();
       await page.getByRole("button", { name: /^Pay AED/ }).click();
       await h1(page, "Your policy is issued");
-      await asStaff(page, "employee", "broker/clients/fnc-0001");
+      await asStaff(page, "manager", "broker/clients/fnc-0001");
       await expect(page.getByText("Receipt RCT-F0001")).toBeVisible();
       await go(page, "#/crm/contacts");
       await page.getByRole("searchbox").fill("Mariam");
@@ -193,7 +194,8 @@ test.describe("phone width targets (10, 11)", () => {
   });
 
   test.describe("the account handler", () => {
-    test.use(store("employee"));
+    // OB2: the placed online sale is the manager's until given out.
+    test.use(store("manager"));
     test("the insurer picks of Bind and issue are 44 px", async ({
       page }) => {
       await page.goto(`${BROKER}#/crm/issue`);

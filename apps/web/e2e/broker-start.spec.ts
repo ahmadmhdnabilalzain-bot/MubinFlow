@@ -26,8 +26,8 @@ test("nobody signed in: the start screen with three doors", async ({
   for (const d of DOORS) {
     await expect(page.getByRole("button", { name: d })).toBeVisible();
   }
-  await expect(page.getByText("Demo: all three see the same live data."))
-    .toBeVisible();
+  await expect(page.getByText("Demo: one set of data; each seat sees " +
+    "what its role allows.")).toBeVisible();
   expect(await noSideways(page)).toBe(true);
 });
 
@@ -79,7 +79,7 @@ test("the brokerage door opens the staff home", async ({ page }) => {
   await page.getByRole("button", { name: /I work at the brokerage/ })
     .click();
   for (const n of ["Principal broker", "Sales team manager",
-    "Account handler", "Salesperson", "Finance officer", "Accountant",
+    "Account handler", "Finance officer", "Accountant",
     "HR"]) {
     await expect(page.getByText(n, { exact: true }).first()).toBeVisible();
   }
