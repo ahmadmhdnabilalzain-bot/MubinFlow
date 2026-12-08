@@ -1,5 +1,6 @@
 tests/unit/ai-parity.test.ts
 tests/unit/arabic-audit.test.ts
+tests/unit/arabic-parity.test.ts
 tests/unit/arabic-surfaces.test.ts
 tests/unit/assets-reflect.test.ts
 tests/unit/assist-ai-model.test.ts
