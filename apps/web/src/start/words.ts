@@ -8,7 +8,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 export const EN = {
   "title": "{company}",
   "lede": "Choose who you are to see the app as they see it.",
-  "demo": "Demo: all three see the same live data.",
+  "demo": "Demo: one set of data; each seat sees what its role allows.",
   "door.customer": "I am a client",
   "door.customer.line": "Individuals and families: cars and health cover.",
   "door.company": "I am a company",

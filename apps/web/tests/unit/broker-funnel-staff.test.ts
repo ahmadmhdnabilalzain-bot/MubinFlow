@@ -95,14 +95,16 @@ describe("a payment makes the whole story", () => {
   const story = () => reduceCrm(reduceCrm(start(), lead({ saved: {
     insurerName: "x", premiumFils: 1, followUpOn: TODAY } })), buy());
 
-  it("the opportunity is won and the lead converted", () => {
+  // OB2 (owner's decision, #16): a sale does not make the lead
+  // "Converted" by itself; it keeps the state the team last gave it.
+  it("the opportunity is won and the lead keeps its state", () => {
     const s1 = story();
     const w = world(s1.crm);
     const o = w.opps.find((x) => x.id === "b-opp-fn-fj-0001")!;
     expect(o.stage).toBe("issued");
     expect(o.values["policy-number"]).toBe("OFQ-2026-90001M");
     expect(w.leads.find((x) => x.id === "b-lead-fn-fj-0001")!.state)
-      .toBe("converted");
+      .toBe("working");
     expect(w.companies.some((c) => c.id === "b-comp-fnc-0001")).toBe(true);
   });
 

@@ -31,9 +31,9 @@ export interface ExpiryItem {
   expiresOn: string;
   /** Days from today: negative once it has expired. */
   days: number;
+  /** The handler's slot in the data set; the page names the person
+   * the book gives the client to now (broker-book, OB2). */
   handler: string;
-  /** The producer or handler of the signed-in demo seat. */
-  mine: boolean;
   channel: "call" | "sms" | "email" | "whatsapp";
 }
 
@@ -41,8 +41,6 @@ export interface ExpiryLists {
   expiring: ExpiryItem[];
   expired: ExpiryItem[];
 }
-
-const ME = "PR-01";
 
 /** Every paper expiring within the window or already expired. */
 export function expiryItems(book: BrokerBook = brokerBook(),
@@ -57,7 +55,6 @@ export function expiryItems(book: BrokerBook = brokerBook(),
     if (days > WINDOW_DAYS) return;
     out.push({ id: `${kind}:${key}`, kind, clientId, subject,
       clientName: c.name, expiresOn, days, handler: c.handler,
-      mine: c.handler === ME || c.producer === ME,
       channel: c.preferredChannel });
   };
   for (const c of book.clients) {

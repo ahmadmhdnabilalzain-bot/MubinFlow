@@ -27,7 +27,8 @@ import {
 /** Group medical endorsements already in the sample book: confirmed by
  * the insurer and waiting to be invoiced (the back office), and just
  * requested (the account handler). */
-function bookEndorsements(book: ReturnType<typeof dataBook>)
+function bookEndorsements(book: Pick<ReturnType<typeof dataBook>,
+  "policies" | "endorsements">)
   : { handler: number; backOffice: number } {
   const group = new Set(book.policies.filter((p) =>
     p.kind === "medical_group").map((p) => p.id));
@@ -35,6 +36,9 @@ function bookEndorsements(book: ReturnType<typeof dataBook>)
   return { handler: mine.filter((e) => e.status === "requested").length,
     backOffice: mine.filter((e) => e.status === "confirmed").length };
 }
+
+/** The desk's task for a lead given to a salesperson (crm/book-effect). */
+const NEW_LEAD = "New lead: ";
 
 /** The slices of the demo state the figures are worked out from. */
 type FactState = Pick<DemoState, "bkPrem" | "crm" | "brokerComRes" |
@@ -71,7 +75,8 @@ function work(state: FactState, view: View) {
     : { gmEndorsements: state.gmEndorsements };
   const exp = expiryItems(book);
   const expiry = (mine: boolean) => {
-    const l = listsOf(mine ? exp.filter((i) => i.mine) : exp);
+    const l = listsOf(mine ? exp.filter((i) =>
+      view.book.client(i.clientId)) : exp);
     return { soon: l.expiring.length, expired: l.expired.length,
       reminded: [...l.expiring, ...l.expired].filter((i) =>
         state.bkExp.reminders[i.id] !== undefined).length };
@@ -92,7 +97,11 @@ function work(state: FactState, view: View) {
     openMine: openClaims(book, mine).length,
     commission: commissionWait(checks, state.brokerComSign),
     cross: crossSellCount(own),
-    stages: pipelineByStage(book),
+    // A lead the online journeys or a campaign made, not yet worked or
+    // turned down, is in "Lead intake": the figure moves as they arrive.
+    stages: pipelineByStage(book).map((r) => r.stage === "lead_intake"
+      ? { ...r, count: r.count + state.crm.leads.filter((l) =>
+        l.state === "new" || l.state === "working").length } : r),
     quotes: quoteWait(state.brokerQuotes, book.today),
     quotesMine: quoteWait(state.brokerQuotes, book.today, undefined, book,
       (r) => quoteInBook(view.book, view.staffing, r)),
@@ -102,18 +111,27 @@ function work(state: FactState, view: View) {
     messagesMine: messagesWaiting(book, mine),
     // The sample book's own group medical changes, by who acts next:
     // the live queue below starts empty until someone adds one.
-    bookEndorsed: bookEndorsements(book),
+    bookEndorsed: bookEndorsements(own),
     endorsements: {
-      handler: gm === undefined ? 0 : gmWaiting(gm, "handler").length,
-      backOffice: gm === undefined ? 0
-        : gmWaiting(gm, "back-office").length },
+      handler: gm === undefined ? 0 : gmWaiting(gm, "handler").filter(
+        (e) => view.book.client(e.companyId)).length,
+      backOffice: gm === undefined ? 0 : gmWaiting(gm, "back-office")
+        .filter((e) => view.book.client(e.companyId)).length },
+    /** The leads the manager gave this person (the task "New lead:
+     * <name>"): they read it on Home, in All tasks and on the bell. */
+    newLeadTasks: view.me === undefined ? [] : state.crm.activities
+      .filter((a) => a.owner === view.me && a.doneOn === null &&
+        a.subject.startsWith(NEW_LEAD))
+      .map((a) => ({ id: a.id, name: a.subject.slice(NEW_LEAD.length) })),
   };
 }
 
 export type Facts = ReturnType<typeof work>;
 
 /** The seat's book and the assignments the figures are read through. */
-export interface View { book: Book; staffing: Staffing }
+export interface View { book: Book; staffing: Staffing;
+  /** The roster person signed in (absent for the all-seeing view). */
+  me?: string }
 
 /** Everything seen: the sales team manager's and the principal broker's
  * view, and the one a caller with no seat reads. */
@@ -129,8 +147,9 @@ export function factsOf(state: FactState, view: View = ALL_VIEW): Facts {
 
 export function useFacts(): Facts {
   const { state } = useDemo();
-  const { book, staffing } = useBook();
-  return useMemo(() => factsOf(state, { book, staffing }), [book, staffing,
+  const { book, staffing, me } = useBook();
+  return useMemo(() => factsOf(state, { book, staffing, me }), [book,
+    staffing, me,
     state.bkPrem, state.crm,
     state.brokerFunnel, state.brokerComRes,
     state.brokerComSign, state.brokerQuotes, state.gmEndorsements,

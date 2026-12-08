@@ -8,6 +8,8 @@ import {
 } from "./census";
 import { Deadlines } from "./Deadlines";
 import { History } from "./History";
+import { BookRefusal } from "../broker-book/Refusal";
+import { useBook } from "../broker-book/hook";
 import { Missing } from "./Missing";
 import { policyPremium } from "./premium";
 import { book, companyOf } from "./source";
@@ -31,8 +33,14 @@ const emiratesIdsOf = (companyId: string, added: readonly GmAdded[])
 export function CompanyPage(p: { id: string; tab: string | undefined }) {
   const { lang } = useLocale();
   const { state, today } = useGm();
+  const { book: mine } = useBook();
   const c = companyOf(p.id);
   if (c === null) return <Missing />;
+  // Another salesperson's company: the one refusal page (OB2).
+  if (!mine.client(c.client.id)) {
+    return <BookRefusal thing="group" clientId={c.client.id}
+      back={{ label: say("title"), href: "#/broker-group-medical" }} />;
+  }
   const tab: Tab = (TABS as readonly string[]).includes(p.tab ?? "")
     ? p.tab as Tab : "census";
   const census = censusOf(c.client.id, state);

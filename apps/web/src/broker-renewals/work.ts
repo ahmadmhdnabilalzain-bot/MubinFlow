@@ -1,6 +1,7 @@
 import { buildBrokerBook } from "./source";
 import type { DemoData } from "../demo/data/types";
 import type { DemoState } from "../demo/state";
+import { viewOf } from "../broker-book/view";
 import { meOf } from "../payrun/flow/view";
 import { sessionNote, sessionTask } from "../home/inbox/session-rows";
 import type { NoteRow, TaskRow } from "../kernel/define";
@@ -21,7 +22,11 @@ const PRODUCER = "employee";
 export function waiting(d: DemoData, s: DemoState): RenewalRow[] {
   if (s.role !== PRODUCER) return [];
   const book = buildBrokerBook();
-  return renewalsWaitingFor(renewalRows(book), PRODUCER);
+  // Only the seat's own clients (broker-book, OB2): a salesperson is
+  // not given the other book's renewals as tasks or bell notices.
+  const mine = viewOf(d, s).book;
+  return renewalsWaitingFor(renewalRows(book), PRODUCER)
+    .filter((r) => mine.client(r.clientId));
 }
 
 const detailOf = (r: RenewalRow): string =>

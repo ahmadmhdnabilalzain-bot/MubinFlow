@@ -88,11 +88,15 @@ export function funnelPaid<S extends CrmHost>(s: S, a: FunnelPaidAction):
     title: "Client", companyId: company.id, email: a.email,
     phone: a.phone, owner: HANDLER, on: a.on };
   const leadId = leadIdOf(a.key);
-  const lead: CrmLead = { ...(s.crm.leads.find((l) => l.id === leadId) ??
+  const lead0 = s.crm.leads.find((l) => l.id === leadId);
+  const lead: CrmLead = { ...(lead0 ??
     { id: leadId, name: a.name, contactName: a.name, email: a.email,
       phone: a.phone, source: SOURCE, offerType: "motor-comprehensive",
       owner: HANDLER, on: a.on, values: {}, note: "", reason: "" }),
-  state: "converted", companyId: company.id, contactId: contact.id,
+  // New until the manager gives it out and someone works it (OB2): the
+  // sale does not make the lead "Converted" by itself.
+  state: lead0?.state === "working" ? "working" : "new",
+  companyId: company.id, contactId: contact.id,
   oppId } as CrmLead;
   const total = a.netFils + a.vatFils;
   const opp: CrmOpportunity = { id: oppId,

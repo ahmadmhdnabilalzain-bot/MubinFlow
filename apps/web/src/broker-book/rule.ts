@@ -175,16 +175,18 @@ export function scopeBook<B extends Scoped>(data: B, b: Book,
   return out as B;
 }
 
-/** The plain refusal a salesperson reads when opening a client that is
- * in another person's book (or in nobody's yet). */
+/** The plain refusal a salesperson reads when opening something that is
+ * in another person's book (or in nobody's yet): one wording for a
+ * client, a claim, a quotation, a policy, an invoice, a group or a
+ * fleet. `thing` is the noun ("client" by default). */
 export function refusalFor(s: Staffing, clientId: string,
-  nameOf: (emp: string) => string): string {
+  nameOf: (emp: string) => string, thing = "client"): string {
   const who = holdersOf(s, clientId).map(nameOf);
   const named = [...new Set(who)];
   if (named.length === 0) {
-    return "This client is not in your book yet. Ask the sales team " +
+    return `This ${thing} is not in your book yet. Ask the sales team ` +
       "manager to assign it.";
   }
-  return `This client is in ${named.join(" and ")}'s book. Ask the sales ` +
-    "team manager to reassign it.";
+  return `This ${thing} is in ${named.join(" and ")}'s book. Ask the ` +
+    "sales team manager to reassign it.";
 }

@@ -10,7 +10,8 @@ import { CompanyPage } from "./CompanyPage";
 import { policyPremium } from "./premium";
 import { changesThisMonth } from "./history";
 import s from "./group-medical.module.css";
-import { groupCompanies, type GroupCompany } from "./source";
+import { useBook } from "../broker-book/hook";
+import { book, groupCompanies, type GroupCompany } from "./source";
 import { useGm } from "./useGm";
 import { say } from "./words";
 
@@ -32,7 +33,8 @@ export function GroupMedicalView(p: ViewProps) {
 function Companies() {
   const { lang } = useLocale();
   const { state, today } = useGm();
-  const rows = groupCompanies();
+  const { scoped } = useBook();
+  const rows = groupCompanies(scoped(book()));
   const figures = (g: GroupCompany) => {
     const census = censusOf(g.client.id, state);
     return { t: totalsOf(census, today),

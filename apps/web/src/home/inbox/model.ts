@@ -19,7 +19,7 @@ import { seatOf } from "../../nav/seats";
 import { isBrokerCompany } from "../../broker-client/viewer";
 import { viewOf } from "../../broker-book/view";
 import { factsOf } from "../broker/facts";
-import { brokerInbox, brokerNotices, inboxSeatOf }
+import { brokerInbox, brokerNotices, inboxSeatOf, isNewLeadRow }
   from "../broker/inbox";
 
 /**
@@ -305,9 +305,14 @@ export function inboxTasks(d: DemoData, s: DemoState): InboxTask[] {
   }
   // Overdue first, then hiring (a person waits on it), then the rest.
   const open = rows.filter((t) => !t.done);
-  const late = open.filter((t) => t.urgency === "overdue");
-  return [...late, ...hiring.filter((t) => !t.done),
-    ...open.filter((t) => t.urgency !== "overdue"),
+  // A lead the manager just gave the person comes first (OB2): the
+  // list on Home shows only the first rows, and a lead waits for a call.
+  const fresh = open.filter((t) => isNewLeadRow(t.id));
+  const late = open.filter((t) => t.urgency === "overdue" &&
+    !isNewLeadRow(t.id));
+  return [...fresh, ...late, ...hiring.filter((t) => !t.done),
+    ...open.filter((t) => t.urgency !== "overdue" &&
+      !isNewLeadRow(t.id)),
     ...rows.filter((t) => t.done), ...hiring.filter((t) => t.done)];
 }
 

@@ -1,0 +1,189 @@
+{
+  "home": {
+    "Vikram": {
+      "figure": "9",
+      "clients": 0,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "8",
+      "clients": 1,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "7",
+      "clients": 2,
+      "rows": 0
+    }
+  },
+  "tasks": {
+    "Vikram": {
+      "figure": "4",
+      "clients": 0,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "20",
+      "clients": 13,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "15",
+      "clients": 10,
+      "rows": 0
+    }
+  },
+  "premiums": {
+    "Vikram": {
+      "figure": "127",
+      "clients": 63,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "71",
+      "clients": 29,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "56",
+      "clients": 34,
+      "rows": 0
+    }
+  },
+  "past-due": {
+    "Vikram": {
+      "figure": "6",
+      "clients": 6,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "4",
+      "clients": 4,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "2",
+      "clients": 2,
+      "rows": 0
+    }
+  },
+  "cash": {
+    "Vikram": {
+      "figure": "AED 219,100.56",
+      "clients": 0,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "AED 117,591.75",
+      "clients": 0,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "AED 101,508.81",
+      "clients": 0,
+      "rows": 0
+    }
+  },
+  "group-medical": {
+    "Vikram": {
+      "figure": "6",
+      "clients": 6,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "4",
+      "clients": 4,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "2",
+      "clients": 2,
+      "rows": 0
+    }
+  },
+  "fleets": {
+    "Vikram": {
+      "figure": "18",
+      "clients": 6,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "8",
+      "clients": 3,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "10",
+      "clients": 3,
+      "rows": 0
+    }
+  },
+  "expiry": {
+    "Vikram": {
+      "figure": "107",
+      "clients": 25,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "64",
+      "clients": 13,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "43",
+      "clients": 12,
+      "rows": 0
+    }
+  },
+  "access": {
+    "Vikram": {
+      "figure": "",
+      "clients": 25,
+      "rows": 25
+    },
+    "Jerome": {
+      "figure": "",
+      "clients": 11,
+      "rows": 11
+    },
+    "Aisha": {
+      "figure": "",
+      "clients": 14,
+      "rows": 14
+    }
+  },
+  "overview": {
+    "Vikram": {
+      "figure": "31",
+      "clients": 0,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "17",
+      "clients": 0,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "14",
+      "clients": 0,
+      "rows": 0
+    }
+  },
+  "online-quotes": {
+    "Vikram": {
+      "figure": "",
+      "clients": 0,
+      "rows": 0
+    },
+    "Jerome": {
+      "figure": "",
+      "clients": 0,
+      "rows": 0
+    },
+    "Aisha": {
+      "figure": "",
+      "clients": 0,
+      "rows": 0
+    }
+  }
+}

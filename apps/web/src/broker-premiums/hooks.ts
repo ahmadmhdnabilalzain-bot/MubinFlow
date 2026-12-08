@@ -6,10 +6,25 @@ import { withFunnelBase } from "../broker-funnel/overlay";
 import { policyNosOf, withOnlineSales }
   from "../broker-funnel/health/book";
 import { booksOfState } from "./issued";
+import { useBook } from "../broker-book/hook";
+import { booksIn } from "./scope";
 import { premiumStateOf, type Books } from "./world";
 
-/** The premium books for the story as it stands now. */
+/** The premium books for the story as it stands now, cut to the seat's
+ * book (broker-book, OB2): a salesperson reads their own clients'
+ * invoices only; finance seats, the manager and the principal broker
+ * read the whole book. */
 export function useBooks(): Books {
+  const all = useAllBooks();
+  const { book, scoped } = useBook();
+  return useMemo(() => book.all ? all
+    : booksIn(all, scoped(all.book), (id) => book.client(id)),
+  [all, book, scoped]);
+}
+
+/** The whole premium books, whoever is signed in. Only for a page that
+ * must tell "not found" from "in another book" (an invoice by address). */
+export function useAllBooks(): Books {
   const { state } = useDemo();
   const raw = useMemo(() => buildBrokerBook(), []);
   // A client who bought online has no row in the data set: the book

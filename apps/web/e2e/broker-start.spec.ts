@@ -26,8 +26,8 @@ test("nobody signed in: the start screen with three doors", async ({
   for (const d of DOORS) {
     await expect(page.getByRole("button", { name: d })).toBeVisible();
   }
-  await expect(page.getByText("Demo: all three see the same live data."))
-    .toBeVisible();
+  await expect(page.getByText("Demo: one set of data; each seat sees " +
+    "what its role allows.")).toBeVisible();
   expect(await noSideways(page)).toBe(true);
 });
 

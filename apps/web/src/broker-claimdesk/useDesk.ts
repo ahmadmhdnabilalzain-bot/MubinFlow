@@ -26,13 +26,17 @@ export function useDesk() {
   const story: DeskSlice & MedSlice = state;
   const { book: mine } = useBook();
   // A salesperson works the claims of their own clients (OB1).
-  const rows = useMemo(() => deskRowsOf(state, now).filter((r) =>
-    mine.client(r.claim.clientId)), [state, now, mine]);
+  const every = useMemo(() => deskRowsOf(state, now), [state, now]);
+  const rows = useMemo(() => every.filter((r) =>
+    mine.client(r.claim.clientId)), [every, mine]);
   const counts = useMemo(() => countsOf(rows), [rows]);
   const stamp = (): DeskStamp => ({ by: personFor(data, state.role),
     role: state.role, at: msToInstant(now) });
   const allowed = (DESK_ROLES as readonly string[]).includes(state.role);
-  return { book, state, story, dispatch, now, rows, counts, stamp,
+  /** The client of a claim held by another book (for the refusal). */
+  const ownerOf = (id: string): string | null =>
+    every.find((r) => r.claim.id === id)?.claim.clientId ?? null;
+  return { book, state, story, dispatch, now, rows, counts, stamp, ownerOf,
     allowed, readOnly: state.readOnly };
 }
 export type Desk = ReturnType<typeof useDesk>;

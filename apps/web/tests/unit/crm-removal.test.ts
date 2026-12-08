@@ -208,6 +208,15 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
   "apps/web/src/broker-links/targets.ts": "link targets in the crm " +
     "pages and the crm access rule",
   "apps/web/tests/unit/broker-links.test.ts": "checks the crm access rule",
+  "apps/web/src/broker-funnel/Unfinished.tsx": "the online quotes page " +
+    "reads the desk's leads to find who holds each online buyer (OB2); " +
+    "goes with the broker-funnel folder",
+  "apps/web/src/home/broker/inbox.ts": "the broker To-do and bell name " +
+    "the desk's task \"New lead\" given to a salesperson (OB2)",
+  "apps/web/tests/unit/broker-ob2-book.test.ts": "builds a desk task and " +
+    "leads to check Home, the bell and Lead intake (OB2)",
+  "apps/web/e2e/broker-ob2.spec.ts": "walks the sales overview and the " +
+    "desk's online buyers as each seat (OB2)",
   "apps/web/e2e/broker-book.spec.ts": "opens the crm leads page as the " +
     "manager and as a salesperson to check the book rule",
   "apps/web/tests/unit/broker-book.test.ts": "checks the crm desk follows " +

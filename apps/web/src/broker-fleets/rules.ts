@@ -128,6 +128,16 @@ export function fleetByKey(book: BrokerBook, key: string)
   return buildFleetGroups(book).find((g) => g.key === key) ?? null;
 }
 
+/** The client a fleet belongs to: the company, or the head of the
+ * household (broker-book, OB2). Null when the key names no fleet. */
+export function fleetClientId(book: BrokerBook, key: string): string | null {
+  const g = fleetByKey(book, key);
+  if (g === null) return null;
+  const [kind = "", id = ""] = g.key.split(":");
+  if (kind === "company") return id;
+  return book.households.find((h) => h.id === id)?.headId ?? null;
+}
+
 /** Plain words for the whole rule, shown under the fleet figure:
  * "2 vehicles: 5% off. 3 or 4 vehicles: 8% off. 5 or more: 10% off." */
 export function discountRuleWords(): string {

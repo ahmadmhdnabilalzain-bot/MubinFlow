@@ -96,8 +96,9 @@ describe("Home reads the expiry facts", () => {
     const all = expiryItems(book, today);
     const f = factsOf(state);
     expect(f.expiry.soon + f.expiry.expired).toBe(all.length);
-    expect(f.expiryMine.soon + f.expiryMine.expired)
-      .toBe(all.filter((i) => i.mine).length);
+    // OB2: "mine" is the seat's own book; a seat that sees all holds
+    // every document (a salesperson's own is in broker-ob2-book.test).
+    expect(f.expiryMine.soon + f.expiryMine.expired).toBe(all.length);
     expect(f.expiry.reminded).toBe(0);
     const id = all[0]!.id;
     const next = reduceBkExp(state, { type: "bkexp-remind", id,

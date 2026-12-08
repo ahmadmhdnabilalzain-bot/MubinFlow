@@ -4,6 +4,8 @@ import { useDemo } from "../demo/state";
 import { useMakerChecker } from "../demo/makerChecker";
 import { formatDate } from "../i18n/format";
 import { useLocale } from "../i18n/LocaleProvider";
+import { BookRefusal } from "../broker-book/Refusal";
+import { useAllBooks } from "./hooks";
 import { Related } from "../broker-links/Related";
 import { relatedOfInvoice } from "../broker-links/model";
 import { Money } from "../ui/Money";
@@ -31,6 +33,7 @@ export function InvoicePage(p: { id: string }) {
   const { t, lang } = useLocale();
   const { state } = useDemo();
   const { b, client, policy } = useNames();
+  const all = useAllBooks();
   // The route takes the record id (inv-0090) or the printed invoice
   // number (INV-2026-00090), so a copied number opens the invoice.
   const key = safeDecode(p.id).trim().toLowerCase();
@@ -38,6 +41,13 @@ export function InvoicePage(p: { id: string }) {
     || x.inv.invoiceNo.toLowerCase() === key);
   const crumbs = [{ label: t("bkPrem.title"), href: "#/bkprem/premiums" }];
   if (v === undefined) {
+    // In another salesperson's book: the one refusal page (OB2).
+    const other = all.invoices.find((x) => x.inv.id.toLowerCase() === key
+      || x.inv.invoiceNo.toLowerCase() === key);
+    if (other !== undefined) {
+      return <BookRefusal thing="invoice" clientId={other.inv.clientId}
+        back={{ label: t("bkPrem.title"), href: "#/bkprem/premiums" }} />;
+    }
     return <Page><PageHead title={t("bkPrem.notFound")} crumbs={crumbs} />
     </Page>;
   }

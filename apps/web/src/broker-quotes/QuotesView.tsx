@@ -4,7 +4,7 @@ import { Builder } from "./Builder";
 import { Detail } from "./Detail";
 import { List } from "./List";
 import { useBook } from "../broker-book/hook";
-import { W as BW } from "../broker-book/words";
+import { BookRefusal } from "../broker-book/Refusal";
 import { allQuotes, quoteInBook, quoteOf } from "./model";
 import { useBq } from "./useBq";
 import { W } from "./words";
@@ -35,9 +35,11 @@ export function QuotesView(p: ViewProps) {
   const row = allQuotes(bq).find((r) => r.q.id === first);
   if (q !== null && row !== undefined &&
     !quoteInBook(book, staffing, row)) {
+    const ref = row.q.clientRef;
     return (
       <div className={tp.page}>
-        <PageHead title={BW.notInBook} lede={BW.quoteNotInBook}
+        <BookRefusal thing="quotation"
+          clientId={ref.startsWith("prospect:") ? null : ref}
           back={{ label: W.quotations, href: "#/broker/quotes" }} />
       </div>);
   }

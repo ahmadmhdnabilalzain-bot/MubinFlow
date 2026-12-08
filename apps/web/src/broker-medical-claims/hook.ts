@@ -23,3 +23,15 @@ export function useMedicalRows(): MedicalClaimRow[] {
     return medicalClaimRows(scoped({ ...book, claims }), [], steps);
   }, [mine, steps, scoped]);
 }
+
+/** The client a medical claim belongs to, whoever holds it: for a page
+ * that must tell "no such claim" from "in another book" (OB2). */
+export function useMedicalOwner(id: string): string | null {
+  const { state } = useDemo();
+  const mine = state.brokerPortalClaims;
+  return useMemo(() => {
+    const book = buildBrokerBook();
+    const claims = [...book.claims, ...storyMedicalClaims(book, mine)];
+    return claims.find((c) => c.id === id)?.clientId ?? null;
+  }, [mine, id]);
+}

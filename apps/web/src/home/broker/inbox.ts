@@ -159,6 +159,21 @@ function endorse(f: Facts, who: "handler" | "back-office"): Item[] {
     bell: "action" }];
 }
 
+/** The id prefix of a "New lead" row on the To-do. */
+const NEW_LEAD_ROW = "brk-task:handler:lead-";
+
+/** Is this To-do row a lead the manager just gave the person? */
+export const isNewLeadRow = (id: string): boolean =>
+  id.startsWith(NEW_LEAD_ROW);
+
+/** The leads the manager gave this person: one row each. */
+function newLeads(f: Facts): Item[] {
+  return f.newLeadTasks.map((l) => ({ key: `lead-${l.id}`,
+    title: `New lead: ${l.name}`,
+    detail: "Given to you by the sales team manager. Open Leads.",
+    area: "crm.leads", urgency: "soon" as const, bell: "action" as const }));
+}
+
 function replies(f: Facts): Item[] {
   return f.messagesMine === 0 ? [] : [{ key: "replies",
     title: `${N(f.messagesMine, "client is", "clients are")} waiting for ` +
@@ -202,7 +217,8 @@ function itemsFor(seat: InboxSeat, f: Facts): Item[] {
       "team. Check the joining checklist", "people.joiners")];
     case "manager": return [...place(f, false), ...atRisk(f), ...pastDay(f),
       ...claimsLate(f), leave()];
-    case "handler": return [...place(f, true), ...expiring(f, true),
+    case "handler": return [...newLeads(f), ...place(f, true),
+      ...expiring(f, true),
       ...replies(f),
       ...endorse(f, "handler"), ...openClaimsMine(f)];
     case "back-office": return [...endorse(f, "back-office"),
@@ -278,7 +294,7 @@ interface NoticeIn {
 
 const NOTICES = (f: Facts): NoticeIn[] => [
   { id: "brk-n-renewals", title: "Renewals due in the next 15 days",
-    body: `${N(f.windows.d15, "policy ends", "policies end")} within 15 ` +
+    body: `${N(f.windowsMine.d15, "policy ends", "policies end")} within 15 ` +
       "days. The producer works these first: call the client, then " +
       "start the renewal quotation.",
     category: "people", area: "broker-renewals.list", pinned: true,

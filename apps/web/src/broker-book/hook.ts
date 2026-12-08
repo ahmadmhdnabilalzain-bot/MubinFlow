@@ -28,7 +28,9 @@ export interface UseBook {
    * cut down to their own book. */
   scoped<B extends BrokerBook>(data: B): B;
   nameOf(emp: string): string;
-  refusal(clientId: string): string;
+  /** The refusal for a client's record; `thing` names it (a claim, an
+   * invoice ...). */
+  refusal(clientId: string, thing?: string): string;
 }
 
 export function useBook(): UseBook {
@@ -46,8 +48,8 @@ export function useBook(): UseBook {
   const scoped = useCallback(<B extends BrokerBook>(d: B): B =>
     scopeBook(withStaffing(d, staffing), book, staffing),
   [book, staffing]);
-  const refusal = useCallback((id: string): string =>
-    refusalFor(staffing, id, nameOf), [staffing, nameOf]);
+  const refusal = useCallback((id: string, thing?: string): string =>
+    refusalFor(staffing, id, nameOf, thing), [staffing, nameOf]);
   return { book, staffing, me, canAssign: broker && mayAssign(state),
     mine, scoped, nameOf, refusal };
 }
