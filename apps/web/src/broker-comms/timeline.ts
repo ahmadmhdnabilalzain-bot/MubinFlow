@@ -66,9 +66,11 @@ export function rowFromData(m: BrokerMessage): TimelineRow {
 export function rowFromSent(s: SentMessage): TimelineRow {
   const call = s.channel === "call";
   return {
-    id: s.id, clientId: s.clientId, channel: s.channel, direction: "out",
+    id: s.id, clientId: s.clientId, channel: s.channel,
+    direction: s.direction ?? "out",
     at: s.at, day: s.at.slice(0, 10), time: s.at.slice(11, 16),
-    kind: "sent", summary: plainText(s.body), who: s.by, durationSec: null,
+    kind: "sent", summary: plainText(s.body), who: s.from ?? s.by,
+    durationSec: null,
     recorded: s.recorded, consent: call ? s.consent : null,
     simulated: true,
   };

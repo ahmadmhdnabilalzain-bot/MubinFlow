@@ -112,8 +112,9 @@ export function DocumentUpload(p: DocumentUploadProps) {
           disabled={busy} onClick={() => pick.current?.click()}>
           {W.choose}</button>
         {!sheet && (
-          <button type="button" className={`${b["btn"]} ${b["quiet"]}`}
-            disabled={busy} onClick={() => cam.current?.click()}>
+          <button type="button" disabled={busy}
+            className={`${b["btn"]} ${b["quiet"]} ${s.photo}`}
+            onClick={() => cam.current?.click()}>
             {W.photo}</button>
         )}
       </div>

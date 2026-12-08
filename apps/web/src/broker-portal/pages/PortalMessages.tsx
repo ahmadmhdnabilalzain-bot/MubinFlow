@@ -13,18 +13,28 @@ import { plainText } from "../../broker-links/text";
  * named by role only; staff names and numbers stay out of the client's
  * app. Calls are shown as a line, never a recording. */
 export function PortalMessages(p: { scope: ClientScope;
-  onAction?: OnPortalAction }) {
+  onAction?: OnPortalAction;
+  /** Messages kept in the store (what the client wrote here and the
+   * handler's replies). When given, they are the whole record and the
+   * page keeps no copy of its own. */
+  stored?: readonly PortalMessage[];
+  /** Called with the words the client sent, after the action. */
+  onSend?: (body: string) => void }) {
   const sc = p.scope;
   const say = useWords();
   const [mine, setMine] = useState<PortalMessage[]>([]);
   const [draft, setDraft] = useState("");
-  const all = [...sc.messages, ...mine];
+  const all = [...sc.messages, ...(p.stored ?? mine)]
+    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
   const send = (): void => {
     const body = draft.trim();
     if (body === "") return;
     p.onAction?.({ type: "portal-message-send", body });
-    setMine((x) => [...x, { id: `mine-${x.length}`, channel: "whatsapp",
-      app: true, direction: "in", at: `${sc.today}T12:00`, body }]);
+    p.onSend?.(body);
+    if (p.stored === undefined) {
+      setMine((x) => [...x, { id: `mine-${x.length}`, channel: "whatsapp",
+        app: true, direction: "in", at: `${sc.today}T12:00`, body }]);
+    }
     setDraft("");
   };
   return (

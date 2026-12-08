@@ -209,6 +209,10 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "port to check the opportunity a quote request makes",
   "apps/web/e2e/broker-co1.spec.ts": "opens the crm pipeline to see " +
     "the opportunity a company's quote request made",
+  "apps/web/tests/unit/broker-comms-inbound.test.ts": "wires the crm " +
+    "pipeline port to check the task a client's message makes",
+  "apps/web/e2e/broker-fx12.spec.ts": "opens the crm activities to " +
+    "see the task a company's message made",
   "apps/web/e2e/broker-fx5.spec.ts": "opens the crm activities to see " +
     "the task a company's vehicle request made for the handler",
   "apps/web/tests/unit/broker-fx5.test.ts": "wires the crm pipeline " +
