@@ -109,3 +109,9 @@ and documents expiring, BK2 producer commission into the pay run.
      multi-insurer quotation by the staff, survey note, policy, claims.
 - Realistic UAE prices, fictional insurers with "Demo", British spelling,
   never "approved". Live AI and Arabic stay later.
+
+## Owner word on deploy, about 01:00 UTC 8 December
+- "Can we deploy after these get green and merge?" Taken as the deploy
+  word: deploy once the fixers and builders then running (OB2, FX9, BK4,
+  PL1, PL2, FX10) are merged and the full checkpoint is green. New walk
+  findings after that are fixed and deployed again only on a new word.
