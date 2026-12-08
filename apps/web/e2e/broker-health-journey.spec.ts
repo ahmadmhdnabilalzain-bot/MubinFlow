@@ -16,6 +16,8 @@ async function fillWho(page: Page, salary = "middle"): Promise<void> {
   await page.getByLabel("Phone").fill("+971 50 555 0188");
   const me = page.locator('[data-person="p1"]');
   await me.getByLabel("Date of birth").fill("1986-03-12");
+  await me.getByLabel("Gender").selectOption("male");
+  await page.getByLabel("Nationality group").selectOption("arab");
   await page.getByRole("button", { name: "Add a spouse" }).click();
   const sp = page.locator('[data-person="p2"]');
   await sp.getByLabel("Full name").fill("Huda Demo");
@@ -25,6 +27,7 @@ async function fillWho(page: Page, salary = "middle"): Promise<void> {
   const ch = page.locator('[data-person="p3"]');
   await ch.getByLabel("Full name").fill("Sami Demo");
   await ch.getByLabel("Date of birth").fill("2016-01-20");
+  await ch.getByLabel("Gender").selectOption("male");
   await page.getByLabel("Your monthly salary").selectOption(salary);
   await page.getByRole("button", { name: "See plans" }).click();
 }

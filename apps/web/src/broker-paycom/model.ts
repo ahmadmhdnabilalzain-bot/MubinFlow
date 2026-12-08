@@ -4,6 +4,7 @@ import {
   type StatementCheck,
 } from "../broker-commission/model";
 import type { BrokerBook, SlotTarget } from "../broker-commission/source";
+import { SLOT_EMP } from "../broker-book/staff";
 import type { PayComLine, PaySlot } from "./state";
 
 /**
@@ -16,15 +17,10 @@ import type { PayComLine, PaySlot } from "./state";
 export const PAY_SLOTS: readonly PaySlot[] = ["PR-01", "PR-02", "PR-03",
   "AH-01", "AH-02"];
 
-/**
- * The slot to its own roster person, five different people (the
- * sign-in map in broker-links/text.ts is for seats and shares people).
- * Motor producers are "Motor producer" on the broker roster; the
- * handlers are medical account handlers.
- */
-export const SLOT_PERSON: Readonly<Record<PaySlot, string>> = {
-  "PR-01": "emp-008", "PR-02": "emp-010", "PR-03": "emp-007",
-  "AH-01": "emp-013", "AH-02": "emp-015" };
+/** The slot to its roster person: the one table in broker-book/staff.ts
+ * (own-book rule, sign-in), so the person who owns a client is the person
+ * paid the commission. */
+export const SLOT_PERSON = (slot: PaySlot): string => SLOT_EMP[slot];
 
 export const isPaySlot = (p: Payee): p is PaySlot =>
   (PAY_SLOTS as readonly string[]).includes(p);
@@ -40,7 +36,7 @@ export function commissionLines(payees: readonly PayeeStatement[])
   for (const slot of PAY_SLOTS) {
     const p = payees.find((x) => x.payee === slot);
     if (p === undefined || p.total <= 0n) continue;
-    out.push({ slot, employeeId: SLOT_PERSON[slot],
+    out.push({ slot, employeeId: SLOT_PERSON(slot),
       amount: Number(p.total), lines: p.lines.length });
   }
   return out;
@@ -111,7 +107,7 @@ export function performance(book: BrokerBook,
     const earned = payees.find((x) => x.payee === slot)?.total ?? fils(0n);
     const took = paid.filter((x) => x.slot === slot)
       .reduce((a, x) => a + x.amount, 0);
-    return [{ slot, employeeId: SLOT_PERSON[slot],
+    return [{ slot, employeeId: SLOT_PERSON(slot),
       role: slot.startsWith("PR") ? "Producer" : "Account handler",
       premiumMonth: fils(premiumMonth), premiumYtd: fils(premiumYtd),
       soldMonth: n.sm, soldYtd: n.sy, keptMonth: n.km, keptYtd: n.ky,

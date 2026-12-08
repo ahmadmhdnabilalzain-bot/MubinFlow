@@ -35,12 +35,17 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
   }
   const st = POLICY_STATUS[pol.status] ?? POLICY_STATUS["live"]!;
   const addOns = addOnsOf(book, pol);
+  // A policy still with the insurer has no number and no cards yet.
+  const waiting = pol.status === "placing";
+  const labelOf = (x: typeof pol): string => x.status === "placing"
+    ? `${KIND_WORD[x.kind]}, ${say("cover.waitingTag")}`
+    : `${KIND_WORD[x.kind]} ${x.policyNo.slice(-4)}`;
   return (
     <PortalPage title={say("cover.title")}
       lede={say("cover.lede")}>
       <Pick label={say("cover.policy")} value={pol.id}
         options={list.map((x) => ({ value: x.id,
-          label: `${KIND_WORD[x.kind]} ${x.policyNo.slice(-4)}` }))}
+          label: labelOf(x) }))}
         onChange={setId} />
       <Card informational pad="md">
         <div className={s.item}>
@@ -49,8 +54,9 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
             <Chip tone={st.tone}>{st.word}</Chip>
           </div>
           <span>{pol.insurerName}</span>
-          <span className={s.sub}>{pol.policyNo}. <Day iso={pol.start} />
-            {say("cover.to")}<Day iso={pol.end} /></span>
+          {waiting ? <span className={s.sub}>{say("cover.waiting")}</span>
+            : <span className={s.sub}>{pol.policyNo}. <Day iso={pol.start} />
+              {say("cover.to")}<Day iso={pol.end} /></span>}
           <span className={s.sub}>{say("cover.cost")}{" "}
             <Money value={pol.totalFils} /></span>
         </div>
@@ -82,9 +88,10 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
       {pol.line === "medical" && <HowToClaim />}
       <section aria-labelledby="pt-card" className={s.stack}>
         <SectionHeader id="pt-card" title={say("cover.cards")}
-          sub={say("cover.cards.sub")} />
+          sub={waiting ? undefined : say("cover.cards.sub")} />
+        {waiting && <Empty>{say("cover.waitingCards")}</Empty>}
         <ul className={`${s.list} ${s.grid}`}>
-          {cardsOf(pol).map((c) => (
+          {(waiting ? [] : cardsOf(pol)).map((c) => (
             <li key={c.key}>
               <div className={s.card} data-testid="insurance-card">
                 <span className={s.sub}>{c.insurerName}</span>
@@ -96,7 +103,8 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
             </li>
           ))}
         </ul>
-        {cardsOf(pol).length === 0 && <Empty>{say("cover.nocards")}</Empty>}
+        {!waiting && cardsOf(pol).length === 0 && (
+          <Empty>{say("cover.nocards")}</Empty>)}
       </section>
       <section aria-labelledby="pt-terms" className={s.stack}>
         <SectionHeader id="pt-terms" title={say("cover.terms")} />

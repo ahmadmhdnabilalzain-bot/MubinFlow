@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   brokerSeedOf, crmOppId, SLOT_EMP,
 } from "../../src/crm/broker-seed";
-import { SLOT_PERSON } from "../../src/broker-compliance/format";
+import { byName } from "../../src/broker-compliance/format";
 import { CRM_INITIAL } from "../../src/crm/model";
 import { crmStart } from "../../src/crm/start";
 import { BANK_SEED } from "../../src/crm/seed-set";
@@ -140,6 +140,8 @@ describe("the broker seed", () => {
 
 describe("the staff slot table the compliance rows read", () => {
   it("is the same as the sales desk's", () => {
-    expect(SLOT_PERSON).toEqual(SLOT_EMP);
+    for (const [slot, emp] of Object.entries(SLOT_EMP)) {
+      expect(byName(slot, (id) => id)).toBe(emp);
+    }
   });
 });

@@ -100,7 +100,7 @@ describe("a payment makes the whole story", () => {
     const w = world(s1.crm);
     const o = w.opps.find((x) => x.id === "b-opp-fn-fj-0001")!;
     expect(o.stage).toBe("issued");
-    expect(o.values["policy-number"]).toBe("PN-MOT-2026-F0001");
+    expect(o.values["policy-number"]).toBe("OFQ-2026-90001M");
     expect(w.leads.find((x) => x.id === "b-lead-fn-fj-0001")!.state)
       .toBe("converted");
     expect(w.companies.some((c) => c.id === "b-comp-fnc-0001")).toBe(true);
@@ -111,7 +111,7 @@ describe("a payment makes the whole story", () => {
     const w = world(s1.crm);
     const p = s1.crm.placements!.find((x) => x.oppId ===
       "b-opp-fn-fj-0001")!;
-    expect(p).toMatchObject({ policyNo: "PN-MOT-2026-F0001",
+    expect(p).toMatchObject({ policyNo: "OFQ-2026-90001M",
       paidOn: TODAY, companyId: "b-comp-fnc-0001" });
     expect(p.totalFils).toBe(p.netFils! + p.vatFils!);
   });
@@ -122,7 +122,7 @@ describe("a payment makes the whole story", () => {
     const inv = issuedInvoices(s1.crm.placements,
       new Set(book.clients.map((c) => c.id)));
     const mine = inv.find((x) => x.inv.invoiceNo ===
-      "INV-MOT-2026-F0001")!;
+      "INV-2026-90001M")!;
     expect(mine.payment?.amountFils).toBe(mine.inv.totalFils);
     const books = booksOfState(withFunnelBase(book, undefined),
       { bkPrem: BKPREM_INITIAL.bkPrem, crm: { placements:
@@ -136,7 +136,7 @@ describe("a payment makes the whole story", () => {
     const docs = w.activities.find((a) =>
       a.id === "b-act-fn-fj-0001-docs")!;
     expect(docs.subject).toBe(
-      "Check the documents for PN-MOT-2026-F0001");
+      "Check the documents for OFQ-2026-90001M");
     expect(docs.due).toBe(TODAY);
     expect(w.activities.find((a) => a.id === "b-act-fn-fj-0001-follow")!
       .doneOn).toBe(TODAY);
@@ -178,7 +178,7 @@ describe("the client", () => {
     const b = withFunnel(book, f);
     expect(b.clients.some((c) => c.id === "fnc-0001")).toBe(true);
     const pol = b.policies.find((p) => p.clientId === "fnc-0001")!;
-    expect(pol).toMatchObject({ policyNo: "PN-MOT-2026-F0001",
+    expect(pol).toMatchObject({ policyNo: "OFQ-2026-90001M",
       status: "live", kind: "motor_comprehensive" });
     expect(pol.totalFils).toBe(BigInt(paidJ.totalFils));
     expect(b.vehicles.find((v) => v.ownerId === "fnc-0001")!.plate)
@@ -198,10 +198,15 @@ describe("the client", () => {
 });
 
 describe("the journey's own numbers and store", () => {
-  it("policy numbers end in a letter so they never meet the desk's", () => {
-    expect(policyNoOf(1, "2026")).toBe("PN-MOT-2026-F0001");
+  it("policy numbers read like the clients' own and never meet them", () => {
+    expect(policyNoOf(1, "2026", "ins-ofuq")).toBe("OFQ-2026-90001M");
+    expect(policyNoOf(12, "2026", "ins-najma")).toBe("NJM-2026-90012M");
+    const mine = book.policies.map((x) => x.policyNo);
+    expect(mine.every((n) => /^[A-Z]{3}-\d{4}-\d{5}[MH]$/.test(n)))
+      .toBe(true);
+    expect(mine.includes(policyNoOf(1, "2026", "ins-ofuq"))).toBe(false);
     const { paidJ } = bought();
-    expect(paidJ.invoiceNo).toBe("INV-MOT-2026-F0001");
+    expect(paidJ.invoiceNo).toBe("INV-2026-90001M");
     expect(paidJ.status).toBe("paid");
   });
 

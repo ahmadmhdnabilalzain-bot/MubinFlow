@@ -1,4 +1,5 @@
 import { fils, type Fils } from "@payroll/engine";
+import { toIso } from "../../broker-docread/dates";
 import { ageBandOf, ageOn } from "../../broker-group-medical/source";
 
 /**
@@ -75,8 +76,6 @@ export function aedToFils(text: string): Fils | null {
   return fils(whole + part);
 }
 
-const isDay = (v: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(v);
-
 /** Read a vehicle list. `today` is the demo's day (for the year check). */
 export function readVehicles(text: string, today: string)
   : ReadResult<VehicleRow> {
@@ -139,21 +138,28 @@ export function readCensus(text: string, today: string)
       out.problems.push(`Row ${String(n)}: the name is needed.`);
     } else if (relation !== "employee" && relation !== "spouse" &&
       relation !== "child") {
-      out.problems.push(`Row ${String(n)}: relation must be employee, ` +
-        "spouse or child.");
+      out.problems.push(`Row ${String(n)} (${name}): relation must be ` +
+        "employee, spouse or child.");
     } else if (sex !== "female" && sex !== "male") {
-      out.problems.push(`Row ${String(n)}: gender must be female or ` +
-        "male.");
-    } else if (!isDay(dob) || dob > today) {
-      out.problems.push(`Row ${String(n)}: the date of birth must be a ` +
-        "past date, year-month-day.");
+      out.problems.push(`Row ${String(n)} (${name}): gender must be ` +
+        "female or male.");
+    } else if (dob === "") {
+      out.problems.push(`Row ${String(n)} (${name}): the date of birth ` +
+        "is missing.");
+    } else if (toIso(dob) === null) {
+      out.problems.push(`Row ${String(n)} (${name}): ${dob} is not a ` +
+        "real date. Write the date of birth as day/month/year.");
+    } else if ((toIso(dob) as string) > today) {
+      out.problems.push(`Row ${String(n)} (${name}): the date of birth ` +
+        "must be in the past.");
     } else if (category === "") {
-      out.problems.push(`Row ${String(n)}: the category is needed.`);
+      out.problems.push(`Row ${String(n)} (${name}): the category is needed.`);
     } else if (relation !== "employee" && owner === "") {
-      out.problems.push(`Row ${String(n)}: name the employee this ` +
+      out.problems.push(`Row ${String(n)} (${name}): name the employee this ` +
         "person depends on.");
     } else {
-      out.rows.push({ name, relation, gender: sex, dob,
+      out.rows.push({ name, relation, gender: sex,
+        dob: toIso(dob) as string,
         category: category.toUpperCase(), dependantOf: owner });
     }
   });

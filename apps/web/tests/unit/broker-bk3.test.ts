@@ -10,6 +10,7 @@ import { commissionInFile, filsOfFileText } from
   "../../src/broker-paycom/file";
 import { withCommission } from "../../src/broker-paycom/headline";
 import { linesOf, SLOT_PERSON } from "../../src/broker-paycom/model";
+import { PAY_SLOTS } from "../../src/broker-paycom/model";
 import { applyCommission } from "../../src/broker-paycom/run";
 
 const config = (id: string): TenantConfig => {
@@ -27,9 +28,13 @@ const added = (): DemoState => reduce({ ...INITIAL }, { type: "bpc-add",
 const undone = (): DemoState => reduce(added(), { type: "bpc-undo" });
 
 const COMMISSION = 754_744n;
-const PINNED: Record<string, bigint> = { "emp-008": 236_364n,
-  "emp-010": 183_050n, "emp-007": 161_159n, "emp-013": 81_400n,
-  "emp-015": 92_771n };
+// The pinned split per slot; the person comes from the one slot table
+// (broker-book/staff.ts, SL1), so the amounts stay and only who moves.
+const BY_SLOT = { "PR-01": 236_364n, "PR-02": 183_050n,
+  "PR-03": 161_159n, "AH-01": 81_400n, "AH-02": 92_771n } as const;
+const PINNED: Record<string, bigint> = Object.fromEntries(
+  Object.entries(BY_SLOT).map(([slot, f]) =>
+    [SLOT_PERSON(slot as keyof typeof BY_SLOT), f]));
 
 /** The file's salary lines: name-less, by the person's own number. */
 const edr = (text: string): string[][] => text.split(/\r?\n/)
@@ -163,7 +168,7 @@ describe("the broker's salary file after commission", () => {
   });
 
   it("the five people are the pay lines' people", () => {
-    expect(Object.values(SLOT_PERSON).sort())
+    expect(PAY_SLOTS.map((x) => SLOT_PERSON(x)).sort())
       .toEqual(Object.keys(PINNED).sort());
   });
 });

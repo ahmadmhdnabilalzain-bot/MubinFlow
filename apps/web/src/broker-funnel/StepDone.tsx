@@ -1,10 +1,13 @@
 import { formatAed, type Fils } from "@payroll/engine";
 import { inviteHref, inviteToken } from "../broker-client/invite";
 import { useDemo } from "../demo/state";
+import { words } from "../broker-docread/dates";
 import { DownloadPdf } from "../pdf";
 import b from "../ui/button.module.css";
+import { addDays } from "./days";
 import { certificateDoc, receiptDoc } from "./docs";
 import type { Journey } from "./types";
+import { addYears } from "./validate";
 import { useSay } from "./words";
 import s from "./funnel.module.css";
 
@@ -22,6 +25,9 @@ export function StepDone(p: { j: Journey; onNew(): void }) {
       on: j.paidOn as string, by: state.role });
     location.hash = inviteHref(token);
   };
+  const from = j.paidOn ?? "";
+  const period = from === "" ? "-" : say("done.periodText", {
+    from: words(from), to: words(addDays(addYears(from, 1), -1)) });
   return (
     <section className={s["done"]}>
       <h1 className={s["title"]}>{say("done.title")}</h1>
@@ -29,6 +35,9 @@ export function StepDone(p: { j: Journey; onNew(): void }) {
       <dl className={s["sum"]}>
         <dt>{say("done.policy")}</dt>
         <dd className={s["big"]} data-testid="policy-no">{j.policyNo}</dd>
+        <dt>{say("done.insurer")}</dt><dd>{j.insurerName}</dd>
+        <dt>{say("done.period")}</dt>
+        <dd data-testid="cover-period">{period}</dd>
         <dt>{say("done.receipt")}</dt><dd>{j.receiptNo}</dd>
         <dt>{say("done.cert")}</dt><dd>{j.certificateNo}</dd>
         <dt>{say("pay.total")}</dt>

@@ -88,19 +88,19 @@ test.describe("the staff side, in the same books", () => {
     // A lead and a buyer from the online journey have no owner until the
     // sales team manager gives them out (OB1), so the manager reads them.
     await asStaff(page, "manager", "crm/issue");
-    expect(await mainText(page)).toContain("PN-MOT-2026-F0001");
+    expect(await mainText(page)).toContain("OFQ-2026-90001M");
     await page.goto(`${BROKER}#/crm/activities`);
     expect(await mainText(page)).toContain(
-      "Check the documents for PN-MOT-2026-F0001");
+      "Check the documents for OFQ-2026-90001M");
     await page.goto(`${BROKER}#/crm/leads`);
     expect(await mainText(page)).toContain("Online quote");
     await page.goto(`${BROKER}#/broker/clients`);
     expect(await mainText(page)).toContain("Mariam Al Demo");
     await page.goto(`${BROKER}#/broker/online-quotes`);
     await page.getByText(/^Bought online/).first().click();
-    expect(await mainText(page)).toContain("PN-MOT-2026-F0001");
+    expect(await mainText(page)).toContain("OFQ-2026-90001M");
     await asStaff(page, "hr", "bkprem/premiums");
-    expect(await mainText(page)).toContain("INV-MOT-2026-F0001");
+    expect(await mainText(page)).toContain("INV-2026-90001M");
   });
 
   test("a saved quote is listed as not finished, with a follow-up", async ({
@@ -154,7 +154,7 @@ test.describe("the journey", () => {
     await page.getByRole("button", { name: /^Pay AED/ }).click();
     await h1(page, "Your policy is issued");
     await expect(page.getByTestId("policy-no")).toHaveText(
-      /^PN-MOT-2026-F0001$/);
+      /^OFQ-2026-90001M$/);
     await noSideways(page);
     // Reload keeps the policy on screen.
     await page.reload();
@@ -167,7 +167,7 @@ test.describe("the journey", () => {
     await page.getByRole("button", { name: "Finish set-up" }).click();
     await page.getByRole("button", { name: "Sign in to the app" }).click();
     await page.goto(`${BROKER}#/client/cover`);
-    await expect(page.getByText("PN-MOT-2026-F0001").first()).toBeVisible();
+    await expect(page.getByText("OFQ-2026-90001M").first()).toBeVisible();
   });
 
   test("a wrong chassis number is named, ages are checked", async ({

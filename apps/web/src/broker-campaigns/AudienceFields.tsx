@@ -1,8 +1,11 @@
 import { useMemo } from "react";
+import { useDemo } from "../demo/state";
+import { useLocale } from "../i18n/LocaleProvider";
 import { ownerLabel } from "./people";
 import type { Audience } from "./audience";
 import { KINDS, type AudienceFilter, type Holding, type Person,
   type PersonKind, type Who } from "./model";
+import { jobOf } from "./staff-job";
 import s from "./campaigns.module.css";
 import { EN, HOLDING_WORD, WHO_WORD } from "./words";
 
@@ -20,6 +23,14 @@ export function AudienceFields(p: { filter: AudienceFilter;
   onChange(f: AudienceFilter): void; people: readonly Person[];
   aud: Audience }) {
   const f = p.filter;
+  const { data } = useDemo();
+  const { lang } = useLocale();
+  const who = (o: string): string => {
+    try {
+      return ownerLabel(o, data.employee(o).name[lang],
+        jobOf(o));
+    } catch { return ownerLabel(o, undefined, undefined); }
+  };
   const set = (patch: Partial<AudienceFilter>): void =>
     p.onChange({ ...f, ...patch });
   const opts = useMemo(() => ({
@@ -73,7 +84,7 @@ export function AudienceFields(p: { filter: AudienceFilter;
             onChange={(e) => set({ owner: e.target.value })}>
             <option value="">{EN.anyOption}</option>
             {opts.owners.map((o) => (
-              <option key={o} value={o}>{ownerLabel(o)}</option>))}
+              <option key={o} value={o}>{who(o)}</option>))}
           </select></label>
       </div>
       <p className={s.sub} data-testid="cmp-counts">

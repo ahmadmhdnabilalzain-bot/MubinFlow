@@ -44,7 +44,7 @@ export const EN = {
   "invite.short": "Use at least 8 characters.",
   "invite.different": "The two passwords are not the same.",
   "invite.nothingSaved": "Demo: the password is not saved anywhere.",
-  "invite.step2": "Step 2 of 2: second step",
+  "invite.step2": "Step 2 of 2: check your phone",
   "invite.codeHelp": "Enter the code from your phone. Demo: the code is " +
     "{code}.",
   "invite.code": "Code",
@@ -83,6 +83,8 @@ export const EN = {
   "access.sendAgainFor": "Send app invite again to {name}",
   "access.openLink": "Open the invite link (demo)",
   "access.empty": "No clients yet.",
+  "rel.head": "Main member", "rel.spouse": "Spouse", "rel.child": "Child",
+  "rel.parent": "Parent",
   "signin.back": "Back to the start",
   "switch.view": "Switch view",
   "signin.head": "Clients",

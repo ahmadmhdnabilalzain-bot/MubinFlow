@@ -46,7 +46,7 @@ export function Performance() {
   const sum = (f: (r: (typeof rows)[number]) => bigint): bigint =>
     rows.reduce((n, r) => n + f(r), 0n);
   const month = sum((r) => r.premiumMonth);
-  const bars: BarDatum[] = rows.map((r) => ({ label: r.slot,
+  const bars: BarDatum[] = rows.map((r) => ({ label: name(r.employeeId),
     value: r.premiumMonth, focus: r.premiumMonth >=
       r.target.monthPremium }));
   return (

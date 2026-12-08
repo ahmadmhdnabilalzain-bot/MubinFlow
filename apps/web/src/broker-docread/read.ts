@@ -135,7 +135,8 @@ function readSheet(kind: DocKind, name: string, rows: Rows): BrokerReading {
     chassis: cell(r, "chassis") }));
   return { kind, fileName: name, ok: true,
     fields: { vehicles: String(cars.length) }, missing: [],
-    notes: checkVehicleList(cars), confidence: "sure",
+    notes: checkVehicleList(cars, (col["chassis"] ?? -1) >= 0),
+    confidence: "sure",
     basis: "Read from the rows of the sheet", rows: cars.length };
 }
 
