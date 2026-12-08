@@ -101,7 +101,7 @@ export function quoteSplitFils(q: CrmQuote, vatPercent: number):
 const LINE_CODE: Readonly<Record<string, string>> = {
   "motor-comprehensive": "MOT", "motor-third-party": "MTP",
   "medical-individual": "MED", "medical-family": "MFA",
-  "medical-group": "MGR",
+  "medical-group": "MGR", home: "HOM",
 };
 
 const pad = (n: number, w: number): string => String(n).padStart(w, "0");

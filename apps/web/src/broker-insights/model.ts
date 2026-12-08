@@ -25,10 +25,10 @@ import {
  */
 
 export const LINES: readonly CommissionLine[] = ["motor",
-  "medical_individual", "medical_group"];
+  "medical_individual", "medical_group", "home"];
 
 export const lineOf = (p: Pick<Policy, "kind">): CommissionLine =>
-  p.kind.startsWith("motor") ? "motor"
+  p.kind.startsWith("motor") ? "motor" : p.kind === "home" ? "home"
     : p.kind === "medical_group" ? "medical_group" : "medical_individual";
 
 const sum = (xs: readonly bigint[]): Fils =>
@@ -310,7 +310,8 @@ export function cashView(b: BrokerBook, own: BkPrem = NO_PREM)
   const lineOfNo = new Map(b.policies.map((p) => [p.policyNo, lineOf(p)]));
   const months = lastMonths(b.today, 6);
   const zero = (): Record<CommissionLine, Fils> => ({ motor: fils(0n),
-    medical_individual: fils(0n), medical_group: fils(0n) });
+    medical_individual: fils(0n), medical_group: fils(0n),
+    home: fils(0n) });
   const cm: CashMonth[] = months.map((m) => ({ month: m,
     collected: zero() }));
   const lines = LINES.map((line): CashLine => {

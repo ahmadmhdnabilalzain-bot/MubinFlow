@@ -62,6 +62,11 @@ const release = <S extends CrmHost>(s: S, a: { leadId: string | null;
       ? { ...x, owner: a.tasksTo } : x) } };
 };
 
+/** The journey's own word: the public home journey (PL1) uses the
+ * same story with the offer type "home". */
+const journeyOf = (offerType: string): string =>
+  offerType === "home" ? "home" : "health";
+
 /** An unfinished quote: the lead and one follow-up task. */
 export function healthLead<S extends CrmHost>(s: S, a: HealthLeadAction,
   reduce: Reduce): S {
@@ -126,14 +131,15 @@ export function healthSale<S extends CrmHost>(s: S, a: HealthSaleAction,
   if (oppId === null || oppId === undefined) return record(null, null);
   const staged = go({ type: "crm-attach", recordKind: "opportunity",
     recordId: oppId, kind: "proposal-form", by, on,
-    name: "Proposal form, online health journey.pdf" })
+    name: `Proposal form, online ${journeyOf(a.offerType)} journey.pdf` })
     && go({ type: "crm-opp-move", id: oppId, stage: "risk-assessment",
       lostReason: "", by, on })
     && go({ type: "crm-opp-move", id: oppId, stage: "insurer-submission",
       lostReason: "", by, on })
     && go({ type: "crm-attach", recordKind: "opportunity",
       recordId: oppId, kind: "panel-quotation", by, on,
-      name: "Insurer panel quotation, online health journey.pdf" })
+      name: `Insurer panel quotation, online ${journeyOf(a.offerType)} ` +
+      "journey.pdf" })
     && go({ type: "crm-opp-move", id: oppId, stage: "quote-comparison",
       lostReason: "", by, on });
   if (!staged) return record(oppId, null);

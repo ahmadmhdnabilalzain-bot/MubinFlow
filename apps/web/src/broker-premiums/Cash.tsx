@@ -12,7 +12,8 @@ export function Cash() {
   const sum = (f: (r: (typeof rows)[number]) => bigint): Cell =>
     ({ fils: fils(rows.reduce((n, r) => n + f(r), 0n)) });
   const body: Cell[][] = rows.map((r) => [
-    r.line === "motor" ? t("bkPrem.lineMotor") : t("bkPrem.lineMedical"),
+    r.line === "motor" ? t("bkPrem.lineMotor") : r.line === "home"
+      ? t("bkPrem.lineHome") : t("bkPrem.lineMedical"),
     { fils: r.billed }, { fils: r.collected }, { fils: r.credited },
     { fils: r.outstanding }, { fils: r.net }]);
   return (

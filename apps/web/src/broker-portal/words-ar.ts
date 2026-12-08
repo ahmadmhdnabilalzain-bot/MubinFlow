@@ -57,6 +57,7 @@ export const AR: Record<WordKey, string> = {
   "claims.choose": "ماذا حدث؟",
   "claims.motor": "حادث مركبة",
   "claims.medical": "فاتورة طبية",
+  "claims.home": "Home: water, theft, fire or damage",
   "claims.motorSoon": "يُفتح نموذج مطالبة المركبات (استقبال العميل) هنا "
     + "عند ربطه. إلى ذلك الحين، راسل مسؤول حسابك.",
   "claims.needMotor": "ليس لديك وثيقة مركبات سارية للمطالبة عليها. "

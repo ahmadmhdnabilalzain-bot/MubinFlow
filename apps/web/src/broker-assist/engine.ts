@@ -31,6 +31,13 @@ const DETAIL = ["who claimed", "claim details", "employee's claim",
 const MONEY_OF_BROKER = ["commission", "margin", "broker fee"];
 
 const INDIVIDUAL: IntentRule[] = [
+  { id: "home-belongings", phrases: ["laptop", "outside home",
+    "outside the home", "away from home", "personal belongings",
+    "belongings", "jewellery", "my phone", "my bag", "my watch"] },
+  { id: "home-cover", phrases: ["home policy", "home insurance",
+    "my home", "my house", "my flat", "my apartment", "my villa",
+    "contents", "domestic helper", "my maid", "water damage", "burglary",
+    "my building"] },
   { id: "network", phrases: ["hospital", "clinic", "pharmac", "network",
     "doctor", "specialist", "dentist", "places", "covered in"] },
   { id: "claim-status", phrases: ["claim status", "my claim",
@@ -163,6 +170,8 @@ function individual(q: string, c: Ctx, p: Pending | undefined): Reply {
     case "network":
       return anotherEmirate(q) ? me.emirates(c, p)
         : me.network(c, askOf(q, p));
+    case "home-belongings": return mc.belongings(c);
+    case "home-cover": return mc.cover(c, q);
     case "claim-status": return me.claimStatus(c);
     case "claim-start": return me.claimStart(c);
     case "excess": return mc.excess(c, q);

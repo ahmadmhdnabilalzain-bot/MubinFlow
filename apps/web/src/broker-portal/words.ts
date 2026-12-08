@@ -107,6 +107,7 @@ export const KIND_WORD: Record<string, string> = {
   medical_individual: "Medical, individual",
   medical_family: "Medical, family",
   medical_group: "Medical, group",
+  home: "Home insurance",
 };
 
 /** The words on My cover and My network. Arabic is in `words-ar.ts`. */
@@ -162,6 +163,7 @@ export const EN = {
   "claims.choose": "What happened?",
   "claims.motor": "Motor accident",
   "claims.medical": "Medical bill",
+  "claims.home": "Home: water, theft, fire or damage",
   "claims.motorSoon": "The motor claim form (client intake) opens here "
     + "once it is connected. Until then, message your account handler.",
   "claims.needMotor": "You have no motor policy in force to claim on. " +

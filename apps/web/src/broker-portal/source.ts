@@ -11,6 +11,7 @@ import { IN_FORCE }
 import type { NetworkGarage, Settlement, Specialty }
   from "@payroll/demo-data/broker/extra-w15b";
 import type { AddOnKind, BrokerBook, BrokerLine, Channel, ClaimKind,
+  CoverLine, HomeDetails,
   ClaimState, DocumentKind, Emirate, InvoiceKind, MedicalPlan,
   MotorPolicyTerms, MotorRating, NetworkTier, PaymentMethod, PolicyKind,
   PolicyStatus, Vehicle, VehicleClass }
@@ -19,6 +20,7 @@ import type { AddOnKind, BrokerBook, BrokerLine, Channel, ClaimKind,
 export { FACILITY_DETAIL, IN_FORCE, NETWORK_GARAGES, PHARMACIES, SPECIALTIES,
   addDays, diffDays };
 export type { AddOnKind, BrokerBook, BrokerLine, Channel, ClaimKind,
+  CoverLine, HomeDetails,
   ClaimState, DocumentKind, Emirate, InvoiceKind, MedicalPlan,
   MotorPolicyTerms, MotorRating, NetworkGarage, NetworkTier, PaymentMethod,
   PolicyKind, PolicyStatus, Settlement, Specialty, Vehicle, VehicleClass };

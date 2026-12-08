@@ -6,7 +6,7 @@
 export type DocKind =
   | "emirates_id" | "licence" | "registration_card" | "test_certificate"
   | "trade_licence" | "passport_visa" | "salary_certificate" | "census"
-  | "vehicle_list";
+  | "vehicle_list" | "title_deed" | "tenancy_contract";
 
 export interface FieldDef {
   key: string;
@@ -30,6 +30,8 @@ export const KIND_TITLE: Record<DocKind, string> = {
   salary_certificate: "Salary certificate",
   census: "Census sheet",
   vehicle_list: "Vehicle list",
+  title_deed: "Title deed",
+  tenancy_contract: "Tenancy contract",
 };
 
 export const KINDS = Object.keys(KIND_TITLE) as DocKind[];
@@ -42,6 +44,11 @@ export const CLIENT_KINDS: readonly DocKind[] = ["emirates_id", "licence",
 /** What the client app offers on its own Documents page. */
 export const PORTAL_KINDS: readonly DocKind[] = CLIENT_KINDS.filter(
   (k) => k !== "salary_certificate");
+
+/** The papers a home buyer uploads: a deed for an owner, a tenancy
+ * contract for a tenant. */
+export const HOME_KINDS: readonly DocKind[] = ["title_deed",
+  "tenancy_contract"];
 
 /** The papers a company uploads to its file. */
 export const COMPANY_KINDS: readonly DocKind[] = ["trade_licence", "census",
@@ -110,6 +117,26 @@ export const FIELDS: Record<Exclude<DocKind, "census" | "vehicle_list">,
     f("visaExpires", "Visa expiry", ["visa expiry", "visa expires"],
       false),
   ],
+  title_deed: [
+    f("owner", "Owner", ["owner", "owner name"]),
+    f("titleNumber", "Title deed number", ["title deed number",
+      "deed number", "title number"]),
+    f("address", "Property", ["property", "address", "property address"]),
+    f("emirate", "Emirate", ["emirate"]),
+    f("area", "Area", ["area", "area (square metres)", "size"]),
+    f("built", "Year built", ["year built", "built"], false),
+  ],
+  tenancy_contract: [
+    f("tenant", "Tenant", ["tenant", "tenant name"]),
+    f("landlord", "Landlord", ["landlord", "landlord name"]),
+    f("contractNumber", "Contract number", ["contract number",
+      "tenancy contract number"]),
+    f("address", "Property", ["property", "address", "property address"]),
+    f("emirate", "Emirate", ["emirate"]),
+    f("area", "Area", ["area", "area (square metres)", "size"]),
+    f("starts", "Starts", ["starts", "start date", "from"]),
+    f("expires", "Ends", ["ends", "end date", "expiry date", "to"]),
+  ],
   salary_certificate: [
     f("holder", "Employee", ["employee", "name", "employee name"]),
     f("employer", "Employer", ["employer", "company"]),
@@ -129,4 +156,6 @@ export const HEADINGS: ReadonlyArray<readonly [DocKind, RegExp]> = [
   ["trade_licence", /\btrade licen[cs]e\b/i],
   ["passport_visa", /\bpassport\b/i],
   ["salary_certificate", /\bsalary certificate\b/i],
+  ["title_deed", /\btitle deed\b/i],
+  ["tenancy_contract", /\btenancy contract\b/i],
 ];

@@ -29,6 +29,7 @@ const ENDS: Partial<Record<DocKind, ReadonlyArray<readonly [string,
   registration_card: [["expires", "registration"]],
   trade_licence: [["expires", ""]],
   passport_visa: [["expires", "passport"], ["visaExpires", "visa"]],
+  tenancy_contract: [["expires", ""]],
 };
 
 function expiry(kind: DocKind, f: Fields, ctx: CheckCtx): Note[] {
@@ -70,6 +71,7 @@ export function sameName(a: string, b: string): boolean {
 const NAME_KEY: Partial<Record<DocKind, string>> = {
   emirates_id: "holder", licence: "holder", passport_visa: "holder",
   salary_certificate: "holder", registration_card: "owner",
+  title_deed: "owner", tenancy_contract: "tenant",
 };
 
 function names(kind: DocKind, f: Fields, ctx: CheckCtx): Note[] {
@@ -169,12 +171,40 @@ function tradeYear(kind: DocKind, f: Fields, ctx: CheckCtx): Note[] {
     "will be needed then.")];
 }
 
+const sqm = (s: string): number | null => {
+  const m = /(\d[\d,]*(?:\.\d+)?)/.exec(s);
+  return m === null ? null : Number((m[1] ?? "").replace(/,/g, ""));
+};
+
+/** A home paper against what the buyer typed: the emirate and the
+ * size of the home. Notes only; the buyer goes on. */
+function home(kind: DocKind, f: Fields, ctx: CheckCtx): Note[] {
+  if (kind !== "title_deed" && kind !== "tenancy_contract") return [];
+  const out: Note[] = [];
+  const e = (f["emirate"] ?? "").trim();
+  const mine = (ctx.formEmirate ?? "").trim();
+  if (e !== "" && mine !== "" && norm(e) !== norm(mine)) {
+    out.push(note("home-emirate", "check", "handler", `This ` +
+      `${lower(kind)} is for a property in ${e}, but the home on the ` +
+      `form is in ${mine}.`));
+  }
+  const area = sqm(f["area"] ?? "");
+  if (area !== null && ctx.formArea !== undefined && ctx.formArea > 0 &&
+    Math.abs(area - ctx.formArea) * 10 > ctx.formArea) {
+    out.push(note("home-size", "note", "client", `This ${lower(kind)} ` +
+      `gives ${area} square metres. The form says ${ctx.formArea}. ` +
+      "Please check the size."));
+  }
+  return out;
+}
+
 /** Every check for one reading of one paper. Pure. */
 export function checkFields(kind: DocKind, f: Fields,
   ctx: CheckCtx): Note[] {
   return [...expiry(kind, f, ctx), ...names(kind, f, ctx),
     ...chassis(kind, f, ctx), ...registration(kind, f, ctx),
-    ...driver(kind, f, ctx), ...tradeYear(kind, f, ctx)];
+    ...driver(kind, f, ctx), ...tradeYear(kind, f, ctx),
+    ...home(kind, f, ctx)];
 }
 
 export interface CensusRow { name: string; dob: string }

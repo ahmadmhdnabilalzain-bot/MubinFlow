@@ -4,6 +4,8 @@ import { withReceipts } from "../broker-premiums/overlay";
 import { withFunnel } from "../broker-funnel/overlay";
 import { invoiceNosOf, policyNosOf, withOnlineSales }
   from "../broker-funnel/health/book";
+import { invoiceNosOf as homeInvoiceNos, policyNosOf as homeNos,
+  withHomeSales } from "../broker-funnel/home/book";
 import { useDemo } from "../demo/state";
 import { withLiveClaims } from "./live";
 import { clientView, type ClientView } from "./scope";
@@ -19,13 +21,16 @@ import { brokerBook } from "./viewer";
 export function useLiveBook(): BrokerBook {
   const { state } = useDemo();
   const sales = state.bfHealth.sales;
+  const homes = state.bfHome.sales;
   const placements = state.crm?.placements;
-  return useMemo(() => withOnlineSales(withFunnel(withReceipts(
-    brokerBook(), state.bkPrem), state.brokerFunnel), sales,
+  return useMemo(() => withHomeSales(withOnlineSales(withFunnel(
+    withReceipts(brokerBook(), state.bkPrem), state.brokerFunnel), sales,
   policyNosOf(sales, placements), { money: true,
     invoiceNos: invoiceNosOf(sales, placements, invoiceBaseOf(
-      brokerBook())) }),
-  [state.bkPrem, state.brokerFunnel, sales, placements]);
+      brokerBook())) }), homes, homeNos(homes, placements),
+  { money: true, invoiceNos: homeInvoiceNos(homes, placements,
+    invoiceBaseOf(brokerBook())) }),
+  [state.bkPrem, state.brokerFunnel, sales, homes, placements]);
 }
 
 /** The signed-in client's own records, or null for anyone else. The

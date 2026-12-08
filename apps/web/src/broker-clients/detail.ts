@@ -42,6 +42,7 @@ export const KIND_WORD: Record<Policy["kind"], string> = {
   medical_individual: "Medical, individual",
   medical_family: "Medical, family",
   medical_group: "Medical, group",
+  home: "Home insurance",
 };
 
 function policy(b: BrokerBook, p: Policy, say: Say): Detail {

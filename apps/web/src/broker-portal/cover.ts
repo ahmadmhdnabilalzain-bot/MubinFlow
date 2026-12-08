@@ -77,6 +77,7 @@ export function benefitRows(b: BrokerBook, p: PortalPolicy): CoverRow[] {
         text: String(p.vehicles.length) },
     ];
   }
+  if (p.line === "home") return homeRows(p);
   const m = medicalPlan(b, p);
   if (!m) return [{ label: "Plan", text: p.planName }];
   return [
@@ -94,6 +95,23 @@ export function benefitRows(b: BrokerBook, p: PortalPolicy): CoverRow[] {
       text: months(m.waitingPeriods.maternityMonths) },
     { label: "Waiting: chronic conditions",
       text: months(m.waitingPeriods.chronicMonths) },
+  ];
+}
+
+/** A home policy's benefits: the home, each cover with its sum
+ * insured, and the excess, in plain words. */
+function homeRows(p: PortalPolicy): CoverRow[] {
+  const h = p.home;
+  if (h === undefined) return [{ label: "Plan", text: p.planName }];
+  return [
+    { label: "Home", text: `${cap(h.dwelling)}, ${h.tenure === "owner"
+      ? "owner" : "tenant"}, ${h.areaSqm} square metres, built ` +
+      `${h.builtYear}` },
+    { label: "Address", text: h.address },
+    ...h.covers.map((c) => ({ label: c.label,
+      money: BigInt(c.sumFils) as Fils })),
+    ...h.excess.map((x) => ({ label: "Excess",
+      text: x.replace(/^[^:]+: /, "") + ` (${x.split(":")[0]})` })),
   ];
 }
 
@@ -170,6 +188,7 @@ export interface InsuranceCard {
 export function cardsOf(p: PortalPolicy): InsuranceCard[] {
   const base = { policyId: p.id, policyNo: p.policyNo,
     insurerName: p.insurerName, validUntil: p.end };
+  if (p.line === "home") return [];
   if (p.line === "motor") {
     return p.vehicles.map((v) => ({ ...base, key: `${p.id}:${v.id}`,
       kind: "vehicle" as const, holder: v.label, detail: v.plate }));
@@ -318,4 +337,32 @@ function medicalSections(b: BrokerBook, p: PortalPolicy): TermsSection[] {
  * invents cover. */
 export const termsText = (b: BrokerBook, p: PortalPolicy)
   : TermsSection[] => p.line === "motor" ? motorSections(b, p)
-  : medicalSections(b, p);
+  : p.line === "home" ? homeSections(p) : medicalSections(b, p);
+
+const NOT_COVERED = /not covered/i;
+
+/** A home policy's terms, in plain words, from the policy itself. */
+function homeSections(p: PortalPolicy): TermsSection[] {
+  const h = p.home;
+  const asked = line(`Ask your account handler for the full wording.`);
+  if (h === undefined) return [{ heading: "What is covered",
+    lines: [asked] }];
+  return [
+    { heading: "What is covered", lines: [
+      ...h.covers.map((c) => line(`${c.label}: {money}`,
+        BigInt(c.sumFils) as Fils)),
+      ...h.terms.filter((t) => !NOT_COVERED.test(t))
+        .map((t) => line(t))] },
+    { heading: "What you pay", lines: [
+      ...h.excess.map((x) => line(`Excess: ${x}`)),
+      line("The excess comes off each claim before the insurer pays.")] },
+    { heading: "If something happens", lines: [
+      line("Make the home safe and take photos of the damage."),
+      line("Start a home claim under Claims: water damage, theft, fire " +
+        "or accidental damage. Add the photos there."),
+      line("Report a theft to the police and keep the report number.")] },
+    { heading: "Not covered", lines: [
+      ...h.terms.filter((t) => NOT_COVERED.test(t)).map((t) => line(t)),
+      line("Anything the schedule does not list. " + ASK_HANDLER)] },
+  ];
+}

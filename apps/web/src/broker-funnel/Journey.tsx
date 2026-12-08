@@ -4,6 +4,7 @@ import { useDemo } from "../demo/state";
 import { isBrokerCompany } from "../broker-client/viewer";
 import { FleetRequest, GroupMedicalRequest } from "./corporate";
 import { HealthJourney } from "./health/HealthJourney";
+import { HomeJourney } from "./home/HomeJourney";
 import { MotorJourney } from "./MotorJourney";
 import { campaignPeople } from "../broker-campaigns/links";
 import { firstName, knownPeople, prefillOf } from "./known";
@@ -81,6 +82,11 @@ export function Journey(p: ViewProps) {
     return (
       <Page who={pre?.about.name}>
         <HealthJourney pre={pre} /></Page>);
+  }
+  if (line === "home") {
+    return (
+      <Page who={pre?.about.name}>
+        <HomeJourney pre={pre} /></Page>);
   }
   return <Page><Panel title={say("soon.title")}
     text={say("soon.text")} /></Page>;

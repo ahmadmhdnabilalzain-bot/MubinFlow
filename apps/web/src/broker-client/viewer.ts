@@ -8,6 +8,9 @@ import type { FunnelState } from "../broker-funnel/state";
 import { isOnlineClientId, withOnlineSales }
   from "../broker-funnel/health/book";
 import type { OnlineSale } from "../broker-funnel/health/model";
+import { withHomeSales } from "../broker-funnel/home/book";
+import type { HomeSale } from "../broker-funnel/home/model";
+import { isHomeClientId } from "../broker-funnel/home/sale";
 
 /**
  * The broker's book as the client seat reads it, and the viewer a
@@ -19,6 +22,7 @@ let cached: BrokerBook | null = null;
 const scopes = new Map<string, ClientScope>();
 /** Online buyers' scopes, per version of the sales list. */
 const onlineScopes = new WeakMap<object, Map<string, ClientScope>>();
+const homeScopes = new WeakMap<object, Map<string, ClientScope>>();
 
 /** The broker data set, built on first use. */
 export function brokerBook(): BrokerBook {
@@ -72,11 +76,28 @@ export interface ClientState {
   brokerFunnel?: FunnelState | undefined;
   /** Online health purchases: their buyers are clients too. */
   bfHealth?: { sales: readonly OnlineSale[] } | undefined;
+  /** Online home purchases: their buyers are clients too. */
+  bfHome?: { sales: readonly HomeSale[] } | undefined;
 }
 
 /** The viewer of a state, or undefined for anyone else. */
 export function clientViewerOf(s: ClientState): ClientViewer | undefined {
   if (typeof s.clientId !== "string" || s.clientId === "") return undefined;
+  if (isHomeClientId(s.clientId)) {
+    const homes = s.bfHome?.sales ?? [];
+    let by = homeScopes.get(homes);
+    if (by === undefined) {
+      by = new Map();
+      homeScopes.set(homes, by);
+    }
+    let own = by.get(s.clientId);
+    if (own === undefined) {
+      own = clientScope(withHomeSales(brokerBook(), homes), s.clientId,
+        null);
+      by.set(s.clientId, own);
+    }
+    return { scope: own, broker: isBrokerCompany() };
+  }
   if (isOnlineClientId(s.clientId)) {
     const sales = s.bfHealth?.sales ?? [];
     let by = onlineScopes.get(sales);

@@ -1,3 +1,4 @@
+import { fils } from "@payroll/engine";
 import { benefitRows } from "../broker-portal/cover";
 import { isLive, openInvoices, renewalsDue }
   from "../broker-portal/scope";
@@ -22,12 +23,19 @@ const openCover = { label: W.openCover, href: portalHref("cover") };
 const handler = { label: W.messageHandler, href: portalHref("messages") };
 
 /** No policy of the kind the question names (or none at all). */
-export function none(intent: string, line: "motor" | "medical" | "any")
+export function none(intent: string,
+  line: "motor" | "medical" | "home" | "any")
   : Reply {
   if (line === "medical") {
     return { intent, lines: [say(W.noMedicalPolicy)], used: "Your policies",
       buttons: [{ label: W.healthQuote, href: quoteHref("health") },
         openCover] };
+  }
+  if (line === "home") {
+    return { intent, lines: [say("I cannot see a current home policy " +
+      "on your account.")], used: "Your policies",
+    buttons: [{ label: "Get a home quote", href: quoteHref("home") },
+      openCover] };
   }
   const what = line === "motor" ? "motor " : "";
   return { intent, lines: [say(`I cannot see a current ${what}policy on ` +
@@ -86,6 +94,14 @@ export function excess(c: Ctx, q: string): Reply {
       continue;
     }
     const rows = benefitRows(c.book, p);
+    if (p.line === "home") {
+      for (const r of rows.filter((x) => x.label === "Excess")) {
+        lines.push(say(`${r.text ?? ""}.`));
+      }
+      lines.push(say("The excess comes off each claim before the " +
+        "insurer pays."));
+      continue;
+    }
     const ded = rows.find((r) => r.label === "Deductible");
     const pay = rows.find((r) => r.label.startsWith("Co-pay"));
     if (ded?.money !== undefined) lines.push(money(A.deductible,
@@ -161,4 +177,32 @@ export function owe(c: Ctx): Reply {
   });
   return { intent: "owe", lines, used: "Your invoices",
     buttons: [{ label: "Pay now", href: portalHref("payments") }] };
+}
+
+/** "Is my laptop covered outside home?": personal belongings cover on
+ * the home policy, from the policy's own covers and terms. */
+export function belongings(c: Ctx): Reply {
+  const pol = live(c).find((p) => p.line === "home");
+  if (pol === undefined) return none("belongings", "home");
+  const h = pol.home;
+  const cv = h?.covers.find((x) => x.id === "belongings");
+  const used = `From your policy ${pol.policyNo}`;
+  if (h === undefined || cv === undefined) {
+    return { intent: "belongings", used, lines: [
+      say("Your home policy covers what is inside the home. Personal " +
+        "belongings away from home, such as a laptop you take out, are " +
+        "not on your policy."),
+      say("Your handler can add them: ask for belongings cover."),
+      say(W.terms)], buttons: [handler, openCover] };
+  }
+  const away = h.terms.find((t) => t.startsWith("Belongings away"));
+  const item = h.terms.find((t) => t.startsWith("One item"));
+  return { intent: "belongings", used, lines: [
+    say("Yes, a laptop is a personal belonging. Your home policy " +
+      "covers personal belongings away from home up to:"),
+    money("Personal belongings", fils(BigInt(cv.sumFils))),
+    say(away ?? ""), say(`${item ?? ""}.`),
+    say(`Excess: ${h.excess[0] ?? ""}.`), say(W.terms)],
+  buttons: [openCover, { label: "Start a claim",
+    href: portalHref("claims") }] };
 }

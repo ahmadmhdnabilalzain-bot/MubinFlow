@@ -10,11 +10,12 @@ import type { BkPrem } from "./state";
  * no clock (the day is the data set's today), no module state. It
  * reads broker records only; the bank's records are never touched.
  */
-export type Line = "motor" | "medical";
-export const LINES: readonly Line[] = ["motor", "medical"];
+export type Line = "motor" | "medical" | "home";
+export const LINES: readonly Line[] = ["motor", "medical", "home"];
 
 export const lineOf = (p: Policy): Line =>
-  p.kind.startsWith("motor") ? "motor" : "medical";
+  p.kind.startsWith("motor") ? "motor"
+    : p.kind === "home" ? "home" : "medical";
 
 export interface Receipt {
   /** RC-L-0001 for a receipt a paid link made in this story. */

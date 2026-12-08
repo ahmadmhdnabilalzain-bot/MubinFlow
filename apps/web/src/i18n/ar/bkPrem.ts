@@ -37,6 +37,7 @@ export const bkPrem: ArOf<typeof en> = {
   colNet: "صافي النقد",
   lineMotor: "المركبات",
   lineMedical: "الطبي",
+  lineHome: "Home",
   kindPremium: "قسط",
   kindEndorsement: "ملحق",
   kindFee: "أتعاب الوساطة",

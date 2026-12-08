@@ -1,6 +1,6 @@
 import type { PortalPolicy } from "../broker-portal/scope";
 import { norm } from "./parse";
-import type { BrokerLine } from "./source";
+import type { CoverLine } from "./source";
 
 /**
  * Which policy a question is about, and what to call it. A question that
@@ -11,21 +11,26 @@ import type { BrokerLine } from "./source";
  */
 const MEDICAL = ["medical", "health", "hospital", "dental", "maternity",
   "family", "group", "staff", "deductible", "co-pay", "copay"];
+const HOME = ["home", "house", "flat", "apartment", "villa", "contents",
+  "laptop", "jewellery", "burglary", "theft", "flood", "domestic helper",
+  "maid", "tenant"];
 const MOTOR = ["motor", "car", "vehicle", "fleet", "windscreen", "garage"];
 
 const has = (w: string, xs: readonly string[]): boolean =>
   xs.some((x) => w.includes(` ${x}`));
 
 /** The lines of cover a question names (none, one or both). */
-export function linesIn(q: string): BrokerLine[] {
+export function linesIn(q: string): CoverLine[] {
   const w = norm(q);
   return [...(has(w, MEDICAL) ? ["medical" as const] : []),
-    ...(has(w, MOTOR) ? ["motor" as const] : [])];
+    ...(has(w, MOTOR) ? ["motor" as const] : []),
+    ...(has(w, HOME) ? ["home" as const] : [])];
 }
 
 const BARE: Record<string, string> = {
   motor_comprehensive: "car policy", motor_third_party: "car policy",
-  medical_individual: "medical policy", medical_family:
+  home: "home policy", medical_individual: "medical policy",
+  medical_family:
     "family medical policy", medical_group: "group medical policy" };
 
 /** "family medical policy" (no "your"; a sentence adds its own). */

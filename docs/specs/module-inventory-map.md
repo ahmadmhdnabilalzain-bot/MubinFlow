@@ -218,6 +218,7 @@ owns a state slice.
 | `broker-expiry` | broker-expiry | - | broker | same | - | yes |
 | `broker-funnel` | broker-funnel | - | broker | get-quote | - | yes |
 | `broker-health-funnel` | broker-health-funnel | - | broker | - | - | yes |
+| `broker-home-funnel` | broker-funnel/home | - | broker | - | - | yes |
 | `broker-insurers` | broker-insurers | - | broker | same | - | yes |
 | `broker-paycom` | broker-paycom | - | broker | broker-performance | - | yes |
 | `broker-book` | broker-book | - | broker | - | - | yes |

@@ -1,5 +1,6 @@
 import { fils, mulDiv, type Fils } from "@payroll/engine";
-import { BROKER_TODAY, INSURERS, lineOf, vatOf, type Insurer }
+import { BROKER_TODAY, commissionRate, INSURERS, lineOf, vatOf,
+  type Insurer }
   from "../broker-commission/source";
 import type { Books } from "../broker-premiums/world";
 
@@ -59,7 +60,8 @@ function line(b: Books, x: Pick<RemitLine, "id" | "policyId" | "date" |
   "kind" | "refNo" | "clientId">, collected: Fils): RemitLine | null {
   const p = b.book.policies.find((q) => q.id === x.policyId);
   if (p === undefined || collected === 0n) return null;
-  const rateBps = insurerOf(p.insurerId)?.commissionBps[lineOf(p)] ?? 0n;
+  const ins = insurerOf(p.insurerId);
+  const rateBps = ins === undefined ? 0n : commissionRate(ins, lineOf(p));
   const { commission, vat } = commissionOn(collected, rateBps);
   return { ...x, insurerId: p.insurerId, policyNo: p.policyNo,
     collected, commission, vat, rateBps };

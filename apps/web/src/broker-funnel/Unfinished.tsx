@@ -66,6 +66,10 @@ export function Unfinished(_p: ViewProps) {
             <a href={quoteHref("motor")}>{say("staff.open")}</a>
             <span className={s["help"]}>{say("staff.openText")}</span>
           </span>
+          <span className={s["linkRow"]}>
+            <a href={quoteHref("home")}>{say("staff.openHome")}</a>
+            <span className={s["help"]}>{say("staff.openHomeText")}</span>
+          </span>
           {people.map((p) => (
             <span key={p.leadId} className={s["linkRow"]}>
               <a href={quoteHref(personalLink(p))}>

@@ -175,14 +175,15 @@ function funnelAudit(a: FunnelLeadAction | FunnelPaidAction, c: AuditCtx):
 function healthAudit(a: HealthLeadAction | HealthSaleAction, c: AuditCtx)
   : AuditAddition {
   const lead = a.type === "broker-health-lead";
+  const word = a.offerType === "home" ? "home" : "health";
   const subject = { kind: lead ? "crm-lead" : "crm-opportunity",
-    id: lead ? a.key : a.saleId, label: `${a.name}: online health quote` };
+    id: lead ? a.key : a.saleId, label: `${a.name}: online ${word} quote` };
   return lead
     ? c.make("crm.broker-online-lead", "pay", subject,
-      `${a.name} became a lead from an online health quote (source: ` +
+      `${a.name} became a lead from an online ${word} quote (source: ` +
       "Online quote).")
     : c.make("crm.broker-online-issued", "pay", subject,
-      `${a.name} bought health cover online (Demo: nothing was ` +
+      `${a.name} bought ${word} cover online (Demo: nothing was ` +
       "charged).");
 }
 

@@ -5,6 +5,8 @@ import { useDemo } from "../demo/state";
 import { withFunnelBase } from "../broker-funnel/overlay";
 import { policyNosOf, withOnlineSales }
   from "../broker-funnel/health/book";
+import { policyNosOf as homeNos, withHomeSales }
+  from "../broker-funnel/home/book";
 import { booksOfState } from "./issued";
 import { useBook } from "../broker-book/hook";
 import { booksIn } from "./scope";
@@ -31,9 +33,12 @@ export function useAllBooks(): Books {
   // gets theirs (no invoice: that comes from the issued placement).
   const sales = state.bfHealth.sales;
   const placements = state.crm?.placements;
-  const base = useMemo(() => withOnlineSales(withFunnelBase(raw,
-    state.brokerFunnel), sales, policyNosOf(sales, placements),
-  { money: false }), [raw, state.brokerFunnel, sales, placements]);
+  const homes = state.bfHome.sales;
+  const base = useMemo(() => withHomeSales(withOnlineSales(
+    withFunnelBase(raw, state.brokerFunnel), sales,
+    policyNosOf(sales, placements), { money: false }), homes,
+  homeNos(homes, placements), { money: false }),
+  [raw, state.brokerFunnel, sales, homes, placements]);
   const healthSales = state.crm?.healthSales;
   return useMemo(() => booksOfState(base, { bkPrem: state.bkPrem,
     crm: { placements, healthSales } }),

@@ -179,6 +179,8 @@ export const EN = {
   "staff.noneBought": "Nothing bought online yet.",
   "staff.links": "Quote links",
   "staff.open": "Open link, motor",
+  "staff.openHome": "Open link, home",
+  "staff.openHomeText": "The open link for home works for anyone.",
   "staff.personal": "Personal link for {name}",
   "staff.openText": "The open link for motor works for anyone.",
   "staff.col.who": "Who",

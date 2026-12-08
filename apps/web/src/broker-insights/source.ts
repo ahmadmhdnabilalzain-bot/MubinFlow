@@ -1,4 +1,4 @@
-import { buildBrokerBook } from "@payroll/demo-data/broker/book";
+import { buildBrokerBook } from "@payroll/demo-data/broker-book";
 import type {
   BrokerBook,
   BrokerClient,

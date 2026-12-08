@@ -5,6 +5,8 @@ import { Button } from "../../ui/Button";
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
 import { Money } from "../../ui/Money";
+import { HomeClaimStart, homePolicies }
+  from "../../broker-funnel/home/ClaimStart";
 import type { OnPortalAction } from "../actions";
 import { Chip, Day, Empty, Pick, PortalPage } from "../parts";
 import { isLive, type ClientScope, type PortalClaim } from "../scope";
@@ -12,7 +14,7 @@ import { CLAIM_KIND, CLAIM_STATUS, useWords } from "../words";
 import s from "../portal.module.css";
 
 /** The kind the client picked; null until they pick one. */
-type Start = "motor" | "medical";
+type Start = "motor" | "medical" | "home";
 
 /** Whole dirhams typed by the client, to fils; null when not a number. */
 export function dirhamsToFils(text: string) {
@@ -25,8 +27,10 @@ export function dirhamsToFils(text: string) {
 /** The kinds of claim this client can start: a medical bill only with
  * live medical cover (a motor-only client never sees that button). */
 export function claimOptions(sc: ClientScope): readonly Start[] {
+  const home: readonly Start[] = homePolicies(sc).length > 0
+    ? ["home"] : [];
   return sc.policies.some((p) => isLive(p) && p.line === "medical")
-    ? ["motor", "medical"] : ["motor"];
+    ? ["motor", "medical", ...home] : ["motor", ...home];
 }
 
 /**
@@ -54,12 +58,13 @@ export function PortalClaims(p: { scope: ClientScope;
         <Pick label={say("claims.type")} value={start}
           options={claimOptions(sc).map((o) => ({ value: o,
             label: say(o === "motor" ? "claims.motor"
-              : "claims.medical") }))}
+              : o === "home" ? "claims.home" : "claims.medical") }))}
           onChange={setStart} />
         {start === "motor" && (p.motorIntake ?? (
           <Card informational pad="md">
             <p className={s.note}>{say("claims.motorSoon")}</p>
           </Card>))}
+        {start === "home" && <HomeClaimStart scope={sc} />}
         {start === "medical" && (
           <MedicalForm sc={sc} onSent={(c) => {
             setSent((x) => [c, ...x]);

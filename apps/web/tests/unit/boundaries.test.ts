@@ -169,6 +169,8 @@ describe("boundaries", () => {
       "src/broker-claimdesk/source.ts",
       // Online health journey (PF2): its one file that reads the data.
       "src/broker-funnel/health/source.ts",
+      // Online home journey (PL1): its one file that reads the data.
+      "src/broker-funnel/home/source.ts",
       // Unfinished online quotes (FX8): the seeded rows, one file.
       "src/broker-funnel/seed.ts",
       "src/broker-group-medical/source.ts",

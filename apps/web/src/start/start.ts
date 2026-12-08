@@ -59,6 +59,7 @@ export const customerSignIn = (clientId: string): SignedIn =>
 export const JOURNEYS = [
   { id: "motor", name: "Get a motor quote", hash: "#/get-quote/motor" },
   { id: "health", name: "Get a health quote", hash: "#/get-quote/health" },
+  { id: "home", name: "Get a home quote", hash: "#/get-quote/home" },
 ] as const;
 
 /** True once the address names a page this build has. */

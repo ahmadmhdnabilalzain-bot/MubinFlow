@@ -1,7 +1,8 @@
 import type { Fils } from "@payroll/engine";
 import { addDays, diffDays } from "./source";
 import type {
-  BrokerBook, BrokerLine, Channel, ClaimKind, ClaimState, DocumentKind,
+  BrokerBook, BrokerLine, CoverLine, Channel, ClaimKind, ClaimState,
+  DocumentKind, HomeDetails,
   Emirate, InvoiceKind, PaymentMethod,
   PolicyKind, PolicyStatus, Vehicle,
 } from "./source";
@@ -24,6 +25,9 @@ import {
 
 /** The household the demo signs in as (motor, family medical, a claim
  * and two open invoices). The shell may pass another. */
+const lineOfKind = (k: PolicyKind): CoverLine =>
+  k.startsWith("motor") ? "motor" : k === "home" ? "home" : "medical";
+
 export const DEMO_HOUSEHOLD_ID = "hh-006";
 
 export interface PortalPerson {
@@ -46,11 +50,13 @@ export interface PortalPolicy {
   id: string;
   policyNo: string;
   kind: PolicyKind;
-  line: BrokerLine;
+  line: CoverLine;
   insurerId: string;
   insurerName: string;
   planName: string;
   medicalPlanId?: string | undefined;
+  /** A home policy: the home and what is covered. */
+  home?: HomeDetails | undefined;
   status: PolicyStatus;
   start: string;
   end: string;
@@ -176,9 +182,10 @@ export function portalScope(view: ClientView, book: BrokerBook)
   const policies: PortalPolicy[] = view.policies
     .filter((p) => !p.id.endsWith("-prev")).map((p) => ({
       id: p.id, policyNo: p.policyNo, kind: p.kind,
-      line: p.kind.startsWith("motor") ? "motor" : "medical",
+      line: lineOfKind(p.kind),
       insurerId: p.insurerId, insurerName: insurer(p.insurerId),
       planName: p.planName, medicalPlanId: p.medicalPlanId,
+      home: p.home,
       status: p.status, start: p.start, end: p.end,
       daysToEnd: diffDays(today, p.end),
       sumInsuredFils: p.sumInsuredFils, totalFils: p.totalFils,
