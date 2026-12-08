@@ -1,3 +1,4 @@
+import { pastStart } from "./broker-start-helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -86,6 +87,7 @@ test("link to policy, client app and staff story", async ({ page }) => {
   await expect(page.getByText(/Demo Hospital|Demo Clinic/).first())
     .toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
+  await pastStart(page, /Sign in as Yousef/);
   await page.getByRole("button", { name: /Sign in as Yousef/ }).click();
   await page.evaluate(() => { location.hash = "#/crm/leads"; });
   await expect(page.getByText(/Online quote · /).first()).toBeVisible();

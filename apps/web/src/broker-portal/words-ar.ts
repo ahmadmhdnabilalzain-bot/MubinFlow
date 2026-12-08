@@ -206,6 +206,17 @@ export const AR: Record<WordKey, string> = {
   "quotes.homeExpired": "انتهى عرض أسعارك",
   "quotes.open": "اعرض عرض الأسعار",
   "quotes.back": "كل عروض الأسعار",
+  "newquote.title": "احصل على عرض سعر جديد",
+  "newquote.lede": "اختر التغطية التي تريد عرض سعر لها. نملأ بياناتك، " +
+    "فراجعها وتابع.",
+  "newquote.motor": "عرض سعر للسيارة",
+  "newquote.motor.line": "سيارة: بياناتك، ثم السيارة، ثم العروض.",
+  "newquote.health": "عرض سعر صحي",
+  "newquote.health.line": "تغطية طبية لك أو لعائلتك.",
+  "newquote.home": "عرض سعر للمنزل",
+  "newquote.home.line": "شقتك أو فيلتك وما فيها.",
+  "newquote.demo": "تجريبي: العروض من لوحة شركات تأمين نموذجية. لا يُخصم " +
+    "أي مبلغ.",
   "quotes.notFound": "لا نجد عرض الأسعار هذا في حسابك.",
   "quotes.error": "تعذر تسجيل اختيارك. راسل مسؤول حسابك.",
   "quotes.line.motor": "سيارات",

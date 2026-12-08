@@ -6,6 +6,7 @@ import { useRoute } from "../demo/route";
 import { useDemo } from "../demo/state";
 import { payActions } from "./pay";
 import type { OnPortalAction } from "./actions";
+import { NewQuote } from "./pages/NewQuote";
 import { MotorStart } from "./pages/MotorStart";
 import { MyCover } from "./pages/MyCover";
 import { MyNetwork } from "./pages/MyNetwork";
@@ -144,6 +145,7 @@ const Quotes: Page = ({ v }) => {
 };
 
 export const PORTAL_PAGES: Partial<Record<ClientPageId, Page>> = {
-  home: Home, quotes: Quotes, cover: Cover, claims: Claims,
-  payments: Payments, documents: Documents, messages: Messages,
+  home: Home, quotes: Quotes, getquote: () => <NewQuote />, cover: Cover,
+  claims: Claims, payments: Payments, documents: Documents,
+  messages: Messages,
 };

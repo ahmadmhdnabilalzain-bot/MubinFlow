@@ -9,8 +9,8 @@ import { mayOpen } from "../../src/nav/registry";
 import { seatOf } from "../../src/nav/seats";
 import { INITIAL } from "../../src/demo/state";
 import {
-  CUSTOMERS, DOORS, contactSignIn, customerSignIn, journeyReady, noPage,
-  staffSeats, startScreenShows,
+  CUSTOMERS, DOORS, clientAddress, contactSignIn, customerSignIn,
+  journeyReady, noPage, staffSeats, startScreenShows,
 } from "../../src/start/start";
 import { setTenantConfig } from "../../src/tenant/tenant";
 
@@ -35,11 +35,28 @@ describe("when the start screen shows", () => {
   });
 
   it("never shows over a deep link", () => {
-    for (const hash of ["#/broker/renewals", "#/client", "#/client/claims",
+    for (const hash of ["#/broker/renewals", "#/client-invite/x",
       "#/get-quote/motor", "#/careers"]) {
       expect(noPage(hash), hash).toBe(false);
       expect(startScreenShows({ ...A, hash }), hash).toBe(false);
     }
+  });
+
+  it("shows over a customer-app address when nobody is signed in", () => {
+    // FX11: signing out of the customer app, or opening its address
+    // signed out, goes to the three doors and never to the staff list.
+    for (const hash of ["#/client", "#/client/", "#/client/cover",
+      "#/client/claims/new", "#/client/get-quote"]) {
+      expect(noPage(hash), hash).toBe(false);
+      expect(clientAddress(hash), hash).toBe(true);
+      expect(startScreenShows({ ...A, hash }), hash).toBe(true);
+      expect(startScreenShows({ ...A, hash, signedIn: true }), hash)
+        .toBe(false);
+      expect(startScreenShows({ ...A, hash, broker: false }), hash)
+        .toBe(false);
+    }
+    expect(clientAddress("#/client-invite/qt_x")).toBe(false);
+    expect(clientAddress("#/clients")).toBe(false);
   });
 
   it("never shows once someone is signed in", () => {

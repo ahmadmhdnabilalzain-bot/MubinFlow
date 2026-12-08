@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { navigate, type Route } from "../demo/route";
-import { useSignOut } from "../demo/actions";
 import { useSwitchView } from "../start/switchView";
 import { useDemo } from "../demo/state";
 import { mayOpen } from "../nav/registry";
@@ -42,7 +41,6 @@ const pageOf = (route: Route): ClientPageId => {
 export function ClientShell(p: { route: Route }) {
   const say = useSay();
   const { data, state, dispatch } = useDemo();
-  const signOut = useSignOut();
   const switchView = useSwitchView();
   const { route } = p;
   const allowed = route.unknown !== true && mayOpen(seatOf(state), route);
@@ -76,7 +74,7 @@ export function ClientShell(p: { route: Route }) {
           <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
             onClick={switchView}>{say("switch.view")}</button>
           <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
-            onClick={signOut}>{say("nav.signOut")}</button>
+            onClick={switchView}>{say("nav.signOut")}</button>
         </div>
       </header>
       <nav aria-label={say("nav.label")}>

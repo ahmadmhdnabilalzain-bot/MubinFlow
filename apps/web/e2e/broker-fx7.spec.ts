@@ -1,3 +1,4 @@
+import { pastStart } from "./broker-start-helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -188,6 +189,7 @@ test("one invoice number in the book's style, in the app and the " +
   const no = /INV-2026-\d{5}/.exec(body)?.[0];
   expect(body).not.toMatch(/INV-ON-|RC-OL-/);
   await page.getByRole("button", { name: "Sign out" }).click();
+  await pastStart(page, /Sign in as Yousef/);
   await page.getByRole("button", { name: /Sign in as Yousef/ }).click();
   await page.evaluate(() => { location.hash = "#/bkprem/premiums"; });
   const row = page.locator("li, tr").filter({ hasText: no! }).first();

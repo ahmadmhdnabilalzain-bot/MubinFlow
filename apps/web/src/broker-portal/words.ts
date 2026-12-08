@@ -314,6 +314,17 @@ export const EN = {
   "quotes.homeExpired": "Your quotation has expired",
   "quotes.open": "See your quotation",
   "quotes.back": "All quotations",
+  "newquote.title": "Get a new quote",
+  "newquote.lede": "Choose the cover you want a quote for. We fill in " +
+    "your details, so check them and carry on.",
+  "newquote.motor": "Motor quote",
+  "newquote.motor.line": "A car: your details, the car, then quotes.",
+  "newquote.health": "Health quote",
+  "newquote.health.line": "Medical cover for you or your family.",
+  "newquote.home": "Home quote",
+  "newquote.home.line": "Your flat or villa and what is in it.",
+  "newquote.demo": "Demo: quotes come from the sample insurer panel. " +
+    "Nothing is charged.",
   "quotes.notFound": "We cannot find that quotation in your account.",
   "quotes.error": "We could not record your choice. Message your "
     + "handler.",

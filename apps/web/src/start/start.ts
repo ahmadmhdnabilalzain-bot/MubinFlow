@@ -24,8 +24,14 @@ export const noPage = (hash: string): boolean =>
  */
 export function startScreenShows(a: { signedIn: boolean; hash: string;
   broker: boolean }): boolean {
-  return a.broker && !a.signedIn && noPage(a.hash);
+  return a.broker && !a.signedIn && (noPage(a.hash) ||
+    clientAddress(a.hash));
 }
+
+/** An address inside the customer app (`#/client`, `#/client/...`). Its
+ * invite link (`#/client-invite/...`) is another page and is not one. */
+export const clientAddress = (hash: string): boolean =>
+  /^#\/client(\/|$)/.test(hash);
 
 export type DoorId = "customer" | "company" | "brokerage";
 export const DOORS: readonly DoorId[] = ["customer", "company",

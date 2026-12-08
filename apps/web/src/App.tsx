@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState,
   type ComponentType } from "react";
 import { documentTitle } from "./brand";
-import { navigate, useRoute } from "./demo/route";
+import { navigate, useRoute, type Route } from "./demo/route";
 import { useDemo, type Role } from "./demo/state";
 import { useLocale } from "./i18n/LocaleProvider";
 import { CommandPalette, usePaletteHotkeys, usePaletteRequests }
@@ -81,6 +81,11 @@ const ClientShell = lazy(() => import("./broker-client/ClientShell")
 const AskDock = lazy(() => import("./broker-assist/AskDock"));
 const askOn = (): boolean => tenantConfig().sector.profile === "broker";
 
+/** A well-formed quote journey link: a signed-in client opens it too
+ * (their quote page's two choices), prefilled from their own record. */
+const quoteLink = (r: Route): boolean => r.unknown !== true &&
+  r.section === "get-quote" && isPrivateLink(r.section, r.rest);
+
 /** The demo shell: ribbon, slim top bar, one section, the palette. */
 export function App() {
   const { lang, t } = useLocale();
@@ -155,7 +160,7 @@ export function App() {
   // outside pages below (PRO portal, career page, concerns) are not
   // theirs either. Only their own invite link opens beside it.
   if (state.signedIn && state.clientId !== null &&
-    route.section !== "client-invite") {
+    route.section !== "client-invite" && !quoteLink(route)) {
     return <Suspense fallback={null}><ClientShell route={route} />
       {askOn() && <AskDock />}</Suspense>;
   }

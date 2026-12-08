@@ -11,6 +11,7 @@ export const EN = {
   "brand": "Quick motor quote",
   "brand.all": "Online quotes",
   "back.start": "Back to start",
+  "back.account": "Back to my account",
   "welcome": "Welcome, {name}",
   "demo.panel": "Demo: quotes come from the sample insurer panel.",
   "demo.docs": "Demo: documents are read from sample files.",
