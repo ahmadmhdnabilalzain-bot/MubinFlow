@@ -115,3 +115,7 @@ and documents expiring, BK2 producer commission into the pay run.
   word: deploy once the fixers and builders then running (OB2, FX9, BK4,
   PL1, PL2, FX10) are merged and the full checkpoint is green. New walk
   findings after that are fixed and deployed again only on a new word.
+- 01:05 (final order): "Once all these current running sub sessions are
+  green and merged, update handover fully, then deploy." Order: merge
+  all, full checkpoint green, handover fully updated and pushed, then
+  deploy (Render srv-dc3urhajnfac73avp20g via claude/quirky-wozniak-b7xkvr).
