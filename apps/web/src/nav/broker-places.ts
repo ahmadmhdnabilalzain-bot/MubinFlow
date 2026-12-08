@@ -49,6 +49,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "crm.pipeline": crm("sales", "Pipeline"),
   "broker-quotes.list": { group: "sales" },
   "broker-quotes.new": { group: "sales" },
+  "broker-property.list": { group: "sales" },
   "broker-funnel.unfinished": { group: "sales" },
   "crm.quotes": crm("sales", "Pipeline quotations"),
   "broker-renewals.list": { group: "sales", label: "Renewals" },

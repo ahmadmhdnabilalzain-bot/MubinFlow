@@ -69,6 +69,10 @@ export const SAMPLE_LABEL: Record<string, string> = {
   "salary-ok": "Sample: salary certificate",
   "census": "Sample: staff census, one date of birth missing",
   "vehicles": "Sample: vehicle list, one chassis number missing",
+  "assets": "Sample: location and asset schedule, one sum insured " +
+    "missing",
+  "civil-ok": "Sample: civil defence certificate",
+  "civil-expired": "Sample: expired civil defence certificate",
 };
 
 export const SEVERITY_WORD: Record<Severity, string> = {

@@ -1,3 +1,4 @@
+import { ClientProperty } from "../broker-property/Panels";
 import { AssignPanel } from "../broker-book/AssignPanel";
 import { fils } from "@payroll/engine";
 import type { ReactNode } from "react";
@@ -110,6 +111,7 @@ export function Profile(p: { id: string }) {
           items={pr.policies.map((x) => policyItem(book, c.id, x, say,
             lang))} />}
       </Panel>
+      <ClientProperty clientId={c.id} />
       <ClientRenewals scope={scope} />
       <AssignPanel clientId={c.id} />
       {invoices.length === 0 ? null : (

@@ -103,6 +103,7 @@ export const GOAL_WORD: Record<Goal, string> = {
   "cross-sell-medical": "Cross-sell medical to motor clients",
   "company-fleet": "Company fleet",
   "company-group-medical": "Company group medical",
+  "company-property": "Company property",
 };
 
 export const STEP_WORD: Record<Step, string> = {
@@ -123,6 +124,7 @@ export const WHO_WORD: Record<Who, string> = {
 export const LINE_WORD = {
   motor: "Motor", health: "Health", fleet: "Company fleet",
   "group-medical": "Company group medical",
+  property: "Company property",
 } as const;
 
 export const CHANNEL_WORD = { whatsapp: "WhatsApp", email: "Email",
@@ -143,4 +145,7 @@ export const GOAL_BODY: Record<Goal, string> = {
     "vehicles? Ask for fleet quotes: {link}",
   "company-group-medical": "Hello {first name}, you can get medical " +
     "cover for your team from us. Ask for group quotes: {link}",
+  "company-property": "Hello {first name}, you can insure your " +
+    "offices, shops, warehouses or factory with us. Ask for property " +
+    "quotes: {link}",
 };

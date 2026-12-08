@@ -17,7 +17,8 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { brokerBook, companyContactsOffered } from "../broker-client/viewer";
 import { SignIn } from "../shell/SignIn";
 import {
-  CUSTOMERS, DOORS, JOURNEYS, contactSignIn, customerSignIn, journeyReady,
+  COMPANY_JOURNEYS, CUSTOMERS, DOORS, JOURNEYS, contactSignIn,
+  customerSignIn, journeyReady,
   staffSeats, type DoorId,
 } from "./start";
 import { useStart, type StartKey } from "./words";
@@ -135,7 +136,15 @@ export function StartScreen(p: { onSignedIn(role: Role): void }) {
           `${company(c.companyId)}. ${say("company.sees")}`))}
       </ul>
       <p className={s.demo} data-testid="company-roles-note">
-        {say("company.note")}</p></>);
+        {say("company.note")}</p>
+      <p className={s.lede}>{say("company.new")}</p>
+      <div className={s.links} data-testid="company-quotes">
+        {COMPANY_JOURNEYS.map((j) => journeyReady(j.hash) ? (
+          <a key={j.id} className={s.link} href={j.hash}>{j.name}</a>
+        ) : (
+          <span key={j.id} className={s.soon}>
+            {j.name}: {say("soon")}</span>))}
+      </div></>);
   }
   if (view === "brokerage") {
     return frame(say("brokerage.title"), say("brokerage.lede"),

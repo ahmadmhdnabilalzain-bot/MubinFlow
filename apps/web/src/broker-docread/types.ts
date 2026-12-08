@@ -9,7 +9,7 @@ export type Rule =
   | "expired" | "expiring" | "name" | "chassis" | "reg-before-start"
   | "new-driver" | "under-25" | "trade-in-year" | "census-dob"
   | "census-duplicate" | "wrong-paper" | "list-duplicate"
-  | "list-chassis" | "unreadable";
+  | "list-chassis" | "schedule-sum" | "unreadable";
 
 export interface Note {
   rule: Rule;
@@ -37,6 +37,9 @@ export interface BrokerReading {
   basis: string;
   /** A sheet: how many rows were read. */
   rows: number;
+  /** A location schedule only: its header and rows, to fill a form. */
+  table?: { header: readonly string[];
+    rows: readonly (readonly string[])[] } | undefined;
 }
 
 /** What the checks may compare a reading with. All of it optional. */

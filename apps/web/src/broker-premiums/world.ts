@@ -10,7 +10,7 @@ import type { BkPrem } from "./state";
  * no clock (the day is the data set's today), no module state. It
  * reads broker records only; the bank's records are never touched.
  */
-export type Line = "motor" | "medical";
+export type Line = "motor" | "medical" | "property";
 export const LINES: readonly Line[] = ["motor", "medical"];
 
 export const lineOf = (p: Policy): Line =>
@@ -296,7 +296,9 @@ export interface LineCash {
 
 /** Cash flow by line of business, from broker records only. */
 export function cashByLine(b: Books): LineCash[] {
-  return LINES.map((line) => {
+  const lines: readonly Line[] = b.invoices.some((v) =>
+    v.line === "property") ? [...LINES, "property"] : LINES;
+  return lines.map((line) => {
     const mine = b.invoices.filter((v) => v.line === line && !v.credit);
     const billed = mine.reduce((n, v) => n + v.inv.totalFils, 0n);
     const collected = mine.reduce((n, v) => n + v.paid, 0n);

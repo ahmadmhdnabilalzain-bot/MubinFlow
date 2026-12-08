@@ -30,6 +30,7 @@ const GOAL_START: Record<Goal, { line: QuoteLine;
   "company-fleet": { line: "fleet", filter: { who: "companies" } },
   "company-group-medical": { line: "group-medical",
     filter: { who: "companies" } },
+  "company-property": { line: "property", filter: { who: "companies" } },
 };
 
 /**

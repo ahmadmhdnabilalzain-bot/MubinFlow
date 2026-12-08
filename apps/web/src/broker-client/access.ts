@@ -40,6 +40,7 @@ export const CLIENT_OFF_NAV = [
   { id: "members", rest: ["members"] },
   { id: "fleet", rest: ["fleet"] },
   { id: "request", rest: ["request"] },
+  { id: "property", rest: ["property"] },
 ] as const;
 export type ClientPageId = ClientButtonId |
   (typeof CLIENT_OFF_NAV)[number]["id"];
@@ -65,11 +66,13 @@ const WORDS: Readonly<Record<string, readonly string[]>> = {
   quotes: [],
   members: ["request", "card", "network"],
   fleet: ["request", "certificate"],
-  request: ["fleet", "group-medical"],
+  request: ["fleet", "group-medical", "property"],
+  property: [],
 };
 
 /** Roots only a company contact opens (the corporate side). */
 export const COMPANY_ONLY: readonly string[] = ["members", "fleet",
+  "property",
   "request"];
 
 /** The buttons of a company contact's app, in order. Overview is
@@ -78,6 +81,7 @@ export const COMPANY_BUTTONS = [
   { id: "home", rest: [] },
   { id: "members", rest: ["members"] },
   { id: "fleet", rest: ["fleet"] },
+  { id: "property", rest: ["property"] },
   { id: "claims", rest: ["claims"] },
   { id: "payments", rest: ["payments"] },
   { id: "documents", rest: ["documents"] },

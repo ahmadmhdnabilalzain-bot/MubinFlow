@@ -10,10 +10,11 @@ import { LINK_TOKEN } from "../b3/links";
  */
 export const QUOTE_SECTION = "get-quote";
 
-export type QuoteLine = "motor" | "health" | "fleet" | "group-medical";
+export type QuoteLine = "motor" | "health" | "fleet" | "group-medical" |
+  "property";
 
 export const QUOTE_LINES: readonly QuoteLine[] = [
-  "motor", "health", "fleet", "group-medical"];
+  "motor", "health", "fleet", "group-medical", "property"];
 
 export interface QuoteLink {
   leadId: string;

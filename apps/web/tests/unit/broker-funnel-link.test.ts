@@ -34,7 +34,7 @@ describe("the quote link token", () => {
   it("makes the address of a token or a line", () => {
     expect(quoteHref("motor")).toBe(`#/${QUOTE_SECTION}/motor`);
     expect(QUOTE_LINES).toEqual(["motor", "health", "fleet",
-      "group-medical"]);
+      "group-medical", "property"]);
   });
 });
 

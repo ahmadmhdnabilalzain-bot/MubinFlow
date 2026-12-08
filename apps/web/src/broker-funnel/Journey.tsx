@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import type { ViewProps } from "../kernel/ui";
 import { useDemo } from "../demo/state";
 import { isBrokerCompany } from "../broker-client/viewer";
+import { PropertyRequest } from "../broker-property/Request";
 import { FleetRequest, GroupMedicalRequest } from "./corporate";
 import { HealthJourney } from "./health/HealthJourney";
 import { MotorJourney } from "./MotorJourney";
@@ -77,6 +78,7 @@ export function Journey(p: ViewProps) {
   if (line === "group-medical") {
     return <Page><GroupMedicalRequest link={null} /></Page>;
   }
+  if (line === "property") return <Page><PropertyRequest /></Page>;
   if (line === "health") {
     return (
       <Page who={pre?.about.name}>

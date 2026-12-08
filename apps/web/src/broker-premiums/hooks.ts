@@ -20,9 +20,10 @@ export function useBooks(): Books {
     state.brokerFunnel), sales, policyNosOf(sales, placements),
   { money: false }), [raw, state.brokerFunnel, sales, placements]);
   const healthSales = state.crm?.healthSales;
+  const property = state.bkProperty;
   return useMemo(() => booksOfState(base, { bkPrem: state.bkPrem,
-    crm: { placements, healthSales } }),
-  [base, state.bkPrem, placements, healthSales]);
+    bkProperty: property, crm: { placements, healthSales } }),
+  [base, state.bkPrem, property, placements, healthSales]);
 }
 
 /** The live premium state of every invoice (invoice id to state),

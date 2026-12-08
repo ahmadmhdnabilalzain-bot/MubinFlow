@@ -2,7 +2,7 @@ import type { Mark } from "../docread/types";
 import { readPdf } from "../docread/pdf-read";
 import type { Inflate } from "../docread/inflate";
 import {
-  checkCensus, checkFields, checkVehicleList,
+  checkAssetSchedule, checkCensus, checkFields, checkVehicleList,
 } from "./checks";
 import {
   fieldsOf, HEADINGS, isSheetKind, KIND_TITLE, type DocKind,
@@ -103,6 +103,12 @@ const CENSUS = { name: ["name", "member", "member name", "full name"],
 const LIST = { plate: ["plate", "plate number", "plate no"],
   make: ["make"], model: ["model"], year: ["year", "model year"],
   chassis: ["chassis", "chassis number", "chassis no", "vin"] };
+const ASSETS = { location: ["location", "site", "premises", "address"],
+  emirate: ["emirate"], building: ["building_aed", "building sum",
+    "building"],
+  contents: ["contents_aed", "contents sum", "contents"],
+  stock: ["stock_aed", "stock sum", "stock"],
+  machinery: ["machinery_aed", "machinery sum", "machinery"] };
 const KNOWN = (m: Record<string, readonly string[]>): string[] =>
   Object.values(m).flat();
 
@@ -110,14 +116,16 @@ const DEPENDANT = /spouse|wife|husband|child|son|daughter|dependant|dependent/i;
 
 function readSheet(kind: DocKind, name: string, rows: Rows): BrokerReading {
   const sheet: Record<string, readonly string[]> = kind === "census"
-    ? CENSUS : LIST;
+    ? CENSUS : kind === "asset_schedule" ? ASSETS : LIST;
   const at = headerRow(rows, KNOWN(sheet));
   const col = columns(rows[at] ?? [], sheet);
-  const need = kind === "census" ? "name" : "plate";
+  const need = kind === "census" ? "name"
+    : kind === "asset_schedule" ? "location" : "plate";
   const body = rows.slice(at + 1).filter((r) => r.some((c) => c.trim()));
   if ((col[need] ?? -1) < 0 || body.length === 0) return empty(kind, name,
     `I could not find the ${(col[need] ?? -1) < 0 ? need : "rows"} in ` +
-    "this sheet.", kind === "census" ? ["members"] : ["vehicles"]);
+    "this sheet.", kind === "census" ? ["members"]
+    : kind === "asset_schedule" ? ["locations"] : ["vehicles"]);
   const cell = (r: string[], k: string): string =>
     (col[k] ?? -1) < 0 ? "" : (r[col[k]!] ?? "").trim();
   if (kind === "census") {
@@ -131,6 +139,19 @@ function readSheet(kind: DocKind, name: string, rows: Rows): BrokerReading {
       notes: checkCensus(members), confidence: "sure",
       basis: "Read from the rows of the sheet", rows: members.length };
   }
+  if (kind === "asset_schedule") {
+    const locs = body.map((r) => ({ location: cell(r, "location"),
+      sums: ["building", "contents", "stock", "machinery"].map((k) =>
+        cell(r, k)) }));
+    const total = body.reduce((t, r) => t + ["building", "contents",
+      "stock", "machinery"].reduce((n, k) => n + (Number(cell(r, k)
+      .replace(/[^0-9.]/g, "")) || 0), 0), 0);
+    return { kind, fileName: name, ok: true, fields: {
+      locations: String(locs.length), totalAed: String(Math.round(total)),
+    }, missing: [], notes: checkAssetSchedule(locs), confidence: "sure",
+    basis: "Read from the rows of the sheet", rows: locs.length,
+    table: { header: rows[at] ?? [], rows: body } };
+  }
   const cars = body.map((r) => ({ plate: cell(r, "plate"),
     chassis: cell(r, "chassis") }));
   return { kind, fileName: name, ok: true,
@@ -142,7 +163,8 @@ function readSheet(kind: DocKind, name: string, rows: Rows): BrokerReading {
 
 const unreadable = (kind: DocKind, name: string, basis: string)
   : BrokerReading => empty(kind, name, basis, isSheetKind(kind)
-  ? [kind === "census" ? "members" : "vehicles"]
+  ? [kind === "census" ? "members" : kind === "asset_schedule"
+    ? "locations" : "vehicles"]
   : fieldsOf(kind).filter((d) => d.required).map((d) => d.key));
 
 const isPdf = (b: Uint8Array): boolean => b[0] === 0x25 && b[1] === 0x50 &&

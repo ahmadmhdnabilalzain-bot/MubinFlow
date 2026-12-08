@@ -19,6 +19,7 @@ export const EN = {
   "nav.overview": "Overview",
   "nav.members": "Group medical",
   "nav.fleet": "Fleet",
+  "nav.property": "Property",
   "nav.invoices": "Invoices and payments",
   "demo.line": "Demo: this is a sample client app with fictional data.",
   "soon.line": "This page is coming next.",
