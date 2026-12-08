@@ -14,6 +14,12 @@ const CLIENT_OF = /^b-comp-(.+)$/;
 const clientOf = (companyId: string | null): string | null =>
   CLIENT_OF.exec(companyId ?? "")?.[1] ?? null;
 
+/** An opportunity a client made by accepting a quotation in their own
+ * app is owned by "client:<id>": it belongs to that client's book. */
+const CLIENT_SEAT = /^client:(.+)$/;
+const madeByBookClient = (b: Book, owner: string): boolean =>
+  b.client(CLIENT_SEAT.exec(owner)?.[1]);
+
 export function restrictWorld(w: World, b: Book): World {
   if (b.all) return w;
   const company = new Set(w.companies.filter((c) => b.owns(c.owner) ||
@@ -23,7 +29,7 @@ export function restrictWorld(w: World, b: Book): World {
   const leads = w.leads.filter((l) => b.owns(l.owner) ||
     onCompany(l.companyId));
   const opps = w.opps.filter((o) => b.owns(o.owner) ||
-    onCompany(o.companyId));
+    madeByBookClient(b, o.owner) || onCompany(o.companyId));
   const oppIds = new Set(opps.map((o) => o.id));
   const quotes = w.quotes.filter((q) => oppIds.has(q.oppId));
   const renewals = w.renewals.filter((r) => oppIds.has(r.oppId) ||

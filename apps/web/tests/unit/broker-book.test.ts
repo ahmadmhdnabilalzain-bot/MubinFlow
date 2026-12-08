@@ -197,6 +197,19 @@ describe("assigning a lead", () => {
       by: MGR, reason: "Covers Sharjah", how: "assign" });
   });
 
+  it("an opportunity a client made by accepting in their app is in " +
+    "that client's handler's book, and not in the other handler's", () => {
+    const base = world(seat("manager").crm);
+    const made = { ...base.opps[0]!, id: "bq-opp-t1", companyId: null,
+      owner: "client:cli-053" };
+    const w = { ...base, opps: [...base.opps, made] };
+    const ids = (emp: string): string[] => restrictWorld(w,
+      view(as(seat("employee"), emp)).book).opps.map((o) => o.id);
+    // cli-053 is in Jerome's book (AH-01), not Aisha's (AH-02).
+    expect(ids(JEROME)).toContain("bq-opp-t1");
+    expect(ids(AISHA)).not.toContain("bq-opp-t1");
+  });
+
   it("a salesperson cannot assign, and a missing reason is refused", () => {
     const s0 = lead(seat("manager"), "a3", "Zaid Demo");
     const asEmployee = reduce(as(seat("employee"), JEROME),
