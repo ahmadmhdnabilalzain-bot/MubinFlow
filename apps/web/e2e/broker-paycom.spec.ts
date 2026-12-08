@@ -71,14 +71,15 @@ test("the salary file carries the commission, undo takes it out",
     // The file's total moved by the commission of the five (all in it).
     await expect(main).toContainText(/AED\s*918,950\.95/);
     await expect(main).not.toContainText(/AED\s*911,403\.51/);
-    // Saeed Al Ketbi's own line: 7,750.00 fixed, 4,000.00 variable
-    // plus 2,363.64 commission, 14,113.64 in all.
-    const row = main.locator("tr", { hasText: "Saeed Al Ketbi" });
-    await expect(row).toContainText(/AED\s*14,113\.64/);
+    // PR-01's own line (Rakib Uddin since the one slot table, SL1):
+    // 8,250.00 fixed, 4,400.00 variable plus 2,363.64 commission,
+    // 15,013.64 in all.
+    const row = main.locator("tr", { hasText: "Rakib Uddin" });
+    await expect(row).toContainText(/AED\s*15,013\.64/);
     await page.locator("summary", { hasText: /Show the file as/ }).click();
     const raw = page.locator("pre").first();
-    await expect(raw).toContainText("EDR,99000000000008");
-    await expect(raw).toContainText("6363.64");
+    await expect(raw).toContainText("EDR,99000000000018");
+    await expect(raw).toContainText("6763.64");
     await expect(raw).toContainText("918950.95");
     // The Sign step's figure is the same file total.
     await go(page, "#/pay-run/approve");
