@@ -10,6 +10,7 @@ tests/unit/assist-rules.test.ts
 tests/unit/b3-preboarding-words.test.ts
 tests/unit/bankfeed-rules.test.ts
 tests/unit/boundaries.test.ts
+tests/unit/broker-assist-fx3.test.ts
 tests/unit/broker-assist-render.test.tsx
 tests/unit/broker-assist.test.ts
 tests/unit/broker-b2-debank.test.ts
@@ -56,6 +57,7 @@ tests/unit/broker-funnel-staff.test.ts
 tests/unit/broker-funnel-validate.test.ts
 tests/unit/broker-fx1.test.ts
 tests/unit/broker-fx2.test.ts
+tests/unit/broker-fx6.test.ts
 tests/unit/broker-fx7.test.ts
 tests/unit/broker-gm1.test.ts
 tests/unit/broker-gm2.test.ts
