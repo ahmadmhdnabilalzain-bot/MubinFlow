@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useRoute } from "../../demo/route";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { useGroupTabs } from "../../shell/GroupTabs";
+import { brokerLook } from "../brokerLook";
 import { useMaskText } from "../mask";
 import { StateWord, type HeaderState } from "./StateWord";
 import s from "./templates.module.css";
@@ -67,7 +68,8 @@ export function PageHead(p: { title: string; lede?: string | undefined;
           <h1 className={s.title} id={p.id}>{p.title}</h1>
           {p.badge !== undefined && p.badge !== null && p.badge !== false
             ? <span data-d="state">{p.badge}</span>
-            : <StateWord state={p.state ?? { word: t("tpl.stateOpen") }} />}
+            : p.state === undefined && brokerLook() ? null
+              : <StateWord state={p.state ?? { word: t("tpl.stateOpen") }} />}
         </div>
         {p.actions !== undefined && p.actions !== null &&
           p.actions !== false && (

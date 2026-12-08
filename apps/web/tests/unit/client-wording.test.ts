@@ -34,7 +34,7 @@ describe("broker reads client", () => {
   it("sales headings and buttons", () => {
     broker();
     const say = sayIn("en");
-    expect(say("cus.title")).toBe("Clients");
+    expect(say("cus.title")).toBe("Invoiced clients");
     expect(say("cus.add")).toBe("Add a client");
     expect(say("rc.title")).toBe("Client receipts");
     expect(say("ag.figure")).toBe("Owed by clients");
@@ -65,7 +65,7 @@ describe("broker reads client", () => {
       [a.label.en, a.blurb]));
     expect(all).not.toMatch(/customer/i);
     const cust = placeArea(salesArea("sales.customers"));
-    expect(cust.label.en).toBe("Clients");
+    expect(cust.label.en).toBe("Invoiced clients");
     expect(cust.keywords).toMatch(/\bclients?\b/);
     expect(cust.keywords).toMatch(/\bcustomers?\b/);
     expect(placeArea(salesArea("sales.receipts")).label.en)

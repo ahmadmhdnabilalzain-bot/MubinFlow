@@ -15,6 +15,7 @@ export const EN_CORE = {
     "and the sales seats. Finance seats read them. No one else sees " +
     "them.",
   "core.ov.title": "CRM and sales",
+  "core.ov.title.b": "Sales overview",
   "core.ov.intro": "Leads, the pipeline, quotations and renewals for " +
     "your desk. Template in force: {template}.",
   "core.ov.pipeline": "Open pipeline",
@@ -141,6 +142,7 @@ export const AR_CORE: Record<keyof typeof EN_CORE, string> = {
   "core.na.body": "سجلات المبيعات متاحة للموارد البشرية والمدير العام " +
     "ومقاعد المبيعات. ويقرؤها مقعد المالية. ولا يراها أحد غيرهم.",
   "core.ov.title": "العملاء والمبيعات",
+  "core.ov.title.b": "نظرة عامة على المبيعات",
   "core.ov.intro": "العملاء المحتملون وخط المبيعات وعروض الأسعار " +
     "والتجديدات لمكتبكم. القالب المعتمد: {template}.",
   "core.ov.pipeline": "خط المبيعات المفتوح",

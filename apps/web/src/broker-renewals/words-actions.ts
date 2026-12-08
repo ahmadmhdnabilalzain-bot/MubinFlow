@@ -26,8 +26,8 @@ export const A = {
   outcomeLost: (day: string, why: string): string =>
     `Lost on ${day}. Reason: ${why}.`,
   closedTitle: "Renewals closed",
-  deskLede: "Demo: reminders are simulated. These are the same renewals " +
-    "as Home and the Renewals page.",
+  deskLede: "Demo: reminders are simulated. The same renewals as the " +
+    "Renewals desk, as a list.",
   figOpen: "Due or lapsed", figD15: "Within 15 days",
   figD30: "Within 30 days", figD45: "Within 45 days",
   filterAll: "All open",

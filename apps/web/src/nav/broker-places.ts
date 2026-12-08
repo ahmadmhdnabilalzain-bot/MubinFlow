@@ -52,11 +52,11 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-funnel.unfinished": { group: "sales" },
   "crm.quotes": crm("sales", "Pipeline quotations"),
   "broker-renewals.list": { group: "sales", label: "Renewals" },
-  "crm.renewals": crm("sales", "Pipeline renewals"),
+  "crm.renewals": crm("sales", "Renewals list"),
   "broker.bind-issue": crm("sales"),
   "crm.activities": crm("sales", "Follow-ups and calls"),
-  "crm.nudges": crm("sales"),
-  "crm.reports": crm("sales"),
+  "crm.nudges": crm("sales", "Quotation follow-ups"),
+  "crm.reports": crm("sales", "Sales reports"),
   "broker-campaigns.list": { group: "sales", roles: ["gm", "manager"] },
   // Claims.
   "broker-motorclaims.list": { group: "claims", label: "Motor claims" },
@@ -82,7 +82,7 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   // The sales ledger (invoices to clients, receipts, aged balances) is
   // a back-office job; it keeps its own seats and leaves the payroll
   // finance links (journal, gratuity, cost, assets) behind.
-  "sales.customers": { group: "back-office" },
+  "sales.customers": { group: "back-office", label: "Invoiced clients" },
   "sales.quotes": { group: "back-office" },
   "sales.invoices": { group: "back-office" },
   "sales.receipts": { group: "back-office" },
@@ -100,7 +100,15 @@ const BROKER_RELABEL: Readonly<Record<string, string>> = {
   "commissions.clawbacks": "Outside agents: cancelled policies (Demo)",
   "commissions.settings": "Outside agents: settings (Demo)",
   "commissions.report": "Outside agents: commission report (Demo)",
+  // The Home row names the Inbox list and the Notices page as the
+  // broker does (one word each); their Arabic words stay.
+  "ops.tasks": "Inbox",
+  "ops.announcements": "Notices",
 };
+
+/** Relabelled areas whose Arabic words are left as shipped. */
+const KEEP_AR: ReadonlySet<string> = new Set(["ops.tasks",
+  "ops.announcements"]);
 
 /** Office-running areas a broker's office does not have (IT stock,
  * equipment records, company cars, traffic fines, fleet reminders).
@@ -127,7 +135,8 @@ export function placeArea(a: Area): Area {
   }
   const relabel = BROKER_RELABEL[a.id];
   const placed: Area = at === undefined ? relabel === undefined ? a
-    : { ...a, label: { en: relabel, ar: relabel } }
+    : { ...a, label: { en: relabel, ar: KEEP_AR.has(a.id)
+      ? a.label.ar : relabel } }
     : { ...a, section: "broker", group: at.group,
       ...(at.roles === undefined ? {} : { roles: at.roles }),
       ...(at.label === undefined ? {} : { label: { en: at.label,

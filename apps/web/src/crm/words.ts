@@ -33,10 +33,21 @@ function fill(text: string, v: Vars): string {
     v[name] === undefined ? all : String(v[name]));
 }
 
-export const sayIn = (lang: "en" | "ar"): Say => (k, v = {}) =>
-  lang === "ar" ? fill(AR[k] ?? k, v) : fill(clientWords(EN[k] ?? k), v);
+/**
+ * The module's words in one language. With `broker` set, a key that has
+ * a broker twin (the same key plus ".b") says the twin's words, so the
+ * broker edition's one vocabulary (docs/broker/VOCABULARY.md) never
+ * reaches the bank, whose wording is its own.
+ */
+export const sayIn = (lang: "en" | "ar", broker = false): Say =>
+  (k, v = {}) => {
+    const twin = `${k}.b` as WordKey;
+    const key = broker && twin in EN ? twin : k;
+    return lang === "ar" ? fill(AR[key] ?? key, v)
+      : fill(clientWords(EN[key] ?? key), v);
+  };
 
 /** The module's words in the page's language. */
-export function useWords(): Say {
-  return sayIn(useLocale().lang);
+export function useWords(broker = false): Say {
+  return sayIn(useLocale().lang, broker);
 }

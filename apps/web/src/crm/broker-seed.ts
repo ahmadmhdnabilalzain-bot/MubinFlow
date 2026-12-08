@@ -148,8 +148,8 @@ export function brokerSeedOf(b: BrokerBook): CrmSeed {
       const ver = (q: Quote) => ({ n: q.version, lines: lineOf(
         `b-ql-${q.id}`, q, b), validUntil: q.validUntil, by: owner,
       on: q.createdOn, note: "" });
-      const quote: CrmQuote = { id: `b-${last.id}`, ref: `Q-${last.id
-        .slice(3)}`, oppId: id, companyId: co.id, contactId: ct.id,
+      const quote: CrmQuote = { id: `b-${last.id}`, ref: last.id,
+      oppId: id, companyId: co.id, contactId: ct.id,
       current: ver(last), history: qs.slice(0, -1).map(ver),
       state: QUOTE_STATE[last.status], by: owner, on: last.createdOn,
       submittedBy: owner, needs: null, decidedBy: null, decidedOn: null,

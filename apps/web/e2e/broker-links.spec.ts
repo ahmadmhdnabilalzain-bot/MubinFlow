@@ -145,7 +145,7 @@ test("gm: a CRM renewal opens its client and starts a renewal quotation",
   async ({ page }) => {
     await seat(page, "gm");
     await page.goto(`${BROKER}#/crm/renewals`);
-    await heading(page, "Due for renewal");
+    await heading(page, "Renewals list");
     await link(page, "Open client").click();
     await expect(page).toHaveURL(/broker\/clients\/cli-/);
     await page.goBack();

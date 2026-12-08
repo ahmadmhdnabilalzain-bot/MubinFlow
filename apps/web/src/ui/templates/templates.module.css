@@ -862,6 +862,12 @@ li + li > .row::before {
     max-inline-size: none;
   }
 
+  /* The broker company wraps its chips: none is cut off the edge. */
+  .toolbar > .segScroll[data-wrap="true"] > .segments {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
+
   .toolbar > .searchBox {
     flex: 1 1 0;
     min-inline-size: 0;

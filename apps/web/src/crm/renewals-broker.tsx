@@ -9,7 +9,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import {
   buildBrokerBook, clientHref, countRows, GROUP_WORD, lostReasonWord,
   openRenewals, policyHref, ReminderLog, RENEWAL_STATE_WORD,
-  RENEWAL_WORDS as R, RenewalActions, whenText,
+  RENEWAL_WORDS as R, RenewalActions, RenewalViews, whenText,
   type RenewalGroup, type RenewalRow,
 } from "../broker-links/renewals";
 import type { Crm } from "./useCrm";
@@ -47,6 +47,7 @@ export function BrokerRenewalList(p: { crm: Crm }) {
     book.clients.find((c) => c.id === id)?.name ?? id;
   return (
     <Page title={say("ren.title")}>
+      <RenewalViews at="list" />
       <p className={s.muted}>{R.deskLede}</p>
       <Figures items={[
         { key: "open", label: R.figOpen, value: n.open },

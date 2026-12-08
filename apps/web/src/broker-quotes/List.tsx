@@ -31,22 +31,17 @@ export function List() {
     .sort((a, b) => rank(a) - rank(b));
   const waiting = (r: QuoteRow): boolean => r.q.status === "issued" ||
     r.q.status === "shared";
-  // Open: not closed out. A draft, a waiting one and an accepted one
-  // (the producer still places its cover) are open; expired and
-  // declined are not.
+  // Open: not yet accepted or lost, so a draft or one waiting for the
+  // client. An accepted one has its own chip; expired and declined are
+  // under "All quotations".
   const isOpen = (r: QuoteRow): boolean => waiting(r) ||
-    r.q.status === "draft" || r.q.status === "accepted";
+    r.q.status === "draft";
   const nWaiting = rows.filter(waiting).length;
-  const nOpen = rows.filter(isOpen).length;
   const seg = (id: string, label: string,
     match: (r: QuoteRow) => boolean) => ({ id, label, match });
   return (
     <FilterList title={W.quotations}
-      lede={`${DEMO_PANEL} Compare insurers, pick up to three, and ` +
-        `share one quotation with the client. ${nWaiting} waiting for ` +
-        `the client. Showing open quotations (drafts, waiting and ` +
-        `accepted): ${nOpen} of ${rows.length}. Choose "${W.allQuotes}" ` +
-        "to see every one."}
+      lede={W.listLede(DEMO_PANEL, nWaiting)}
       rows={rows} rowKey={(r) => r.q.id}
       searchPlaceholder="Search by client or number"
       searchText={(r) => `${r.q.id} ${r.clientName} ${r.q.risk.line} ` +

@@ -10,6 +10,7 @@ import { clientHref } from "./routes";
 import { openRenewals, countRows } from "./count";
 import { policyHref, RenewalActions } from "./RenewalActions";
 import { ReminderLog } from "./ReminderLog";
+import { RenewalViews } from "./RenewalViews";
 import {
   CHANNEL_WORD, dayText, GROUP_LEDE, GROUP_WORD, NEXT_WORD, PAGE_LEDE,
   RENEWAL_STATE_WORD, STATE_TONE, STATE_WORD, W, whenText,
@@ -38,7 +39,7 @@ export function RenewalsView() {
   return (
     <div className={s.page}>
       <PageHead title={W.title}
-        lede={PAGE_LEDE} />
+        lede={PAGE_LEDE} meta={<RenewalViews at="desk" />} />
       <section className={s.totals} aria-label={W.byGroup}>
         {totals.map((t) => (
           <Card key={t.group} as="div" pad="md" informational>

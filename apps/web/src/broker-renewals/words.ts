@@ -77,6 +77,8 @@ export const NEXT_WORD: Record<RenewalState, string> = {
  */
 export const W = {
   title: "Renewals",
+  viewsLabel: "Renewals views", viewDesk: "Renewals desk",
+  viewList: "Renewals list",
   byGroup: "Renewals by group",
   noneInGroup: "No policies in this group.",
   vehicleDue: (date: string): string =>

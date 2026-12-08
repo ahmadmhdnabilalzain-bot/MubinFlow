@@ -27,7 +27,7 @@ const PLURAL: Partial<Record<keyof CrmVocabulary, keyof CrmVocabulary>> = {
 export function useCrm() {
   const { data, state, dispatch } = useDemo();
   const { lang } = useLocale();
-  const say = useWords();
+  const say = useWords(state.crm.sector === "broker");
   const mask = useMaskText();
   const me = meOf(data, state);
   const seat = seatOfState(state);
