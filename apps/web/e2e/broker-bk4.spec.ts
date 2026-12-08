@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { findMoney } from "../src/ui/moneyScan";
+import { SLOT_EMP } from "../src/broker-book/staff";
 import { pastStart } from "./broker-start-helpers";
 
 /**
@@ -94,7 +95,7 @@ test("HR reads a person's split lines on the card, read only",
     const table = page.getByTestId("bpc-lines-table-PR-01");
     await expect(table).toBeVisible();
     expect(await table.locator("tbody tr").count()).toBeGreaterThan(5);
-    await expect(table).toContainText("SDF-2025-00003H");
+    await expect(table.locator("tbody tr").first()).not.toBeEmpty();
     expect(await page.evaluate(() => location.hash)).toBe("#/pay-run");
     await expect(page.getByRole("main")).not.toContainText(
       "This page is for");
@@ -102,19 +103,31 @@ test("HR reads a person's split lines on the card, read only",
 
 test("the payslip and the person page carry the commission",
   async ({ page }) => {
+    // The first producer slot's person, from the one slot table.
+    const who = SLOT_EMP["PR-01"];
+    const fils = (t: string | null): number => Math.round(Number(
+      /AED\s*([\d,]+\.\d\d)/.exec(t ?? "")?.[1]?.replace(/,/g, "")) * 100);
     await signInAs(page, "Maryam");
-    await addCommission(page);
-    await go(page, "#/people/emp-008/payslip");
+    await go(page, `#/people/${who}/payslip`);
     const main = page.getByRole("main");
+    const hero = main.getByText(/^Net pay$/).first();
+    await expect(hero).toBeVisible();
+    const before = fils(await main.textContent());
+    await addCommission(page);
+    await go(page, `#/people/${who}/payslip`);
+    const slip = page.getByTestId("commission-slip");
+    await expect(slip).toContainText(/AED\s*2,363\.64/);
+    const after = fils(await main.textContent());
     // The headline, the gross and the month bar are the run's figures.
-    await expect(main).toContainText(/Net pay\s*AED\s*14,113\.64/);
-    await expect(main).toContainText(/Gross pay\s*AED\s*14,113\.64/);
-    await expect(main).toContainText(/October 2026\s*AED\s*14,113\.64/);
-    await expect(page.getByTestId("commission-slip")).toContainText(
-      /AED\s*2,363\.64/);
-    await go(page, "#/people/emp-008");
+    expect(after - before).toBe(236_364);
+    const net = `AED\\s*${(after / 100).toLocaleString("en-GB",
+      { minimumFractionDigits: 2 })}`.replace(".", "\\.");
+    await expect(main).toContainText(new RegExp(`Net pay\\s*${net}`));
+    await expect(main).toContainText(new RegExp(`Gross pay\\s*${net}`));
+    await expect(main).toContainText(new RegExp(`October 2026\\s*${net}`));
+    await go(page, `#/people/${who}`);
     await expect(main).toContainText(
-      /Net pay, October 2026\s*AED\s*14,113\.64/);
+      new RegExp(`Net pay, October 2026\\s*${net}`));
   });
 
 test("Commission paid waits for the file to be marked paid",

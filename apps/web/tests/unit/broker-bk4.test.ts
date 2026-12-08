@@ -1,3 +1,4 @@
+import { OCT_CASES } from "@payroll/demo-data";
 import { PACKS, resolvePack, type TenantConfig } from "@payroll/tenant";
 import { afterEach, describe, expect, it } from "vitest";
 import { contractProblems } from "../../src/components/explain/types";
@@ -97,7 +98,9 @@ describe("every reader of the October run reads the one run", () => {
       expect(net.result.value).toEqual({ kind: "money", fils: p.net });
       expect(contractProblems(net), p.id).toEqual([]);
     }
-    const slip = dataC.people.payslip("emp-008")!;
+    // The first of the five (their person comes from the slot table).
+    const one = lines[0]!;
+    const slip = dataC.people.payslip(one.employeeId)!;
     // Every line of the slip opens a working, the Commission line too.
     for (const l of slip.lines) {
       const e = dataC.people.explain(slip.id, l.traceId, l.engineLabel,
@@ -105,9 +108,9 @@ describe("every reader of the October run reads the one run", () => {
       expect(e.result.value, l.engineLabel).toBeDefined();
     }
     expect(slip.lines.at(-1)).toMatchObject({ engineLabel: "Commission",
-      amountFils: 236_364n });
-    expect(slip.netFils - broker().data.people.payslip("emp-008")!.netFils)
-      .toBe(236_364n);
+      amountFils: BigInt(one.amount) });
+    expect(slip.netFils - broker().data.people.payslip(one.employeeId)!
+      .netFils).toBe(BigInt(one.amount));
   });
 
   it("the bank reconciliation expects and shows the same pay", () => {
@@ -116,8 +119,13 @@ describe("every reader of the October run reads the one run", () => {
     const now = dataC.recon.tie(OCT);
     expect(now.net).toBe(runC.totals.net);
     expect(now.file).toBe(runC.file.total);
-    expect(now.net - now.file).toBe(was.net - was.file);
-    expect(now.expected - was.expected).toBe(C);
+    // The file moves by the commission of those in it; whoever is held
+    // out keeps theirs in the held pay, so net is still file plus held.
+    const inFile = now.file - was.file;
+    expect(now.net - now.file).toBe(was.net - was.file + C - inFile);
+    expect(dataC.headline().heldNetFils - data.headline().heldNetFils)
+      .toBe(C - inFile);
+    expect(now.expected - was.expected).toBe(inFile);
     const control = dataC.recon.expected(OCT)
       .find((x) => x.kind === "salary-file")!;
     expect(control.amount).toBe(runC.file.total);
@@ -127,10 +135,14 @@ describe("every reader of the October run reads the one run", () => {
     expect(debit.amount).toBe(runC.file.total);
     // The same exceptions as before: nothing new is unexplained.
     const r = (d: typeof data) => d.recon.reconcile(OCT,
-      { resolutions: new Map(), manual: {}, rules: [] });
+      { resolutions: {}, manual: {}, rules: [] });
     expect(r(dataC).counts).toEqual(r(data).counts);
-    expect(r(dataC).totals.expected - r(data).totals.expected).toBe(C);
-    expect(r(dataC).totals.unexplained).toBe(r(data).totals.unexplained);
+    expect(r(dataC).totals.expected - r(data).totals.expected).toBe(inFile);
+    // The person whose credit the bank sends back is owed their whole
+    // pay, commission too: that open exception grows by exactly it.
+    const back = lines.find((l) => l.employeeId === OCT_CASES.returned);
+    expect(r(dataC).totals.unexplained - r(data).totals.unexplained)
+      .toBe(back === undefined ? 0n : BigInt(back.amount));
     // September is not touched.
     expect(dataC.recon.tie(SEP)).toEqual(data.recon.tie(SEP));
   });

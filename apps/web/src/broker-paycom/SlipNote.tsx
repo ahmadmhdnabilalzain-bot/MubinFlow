@@ -1,4 +1,6 @@
 import { ExplainLink } from "../components/explain";
+import { payeeStatements } from "../broker-commission/model";
+import { useChecks } from "../broker-commission/use";
 import { useDemo } from "../demo/state";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Card, SectionHeader } from "../ui/kit";
@@ -6,17 +8,15 @@ import { Money } from "../ui/Money";
 import { lineWhy } from "./explain";
 import type { Fils } from "@payroll/engine";
 import { totalOf } from "./model";
-import { payeeStatements } from "../broker-commission/model";
-import { useChecks } from "../broker-commission/use";
-import { SplitLines } from "./SplitLines";
+import { SplitTable, SplitToggle, useSplitLines } from "./SplitLines";
 import { W } from "./words";
 import s from "./broker-paycom.module.css";
 
-/** The split lines of the slip's person (the books are read here only,
- * so a payslip with no commission reads nothing of them). */
-function SlipSplit(p: { slot: string; mayOpen: boolean }) {
+/** The person's split lines, read here only once they are opened. */
+function SlipLines(p: { slot: string;
+  state: ReturnType<typeof useSplitLines> }) {
   const { book, checks } = useChecks();
-  return <SplitLines slot={p.slot} mayOpen={p.mayOpen}
+  return <SplitTable slot={p.slot} mayOpen={false} state={p.state}
     statement={payeeStatements(book, checks).find((x) =>
       x.payee === p.slot)} />;
 }
@@ -30,6 +30,7 @@ export function CommissionSlipNote(p: { employeeId: string;
   netFils: Fils }) {
   const { state, data } = useDemo();
   const { lang } = useLocale();
+  const split = useSplitLines();
   const l = state.brokerPayCom?.added?.lines.find((x) =>
     x.employeeId === p.employeeId);
   if (l === undefined) return null;
@@ -46,8 +47,11 @@ export function CommissionSlipNote(p: { employeeId: string;
             <Money value={totalOf([l])} size="sm" tween={false} />
             <span className={s.links}>
               <ExplainLink explanation={why}>{W.why}</ExplainLink>
-              <SlipSplit slot={l.slot} mayOpen={state.role === "gm"} />
+              <SplitToggle slot={l.slot} mayOpen={state.role === "gm"}
+                state={split} />
             </span>
+            {split.open && state.role !== "gm" && (
+              <SlipLines slot={l.slot} state={split} />)}
           </li>
           <li className={s.row}>
             <span className={s.who}>{W.slipNet}</span>
