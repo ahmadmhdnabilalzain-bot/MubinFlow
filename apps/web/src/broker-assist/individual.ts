@@ -36,7 +36,7 @@ function ground(c: Ctx): Ground | undefined {
   }
   return { tier, emirate: c.scope.emirate, askCare: true,
     used: `From your policy ${pol.policyNo}, ${TIER(tier)} network`,
-    href: portalHref("cover") };
+    href: portalHref("cover", pol.id) };
 }
 
 /** The customer's network: asks which care first (the owner's flow). */
@@ -94,7 +94,7 @@ export function garages(c: Ctx, emirate: Emirate | undefined): Reply {
   say(W.terms)];
   return { intent: "garages", lines, used: `From your policy ${
     pol.policyNo}`, buttons: [{ label: "Show all on the cover page",
-    href: portalHref("cover") }] };
+    href: portalHref("cover", pol.id) }] };
 }
 
 export const claimStart = (c: Ctx): Reply => ({ intent: "claim-start",

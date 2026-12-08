@@ -1,6 +1,11 @@
 /* The client's app (W15b). Phone first; tokens only; 44px to press;
  * hover only inside @media (hover: hover). */
 .stack { display: grid; gap: var(--space-4); min-width: 0; }
+/* On a phone the floating Ask button (44 px, with its gap) sits above the
+ * bottom bar: the page ends below it so it never covers the last card. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .stack { padding-block-end: calc(44px + var(--space-4)); }
+}
 .grid { display: grid; gap: var(--space-3); grid-template-columns: 1fr;
   min-width: 0; }
 @media (min-width: 640px) {
