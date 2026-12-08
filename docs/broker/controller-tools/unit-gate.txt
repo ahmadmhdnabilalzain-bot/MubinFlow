@@ -82,6 +82,7 @@ tests/unit/broker-motorclaims-module.test.ts
 tests/unit/broker-motorclaims-render.test.tsx
 tests/unit/broker-motorclaims-source.test.ts
 tests/unit/broker-nav.test.ts
+tests/unit/broker-ob2-book.test.ts
 tests/unit/broker-p1-consistency.test.ts
 tests/unit/broker-phone-labels.test.tsx
 tests/unit/broker-portal-render.test.tsx
