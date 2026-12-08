@@ -12,11 +12,11 @@ import s from "./corporate.module.css";
 const EMIRATES = ["Dubai", "Abu Dhabi", "Sharjah"] as const;
 
 /** The company part every request starts with. */
-export function useCompanyForm() {
+export function useCompanyForm(initial?: Partial<CompanyForm>) {
   const [f, setF] = useState<CompanyForm>({
     company: "", contact: "", email: "", phone: "",
     emirate: "Dubai", licenceFile: "",
-    currentInsurer: say("insurer.none"), renewalOn: "" });
+    currentInsurer: say("insurer.none"), renewalOn: "", ...initial });
   const set = (k: keyof CompanyForm) => (v: string): void =>
     setF((x) => ({ ...x, [k]: v }));
   return { f, set };
@@ -76,8 +76,10 @@ export function CompanyFields(p: { f: CompanyForm;
 /** The page frame, the form's submit and the thank-you. */
 export function RequestPage(p: { title: string; lede: string;
   f: CompanyForm; missing: string | null; today: string;
-  build: () => QuoteRequestIn | null; children: ReactNode }) {
-  const { dispatch, state } = useDemo();
+  build: () => QuoteRequestIn | null; children: ReactNode;
+  /** Inside the company's own app: no page frame of its own. */
+  embedded?: boolean }) {
+  const { dispatch, state, data } = useDemo();
   const [error, setError] = useState<string | null>(null);
   const [ref, setRef] = useState<string | null>(null);
   const send = (): void => {
@@ -95,9 +97,7 @@ export function RequestPage(p: { title: string; lede: string;
     setRef(say("done.request", { n: String(state.nextBkCo)
       .padStart(3, "0") }));
   };
-  return (
-    <div className={s["page"]}>
-      <main className={s["main"]}>
+  const inner = (<>
         <h1 className={s["title"]}>{p.title}</h1>
         <p className={s["lede"]}>{p.lede}</p>
         <p className={s["demo"]}>{say("demo")}</p>
@@ -122,6 +122,13 @@ export function RequestPage(p: { title: string; lede: string;
                 {say("send")}</button>
             </div>
           </form>)}
-      </main>
+  </>);
+  if (p.embedded === true) return <div>{inner}</div>;
+  return (
+    <div className={s["page"]}>
+      <header className={s["bar"]}>
+        <span className={s["brand"]}>{data.companyName.en}</span>
+      </header>
+      <main className={s["main"]}>{inner}</main>
     </div>);
 }

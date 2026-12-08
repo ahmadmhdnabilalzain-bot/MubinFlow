@@ -140,7 +140,7 @@ test.describe("the company contact", () => {
       await expect(page.getByTestId("by-company").first())
         .toContainText("Requested by the company");
       await go(page, "#/broker-fleets/company:cli-001");
-      await expect(page.getByTestId("company-fleet-requests"))
+      await expect(page.getByTestId("fl-endorsement").first())
         .toContainText("DX A 9001");
     });
 });

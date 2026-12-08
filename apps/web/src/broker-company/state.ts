@@ -1,6 +1,13 @@
 import type { Fils } from "@payroll/engine";
 import type { DemoState } from "../demo/state";
+import { brokerBook } from "../broker-clients/source";
 import { oppPort, withOppState } from "../kernel/opp-port";
+import {
+  fleetEndorsementId, reduceBrokerFleet, type FleetBody,
+} from "../broker-fleets/state";
+import { BOOK_INITIAL, staffingOf } from "../broker-book/state";
+import { baseStaff } from "../broker-book/assign";
+import { SLOT_EMP } from "../broker-book/staff";
 
 /**
  * What a company's people ask for in the client app, and what a company
@@ -35,6 +42,9 @@ export interface FleetRequest {
   by: string;
   on: string;
   status: FleetRequestStatus;
+  /** The staff fleet page's endorsement this request made (its steps
+   * are the request's steps), or null for a request with none. */
+  endorsementId: string | null;
 }
 
 export type QuoteLine = "fleet" | "group-medical";
@@ -66,7 +76,12 @@ export const BROKER_COMPANY_INITIAL: BrokerCompanySlice = {
 };
 
 /** The fields an input gives; the id is made here. */
-export type FleetRequestIn = Omit<FleetRequest, "id" | "status">;
+export interface FleetRequestIn extends Omit<FleetRequest, "id" |
+  "status" | "endorsementId"> {
+  /** The endorsement for the staff fleet page, worked out by the
+   * caller (fleetAsk.ts); the request is then marked as the company's. */
+  endorsement?: FleetBody;
+}
 
 /** The CRM side of a quote request: the opportunity and its task. */
 export interface QuoteRequestIn extends Omit<QuoteRequest, "id" | "oppId"> {
@@ -123,6 +138,34 @@ export function pipelineRecordsFor(s: DemoState, r: QuoteRequestIn)
     oppId: made.id };
 }
 
+/** The account handler of a company now (a reassignment counts). */
+export const handlerOf = (s: DemoState, companyId: string): string => {
+  const slot = staffingOf(s.brokerBook ?? BOOK_INITIAL.brokerBook, baseStaff)
+    .clientStaff(companyId).handler;
+  return slot === null ? "" : SLOT_EMP[slot];
+};
+
+/** A task for the company's account handler: what was asked and when
+ * it starts. Left as it was when the pipeline is not there. */
+function withHandlerTask(s: DemoState, r: Omit<FleetRequestIn,
+  "endorsement">): DemoState {
+  const owner = handlerOf(s, r.companyId);
+  const name = brokerBook().clients.find((c) => c.id === r.companyId);
+  const port = oppPort();
+  if (owner === "" || name === undefined || port?.addTask === undefined) {
+    return s;
+  }
+  const out = withOppState(asDesk(s), () => port.addTask?.({
+    company: { name: name.name, city: name.emirate },
+    subject: `${r.kind === "fleet-add" ? "Add" : "Remove"} vehicle ` +
+      `${r.plate}: ${name.name}`,
+    note: `Requested by the company (${r.by}) from ${r.effectiveOn}. ` +
+      "See the endorsement on the Fleets page.",
+    due: addDays(r.on, 1), owner, by: owner, on: r.on }) ?? false);
+  return out.value ? { ...s, ...port.takeState(out.state) } as DemoState
+    : s;
+}
+
 const EMIRATE_VALUE: Readonly<Record<string, string>> = {
   Dubai: "dubai", "Abu Dhabi": "abu-dhabi", Sharjah: "sharjah" };
 
@@ -134,7 +177,20 @@ export function reduceBrokerCompany(s: DemoState, a: BrokerCompanyAction)
         x.companyId === a.request.companyId && x.kind === a.request.kind
         && x.plate === a.request.plate);
       if (dup) return s;
-      return { ...s, bkCoFleet: [{ ...a.request,
+      const { endorsement, ...asked } = a.request;
+      let next: DemoState = s;
+      let endorsementId: string | null = null;
+      if (endorsement !== undefined) {
+        // The same endorsement staff raise on the fleet page, marked as
+        // the company's: its steps, charge and credit are the fleet's.
+        const made = reduceBrokerFleet(s, { type: "broker-fleet-endorse",
+          endorsement: { ...endorsement, requestedBy: asked.by } });
+        if (made === s) return s;
+        next = made;
+        endorsementId = fleetEndorsementId(s.nextFleetEndorsement);
+      }
+      next = withHandlerTask(next, asked);
+      return { ...next, bkCoFleet: [{ ...asked, endorsementId,
         id: rid(s.nextBkCo, "bkco-fl"), status: "requested" },
       ...s.bkCoFleet], nextBkCo: s.nextBkCo + 1 };
     }

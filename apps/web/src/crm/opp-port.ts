@@ -4,6 +4,7 @@ import {
   type OppPatch,
   type OppPort,
   type OppScope,
+  type TaskIn,
 } from "../kernel/opp-port";
 import type { CrmAction, OppInput } from "./actions";
 import { reduceCrm, type CrmHost } from "./state";
@@ -123,6 +124,26 @@ export const oppPortOfPipeline: OppPort = {
     const s = hostOf(b);
     return commit(b, s, reduceCrm(s, { type: "crm-opp-move", id, stage,
       lostReason: "", by, on }));
+  },
+  addTask(i: TaskIn) {
+    const b = oppScope();
+    if (b === null) return false;
+    const s = hostOf(b);
+    const known = world(s.crm).companies.find((c) =>
+      c.name.toLowerCase() === i.company.name.toLowerCase());
+    let cur: CrmHost = s;
+    const id = known?.id ?? peek(s.crm, "company");
+    if (known === undefined) {
+      cur = reduceCrm(cur, { type: "crm-company-save", by: i.owner,
+        on: i.on, company: { id: "", name: i.company.name, nameAr: "",
+          trn: "", city: i.company.city } });
+      if (cur === s) return false;
+    }
+    const next = reduceCrm(cur, { type: "crm-activity-add", by: i.owner,
+      on: i.on, activity: { type: "follow-up", kind: "task",
+        subject: i.subject, note: i.note, recordKind: "company",
+        recordId: id, owner: i.owner, due: i.due } });
+    return commit(b, s, next);
   },
   takeState(state) {
     const st = state as { crm: unknown };

@@ -60,6 +60,16 @@ function onHash(e: HashChangeEvent): void {
   }), e.isTrusted);
 }
 
+/**
+ * Reads the address again for every mounted useRoute. For when the
+ * address was replaced without a hash change (the start screen's
+ * "Switch view"), so a page of the last seat is not kept for the next.
+ */
+export function syncRoute(): void {
+  const r = parseHash(location.hash);
+  subs.forEach((set) => set(r));
+}
+
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parseHash(location.hash));
   useEffect(() => {

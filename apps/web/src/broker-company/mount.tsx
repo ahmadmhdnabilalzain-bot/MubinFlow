@@ -6,6 +6,7 @@ import { Documents } from "./pages/Documents";
 import { Fleet } from "./pages/Fleet";
 import { Members } from "./pages/Members";
 import { Overview } from "./pages/Overview";
+import { CompanyRequest } from "./pages/Request";
 
 type Page = (p: { v: ClientView }) => ReactElement | null;
 
@@ -18,5 +19,5 @@ type Page = (p: { v: ClientView }) => ReactElement | null;
  */
 export const COMPANY_PAGES: Partial<Record<ClientPageId, Page>> = {
   home: Overview, members: Members, fleet: Fleet, claims: Claims,
-  documents: Documents,
+  documents: Documents, request: CompanyRequest,
 };

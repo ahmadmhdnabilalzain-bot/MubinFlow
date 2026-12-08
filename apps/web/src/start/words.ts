@@ -22,6 +22,9 @@ export const EN = {
   "soon": "Coming next",
   "company.title": "Which company?",
   "company.lede": "Pick a company contact to open the company dashboard.",
+  "company.sees": "Sees the whole company: staff cover and fleet.",
+  "company.note": "Demo: roles are not narrowed yet. Both contacts of " +
+    "a company see all of its pages.",
   "brokerage.title": "Who works at the brokerage?",
   "brokerage.lede": "Pick a seat. Each one sees a different dashboard.",
   "brokerage.more": "More sign-in options",

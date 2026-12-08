@@ -70,6 +70,9 @@ export const W = {
   added: "Added",
   removed: "Removed",
   from: "From",
+  /** "Requested by the company (Rashid Karim)". */
+  byCompany: (name: string): string =>
+    `Requested by the company (${name})`,
   draftCarried: "is a draft with the multi-car discount carried.",
 } as const;
 
