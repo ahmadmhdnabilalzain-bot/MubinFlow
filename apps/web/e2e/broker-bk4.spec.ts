@@ -106,13 +106,15 @@ test("the payslip and the person page carry the commission",
     await addCommission(page);
     await go(page, "#/people/emp-008/payslip");
     const main = page.getByRole("main");
-    await expect(main).toContainText(/AED\s*14,113\.64/);
-    await expect(main).not.toContainText(/AED\s*11,750\.00/);
+    // The headline, the gross and the month bar are the run's figures.
+    await expect(main).toContainText(/Net pay\s*AED\s*14,113\.64/);
+    await expect(main).toContainText(/Gross pay\s*AED\s*14,113\.64/);
+    await expect(main).toContainText(/October 2026\s*AED\s*14,113\.64/);
     await expect(page.getByTestId("commission-slip")).toContainText(
       /AED\s*2,363\.64/);
     await go(page, "#/people/emp-008");
-    await expect(main).toContainText(/AED\s*14,113\.64/);
-    await expect(main).not.toContainText(/AED\s*11,750\.00/);
+    await expect(main).toContainText(
+      /Net pay, October 2026\s*AED\s*14,113\.64/);
   });
 
 test("Commission paid waits for the file to be marked paid",
