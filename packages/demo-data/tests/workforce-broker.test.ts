@@ -73,7 +73,10 @@ describe("the broker workforce", () => {
   it("uses broker titles and departments, none of the bank's", () => {
     activateWorkforce("broker", WHO);
     expect(jobLabel("general-manager")).toBe("Principal broker");
-    expect(jobLabel("branch-manager")).toBe("Sales team manager");
+    // One sales team manager (Vikram Menon, operations-manager, FX6):
+    // the two branch managers read "Office manager".
+    expect(jobLabel("branch-manager")).toBe("Office manager");
+    expect(jobLabel("operations-manager")).toBe("Sales team manager");
     expect(jobLabel("teller")).toBe("Motor producer");
     expect(jobLabel("relationship-officer"))
       .toBe("Medical account handler");
