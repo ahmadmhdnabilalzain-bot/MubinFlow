@@ -55,6 +55,8 @@ tests/unit/broker-funnel-price.test.ts
 tests/unit/broker-funnel-staff.test.ts
 tests/unit/broker-funnel-validate.test.ts
 tests/unit/broker-fx1.test.ts
+tests/unit/broker-fx2.test.ts
+tests/unit/broker-fx7.test.ts
 tests/unit/broker-gm1.test.ts
 tests/unit/broker-gm2.test.ts
 tests/unit/broker-group-medical-view.test.tsx
