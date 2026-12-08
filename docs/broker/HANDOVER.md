@@ -12,8 +12,8 @@ edition** for a live client demo on **8 December 2026**. Default company:
 **Sahra Demo Insurance Brokers** (`?tenant=sahra`, the plain address).
 The bank edition **Zarqan Demo Bank** (`?tenant=zarqan`) must not change.
 
-**Deploy state** (filled in at deploy time, section 4.5): see the table
-there for the deployed commit and the live checks.
+**Deploy state**: DEPLOYED 8 December 2026 03:39 UTC, commit 58e0daba1,
+Render deploy `dep-dcbnnpjrjlhs73c3k8b0`, live checks green (4.5).
 
 ---
 
@@ -286,8 +286,8 @@ HIGH findings were fixed (FX11 to FX14). Still open:
 | Checkpoint on 14b74ee8d (code identical to final except the qx1 spec fix and the two Arabic labels, each verified on its own) | C1 unit 11,174 passed, 1 real failure (arabic-parity: two English labels in the Arabic premium-book file; fixed in 81404eeab, full unit suite re-run green); golden 2/2; ledger 67 passed. C2 broker shard 477 passed, 2 failed = qx1:136 (stale spec, fixed in be139a8c0, 10/10 pass). C3 security-controls 98, core 215, pay 154, crm 10: 0 failed. C4 broker-comms 14, broker-medical 17, broker-docs 8, broker-docread 16, reports 100, payables 32, people 495: 0 real failures (talentx-assess:162 phone flaked once, passed alone; also flaky on the base build) |
 | `claude/broker-green` | same commit as the final candidate |
 | Deployed commit (`claude/quirky-wozniak-b7xkvr`) | same commit as the final candidate |
-| Render deploy id and time | DEPLOY_ID |
-| Live checks | LIVE_CHECKS |
+| Render deploy id and time | `dep-dcbnnpjrjlhs73c3k8b0`, commit 58e0daba1, triggered 03:39:18 UTC, live 03:39:56 UTC (8 December 2026) |
+| Live checks | https://hr-payroll-demo-site-223y.onrender.com at 1440 and 390: start screen (three doors), `?tenant=zarqan` (Zarqan Demo Bank sign-in), `#/get-quote/motor`, `/health`, `/home`, `/property`: all open, no page errors; smoke OK (broker Home "8 renewals due in 15 days", the home seeds); routes OK (every broker route, 0 page errors) |
 
 Runner reports: `claude/broker-ck-c1` (C1; the runner pushed over an
 older branch name, see lessons), `claude/broker-c2`, `-c3`, `-c4`.
