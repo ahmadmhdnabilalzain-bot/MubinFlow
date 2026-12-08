@@ -41,6 +41,11 @@ export interface ExtrasPerson { id: string; name: string;
   basic: Fils }
 
 export interface ExtrasSource {
+  /** Broker only: these extras as they were before the commission was
+   * added to the run. The ledger posts the commission once, from its
+   * own journal (broker-paycom/postings.ts), so its pay-run journal
+   * reads these; absent unless commission is added. */
+  beforeCommission?: ExtrasSource;
   elements: ElementReport;
   /** Earnings in October, element by element. */
   elementsExplain: Explanation;

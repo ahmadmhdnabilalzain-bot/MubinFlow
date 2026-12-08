@@ -64,7 +64,10 @@ export function reconIn(d: DemoData, s: DemoState): ReconIn {
 /** The payroll journal report's lines, for the IBANs entered so far. */
 export function payLinesOf(x: ExtrasSource,
   ibans: Readonly<Record<string, string>>): PayLineIn[] {
-  return x.journal(ibans).lines.map((l) => ({ side: l.side,
+  // The commission added to the run is posted by its own journal, so
+  // the pay run's journal is the run before it (no second 2110 credit).
+  const base = x.beforeCommission ?? x;
+  return base.journal(ibans).lines.map((l) => ({ side: l.side,
     account: l.account, department: l.department, amount: l.amount }));
 }
 

@@ -61,6 +61,11 @@ export function withCommission(d: DemoData,
       return hit === undefined ? base() : slipExplain(hit.slip, hit.l,
         d.employee(hit.l.employeeId).name[lang], traceId, base);
     } },
+  // The pay run's own decision card (Home, Approvals) is the run's net:
+  // the same total as the tile, not the figure before the commission.
+  approvalsInbox: () => d.approvalsInbox().map((a) => a.kind === "pay-run"
+    && a.amountFils !== null
+    ? { ...a, amountFils: fils(a.amountFils + all) } : a),
   departments: () => d.departments().map((r) => {
     const add = added.lines.filter((l) => d.employee(l.employeeId)
       .department.en === r.name.en);

@@ -47,7 +47,8 @@ export function extrasWithCommission(x: ExtrasSource,
     return { ...j, lines, debits: fils(j.debits + sum),
       credits: fils(j.credits + sum) };
   };
-  const view: ExtrasSource = { ...x, elements,
+  const view: ExtrasSource = { ...x,
+    beforeCommission: x.beforeCommission ?? x, elements,
     elementsExplain: plusCommission(x.elementsExplain, sum),
     journal,
     datasets: x.datasets.map((d) => {

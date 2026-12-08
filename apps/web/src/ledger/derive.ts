@@ -125,6 +125,13 @@ export interface OpeningPosting extends OtherPosting {
   ruleId: string;
 }
 
+/**
+ * The pay run's commission journal (broker-paycom/postings.ts) credits
+ * 2110 with the people's commission. The file the bank pays holds it, so
+ * the clearing journal must too: this prefix names that journal.
+ */
+export const PAYCOM_JOURNAL_PREFIX = "broker:paycom:";
+
 /** One journal an Other payment asks for: plain lines, balanced. */
 export interface OtherPosting {
   id: string;
@@ -456,9 +463,15 @@ export function buildLedger(src: Sources): Ledger {
     { kind: "paid" }> => e.kind === "paid" && e.run === src.run);
   const fileId = `auto:file:${src.run}`;
   let fileJournal: Journal | null = null;
-  const payable = runJournal === null ? LEDGER_ZERO : ledgerSum(
+  // The run's own 2110 plus the commission added to the same run: one
+  // total, the one the file and the payable already carry.
+  const commission = (src.supplier ?? [])
+    .filter((o) => o.id.startsWith(PAYCOM_JOURNAL_PREFIX))
+    .flatMap((o) => o.lines.filter((l) => l.account === "2110"))
+    .reduce((n, l) => n + l.credit, 0n);
+  const payable: bigint = runJournal === null ? LEDGER_ZERO : ledgerSum(
     runJournal.lines.filter((l) => l.account === "2110")
-      .map((l) => l.credit));
+      .map((l) => l.credit)) + commission;
   const held = src.rejected ?? 0n;
   const netFile = held > 0n && held < payable ? payable - held : payable;
   if (paid !== undefined && runJournal !== null && netFile > 0n) {
