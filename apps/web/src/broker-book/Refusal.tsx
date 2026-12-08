@@ -1,4 +1,4 @@
-import { PageHead } from "../ui/templates";
+import { Page, PageHead } from "../ui/templates";
 import { useBook } from "./hook";
 import { W } from "./words";
 
@@ -12,9 +12,11 @@ export function BookRefusal(p: { thing: string; clientId: string | null;
   back: { label: string; href: string } }) {
   const { refusal } = useBook();
   return (
-    <div data-testid="book-refusal">
-      <PageHead title={W.notInBook}
-        lede={refusal(p.clientId ?? "", p.thing)} back={p.back} />
-    </div>
+    <Page>
+      <div data-testid="book-refusal">
+        <PageHead title={W.notInBook}
+          lede={refusal(p.clientId ?? "", p.thing)} back={p.back} />
+      </div>
+    </Page>
   );
 }

@@ -14,14 +14,10 @@ import { KeyValues, RecordTabs, type RecordTab } from "../ui/templates";
 import { toneOf } from "./MedicalList";
 import { Steps } from "./Steps";
 import type { MedicalClaimRow, MedicalFollowUp } from "./source";
-<<<<<<< HEAD
-import { useMedicalOwner, useMedicalRows } from "./hook";
-=======
 import { useBook } from "../broker-book/hook";
 import { handlerName } from "./handler";
-import { useMedicalRows } from "./hook";
+import { useMedicalOwner, useMedicalRows } from "./hook";
 import s from "./medical.module.css";
->>>>>>> origin/claude/broker-int
 import * as W from "./words";
 import { pick } from "./words";
 
@@ -35,7 +31,6 @@ export function MedicalDetail({ id }: { id: string }) {
   const L = (p: W.Pair): string => pick(p, lang);
   const who = (slot: string): string => handlerName(slot, nameOf);
   const r = rows.find((x) => x.id === id);
-<<<<<<< HEAD
   const back = { label: L(W.BACK), href: "#/broker-medical-claims" };
   const owner = useMedicalOwner(id);
   if (r === undefined) {
@@ -43,9 +38,6 @@ export function MedicalDetail({ id }: { id: string }) {
     return owner === null ? <Outside /> : <BookRefusal thing="claim"
       clientId={owner} back={back} />;
   }
-=======
-  if (r === undefined) return <Outside />;
->>>>>>> origin/claude/broker-int
   const clientLine = r.kind === "pre_auth" && r.status === "submitted"
     ? L(W.CLIENT_PRE_AUTH_SENT) : L(W.CLIENT_WORDS[r.status]);
   const history: TimelineItem[] = r.history.map((h, i) => ({

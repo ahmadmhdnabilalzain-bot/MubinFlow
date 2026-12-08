@@ -41,7 +41,6 @@ export function InvoicePage(p: { id: string }) {
     || x.inv.invoiceNo.toLowerCase() === key);
   const crumbs = [{ label: t("bkPrem.title"), href: "#/bkprem/premiums" }];
   if (v === undefined) {
-<<<<<<< HEAD
     // In another salesperson's book: the one refusal page (OB2).
     const other = all.invoices.find((x) => x.inv.id.toLowerCase() === key
       || x.inv.invoiceNo.toLowerCase() === key);
@@ -49,11 +48,8 @@ export function InvoicePage(p: { id: string }) {
       return <BookRefusal thing="invoice" clientId={other.inv.clientId}
         back={{ label: t("bkPrem.title"), href: "#/bkprem/premiums" }} />;
     }
-    return <PageHead title={t("bkPrem.notFound")} crumbs={crumbs} />;
-=======
     return <Page><PageHead title={t("bkPrem.notFound")} crumbs={crumbs} />
     </Page>;
->>>>>>> origin/claude/broker-int
   }
   const { inv } = v;
   const st = premiumStateOf(b, v, state.bkPrem);

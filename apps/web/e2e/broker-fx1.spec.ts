@@ -105,13 +105,9 @@ test.describe("an online purchase seen by the desk (7, 8)", () => {
         .click();
       await page.getByRole("button", { name: /^Pay AED/ }).click();
       await h1(page, "Your policy is issued");
-<<<<<<< HEAD
       await asStaff(page, "manager", "broker/clients/fnc-0001");
-      await expect(page.getByText("Receipt RCT-F0001")).toBeVisible();
-=======
-      await asStaff(page, "employee", "broker/clients/fnc-0001");
-      await expect(page.getByText("Receipt RCT-2026-90001")).toBeVisible();
->>>>>>> origin/claude/broker-int
+      await expect(page.getByText("Receipt RCT-2026-90001"))
+        .toBeVisible();
       await go(page, "#/crm/contacts");
       await page.getByRole("searchbox").fill("Mariam");
       await expect(page.locator("li").filter({ hasText: "Mariam Al Demo" })

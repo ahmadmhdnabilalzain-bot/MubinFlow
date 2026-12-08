@@ -11,11 +11,8 @@ import { expectedCommission } from "./commission";
 import { knownPeople, personalLink } from "./known";
 import { quoteHref } from "./link";
 import { seenOf } from "./seen";
-<<<<<<< HEAD
 import { inBook } from "./mine";
-=======
 import { SEEDED_JOURNEYS } from "./seed";
->>>>>>> origin/claude/broker-int
 import { journeysOf } from "./state";
 import type { Journey } from "./types";
 import { useSay } from "./words";
@@ -39,19 +36,14 @@ export function Unfinished(_p: ViewProps) {
   const { book: mine } = useBook();
   if (!SEATS.includes(state.role) || state.clientId !== null ||
     state.readOnly) return <Outside />;
-<<<<<<< HEAD
-  // A salesperson reads only the buyers given to them; one nobody has
-  // been given is the manager's (broker-book, OB2).
-  const rows = journeysOf(state.brokerFunnel).filter((j) =>
-    (j.status !== "open" || j.step !== "about") &&
-    inBook(mine, state.crm.leads, j)).reverse();
-=======
   // Newest first: the store's own journeys, then the seeded visitors
-  // (who began before the demo's store did).
+  // (who began before the demo's store did). A salesperson reads only the
+  // buyers given to them; one nobody has been given is the manager's
+  // (broker-book, OB2).
   const rows = [...journeysOf(state.brokerFunnel).filter((j) =>
     j.status !== "open" || j.step !== "about").reverse(),
-  ...SEEDED_JOURNEYS.slice().reverse()];
->>>>>>> origin/claude/broker-int
+  ...SEEDED_JOURNEYS.slice().reverse()]
+    .filter((j) => inBook(mine, state.crm.leads, j));
   const people = knownPeople(state).filter((p) =>
     !p.leadId.startsWith("b-lead-fn-") && (mine.all ||
       mine.owns(state.crm.leads.find((l) => l.id === p.leadId)?.owner)))

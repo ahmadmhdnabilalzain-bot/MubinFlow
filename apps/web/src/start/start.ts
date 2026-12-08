@@ -117,13 +117,9 @@ export function staffSeats(d: DemoData): StaffSeat[] {
   if (second !== undefined) {
     out.push({ key: "salesperson", personId: second.id, who: {
       role: "employee", meId: second.id },
-<<<<<<< HEAD
-    seat: titleOf(second.id) ?? "Account handler",
-=======
     // The title is the slot table's (broker-book staff.ts), the same
     // one every page shows once the person is signed in.
-    seat: salespersonOf(second.id)?.job ?? "Account handler",
->>>>>>> origin/claude/broker-int
+    seat: titleOf(second.id) ?? "Account handler",
     sees: "Sees only their own leads and clients." });
   }
   held("finance", "finance_officer", "Finance officer",

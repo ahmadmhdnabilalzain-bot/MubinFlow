@@ -3,13 +3,9 @@ import { Related } from "../broker-links/Related";
 import { relatedOfIds } from "../broker-links/model";
 import { Card, StatusChip } from "../ui/kit";
 import { Money } from "../ui/Money";
-<<<<<<< HEAD
-import { KeyValues, PageFoot, PageHead } from "../ui/templates";
+import { KeyValues, Page, PageFoot, PageHead } from "../ui/templates";
 import { BookRefusal } from "../broker-book/Refusal";
 import { buildBrokerBook } from "./source";
-=======
-import { KeyValues, Page, PageFoot, PageHead } from "../ui/templates";
->>>>>>> origin/claude/broker-int
 import { RulesBanner } from "./Banner";
 import { GaragePanel } from "./GaragePanel";
 import { useLoaded } from "./hooks";
@@ -28,17 +24,12 @@ export function ClaimPage(p: { id: string }) {
   const loaded = useLoaded(book, p.id);
   const back = { label: W.listTitle, href: "#/broker-motorclaims/claims" };
   if (loaded === null) {
-<<<<<<< HEAD
     // In another salesperson's book: the one refusal page (OB2).
     const other = buildBrokerBook().claims.find((x) => x.id === p.id);
     return other !== undefined
       ? <BookRefusal thing="claim" clientId={other.clientId} back={back} />
-      : <PageHead title={W.notFound} lede={W.notFoundLede} back={back} />;
-=======
-    return <Page><PageHead title={W.notFound} lede={W.notFoundLede}
-      back={{ label: W.listTitle, href: "#/broker-motorclaims/claims" }} />
-    </Page>;
->>>>>>> origin/claude/broker-int
+      : <Page><PageHead title={W.notFound} lede={W.notFoundLede}
+        back={back} /></Page>;
   }
   const { linked, c } = loaded;
   const fault = c.report !== null && c.confirmed.fault === true
