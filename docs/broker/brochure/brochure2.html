@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <title>MubinFlow for Insurance Brokers</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      :root {
+        --ink: #0f1f2e;
+        --body: #3a4a5c;
+        --muted: #66768a;
+        --teal: #0f766e;
+        --teal-d: #0b4f4a;
+        --teal-dd: #08332f;
+        --teal-l: #e7f3f1;
+        --teal-m: #9fd4cc;
+        --line: #e1e7ec;
+        --warm: #c98a2b;
+        --warm-l: #fbf1e1;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: #fff;
+      }
+      body {
+        font-family: "Montserrat", "Inter", "Helvetica Neue", Arial, sans-serif;
+        color: var(--body);
+        font-size: 9.4pt;
+        line-height: 1.42;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page {
+        width: 210mm;
+        height: 297mm;
+        position: relative;
+        overflow: hidden;
+        page-break-after: always;
+        background: #fff;
+      }
+      .page:last-child {
+        page-break-after: auto;
+      }
+      .pad {
+        padding-left: 14mm;
+        padding-right: 14mm;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Montserrat", "Inter", sans-serif;
+        color: var(--ink);
+        letter-spacing: -0.015em;
+      }
+      .eyebrow {
+        font-size: 7.6pt;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--teal);
+      }
+      img {
+        display: block;
+        width: 100%;
+      }
+
+      /* frames */
+      .browser {
+        background: #fff;
+        border-radius: 2.4mm;
+        overflow: hidden;
+        box-shadow:
+          0 0.6mm 1.2mm rgba(16, 21, 28, 0.12),
+          0 6mm 16mm rgba(16, 21, 28, 0.26);
+        border: 0.25mm solid rgba(15, 31, 46, 0.12);
+      }
+      .browser .bar {
+        height: 5.2mm;
+        background: #eef2f4;
+        border-bottom: 0.25mm solid #dde3e7;
+        display: flex;
+        align-items: center;
+        gap: 1.2mm;
+        padding: 0 2.4mm;
+      }
+      .browser .bar i {
+        width: 1.7mm;
+        height: 1.7mm;
+        border-radius: 50%;
+        display: block;
+        background: #f0a39a;
+      }
+      .browser .bar i:nth-child(2) {
+        background: #f3cf86;
+      }
+      .browser .bar i:nth-child(3) {
+        background: #9fd8a8;
+      }
+      .browser .bar b {
+        flex: 0 0 38%;
+        height: 2.6mm;
+        margin-left: 8mm;
+        border-radius: 2mm;
+        background: #fff;
+        border: 0.2mm solid #dde3e7;
+      }
+      .phone {
+        background: #10151c;
+        border-radius: 7mm;
+        padding: 2.2mm;
+        box-shadow:
+          0 1mm 2mm rgba(0, 0, 0, 0.18),
+          0 8mm 18mm rgba(16, 21, 28, 0.35);
+        position: relative;
+      }
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 3.4mm;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 10mm;
+        height: 2.3mm;
+        border-radius: 2mm;
+        background: #10151c;
+        z-index: 2;
+      }
+      .phone .screen {
+        border-radius: 5mm;
+        overflow: hidden;
+        background: #f4f6f8;
+      }
+
+      /* ---------- page 1 ---------- */
+      .topbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 16mm;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14mm;
+        z-index: 3;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 2.4mm;
+        font-family: "Montserrat", "Inter", sans-serif;
+        font-size: 15pt;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -0.02em;
+      }
+      .logo svg {
+        width: 6.6mm;
+        height: 6.6mm;
+      }
+      .logo .w span {
+        font-weight: 400;
+        color: #aeb7c4;
+      }
+      .edition {
+        font-size: 8pt;
+        font-weight: 600;
+        color: #f4f6f8;
+        border: 0.3mm solid rgba(244, 246, 248, 0.35);
+        padding: 1.1mm 3mm;
+        border-radius: 10mm;
+        letter-spacing: 0.04em;
+      }
+
+      .hero-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 120mm;
+        background:
+          radial-gradient(
+            120mm 80mm at 92% 8%,
+            rgba(247, 201, 72, 0.08),
+            transparent 70%
+          ),
+          linear-gradient(
+            160deg,
+            var(--teal-dd) 0%,
+            var(--teal-d) 55%,
+            var(--teal) 100%
+          );
+      }
+      .hero-bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(
+          rgba(255, 255, 255, 0.07) 0.35mm,
+          transparent 0.4mm
+        );
+        background-size: 4mm 4mm;
+        -webkit-mask-image: linear-gradient(
+          180deg,
+          transparent,
+          #000 40%,
+          transparent
+        );
+      }
+      .hero-copy {
+        position: absolute;
+        top: 25mm;
+        left: 14mm;
+        right: 14mm;
+        z-index: 2;
+      }
+      .hero-copy h1 {
+        color: #fff;
+        font-size: 31pt;
+        line-height: 1.04;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .hero-copy h1 em {
+        font-style: normal;
+        color: #f7c948;
+      }
+      .hero-copy p {
+        color: #aeb7c4;
+        font-size: 11pt;
+        line-height: 1.45;
+        margin-top: 3.6mm;
+        max-width: 172mm;
+      }
+
+      .stage {
+        position: absolute;
+        top: 65mm;
+        left: 14mm;
+        width: 182mm;
+        height: 98mm;
+        z-index: 2;
+      }
+      .stage .browser {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 146mm;
+      }
+      .stage .phone {
+        position: absolute;
+        right: 1mm;
+        top: 5mm;
+        width: 41mm;
+      }
+
+      .three {
+        position: absolute;
+        top: 169mm;
+        left: 14mm;
+        right: 14mm;
+      }
+      .sec-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 8mm;
+        margin-bottom: 4mm;
+      }
+      .sec-head h2 {
+        font-size: 17pt;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-top: 1.2mm;
+      }
+      .sec-head p {
+        max-width: 72mm;
+        color: var(--muted);
+        font-size: 9pt;
+        line-height: 1.38;
+        text-align: right;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5mm;
+      }
+      .col .shot {
+        height: 32mm;
+        border-radius: 2.6mm;
+        background: var(--teal-l);
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding-top: 4mm;
+      }
+      .col .shot .browser {
+        width: 88%;
+        box-shadow: 0 2mm 6mm rgba(16, 21, 28, 0.14);
+      }
+      .col .shot .browser .bar {
+        height: 3.4mm;
+        padding: 0 1.6mm;
+        gap: 0.8mm;
+      }
+      .col .shot .browser .bar i {
+        width: 1.1mm;
+        height: 1.1mm;
+      }
+      .col .shot .browser .bar b {
+        display: none;
+      }
+      .col .shot .phone {
+        width: 30mm;
+        border-radius: 4.6mm;
+        padding: 1.4mm;
+        box-shadow: 0 2mm 6mm rgba(16, 21, 28, 0.2);
+      }
+      .col .shot .phone::before {
+        top: 2.2mm;
+        width: 7mm;
+        height: 1.6mm;
+      }
+      .col .shot .phone .screen {
+        border-radius: 3.4mm;
+      }
+      .col h3 {
+        font-size: 11.4pt;
+        font-weight: 700;
+        margin-top: 3.2mm;
+        line-height: 1.2;
+      }
+      .col h3 small {
+        display: block;
+        font-family: "Inter", sans-serif;
+        font-size: 9pt;
+        font-weight: 600;
+        color: var(--teal);
+        letter-spacing: 0;
+        margin-top: 0.3mm;
+      }
+      ul.ticks {
+        list-style: none;
+        margin-top: 1.4mm;
+      }
+      ul.ticks li {
+        position: relative;
+        padding-left: 4.4mm;
+        margin-top: 1.1mm;
+        font-size: 9pt;
+        line-height: 1.34;
+      }
+      ul.ticks li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.9mm;
+        width: 2.6mm;
+        height: 2.6mm;
+        border-radius: 50%;
+        background: var(--teal-l)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.6 5.2l1.7 1.7 3.2-3.6' fill='none' stroke='%2310151c' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          center/100% no-repeat;
+      }
+
+      .smart {
+        position: absolute;
+        left: 14mm;
+        right: 14mm;
+        bottom: 16mm;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5mm;
+      }
+      .smart > div {
+        border-top: 0.6mm solid var(--teal);
+        padding-top: 2.4mm;
+      }
+      .smart h4 {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 0.8mm;
+        letter-spacing: -0.01em;
+      }
+      .smart p {
+        font-size: 9pt;
+        line-height: 1.36;
+      }
+      .smart q {
+        color: var(--teal-d);
+        font-weight: 600;
+      }
+
+      .foot {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 11mm;
+        border-top: 0.25mm solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14mm;
+        font-size: 7.4pt;
+        color: var(--muted);
+        background: #fff;
+      }
+      .foot b {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      /* ---------- page 2 ---------- */
+      .p2-head {
+        padding-top: 12mm;
+      }
+      .p2-head h2 {
+        font-size: 22pt;
+        font-weight: 800;
+        line-height: 1.06;
+        margin-top: 1.4mm;
+        letter-spacing: -0.025em;
+      }
+      .p2-head p {
+        margin-top: 2.2mm;
+        font-size: 10pt;
+        max-width: 170mm;
+      }
+
+      .sales {
+        display: grid;
+        grid-template-columns: 96mm 1fr;
+        gap: 7mm;
+        margin-top: 5.5mm;
+      }
+      .qshot {
+        position: relative;
+        height: 86mm;
+      }
+      .qshot .bg {
+        position: absolute;
+        inset: 0;
+        border-radius: 3mm;
+        background: linear-gradient(160deg, var(--teal-l), #f4f6f8);
+      }
+      .qshot .browser.q {
+        position: absolute;
+        left: 5mm;
+        top: 4.5mm;
+        width: 63mm;
+      }
+      .qshot .doc {
+        position: absolute;
+        right: 3.5mm;
+        bottom: 4.5mm;
+        width: 46mm;
+        background: #fff;
+        border-radius: 2mm;
+        overflow: hidden;
+        box-shadow:
+          0 1mm 2mm rgba(0, 0, 0, 0.1),
+          0 5mm 12mm rgba(16, 21, 28, 0.25);
+        border: 0.25mm solid rgba(15, 31, 46, 0.1);
+      }
+      .qshot .doc .lbl {
+        font-size: 6.8pt;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #10151c;
+        background: var(--warm-l);
+        padding: 1.1mm 2.2mm;
+      }
+
+      .journey {
+        list-style: none;
+        position: relative;
+      }
+      .journey::before {
+        content: "";
+        position: absolute;
+        left: 3.5mm;
+        top: 3mm;
+        bottom: 3mm;
+        width: 0.5mm;
+        margin-left: -0.25mm;
+        background: linear-gradient(180deg, var(--teal-m), var(--teal));
+      }
+      .journey li {
+        display: grid;
+        grid-template-columns: 7mm 1fr;
+        column-gap: 3.4mm;
+        align-items: center;
+        min-height: 10.6mm;
+        position: relative;
+      }
+      .journey .n {
+        width: 7mm;
+        height: 7mm;
+        border-radius: 50%;
+        background: #fff;
+        border: 0.5mm solid var(--teal);
+        color: var(--teal);
+        font-weight: 800;
+        font-size: 8.6pt;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .journey li:last-child .n {
+        background: var(--teal);
+        color: #fff;
+      }
+      .journey b {
+        font-family: "Montserrat", "Inter", sans-serif;
+        font-size: 10.4pt;
+        color: var(--ink);
+        letter-spacing: -0.01em;
+      }
+      .journey span {
+        color: var(--muted);
+        font-size: 9pt;
+        margin-left: 1.4mm;
+      }
+      .availability {
+        font-size: 9pt;
+        margin-top: 2mm;
+        line-height: 1.36;
+        padding: 2.2mm 3mm;
+        background: var(--warm-l);
+        border-radius: 2mm;
+        border-left: 0.8mm solid var(--warm);
+      }
+
+      .lines {
+        margin-top: 6.5mm;
+      }
+      .lines h3 {
+        font-size: 14pt;
+        font-weight: 800;
+        margin-top: 1mm;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.6mm 3.4mm;
+        margin-top: 3mm;
+      }
+      .tile {
+        display: grid;
+        grid-template-columns: 8mm 1fr;
+        column-gap: 2.6mm;
+        border: 0.25mm solid var(--line);
+        border-radius: 2.4mm;
+        padding: 2.6mm 3mm;
+        align-items: start;
+      }
+      .tile .ic {
+        width: 8mm;
+        height: 8mm;
+        border-radius: 2mm;
+        background: var(--teal-l);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tile .ic svg {
+        width: 4.8mm;
+        height: 4.8mm;
+        stroke: var(--teal);
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .tile.warm .ic {
+        background: var(--warm-l);
+      }
+      .tile.warm .ic svg {
+        stroke: #10151c;
+      }
+      .tile b {
+        display: block;
+        font-family: "Montserrat", "Inter", sans-serif;
+        color: var(--ink);
+        font-size: 9.8pt;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+      }
+      .tile span {
+        display: block;
+        font-size: 9pt;
+        line-height: 1.3;
+        margin-top: 0.4mm;
+      }
+
+      .office {
+        margin-top: 6.5mm;
+        background: linear-gradient(150deg, var(--teal-dd), var(--teal-d));
+        color: #aeb7c4;
+        padding: 5.5mm 14mm;
+      }
+      .office .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 8mm;
+      }
+      .office h2 {
+        color: #fff;
+        font-size: 15pt;
+        font-weight: 800;
+        margin-top: 1mm;
+      }
+      .office .eyebrow {
+        color: #f7c948;
+      }
+      .office .top p {
+        font-size: 9pt;
+        max-width: 80mm;
+        text-align: right;
+        color: #aeb7c4;
+      }
+      .office .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5mm;
+        margin-top: 3.4mm;
+      }
+      .office h4 {
+        color: #fff;
+        font-size: 9.8pt;
+        font-weight: 700;
+        padding-top: 2.2mm;
+        border-top: 0.5mm solid rgba(244, 246, 248, 0.18);
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+      }
+      .office ul {
+        list-style: none;
+        margin-top: 1.2mm;
+      }
+      .office li {
+        font-size: 9pt;
+        line-height: 1.3;
+        margin-top: 1mm;
+        padding-left: 3mm;
+        position: relative;
+      }
+      .office li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 1.6mm;
+        width: 1.3mm;
+        height: 1.3mm;
+        border-radius: 50%;
+        background: #f7c948;
+      }
+
+      .benefits {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5mm;
+        margin-top: 5.5mm;
+      }
+      .benefits b {
+        display: block;
+        font-family: "Montserrat", "Inter", sans-serif;
+        color: var(--ink);
+        font-size: 10.8pt;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+      }
+      .benefits b::before {
+        content: "";
+        display: block;
+        width: 6mm;
+        height: 0.9mm;
+        background: var(--warm);
+        border-radius: 1mm;
+        margin-bottom: 1.6mm;
+      }
+      .benefits span {
+        display: block;
+        font-size: 9pt;
+        line-height: 1.32;
+        margin-top: 0.6mm;
+      }
+
+      .cta {
+        margin: 5.5mm 14mm 0;
+        border-radius: 3.4mm;
+        background: var(--ink);
+        color: #fff;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8mm;
+        align-items: center;
+        padding: 5mm 7mm;
+        position: relative;
+        overflow: hidden;
+      }
+      .cta::after {
+        content: "";
+        position: absolute;
+        right: -18mm;
+        top: -22mm;
+        width: 60mm;
+        height: 60mm;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(247, 201, 72, 0.1),
+          transparent 70%
+        );
+      }
+      .cta h2 {
+        color: #fff;
+        font-size: 16pt;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .cta p {
+        color: #aeb7c4;
+        font-size: 9.4pt;
+        margin-top: 1.4mm;
+        max-width: 104mm;
+      }
+      .cta .right {
+        position: relative;
+        z-index: 1;
+        text-align: right;
+      }
+      .cta .btn {
+        display: inline-block;
+        background: var(--teal);
+        color: #fff;
+        font-weight: 700;
+        font-size: 10pt;
+        padding: 2.6mm 6mm;
+        border-radius: 10mm;
+      }
+      .cta .ph {
+        display: block;
+        margin-top: 2.4mm;
+        font-size: 9pt;
+        color: #f4f6f8;
+        border: 0.3mm dashed rgba(244, 246, 248, 0.5);
+        border-radius: 1.6mm;
+        padding: 1.3mm 3mm;
+        font-style: italic;
+        white-space: nowrap;
+      }
+    </style>
+  <style id="fit">
+.hero-bg { height: 112mm; }
+.stage .browser { width: 138mm; }
+.stage .phone { width: 39mm; top: 4mm; right: 3mm; }
+.three { top: 161mm; }
+.col .shot { height: 30mm; }
+.p2-head { padding-top: 11mm; }
+.sales { margin-top: 4.5mm; }
+.qshot { height: 74mm; }
+.qshot .browser.q { width: 56mm; top: 4mm; }
+.qshot .doc { width: 44mm; bottom: 4mm; }
+.journey li { min-height: 9.4mm; }
+.availability { margin-top: 1.4mm; padding: 1.8mm 3mm; }
+.lines { margin-top: 5mm; }
+.lines .hd { display: flex; align-items: baseline; gap: 4mm; }
+.lines h3 { margin-top: 0; font-size: 13pt; }
+.tiles { margin-top: 2.6mm; gap: 2.4mm 3.4mm; }
+.tile { padding: 2.2mm 2.6mm; align-items: center; }
+.office { margin-top: 5mm; padding: 4.6mm 14mm 5mm; }
+.office .top { align-items: baseline; }
+.office h2 { margin-top: 0; font-size: 14pt; }
+.office .grid { margin-top: 2.6mm; }
+.benefits { margin-top: 4.6mm; }
+.benefits b::before { margin-bottom: 1.2mm; }
+.cta { margin-top: 4.6mm; padding: 4.4mm 7mm; }
+</style>
+<style id="fit2">
+.three { top: 159mm; }
+.col .shot { height: 28mm; }
+.smart { bottom: 14.5mm; }
+.journey li { min-height: 8.9mm; }
+</style>
+<style id="fit3">
+.p2-head { padding-top: 10mm; }
+.lines { margin-top: 4.4mm; }
+.office { margin-top: 4.4mm; }
+.benefits { margin-top: 4mm; }
+.cta { margin-top: 4mm; }
+</style>
+<style id="fit4">
+.phone .screen { padding-top: 5.2mm; }
+.col .shot .phone .screen { padding-top: 3.6mm; }
+.stage .phone { right: 12mm; top: 3mm; }
+</style>
+<style id="fit5">
+.three { top: 157.5mm; }
+.col .shot { height: 26mm; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=block" rel="stylesheet">
+<style id="brand">
+:root { --ink: #10151c; --body: #434c59; --muted: #5b6471; --teal: #10151c; --teal-d: #10151c; --teal-dd: #10151c; --teal-l: #e9edf1; --teal-m: #aeb7c4; --line: #dde2e8; --warm: #f7c948; --warm-l: #fdf3cf; --mark: #f7c948; --paper: #f4f6f8; }
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.022em; }
+strong { background: var(--mark); color: var(--ink); border-radius: 4px; padding: 2px 6px; font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero-bg { background: radial-gradient(130mm 90mm at 95% 0%, rgba(247, 201, 72, 0.07), transparent 70%), #10151c; }
+.hero-copy h1 { font-weight: 600; letter-spacing: -0.035em; }
+.hero-copy h1 strong { border-radius: 6px; padding: 0 0.12em; }
+.logo svg.wordmark { height: 5.6mm; width: auto; display: block; }
+.foot .fl { display: inline-flex; align-items: center; gap: 1.6mm; }
+.foot svg.wordmark-ink { height: 2.7mm; width: auto; display: block; }
+.eyebrow { color: var(--muted); font-weight: 600; }
+.office { background: #10151c; }
+.office .eyebrow { color: #aeb7c4; }
+.col h3 small { color: var(--muted); font-weight: 500; }
+.col .shot, .qshot .bg { background: #e9edf1; }
+.journey .n { border-color: #10151c; color: #10151c; }
+.journey li:last-child .n { background: #f7c948; border-color: #f7c948; color: #10151c; }
+.journey::before { background: #c6cdd6; }
+.tile .ic { background: #e9edf1; }
+.tile.warm .ic { background: #f7c948; }
+.qshot .doc .lbl { background: #f7c948; color: #10151c; }
+.availability { background: #f4f6f8; border-left-color: #f7c948; color: #434c59; }
+.benefits b::before { background: #f7c948; }
+.cta { background: #10151c; }
+.cta .btn { background: #f4f6f8; color: #10151c; }
+.cta .ph { color: #f4f6f8; }
+.edition { color: #f4f6f8; }
+.smart > div { border-top-color: #10151c; }
+.smart q { color: #10151c; }
+</style>
+<style id="brandfit">
+body { letter-spacing: -0.012em; }
+.eyebrow { letter-spacing: 0.12em; }
+.sec-head p { max-width: 84mm; }
+.three { top: 156mm; }
+.col .shot { height: 24mm; }
+.col h3 { margin-top: 2.8mm; }
+.smart h4 { font-size: 9.8pt; }
+.tile b { font-size: 9.4pt; }
+.office h4 { font-size: 9.4pt; }
+.benefits b { font-size: 10.2pt; }
+.qshot .doc .lbl { letter-spacing: 0.04em; }
+.cta p { max-width: 116mm; }
+.cta { padding: 4.2mm 7mm; }
+</style>
+<style id="brandfit2">
+.p2-head { padding-top: 8.5mm; }
+.office { padding-top: 4.2mm; padding-bottom: 4.4mm; }
+</style>
+<style id="brandfit3">
+.col .shot { height: 27.5mm; }
+</style>
+</head>
+  <body>
+    <!-- ================= PAGE 1 ================= -->
+    <section class="page p1">
+      <div class="hero-bg"></div>
+      <header class="topbar">
+        <div class="logo"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5739.0 795.0" role="img" aria-label="MubinFlow"><g transform="translate(0.0,787.0)" fill="#f4f6f8"><path d="M83.0 0.0V-700.0H217.0L479.0 -265.0L737.0 -700.0H870.0L872.0 0.0H720.0L719.0 -420.0L513.0 -74.0H440.0L235.0 -411.0V0.0Z M1259.0 8.0Q1192.0 8.0 1139.5 -18.0Q1087.0 -44.0 1058.0 -97.5Q1029.0 -151.0 1029.0 -234.0V-538.0H1185.0V-257.0Q1185.0 -190.0 1213.5 -158.5Q1242.0 -127.0 1294.0 -127.0Q1330.0 -127.0 1358.0 -142.5Q1386.0 -158.0 1402.0 -190.5Q1418.0 -223.0 1418.0 -272.0V-538.0H1574.0V0.0H1426.0V-63.0Q1404.0 -37.0 1374.0 -21.0Q1321.0 8.0 1259.0 8.0Z M2042.0 8.0Q1971.0 8.0 1920.0 -22.0Q1893.0 -38.0 1873.0 -62.0V0.0H1724.0V-742.0H1880.0V-481.0Q1899.0 -502.0 1923.0 -516.0Q1974.0 -546.0 2042.0 -546.0Q2118.0 -546.0 2178.5 -512.0Q2239.0 -478.0 2274.5 -416.0Q2310.0 -354.0 2310.0 -269.0Q2310.0 -185.0 2274.5 -123.0Q2239.0 -61.0 2178.5 -26.5Q2118.0 8.0 2042.0 8.0ZM2015.0 -120.0Q2054.0 -120.0 2084.5 -138.0Q2115.0 -156.0 2133.5 -189.5Q2152.0 -223.0 2152.0 -269.0Q2152.0 -316.0 2133.5 -349.0Q2115.0 -382.0 2084.5 -400.0Q2054.0 -418.0 2015.0 -418.0Q1976.0 -418.0 1945.0 -400.0Q1914.0 -382.0 1896.0 -349.0Q1878.0 -316.0 1878.0 -269.0Q1878.0 -223.0 1896.0 -189.5Q1914.0 -156.0 1945.0 -138.0Q1976.0 -120.0 2015.0 -120.0Z M2419.0 0.0V-538.0H2575.0V0.0ZM2497.0 -613.0Q2454.0 -613.0 2427.0 -638.0Q2400.0 -663.0 2400.0 -700.0Q2400.0 -737.0 2427.0 -762.0Q2454.0 -787.0 2497.0 -787.0Q2540.0 -787.0 2567.0 -763.5Q2594.0 -740.0 2594.0 -703.0Q2594.0 -664.0 2567.5 -638.5Q2541.0 -613.0 2497.0 -613.0Z M2725.0 0.0V-538.0H2874.0V-474.0Q2897.0 -500.0 2929.0 -517.0Q2983.0 -546.0 3052.0 -546.0Q3116.0 -546.0 3166.5 -520.5Q3217.0 -495.0 3246.0 -442.5Q3275.0 -390.0 3275.0 -308.0V0.0H3119.0V-284.0Q3119.0 -349.0 3090.5 -380.0Q3062.0 -411.0 3010.0 -411.0Q2973.0 -411.0 2943.5 -395.5Q2914.0 -380.0 2897.5 -348.0Q2881.0 -316.0 2881.0 -266.0V0.0Z M3472.0 0.0V-700.0H3940.0V-654.0H3523.0V-355.0H3896.0V-309.0H3523.0V0.0Z M4092.0 0.0V-742.0H4142.0V0.0Z M4562.0 4.0Q4487.0 4.0 4428.5 -30.0Q4370.0 -64.0 4335.5 -124.0Q4301.0 -184.0 4301.0 -261.0Q4301.0 -339.0 4335.5 -398.5Q4370.0 -458.0 4428.5 -492.0Q4487.0 -526.0 4562.0 -526.0Q4637.0 -526.0 4696.0 -492.0Q4755.0 -458.0 4789.0 -398.5Q4823.0 -339.0 4823.0 -261.0Q4823.0 -184.0 4789.0 -124.0Q4755.0 -64.0 4696.0 -30.0Q4637.0 4.0 4562.0 4.0ZM4562.0 -41.0Q4622.0 -41.0 4670.0 -68.5Q4718.0 -96.0 4745.0 -146.0Q4772.0 -196.0 4772.0 -261.0Q4772.0 -327.0 4745.0 -376.5Q4718.0 -426.0 4670.0 -453.5Q4622.0 -481.0 4562.0 -481.0Q4502.0 -481.0 4454.5 -453.5Q4407.0 -426.0 4379.5 -376.5Q4352.0 -327.0 4352.0 -261.0Q4352.0 -196.0 4379.5 -146.0Q4407.0 -96.0 4454.5 -68.5Q4502.0 -41.0 4562.0 -41.0Z M5085.0 0.0 4887.0 -522.0H4935.0L5109.0 -56.0L5287.0 -522.0H5330.0L5507.0 -57.0L5683.0 -522.0H5729.0L5531.0 0.0H5484.0L5308.0 -453.0L5131.0 0.0Z"/></g></svg></div>
+        <div class="edition">Insurance Broker Edition</div>
+      </header>
+
+      <div class="hero-copy">
+        <h1>Your whole brokerage.<br /><strong>One live system.</strong></h1>
+        <p>
+          Sales, service, claims, finance and payroll in one place, with a
+          client app, a company portal and online quotes built in, made for
+          insurance brokers in the UAE.
+        </p>
+      </div>
+
+      <div class="stage">
+        <div class="browser">
+          <div class="bar"><i></i><i></i><i></i><b></b></div>
+          <img src="shots/broker-home.png" alt="Brokerage home dashboard" />
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <img src="shots/client-home.png" alt="Customer app home" />
+          </div>
+        </div>
+      </div>
+
+      <section class="three">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">For every party</div>
+            <h2>Three experiences, one system</h2>
+          </div>
+          <p>
+            Each party gets its own view of the same live data.
+          </p>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="shot">
+              <div class="phone">
+                <div class="screen">
+                  <img
+                    src="shots/client-cover.png"
+                    alt="Customer app, my cover"
+                  />
+                </div>
+              </div>
+            </div>
+            <h3>Individual customers<small>A personal insurance app</small></h3>
+            <ul class="ticks">
+              <li>Motor, health and home cover explained in plain words</li>
+              <li>Hospital and garage networks by emirate and specialty</li>
+              <li>
+                Pay premiums or instalments, start and follow claims, accept quotes, download documents
+              </li>
+            </ul>
+          </div>
+          <div class="col">
+            <div class="shot">
+              <div class="browser">
+                <div class="bar"><i></i><i></i><i></i><b></b></div>
+                <img
+                  src="shots/company-gm.png"
+                  alt="Company portal, group medical"
+                />
+              </div>
+            </div>
+            <h3>Corporate clients<small>A portal for HR and fleet</small></h3>
+            <ul class="ticks">
+              <li>
+                Group medical members and e-cards; joiner, leaver and newborn
+                requests
+              </li>
+              <li>
+                Fleet certificates and changes; property cover for every site
+              </li>
+              <li>
+                Invoices, statements and documents; requests reach the account handler
+              </li>
+            </ul>
+          </div>
+          <div class="col">
+            <div class="shot">
+              <div class="browser">
+                <div class="bar"><i></i><i></i><i></i><b></b></div>
+                <img
+                  src="shots/broker-premiums.png"
+                  alt="Brokerage premium book"
+                />
+              </div>
+            </div>
+            <h3>
+              Your brokerage<small>One operating system for the team</small>
+            </h3>
+            <ul class="ticks">
+              <li>Leads, pipeline and quotations from several insurers</li>
+              <li>Client 360: every policy, claim and message</li>
+              <li>
+                Renewals at 45, 30 and 15 days; claims desk with service timers
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="smart">
+        <div>
+          <h4>Documents read themselves</h4>
+          <p>
+            Emirates IDs, registration cards, trade licences, census files, vehicle lists and title deeds are read on upload. Notes such as an expired ID never block anyone.
+          </p>
+        </div>
+        <div>
+          <h4>An assistant on every side</h4>
+          <p>
+            Customers ask <q>which hospitals in Sharjah cover me?</q> by
+            specialty. Companies ask about members; staff about renewals and
+            overdue premiums.
+          </p>
+        </div>
+        <div>
+          <h4>Right book, right hands</h4>
+          <p>
+            The sales manager assigns accounts and shares new leads fairly. Each
+            salesperson sees only their own book, against target.
+          </p>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span class="fl"><svg class="wordmark-ink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5739.0 795.0" role="img" aria-label="MubinFlow"><g transform="translate(0.0,787.0)" fill="#10151c"><path d="M83.0 0.0V-700.0H217.0L479.0 -265.0L737.0 -700.0H870.0L872.0 0.0H720.0L719.0 -420.0L513.0 -74.0H440.0L235.0 -411.0V0.0Z M1259.0 8.0Q1192.0 8.0 1139.5 -18.0Q1087.0 -44.0 1058.0 -97.5Q1029.0 -151.0 1029.0 -234.0V-538.0H1185.0V-257.0Q1185.0 -190.0 1213.5 -158.5Q1242.0 -127.0 1294.0 -127.0Q1330.0 -127.0 1358.0 -142.5Q1386.0 -158.0 1402.0 -190.5Q1418.0 -223.0 1418.0 -272.0V-538.0H1574.0V0.0H1426.0V-63.0Q1404.0 -37.0 1374.0 -21.0Q1321.0 8.0 1259.0 8.0Z M2042.0 8.0Q1971.0 8.0 1920.0 -22.0Q1893.0 -38.0 1873.0 -62.0V0.0H1724.0V-742.0H1880.0V-481.0Q1899.0 -502.0 1923.0 -516.0Q1974.0 -546.0 2042.0 -546.0Q2118.0 -546.0 2178.5 -512.0Q2239.0 -478.0 2274.5 -416.0Q2310.0 -354.0 2310.0 -269.0Q2310.0 -185.0 2274.5 -123.0Q2239.0 -61.0 2178.5 -26.5Q2118.0 8.0 2042.0 8.0ZM2015.0 -120.0Q2054.0 -120.0 2084.5 -138.0Q2115.0 -156.0 2133.5 -189.5Q2152.0 -223.0 2152.0 -269.0Q2152.0 -316.0 2133.5 -349.0Q2115.0 -382.0 2084.5 -400.0Q2054.0 -418.0 2015.0 -418.0Q1976.0 -418.0 1945.0 -400.0Q1914.0 -382.0 1896.0 -349.0Q1878.0 -316.0 1878.0 -269.0Q1878.0 -223.0 1896.0 -189.5Q1914.0 -156.0 1945.0 -138.0Q1976.0 -120.0 2015.0 -120.0Z M2419.0 0.0V-538.0H2575.0V0.0ZM2497.0 -613.0Q2454.0 -613.0 2427.0 -638.0Q2400.0 -663.0 2400.0 -700.0Q2400.0 -737.0 2427.0 -762.0Q2454.0 -787.0 2497.0 -787.0Q2540.0 -787.0 2567.0 -763.5Q2594.0 -740.0 2594.0 -703.0Q2594.0 -664.0 2567.5 -638.5Q2541.0 -613.0 2497.0 -613.0Z M2725.0 0.0V-538.0H2874.0V-474.0Q2897.0 -500.0 2929.0 -517.0Q2983.0 -546.0 3052.0 -546.0Q3116.0 -546.0 3166.5 -520.5Q3217.0 -495.0 3246.0 -442.5Q3275.0 -390.0 3275.0 -308.0V0.0H3119.0V-284.0Q3119.0 -349.0 3090.5 -380.0Q3062.0 -411.0 3010.0 -411.0Q2973.0 -411.0 2943.5 -395.5Q2914.0 -380.0 2897.5 -348.0Q2881.0 -316.0 2881.0 -266.0V0.0Z M3472.0 0.0V-700.0H3940.0V-654.0H3523.0V-355.0H3896.0V-309.0H3523.0V0.0Z M4092.0 0.0V-742.0H4142.0V0.0Z M4562.0 4.0Q4487.0 4.0 4428.5 -30.0Q4370.0 -64.0 4335.5 -124.0Q4301.0 -184.0 4301.0 -261.0Q4301.0 -339.0 4335.5 -398.5Q4370.0 -458.0 4428.5 -492.0Q4487.0 -526.0 4562.0 -526.0Q4637.0 -526.0 4696.0 -492.0Q4755.0 -458.0 4789.0 -398.5Q4823.0 -339.0 4823.0 -261.0Q4823.0 -184.0 4789.0 -124.0Q4755.0 -64.0 4696.0 -30.0Q4637.0 4.0 4562.0 4.0ZM4562.0 -41.0Q4622.0 -41.0 4670.0 -68.5Q4718.0 -96.0 4745.0 -146.0Q4772.0 -196.0 4772.0 -261.0Q4772.0 -327.0 4745.0 -376.5Q4718.0 -426.0 4670.0 -453.5Q4622.0 -481.0 4562.0 -481.0Q4502.0 -481.0 4454.5 -453.5Q4407.0 -426.0 4379.5 -376.5Q4352.0 -327.0 4352.0 -261.0Q4352.0 -196.0 4379.5 -146.0Q4407.0 -96.0 4454.5 -68.5Q4502.0 -41.0 4562.0 -41.0Z M5085.0 0.0 4887.0 -522.0H4935.0L5109.0 -56.0L5287.0 -522.0H5330.0L5507.0 -57.0L5683.0 -522.0H5729.0L5531.0 0.0H5484.0L5308.0 -453.0L5131.0 0.0Z"/></g></svg><span>· Insurance Broker Edition</span></span><span>Capabilities overview · 1 / 2</span>
+      </footer>
+    </section>
+
+    <!-- ================= PAGE 2 ================= -->
+    <section class="page p2">
+      <div class="p2-head pad">
+        <div class="eyebrow">Digital sales</div>
+        <h2>From click to policy, <strong>without paperwork</strong></h2>
+        <p>
+          Send each prospect a personal quote link by WhatsApp, SMS or email.
+          They compare, pay and receive their policy online, and your team sees
+          the sale, the premium and the margin at once.
+        </p>
+      </div>
+
+      <div class="sales pad">
+        <div class="qshot">
+          <div class="bg"></div>
+          <div class="browser q">
+            <div class="bar"><i></i><i></i><i></i><b></b></div>
+            <img
+              src="shots/quotes-comp.png"
+              alt="Online motor quote comparison"
+            />
+          </div>
+          <div class="doc">
+            <div class="lbl">Read on upload · a note, not a block</div>
+            <img
+              src="shots/doc-read.png"
+              alt="Registration card read on upload with a note"
+            />
+          </div>
+        </div>
+        <div>
+          <ol class="journey">
+            <li>
+              <div class="n">1</div>
+              <div><b>Campaign</b><span>a personal quote link</span></div>
+            </li>
+            <li>
+              <div class="n">2</div>
+              <div><b>Short form</b><span>no account needed</span></div>
+            </li>
+            <li>
+              <div class="n">3</div>
+              <div><b>Documents</b><span>read on upload</span></div>
+            </li>
+            <li>
+              <div class="n">4</div>
+              <div>
+                <b>Compare</b><span>several insurers, cheapest first</span>
+              </div>
+            </li>
+            <li>
+              <div class="n">5</div>
+              <div><b>Choose and pay</b><span>card or payment link</span></div>
+            </li>
+            <li>
+              <div class="n">6</div>
+              <div><b>Policy issued</b><span>at once, app ready</span></div>
+            </li>
+          </ol>
+          <p class="availability">
+            Online for individuals and families; companies start from a vehicle list, census or site schedule, with surveys.
+          </p>
+        </div>
+      </div>
+
+      <section class="lines pad">
+        <div class="hd"><div class="eyebrow">Lines of business</div><h3>Built around how brokers work</h3></div>
+        <div class="tiles">
+          <div class="tile">
+            <div class="ic">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 15v-4l2-5h10l2 5v4" />
+                <path d="M3 15h18v3H3z" />
+                <path d="M5 11h14" />
+                <path d="M6 18v2M18 18v2" />
+              </svg>
+            </div>
+            <div>
+              <b>Motor and fleet</b
+              ><span
+                >Instant quotes, pro-rata vehicle changes</span
+              >
+            </div>
+          </div>
+          <div class="tile">
+            <div class="ic">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"
+                />
+                <path d="M12 9.5v5M9.5 12h5" />
+              </svg>
+            </div>
+            <div>
+              <b>Health and group medical</b
+              ><span>Plan comparison, census, endorsements</span>
+            </div>
+          </div>
+          <div class="tile">
+            <div class="ic">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 11l8-6 8 6" />
+                <path d="M6 10v9h12v-9" />
+                <path d="M10 19v-5h4v5" />
+              </svg>
+            </div>
+            <div>
+              <b>Home</b
+              ><span
+                >Owners and tenants: building, contents, liability</span
+              >
+            </div>
+          </div>
+          <div class="tile">
+            <div class="ic">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 20h18" />
+                <path d="M4 20V9l5 3V9l5 3V5h5v15" />
+                <path d="M16.5 8h0.5M16.5 11h0.5M16.5 14h0.5" />
+              </svg>
+            </div>
+            <div>
+              <b>Commercial property</b
+              ><span
+                >Offices, shops, factories and warehouses</span
+              >
+            </div>
+          </div>
+          <div class="tile">
+            <div class="ic">
+              <svg viewBox="0 0 24 24">
+                <rect x="5" y="4" width="14" height="17" rx="2" />
+                <path d="M9 4V3h6v1" />
+                <path d="M8.5 12.5l2.2 2.2 4.8-4.7" />
+              </svg>
+            </div>
+            <div>
+              <b>Claims</b
+              ><span
+                >Insurer dispatch, timers, live status</span
+              >
+            </div>
+          </div>
+          <div class="tile warm">
+            <div class="ic">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 12a8 8 0 1 1-2.4-5.7" />
+                <path d="M20 4v4h-4" />
+                <path d="M12 8v4l3 2" />
+              </svg>
+            </div>
+            <div>
+              <b>Renewals</b
+              ><span
+                >Flagged at 45, 30 and 15 days, quotes prepared</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="office">
+        <div class="top">
+          <div>
+            <h2>A back office that ties out</h2>
+          </div>
+          <p>Every figure ties, from statement to payslip.</p>
+        </div>
+        <div class="grid">
+          <div>
+            <h4>Premiums and insurers</h4>
+            <ul>
+              <li>Premium book, receipts, overdue follow-up</li>
+              <li>Insurer remittance with dual control</li>
+              <li>Cancellations with refund and clawback</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Commission and VAT</h4>
+            <ul>
+              <li>Insurer statements reconciled line by line</li>
+              <li>Producer and handler splits</li>
+              <li>VAT on commission, ledger journals</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Payroll and commission</h4>
+            <ul>
+              <li>HR, leave, attendance, staff documents</li>
+              <li>Payroll and salary file in one run</li>
+              <li>Producer commission paid via payroll</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Access and audit</h4>
+            <ul>
+              <li>Role-based access for every seat</li>
+              <li>Client consent on every channel</li>
+              <li>Full audit trail, one-click hide amounts</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="benefits pad">
+        <div>
+          <b>Grow faster</b
+          ><span
+            >Sell online around the clock, measured in premium.</span
+          >
+        </div>
+        <div>
+          <b>Keep more clients</b
+          ><span
+            >Timely renewals, cross-sell prompts, a client app.</span
+          >
+        </div>
+        <div>
+          <b>Work with less effort</b
+          ><span
+            >Documents read themselves; requests arrive ready.</span
+          >
+        </div>
+        <div>
+          <b>See the whole business</b
+          ><span
+            >Sales, service, finance and people on one dashboard.</span
+          >
+        </div>
+      </div>
+
+      <div class="cta">
+        <div>
+          <h2>See it on your <strong>own book</strong></h2>
+          <p>
+            A live walkthrough of the customer, company and brokerage
+            experiences, set up around your lines of business.
+          </p>
+        </div>
+        <div class="right">
+          <span class="btn">Book a walkthrough</span>
+          <span class="ph">[contact email · phone · website]</span>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <span class="fl"><svg class="wordmark-ink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5739.0 795.0" role="img" aria-label="MubinFlow"><g transform="translate(0.0,787.0)" fill="#10151c"><path d="M83.0 0.0V-700.0H217.0L479.0 -265.0L737.0 -700.0H870.0L872.0 0.0H720.0L719.0 -420.0L513.0 -74.0H440.0L235.0 -411.0V0.0Z M1259.0 8.0Q1192.0 8.0 1139.5 -18.0Q1087.0 -44.0 1058.0 -97.5Q1029.0 -151.0 1029.0 -234.0V-538.0H1185.0V-257.0Q1185.0 -190.0 1213.5 -158.5Q1242.0 -127.0 1294.0 -127.0Q1330.0 -127.0 1358.0 -142.5Q1386.0 -158.0 1402.0 -190.5Q1418.0 -223.0 1418.0 -272.0V-538.0H1574.0V0.0H1426.0V-63.0Q1404.0 -37.0 1374.0 -21.0Q1321.0 8.0 1259.0 8.0Z M2042.0 8.0Q1971.0 8.0 1920.0 -22.0Q1893.0 -38.0 1873.0 -62.0V0.0H1724.0V-742.0H1880.0V-481.0Q1899.0 -502.0 1923.0 -516.0Q1974.0 -546.0 2042.0 -546.0Q2118.0 -546.0 2178.5 -512.0Q2239.0 -478.0 2274.5 -416.0Q2310.0 -354.0 2310.0 -269.0Q2310.0 -185.0 2274.5 -123.0Q2239.0 -61.0 2178.5 -26.5Q2118.0 8.0 2042.0 8.0ZM2015.0 -120.0Q2054.0 -120.0 2084.5 -138.0Q2115.0 -156.0 2133.5 -189.5Q2152.0 -223.0 2152.0 -269.0Q2152.0 -316.0 2133.5 -349.0Q2115.0 -382.0 2084.5 -400.0Q2054.0 -418.0 2015.0 -418.0Q1976.0 -418.0 1945.0 -400.0Q1914.0 -382.0 1896.0 -349.0Q1878.0 -316.0 1878.0 -269.0Q1878.0 -223.0 1896.0 -189.5Q1914.0 -156.0 1945.0 -138.0Q1976.0 -120.0 2015.0 -120.0Z M2419.0 0.0V-538.0H2575.0V0.0ZM2497.0 -613.0Q2454.0 -613.0 2427.0 -638.0Q2400.0 -663.0 2400.0 -700.0Q2400.0 -737.0 2427.0 -762.0Q2454.0 -787.0 2497.0 -787.0Q2540.0 -787.0 2567.0 -763.5Q2594.0 -740.0 2594.0 -703.0Q2594.0 -664.0 2567.5 -638.5Q2541.0 -613.0 2497.0 -613.0Z M2725.0 0.0V-538.0H2874.0V-474.0Q2897.0 -500.0 2929.0 -517.0Q2983.0 -546.0 3052.0 -546.0Q3116.0 -546.0 3166.5 -520.5Q3217.0 -495.0 3246.0 -442.5Q3275.0 -390.0 3275.0 -308.0V0.0H3119.0V-284.0Q3119.0 -349.0 3090.5 -380.0Q3062.0 -411.0 3010.0 -411.0Q2973.0 -411.0 2943.5 -395.5Q2914.0 -380.0 2897.5 -348.0Q2881.0 -316.0 2881.0 -266.0V0.0Z M3472.0 0.0V-700.0H3940.0V-654.0H3523.0V-355.0H3896.0V-309.0H3523.0V0.0Z M4092.0 0.0V-742.0H4142.0V0.0Z M4562.0 4.0Q4487.0 4.0 4428.5 -30.0Q4370.0 -64.0 4335.5 -124.0Q4301.0 -184.0 4301.0 -261.0Q4301.0 -339.0 4335.5 -398.5Q4370.0 -458.0 4428.5 -492.0Q4487.0 -526.0 4562.0 -526.0Q4637.0 -526.0 4696.0 -492.0Q4755.0 -458.0 4789.0 -398.5Q4823.0 -339.0 4823.0 -261.0Q4823.0 -184.0 4789.0 -124.0Q4755.0 -64.0 4696.0 -30.0Q4637.0 4.0 4562.0 4.0ZM4562.0 -41.0Q4622.0 -41.0 4670.0 -68.5Q4718.0 -96.0 4745.0 -146.0Q4772.0 -196.0 4772.0 -261.0Q4772.0 -327.0 4745.0 -376.5Q4718.0 -426.0 4670.0 -453.5Q4622.0 -481.0 4562.0 -481.0Q4502.0 -481.0 4454.5 -453.5Q4407.0 -426.0 4379.5 -376.5Q4352.0 -327.0 4352.0 -261.0Q4352.0 -196.0 4379.5 -146.0Q4407.0 -96.0 4454.5 -68.5Q4502.0 -41.0 4562.0 -41.0Z M5085.0 0.0 4887.0 -522.0H4935.0L5109.0 -56.0L5287.0 -522.0H5330.0L5507.0 -57.0L5683.0 -522.0H5729.0L5531.0 0.0H5484.0L5308.0 -453.0L5131.0 0.0Z"/></g></svg><span>· Insurance Broker Edition</span></span><span>Capabilities overview · 2 / 2</span>
+      </footer>
+    </section>
+  </body>
+</html>
