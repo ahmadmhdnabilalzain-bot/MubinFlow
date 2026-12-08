@@ -1,5 +1,6 @@
 import { fils } from "@payroll/engine";
-import type { OtherPosting } from "../ledger/derive";
+import { PAYCOM_JOURNAL_PREFIX, type OtherPosting }
+  from "../ledger/derive";
 import { tenantConfig } from "../tenant/tenant";
 import { totalOf } from "./model";
 import type { BrokerPayComSlice } from "./state";
@@ -28,7 +29,7 @@ export function payComPostings(s: BrokerPayComSlice): OtherPosting[] {
   const a = s.brokerPayCom?.added ?? null;
   if (a === null) return [];
   const sum = totalOf(a.lines);
-  return [{ id: `broker:paycom:${a.month}`, date: a.on, by: BY,
+  return [{ id: `${PAYCOM_JOURNAL_PREFIX}${a.month}`, date: a.on, by: BY,
     source: "broker-shares",
     detail: "Producer and handler shares taken into the October pay " +
       "run: the accrual is cleared, not booked again",
