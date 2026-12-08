@@ -25,7 +25,7 @@ export const inForce = (p: Policy): boolean => IN_FORCE.includes(p.status);
  * spouse's and the children's pages too.
  */
 
-export type Line = "motor" | "medical";
+export type Line = "motor" | "medical" | "home";
 
 const DAY = 86_400_000;
 const dayNumber = (iso: string): number =>
@@ -39,7 +39,7 @@ export const RENEWAL_WINDOW_DAYS = 90;
 
 export const lineOf = (k: PolicyKind): Line =>
   k === "motor_comprehensive" || k === "motor_third_party"
-    ? "motor" : "medical";
+    ? "motor" : k === "home" ? "home" : "medical";
 
 // ----------------------------------------------------------------- scope
 
@@ -116,7 +116,10 @@ export const invoicesOfScope = (books: Books,
 
 // ------------------------------------------------------------ cross-sell
 
-export interface CrossSell { has: Line; missing: Line }
+export interface CrossSell {
+  has: "motor" | "medical";
+  missing: "motor" | "medical";
+}
 
 /** Motor without medical, and the reverse, over live policies only. */
 export function crossSellOf(policies: readonly Policy[]): CrossSell[] {
@@ -175,7 +178,7 @@ export function clientRows(b: BrokerBook, own: BkPrem = NO_PREM)
     const live = policiesOf(b, ids).filter(inForce);
     const ends = live.map((p) => p.end).sort();
     const nextEnd = ends[0] ?? null;
-    const lines = (["motor", "medical"] as const)
+    const lines = (["motor", "medical", "home"] as const)
       .filter((l) => live.some((p) => lineOf(p.kind) === l));
     const due = nextEnd !== null &&
       daysBetween(b.today, nextEnd) <= RENEWAL_WINDOW_DAYS;

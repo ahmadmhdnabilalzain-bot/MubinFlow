@@ -22,6 +22,7 @@ const KIND: Record<string, string> = {
   medical_individual: "Medical, individual",
   medical_family: "Medical, family",
   medical_group: "Medical, group",
+  home: "Home insurance",
 };
 
 const Demo = () => <p className={s["demo"]}>{useSay()("demo.line")}</p>;

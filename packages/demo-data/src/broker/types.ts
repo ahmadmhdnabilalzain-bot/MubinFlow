@@ -41,13 +41,16 @@ export type StaffSlot =
 // ------------------------------------------------------------ reference
 
 export type BrokerLine = "motor" | "medical";
+/** A line of cover a policy can be in: the quotation lines and home. */
+export type CoverLine = BrokerLine | "home";
 /** The three commission lines an insurer pays a rate for. */
 export type CommissionLine =
-  | "motor" | "medical_individual" | "medical_group";
+  | "motor" | "medical_individual" | "medical_group" | "home";
 
 export type PolicyKind =
   | "motor_comprehensive" | "motor_third_party"
-  | "medical_individual" | "medical_family" | "medical_group";
+  | "medical_individual" | "medical_family" | "medical_group"
+  | "home";
 
 export type Emirate = "Dubai" | "Abu Dhabi" | "Sharjah";
 
@@ -225,6 +228,23 @@ export type PolicyStatus =
 /** Cover is in force: live or renewal-due. */
 export const IN_FORCE: readonly PolicyStatus[] = ["live", "renewal-due"];
 
+/** The home a home policy covers (fictional address, plain words). */
+export interface HomeDetails {
+  address: string;
+  emirate: Emirate;
+  dwelling: "apartment" | "villa";
+  tenure: "owner" | "tenant";
+  areaSqm: number;
+  builtYear: number;
+  /** Covers taken, with the sum insured of each, in whole fils. */
+  covers: readonly { id: string; label: string;
+    sumFils: number }[];
+  /** Excess lines in plain words, e.g. "Contents: AED 250". */
+  excess: readonly string[];
+  /** Optional covers and terms in plain words. */
+  terms: readonly string[];
+}
+
 export interface Policy {
   id: string;
   policyNo: string;
@@ -247,6 +267,8 @@ export interface Policy {
   /** premiumFils + vatFils (broker fee is a separate invoice line). */
   totalFils: Fils;
   vehicleIds: readonly string[];
+  /** Home policies: the home and what is covered (home-online.ts). */
+  home?: HomeDetails;
   /** Individual and family medical: the people covered. */
   coveredClientIds: readonly string[];
   /** Group medical: member ids (GroupMember). */

@@ -18,6 +18,7 @@ export const EN = {
   "seg.all": "All clients",
   "seg.motor": "Motor",
   "seg.medical": "Medical",
+  "seg.home": "Home",
   "seg.renewal": "Renewal due",
   "seg.pastdue": "Overdue",
   "producer": "Producer",

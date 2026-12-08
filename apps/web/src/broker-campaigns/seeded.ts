@@ -92,6 +92,7 @@ const SPECS: readonly Spec[] = [
 ];
 
 const KIND_LINE = (p: Policy) => p.kind.startsWith("motor") ? "motor"
+  : p.kind === "home" ? "home"
   : p.kind === "medical_group" ? "medical_group" : "medical_individual";
 
 export function seededCampaigns(b: BrokerBook): SeededCampaign[] {

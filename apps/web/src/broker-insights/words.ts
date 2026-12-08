@@ -51,6 +51,7 @@ export const EN = {
   "bi.line.motor": "Motor",
   "bi.line.medical_individual": "Individual and family medical",
   "bi.line.medical_group": "Group medical",
+  "bi.line.home": "Home",
   "bi.line.medical": "Medical",
   "bi.line.all": "All lines",
   // Columns shared
@@ -366,6 +367,7 @@ export const AR: Record<WordKey, string> = {
   "bi.line.motor": "المركبات",
   "bi.line.medical_individual": "الطبي للأفراد والعائلات",
   "bi.line.medical_group": "الطبي الجماعي",
+  "bi.line.home": "Home",
   "bi.line.medical": "الطبي",
   "bi.line.all": "كل الأنواع",
   "bi.col.month": "الشهر",

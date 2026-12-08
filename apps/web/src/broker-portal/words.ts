@@ -107,6 +107,7 @@ export const KIND_WORD: Record<string, string> = {
   medical_individual: "Medical, individual",
   medical_family: "Medical, family",
   medical_group: "Medical, group",
+  home: "Home insurance",
 };
 
 /** The words on My cover and My network. Arabic is in `words-ar.ts`. */

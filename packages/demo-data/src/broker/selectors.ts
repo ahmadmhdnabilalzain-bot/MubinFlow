@@ -1,7 +1,7 @@
 import { fils, type Fils } from "@payroll/engine";
 import { diffDays } from "./dates";
 import type {
-  BrokerBook, BrokerClient, BrokerLine, BrokerMessage, Claim,
+  BrokerBook, BrokerClient, BrokerLine, CoverLine, BrokerMessage, Claim,
   ClientDocument, ConsentPurpose, ConsentRecord, CommissionLine,
   GroupMember, Household, InsurerMessage, IsoDate, Policy,
   PremiumInvoice, RenewalState,
@@ -17,7 +17,8 @@ import { sum } from "./util";
 
 const isLive = (p: Policy): boolean => IN_FORCE.includes(p.status);
 const isMotor = (p: Policy): boolean => p.kind.startsWith("motor");
-const isMedical = (p: Policy): boolean => !isMotor(p);
+const isMedical = (p: Policy): boolean => p.kind.startsWith("medical");
+const isHome = (p: Policy): boolean => p.kind === "home";
 const byDate = <T>(key: (x: T) => string) =>
   (a: T, b: T): number => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
 
@@ -281,7 +282,7 @@ export const reconcileAll = (book: BrokerBook,
 
 export interface BookRow {
   insurerId: string;
-  line: BrokerLine;
+  line: CoverLine;
   commissionLine: CommissionLine;
   policies: number;
   premiumFils: Fils;
@@ -292,7 +293,7 @@ export interface BookRow {
 
 export interface BookOfBusiness {
   rows: BookRow[];
-  byLine: Record<BrokerLine, { policies: number; premiumFils: Fils }>;
+  byLine: Record<CoverLine, { policies: number; premiumFils: Fils }>;
   byInsurer: Record<string, { policies: number; premiumFils: Fils }>;
   totalPremiumFils: Fils;
   totalPolicies: number;
@@ -303,7 +304,8 @@ export function bookOfBusiness(book: BrokerBook): BookOfBusiness {
   const live = book.policies.filter(isLive);
   const rows = new Map<string, BookRow>();
   for (const p of live) {
-    const line: BrokerLine = isMotor(p) ? "motor" : "medical";
+    const line: CoverLine = isMotor(p) ? "motor"
+      : isHome(p) ? "home" : "medical";
     const x = book.expectedCommissions.find((e) => e.policyId === p.id
       && (e.kind === "new_business" || e.kind === "renewal"));
     const cl = x?.line ?? (isMotor(p) ? "motor" : "medical_individual");
@@ -321,7 +323,8 @@ export function bookOfBusiness(book: BrokerBook): BookOfBusiness {
     a.insurerId < b.insurerId ? -1 : a.insurerId > b.insurerId ? 1
       : a.commissionLine < b.commissionLine ? -1 : 1);
   const byLine = { motor: { policies: 0, premiumFils: fils(0n) },
-    medical: { policies: 0, premiumFils: fils(0n) } };
+    medical: { policies: 0, premiumFils: fils(0n) },
+    home: { policies: 0, premiumFils: fils(0n) } };
   const byInsurer: BookOfBusiness["byInsurer"] = {};
   for (const r of list) {
     byLine[r.line].policies += r.policies;

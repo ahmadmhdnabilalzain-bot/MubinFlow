@@ -36,7 +36,7 @@ export function ClientList() {
           r.lines.length === 0 ? <span className={s.quiet}>
             {say("no.cover")}</span>
             : r.lines.map((l) => say(l === "motor" ? "seg.motor"
-              : "seg.medical")).join(", ")) },
+              : l === "home" ? "seg.home" : "seg.medical")).join(", ")) },
         { key: "next", label: say("col.next"), render: (r) =>
           r.nextEnd === null ? <Dash say={say} />
             : dayWords(r.nextEnd, lang) },

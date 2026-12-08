@@ -5,7 +5,8 @@
  */
 export { diffDays } from "@payroll/demo-data/broker/dates";
 export type {
-  BrokerBook, BrokerClient, BrokerLine, Claim, Emirate, GroupMember,
+  BrokerBook, BrokerClient, BrokerLine, Claim, CoverLine, Emirate,
+  GroupMember,
   NetworkTier, Policy, Quote, Vehicle,
 } from "@payroll/demo-data/broker/types";
 export { IN_FORCE } from "@payroll/demo-data/broker/types";

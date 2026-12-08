@@ -22,12 +22,19 @@ const openCover = { label: W.openCover, href: portalHref("cover") };
 const handler = { label: W.messageHandler, href: portalHref("messages") };
 
 /** No policy of the kind the question names (or none at all). */
-export function none(intent: string, line: "motor" | "medical" | "any")
+export function none(intent: string,
+  line: "motor" | "medical" | "home" | "any")
   : Reply {
   if (line === "medical") {
     return { intent, lines: [say(W.noMedicalPolicy)], used: "Your policies",
       buttons: [{ label: W.healthQuote, href: quoteHref("health") },
         openCover] };
+  }
+  if (line === "home") {
+    return { intent, lines: [say("I cannot see a current home policy " +
+      "on your account.")], used: "Your policies",
+    buttons: [{ label: "Get a home quote", href: quoteHref("home") },
+      openCover] };
   }
   const what = line === "motor" ? "motor " : "";
   return { intent, lines: [say(`I cannot see a current ${what}policy on ` +
