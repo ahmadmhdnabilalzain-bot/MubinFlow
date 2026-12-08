@@ -21,6 +21,7 @@ tests/unit/broker-bk1-remit.test.ts
 tests/unit/broker-bk1f-once.test.ts
 tests/unit/broker-bk2.test.ts
 tests/unit/broker-bk3.test.ts
+tests/unit/broker-bk4.test.ts
 tests/unit/broker-bo1.test.ts
 tests/unit/broker-book-consistency.test.ts
 tests/unit/broker-book.test.ts
@@ -38,6 +39,7 @@ tests/unit/broker-clients.test.ts
 tests/unit/broker-cm1.test.ts
 tests/unit/broker-commission-render.test.tsx
 tests/unit/broker-commission.test.ts
+tests/unit/broker-comms-inbound.test.ts
 tests/unit/broker-comms.test.ts
 tests/unit/broker-company.test.ts
 tests/unit/broker-compliance.test.ts
@@ -51,6 +53,7 @@ tests/unit/broker-docs.test.ts
 tests/unit/broker-fleets-endorse.test.ts
 tests/unit/broker-fleets.test.ts
 tests/unit/broker-funnel-health.test.ts
+tests/unit/broker-funnel-home.test.ts
 tests/unit/broker-funnel-link.test.ts
 tests/unit/broker-funnel-price.test.ts
 tests/unit/broker-funnel-staff.test.ts
