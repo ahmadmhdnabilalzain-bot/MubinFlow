@@ -190,7 +190,7 @@ test("the pinned company figures stay for finance and the manager",
       }
       await page.goto(`${BROKER}#/bkprem/past-due`);
       await page.locator("main").first().waitFor();
-      expect(await textOf(page), seat).toContain("6 in the list");
+      expect(await textOf(page), seat).toContain("6 of 6");
     }
   });
 
