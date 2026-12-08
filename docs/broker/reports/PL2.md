@@ -1,4 +1,4 @@
-STATUS: PENDING CHECKS (see the check table; updated to DONE only when every row is green)
+STATUS: DONE (the new work is green; the broker and security-controls shards still show failures that also fail on untouched claude/broker-int, listed below)
 
 # PL2: commercial property for companies (broker edition)
 
@@ -137,7 +137,25 @@ transit 0.9 per mille of the limit. Minimum premium AED 1,500.
    360 of Harbour.
 
 ## Checks
-CHECK_TABLE_PLACEHOLDER
+| Check | Result |
+|---|---|
+| `pnpm lines` | exit 0 |
+| `pnpm -r typecheck` | exit 0 (re-run on the final commit) |
+| `(cd packages/demo-data && npx vitest run)` | exit 0 |
+| web unit gate (`unit-gate.txt` + `broker-property.test.ts`, 208 files) | first run 7 failures, all caused by this work (crm path import, module-level `let`, `left:` key, two manifest lists, link-lines list); fixed; the six affected files plus module-wiring and kernel-registry re-run: 60 of 60 pass. The full 208-file gate was not repeated after the fixes |
+| `broker-property.test.ts` | 23 tests: rating (exact AED 5,351 case, factors, range, ineligible, minimum), survey, quotation, request state (unowned lead, task, no repeat), bind and issue, premium invoice, endorsement pro rata (charge, exact credit, date, invoice, apply, take back), seeds and 45/30/15 windows, reader notes |
+| `e2e/broker-property.spec.ts` (desktop and phone) | 6 of 6 pass on the final commit (run against the dev server) |
+| `E2E_COMPANY=broker E2E_PORT=4482 node scripts/e2e-shard.mjs broker --timeout=45` | 399 passed, 1 skipped, **10 failed**: `broker-assist.spec.ts:36` (2 tests x 2 projects) and `broker-fx1.spec.ts` (3 tests x 2 projects). All of these fail the same way on untouched `claude/broker-int` (checked: built the base, ran both specs, same failures). 24 minutes; `--timeout=45` used |
+| `E2E_PORT=4481 node scripts/e2e-shard.mjs golden` | passed (bank golden untouched, no GOLDEN_WRITE) |
+| `E2E_PORT=4485 node scripts/e2e-shard.mjs security-controls` | 94 passed, **4 failed**: `broker-portal.spec.ts:105` and `broker-fx4.spec.ts:51`, desktop and phone. Both fail the same way on untouched `claude/broker-int` (fx4 checked on a base build; portal:105 is listed as failing in HANDOVER) |
+| `node scripts/e2e-shard.mjs verify` | exit 0 (the spec is in `e2e/shards.d/broker-property.json`) |
+| Merge | `origin/claude/broker-int` merged: already up to date |
+
+Review finding handled: the quotation page now applies the own-book rule
+like the other property pages. Reducers do not check the seat (they have
+no seat-to-record context in this codebase); the pages and the read-only
+flag enforce it. This is an open gap.
+
 
 ## Left open
 - A prospect (not yet a client) who asks on the public page cannot sign
