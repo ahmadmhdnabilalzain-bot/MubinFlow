@@ -35,7 +35,7 @@ are 23 px at 390 px (performance page, BK3).
 |---|---|
 | `pnpm lines` | pass |
 | `pnpm -r typecheck` | pass |
-| Unit set plus `broker-fx6.test.ts` | pass: 104 files, 1,477 tests (1 skipped) |
+| Unit set plus `broker-fx6.test.ts` | pass: 107 files, 1,518 tests (1 skipped), after merging the newest `claude/broker-int` |
 | `broker-fx6.spec.ts` (13 tests, in the broker shard) | pass |
 | broker shard | 329 passed, 6 failed, all in `broker-fx1.spec.ts` (3 tests on desktop and phone). The same 3 fail on unchanged `claude/broker-int` |
 | ledger shard | 53 passed; the 12 failures were `broker-paycom.spec.ts` before the start-screen fix; re-run alone after the fix: 14 passed |
@@ -43,3 +43,9 @@ are 23 px at 390 px (performance page, BK3).
 | golden shard | pass (2 passed) |
 
 Screenshots: `docs/broker/look/fx6/` (1440x900 and 390x844).
+
+After the last merge of `claude/broker-int` (one conflict in
+`broker-paycom.spec.ts`, resolved by keeping theirs and reapplying the
+Yousef and Vikram loop) I re-ran `broker-fx6`, `broker-paycom` and
+`broker-commission` on a fresh broker build: 60 passed. The ledger,
+payables and golden shards ran on the build before that merge.
