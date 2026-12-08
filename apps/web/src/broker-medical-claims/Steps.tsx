@@ -5,11 +5,11 @@ import { BROKER_NOW } from "../broker-claimdesk/source";
 import { deskNow, msToInstant } from "../broker-claimdesk/clock";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Button } from "../ui/Button";
-import { SectionHeader } from "../ui/kit";
 import type { MedicalClaimRow } from "./source";
 import { actorOf, movesFrom, type MedStatus } from "./state";
 import * as W from "./words";
 import { pick } from "./words";
+import s from "./medical.module.css";
 
 /** The roles that may move a medical claim (the claims pages' seats). */
 const MAY = ["gm", "manager", "employee"];
@@ -44,28 +44,34 @@ export function Steps({ r }: { r: MedicalClaimRow }) {
     r.status === "more-information-needed" ? L(W.RESEND_BUTTON)
       : L(W.OURS_BUTTON[to] ?? W.RESEND_BUTTON);
   return (
-    <section data-medical-steps={r.id}>
-      <SectionHeader title={L(W.NEXT_H)} level={2} />
-      <p data-medical-actor={actorOf(r.status)}>
+    <section className={s.steps} data-medical-steps={r.id}>
+      <h2 className={s.stepsTitle}>{L(W.NEXT_H)}</h2>
+      <p className={s.actor} data-medical-actor={actorOf(r.status)}>
         {L(W.WHO_NOW[actorOf(r.status)])}</p>
       {r.status === "more-information-needed" && <p>{L(W.MORE_INFO_NOTE)}</p>}
       {!can && <p>{L(W.VIEW_ONLY)}</p>}
-      {ours.map((m) => (
-        <Button key={m.to} variant="primary" disabled={!can}
-          data-medical-move={m.to} onClick={() => press(m.to)}>
-          {oursLabel(m.to)}
-        </Button>
-      ))}
-      {answers.length > 0 && (
-        <>
-          <SectionHeader title={L(W.ANSWER_H)} level={2}
-            sub={L(W.ANSWER_LEDE)} />
-          {answers.map((m) => (
-            <Button key={m.to} variant="secondary" disabled={!can}
+      {ours.length > 0 && (
+        <div className={s.bar}>
+          {ours.map((m) => (
+            <Button key={m.to} variant="primary" disabled={!can}
               data-medical-move={m.to} onClick={() => press(m.to)}>
-              {L(W.ANSWER_BUTTON[m.to] ?? W.ANSWER_BUTTON.accepted!)}
+              {oursLabel(m.to)}
             </Button>
           ))}
+        </div>
+      )}
+      {answers.length > 0 && (
+        <>
+          <h2 className={s.stepsTitle}>{L(W.ANSWER_H)}</h2>
+          <p className={s.hint}>{L(W.ANSWER_LEDE)}</p>
+          <div className={s.bar}>
+            {answers.map((m) => (
+              <Button key={m.to} variant="secondary" disabled={!can}
+                data-medical-move={m.to} onClick={() => press(m.to)}>
+                {L(W.ANSWER_BUTTON[m.to] ?? W.ANSWER_BUTTON.accepted!)}
+              </Button>
+            ))}
+          </div>
         </>
       )}
     </section>

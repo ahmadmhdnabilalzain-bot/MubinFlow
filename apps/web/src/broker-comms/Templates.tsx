@@ -1,4 +1,4 @@
-import { PageHead } from "../ui/templates";
+import { Page, PageHead } from "../ui/templates";
 import { CHANNEL_WORD } from "./timeline";
 import s from "./comms.module.css";
 import { TEMPLATES } from "./templates";
@@ -7,7 +7,7 @@ import { EN } from "./words";
 /** The standard messages, with their placeholders as written. */
 export function Templates() {
   return (
-    <div className={s.stack}>
+    <Page>
       <PageHead title={EN.templatesTitle} lede={EN.templatesLede}
         back={{ label: EN.backInbox, href: "#/broker-comms/client" }} />
       <p className={s.demo}>{EN.demo}</p>
@@ -24,6 +24,6 @@ export function Templates() {
           </li>
         ))}
       </ul>
-    </div>
+    </Page>
   );
 }

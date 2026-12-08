@@ -92,13 +92,15 @@ function Row(p: { r: RenewalRow; canWork: boolean }) {
     <li className={s.row}>
       <div className={s.head}>
         <Face id={r.producer} name={r.clientName} />
-        <a className={s.name} href={clientHref(r.clientId)}>
+        <a className={`${s.name} ${s.tap}`}
+          href={clientHref(r.clientId)}>
           {r.clientName}</a>
         <StatusChip tone={TONE[r.group]}>{GROUP_WORD[r.group]}</StatusChip>
       </div>
       <dl className={s.facts}>
         <div><dt>{R.colPolicy}</dt><dd>
-          <a href={policyHref(r.clientId, r.policyId)}>{r.policyNo}</a>
+          <a className={s.tap}
+            href={policyHref(r.clientId, r.policyId)}>{r.policyNo}</a>
           {" · "}{r.planName}</dd></div>
         <div><dt>{R.colInsurer}</dt><dd>{r.insurerName}</dd></div>
         <div><dt>{R.colEnds}</dt><dd>{whenText(r)}</dd></div>

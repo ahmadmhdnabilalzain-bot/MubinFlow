@@ -7,7 +7,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { Money } from "../ui/Money";
 import { BarChart, ReportPage, type BarDatum, type Cell }
   from "../ui/templates";
-import { attainment, performance, slotWord } from "./model";
+import { attainment, performance } from "./model";
 import { DEMO_LINE, splitHref, W } from "./words";
 
 /** "6 this month, 12 this year": words keep the two counts apart. */
@@ -30,7 +30,7 @@ export function Performance() {
   const rows = performance(book, payees, SLOT_TARGETS, paid);
   const name = (id: string): string => data.employee(id).name[lang];
   const cells: Cell[][] = rows.map((r) => [
-    `${name(r.employeeId)}, ${slotWord(r.slot)}`,
+    `${name(r.employeeId)}\n${r.role}`,
     { fils: r.premiumMonth },
     `${attainment(r.premiumMonth, r.target.monthPremium)}% of ` +
       `AED ${Number(r.target.monthPremium / 100n).toLocaleString("en-GB")}`,
@@ -40,14 +40,15 @@ export function Performance() {
   const sum = (f: (r: (typeof rows)[number]) => bigint): bigint =>
     rows.reduce((n, r) => n + f(r), 0n);
   const month = sum((r) => r.premiumMonth);
-  const bars: BarDatum[] = rows.map((r) => ({ label: name(r.employeeId),
+  const bars: BarDatum[] = rows.map((r) => ({
+    label: name(r.employeeId).split(" ")[0] ?? r.slot,
     value: r.premiumMonth, focus: r.premiumMonth >=
       r.target.monthPremium }));
   return (
     <ReportPage title={W.perfTitle} period={W.perfPeriod}
       figure={{ label: W.perfFigure, value: <Money
         value={fils(month)} size="lg" tween={false} /> }}
-      meta={<span>{W.perfInk}</span>}
+      meta={<span>{W.perfInk}</span>} roomy
       columns={[{ label: W.colPerson },
         { label: W.colMonth, end: true, money: true },
         { label: W.colTarget, end: true, money: true },

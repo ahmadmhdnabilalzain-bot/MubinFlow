@@ -3,7 +3,7 @@ import { Related } from "../broker-links/Related";
 import { relatedOfIds } from "../broker-links/model";
 import { Card, StatusChip } from "../ui/kit";
 import { Money } from "../ui/Money";
-import { KeyValues, PageFoot, PageHead } from "../ui/templates";
+import { KeyValues, Page, PageFoot, PageHead } from "../ui/templates";
 import { RulesBanner } from "./Banner";
 import { GaragePanel } from "./GaragePanel";
 import { useLoaded } from "./hooks";
@@ -21,8 +21,9 @@ export function ClaimPage(p: { id: string }) {
   const book = useBook();
   const loaded = useLoaded(book, p.id);
   if (loaded === null) {
-    return <PageHead title={W.notFound} lede={W.notFoundLede}
-      back={{ label: W.listTitle, href: "#/broker-motorclaims/claims" }} />;
+    return <Page><PageHead title={W.notFound} lede={W.notFoundLede}
+      back={{ label: W.listTitle, href: "#/broker-motorclaims/claims" }} />
+    </Page>;
   }
   const { linked, c } = loaded;
   const fault = c.report !== null && c.confirmed.fault === true
@@ -31,7 +32,7 @@ export function ClaimPage(p: { id: string }) {
   const Scenario = route === null || route === "garage" ? null
     : scenarioFor(route);
   return (
-    <div className={s.stack}>
+    <Page>
       <PageHead title={W.claim(c.claimNo)}
         lede={`${linked.client.name}, ${linked.vehicle?.plate ?? ""}`}
         back={{ label: W.listTitle, href: "#/broker-motorclaims/claims" }}
@@ -78,6 +79,6 @@ export function ClaimPage(p: { id: string }) {
       <Related groups={relatedOfIds(book, { clientId: linked.client.id,
         policyId: linked.policy.id, vehicleId: linked.vehicle?.id })} />
       <PageFoot />
-    </div>
+    </Page>
   );
 }

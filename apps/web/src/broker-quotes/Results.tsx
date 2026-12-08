@@ -92,7 +92,8 @@ export function Results(p: { q: Quotation; asOfYear: number;
                       {r.addOns.map((a) => a.status === "not_offered" ? (
                         <li key={a.code}>
                           <span className={s.addRow}>
-                            <span className={s.addSlot} aria-hidden="true" />
+                            <span className={`${s.addSlot} ${s.slotNone}`}
+                              aria-hidden="true" />
                             <span className={s.addText}>
                               <span>{addOnWord(a.code)}</span>
                               <small className={s.muted}>{W.notOffered}
@@ -100,7 +101,8 @@ export function Results(p: { q: Quotation; asOfYear: number;
                       ) : a.status === "included" ? (
                         <li key={a.code}>
                           <span className={s.addRow}>
-                            <span className={s.addSlot} aria-hidden="true" />
+                            <span className={`${s.addSlot} ${s.slotIn}`}
+                              aria-hidden="true" />
                             <span className={s.addText}>
                               <span>{addOnWord(a.code)}</span>
                               <small>{W.included}</small></span></span></li>

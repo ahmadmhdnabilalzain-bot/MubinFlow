@@ -1,4 +1,5 @@
 import type { Fils } from "@payroll/engine";
+import b from "../ui/button.module.css";
 import { Money } from "../ui/Money";
 import { StatusPill, FilterList, type StatusTone } from "../ui/templates";
 import { useDemo } from "../demo/state";
@@ -68,7 +69,8 @@ export function ClaimList() {
       segments={[{ id: "all", label: W.segAll, match: () => true },
         { id: "open", label: W.segOpen, match: (r) => r.open }]}
       empty={W.empty}
-      actions={<a href="#/broker-motorclaims/intake">{W.start}</a>}
+      actions={<a className={`${b.btn} ${b.primary}`}
+        href="#/broker-motorclaims/intake">{W.start}</a>}
       columns={[
         { key: "no", label: W.colClaim, render: (r) => (
           <span className={s.cell}>{r.claimNo}<small>{r.client}</small>

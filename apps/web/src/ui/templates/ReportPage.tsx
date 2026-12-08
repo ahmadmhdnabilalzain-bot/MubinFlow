@@ -129,6 +129,12 @@ export function ReportPage(p: {
    * footer. Off (the default), the page is drawn as before.
    */
   framed?: boolean | undefined;
+  /**
+   * A wide table (many columns): the first column keeps room for a name
+   * on two lines (a line break in the cell shows), and the figure
+   * columns may wrap instead of pushing the table past its card.
+   */
+  roomy?: boolean | undefined;
 }) {
   const { t, lang } = useLocale();
   const { state } = useDemo();
@@ -203,7 +209,7 @@ export function ReportPage(p: {
     <div className={framed ? `${s.tableScroll} ${s.framedScroll}`
       : s.tableScroll} role="region" tabIndex={0}
       aria-label={p.title}>
-      <table className={s.table}>
+      <table className={s.table} data-roomy={p.roomy === true}>
         <thead>
           <tr>{p.columns.map((c) => (
             <th key={c.label} scope="col" data-end={c.end === true}>

@@ -206,7 +206,9 @@ export function ActivityList(p: { crm: Crm }) {
                     {say("act.overdueTag")}</StatusChip></>}
                   {today && <> <StatusChip tone="info">
                     {say("act.todayTag")}</StatusChip></>}</span>
-                  <a href={recordHref(a.recordKind, a.recordId)}>
+                  <a href={recordHref(a.recordKind, a.recordId)}
+                    className={crm.state.crm.sector === "broker"
+                      ? s.tap : undefined}>
                     {say("act.on", { record: recordName(crm, a.recordKind,
                       a.recordId) })}</a>
                 </div>

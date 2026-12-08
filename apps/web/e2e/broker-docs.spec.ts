@@ -30,7 +30,9 @@ test("a producer scans a registration card and files it", async ({ page }) => {
   await go(page, "#/");
   await roleAs(page, /Account handler/);
   await go(page, "#/broker-docs/scan");
-  await expect(page.getByRole("heading", { level: 2,
+  // FX8: the page's one title is now its h1 (it was an h2 under the
+  // "Filed documents" list's h1, and that list is hidden while empty).
+  await expect(page.getByRole("heading", { level: 1,
     name: "Scan a document" })).toBeVisible();
   await expect(page.getByText(/Demo: scanning is simulated/))
     .toBeVisible();

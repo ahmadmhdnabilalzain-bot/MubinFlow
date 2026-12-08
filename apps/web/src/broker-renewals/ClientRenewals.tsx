@@ -32,7 +32,7 @@ export function ClientRenewals(p: { scope: ReadonlySet<string> }) {
     book.policies.find((x) => x.id === id)?.policyNo ?? id;
   const day = (iso: string): string => formatDate(iso, lang);
   const link = (clientId: string, id: string): ReactElement =>
-    <a href={policyHref(clientId, id)}>{no(id)}</a>;
+    <a className={s.tap} href={policyHref(clientId, id)}>{no(id)}</a>;
   if (open.length + done.length + sent.length === 0) return null;
   return (
     <Panel title={A.sectionTitle} count={open.length + done.length}

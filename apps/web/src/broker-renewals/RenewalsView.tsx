@@ -87,7 +87,8 @@ function Renewal({ r, canAct }: { r: RenewalRow; canAct: boolean }) {
         <Money value={r.totalFils} size="sm" />
       </div>
       <p className={s.meta}>
-        <a href={policyHref(r.clientId, r.policyId)}>{r.policyNo}</a>
+        <a className={s.tap}
+          href={policyHref(r.clientId, r.policyId)}>{r.policyNo}</a>
         {" · "}{r.planName} · {r.insurerName}
       </p>
       <p className={s.when}>{whenText(r)}</p>

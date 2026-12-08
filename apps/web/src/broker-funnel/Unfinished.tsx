@@ -10,6 +10,7 @@ import { expectedCommission } from "./commission";
 import { knownPeople, personalLink } from "./known";
 import { quoteHref } from "./link";
 import { seenOf } from "./seen";
+import { SEEDED_JOURNEYS } from "./seed";
 import { journeysOf } from "./state";
 import type { Journey } from "./types";
 import { useSay } from "./words";
@@ -32,8 +33,11 @@ export function Unfinished(_p: ViewProps) {
   const { state } = useDemo();
   if (!SEATS.includes(state.role) || state.clientId !== null ||
     state.readOnly) return <Outside />;
-  const rows = journeysOf(state.brokerFunnel).filter((j) =>
-    j.status !== "open" || j.step !== "about").reverse();
+  // Newest first: the store's own journeys, then the seeded visitors
+  // (who began before the demo's store did).
+  const rows = [...journeysOf(state.brokerFunnel).filter((j) =>
+    j.status !== "open" || j.step !== "about").reverse(),
+  ...SEEDED_JOURNEYS.slice().reverse()];
   const people = knownPeople(state).filter((p) =>
     !p.leadId.startsWith("b-lead-fn-")).slice(0, 4);
   const book = brokerBook();

@@ -266,3 +266,10 @@
     transition: none;
   }
 }
+
+/* The broker's phone rows: a link in a row is a 44 px target. */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

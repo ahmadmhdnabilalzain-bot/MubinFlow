@@ -10,7 +10,7 @@ import { Money } from "../ui/Money";
 import b from "../ui/button.module.css";
 import { Card } from "../ui/kit";
 import { useToast } from "../ui/Toast";
-import { KeyValues, PageHead, StatusPill } from "../ui/templates";
+import { KeyValues, Page, PageHead, StatusPill } from "../ui/templates";
 import { LINK_METHODS, PROVIDER_NAME, demoProvider, type LinkMethod }
   from "./provider";
 import { MAX_INSTALMENTS } from "./state";
@@ -38,13 +38,14 @@ export function InvoicePage(p: { id: string }) {
     || x.inv.invoiceNo.toLowerCase() === key);
   const crumbs = [{ label: t("bkPrem.title"), href: "#/bkprem/premiums" }];
   if (v === undefined) {
-    return <PageHead title={t("bkPrem.notFound")} crumbs={crumbs} />;
+    return <Page><PageHead title={t("bkPrem.notFound")} crumbs={crumbs} />
+    </Page>;
   }
   const { inv } = v;
   const st = premiumStateOf(b, v, state.bkPrem);
   const date = (d: string): string => formatDate(d, lang);
   return (
-    <div className={s.stack}>
+    <Page>
       <PageHead title={inv.invoiceNo} crumbs={crumbs}
         state={{ word: t(WORD[st] as "bkPrem.stPaid"),
           tone: st === "paid" ? "success" : st === "overdue"
@@ -64,7 +65,7 @@ export function InvoicePage(p: { id: string }) {
       <PlanCard v={v} />
       <Receipts id={inv.id} />
       <Related groups={relatedOfInvoice(b.book, inv.id)} />
-    </div>
+    </Page>
   );
 }
 
