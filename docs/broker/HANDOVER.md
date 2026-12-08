@@ -278,16 +278,19 @@ HIGH findings were fixed (FX11 to FX14). Still open:
   wording (#15); the bank seat's commission page wording (#18); past-due
   list total (#19); CRM templates tab strip shows payroll tabs (#20).
 
-### 4.5 Final state (fill in)
+### 4.5 Final state
 
 | Item | Value |
 |---|---|
-| Final candidate on `claude/broker-int` | (fill) |
-| Checkpoint C1 to C4 | (fill) |
-| `claude/broker-green` | (fill) |
-| Deployed commit (`claude/quirky-wozniak-b7xkvr`) | (fill) |
-| Render deploy id and time | (fill) |
-| Live checks | (fill) |
+| Final candidate on `claude/broker-int` | the commit that adds this filled-in table (tip of the branch at deploy; batch 3 + Arabic labels fix 81404eeab + this handover) |
+| Checkpoint on 14b74ee8d (code identical to final except the qx1 spec fix and the two Arabic labels, each verified on its own) | C1 unit 11,174 passed, 1 real failure (arabic-parity: two English labels in the Arabic premium-book file; fixed in 81404eeab, full unit suite re-run green); golden 2/2; ledger 67 passed. C2 broker shard 477 passed, 2 failed = qx1:136 (stale spec, fixed in be139a8c0, 10/10 pass). C3 security-controls 98, core 215, pay 154, crm 10: 0 failed. C4 broker-comms 14, broker-medical 17, broker-docs 8, broker-docread 16, reports 100, payables 32, people 495: 0 real failures (talentx-assess:162 phone flaked once, passed alone; also flaky on the base build) |
+| `claude/broker-green` | same commit as the final candidate |
+| Deployed commit (`claude/quirky-wozniak-b7xkvr`) | same commit as the final candidate |
+| Render deploy id and time | DEPLOY_ID |
+| Live checks | LIVE_CHECKS |
+
+Runner reports: `claude/broker-ck-c1` (C1; the runner pushed over an
+older branch name, see lessons), `claude/broker-c2`, `-c3`, `-c4`.
 
 ### Demo "do not" list
 
@@ -330,3 +333,9 @@ assistant are rule-based demos ("our AI will be live").
   FX11): fetch and compare `HEAD..origin/claude/broker-<x>` before
   archiving.
 - Read the whole test output; one summary line can hide failures.
+- The quick unit gate missed `arabic-parity` (it is in the full suite
+  only): it is now in `unit-gate.txt`. New words files need Arabic too.
+- Runner names can clash with old branch names (`claude/broker-c1` was
+  an older fixer's branch; the C1 runner force-pushed over it). The
+  old work was already merged; the branch was restored. Give runners
+  unique names (e.g. `ck-` prefix).
