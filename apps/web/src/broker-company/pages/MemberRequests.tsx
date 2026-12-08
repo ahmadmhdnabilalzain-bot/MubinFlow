@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DayInput } from "../../broker-docread/DayInput";
 import b from "../../ui/button.module.css";
 import { useToast } from "../../ui/Toast";
 import { addAction, leaveAction } from "../../broker-group-medical/build";
@@ -39,6 +40,9 @@ export function Requests(p: { co: GroupCompany;
   const [sent, setSent] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }):
     void => { setF({ ...f, [k]: e.target.value }); setError(null); };
+  /** A date typed day first (27/10/2026) keeps an ISO day. */
+  const day = (k: keyof typeof f) => (v: string): void =>
+    set(k)({ target: { value: v } });
   const census = censusOf(p.co.client.id, state);
   const by = contact?.name ?? "Company contact";
   const stamp = { by: `${by} (company)`, role: state.role, on: today };
@@ -141,16 +145,16 @@ export function Requests(p: { co: GroupCompany;
               onChange={set("gender")}>
               <option value="female">{say("female")}</option>
               <option value="male">{say("male")}</option></select>)}
-            {field("Date of birth", <input type="date" value={f.dob}
-              onChange={set("dob")} />)}
+            {field("Date of birth", <DayInput value={f.dob}
+              onChange={day("dob")} />)}
             {field(newborn ? "Emirates ID (if issued)" : "Emirates ID",
               <input value={f.eid} placeholder="784-1990-1234567-1"
                 onChange={set("eid")} />)}
             {!newborn && f.relation === "employee" &&
-              field("Visa ends", <input type="date" value={f.visa}
-                onChange={set("visa")} />)}
-            {field("Joining date", <input type="date" value={f.on}
-              onChange={set("on")} />)}
+              field("Visa ends", <DayInput value={f.visa}
+                onChange={day("visa")} />)}
+            {field("Joining date", <DayInput value={f.on}
+              onChange={day("on")} />)}
           </div>
           <p className={s["note"]}>{say("joiner.note")}</p>
           {error !== null && <p role="alert" className={s["error"]}>
@@ -169,9 +173,8 @@ export function Requests(p: { co: GroupCompany;
             <option value="">{say("choose")}</option>
             {leavable.map((m) => <option key={m.id} value={m.id}>
               {m.name}</option>)}</select>)}
-          {field("Last day of cover", <input type="date" value={leaver.on}
-            onChange={(e) => setLeaver({ ...leaver, on: e.target.value })}
-          />)}
+          {field("Last day of cover", <DayInput value={leaver.on}
+            onChange={(v) => setLeaver({ ...leaver, on: v })} />)}
           {error !== null && <p role="alert" className={s["error"]}>
             {error}</p>}
           <div className={s["row"]}>

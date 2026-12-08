@@ -33,7 +33,7 @@ for (const size of [{ name: "desktop", width: 1440, height: 900 },
   test.describe(`chat assistant at ${size.name}`, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
 
-    test("Faisal Barakat: hospitals in Sharjah, then Paediatrics",
+    test("Faisal Barakat: hospitals in Sharjah, then Children",
       async ({ page }) => {
         await signIn(page, "client:cli-053", "#/client");
         await page.getByTestId("ask-open").click();
@@ -42,7 +42,7 @@ for (const size of [{ name: "desktop", width: 1440, height: 900 },
         await ask(page, "Which hospitals in Sharjah are covered?");
         await expect(panel.getByText("Which kind of care are you looking " +
           "for?")).toBeVisible();
-        await panel.getByRole("button", { name: "Paediatrics" }).click();
+        await panel.getByRole("button", { name: "Children" }).click();
         const log = page.getByTestId("ask-log");
         await expect(log.getByText("Yasmin Demo Hospital")).toBeVisible();
         await expect(log.getByText("From your policy NJM-2026-00090H, " +

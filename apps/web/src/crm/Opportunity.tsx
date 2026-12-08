@@ -315,7 +315,8 @@ export function OppPage(p: { crm: Crm; id: string }) {
           <Fact label={say("opp.weightedIs")}>
             <Explainable explanation={open ? forecastExplain(crm, [opp],
               `crm-forecast:opp:${opp.id}`, opp.name) : undefined}>
-              <Amt n={open ? Math.round(opp.value * chance / 100) : 0} />
+              <Amt n={open ? Math.round(opp.value * chance / 100)
+                : st?.kind === "won" ? opp.value : 0} />
             </Explainable></Fact>
         </dl>
         {open && (

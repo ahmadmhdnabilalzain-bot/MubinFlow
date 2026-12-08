@@ -15,7 +15,7 @@ async function fresh(page: Page, url = BROKER): Promise<void> {
 const noSideways = (page: Page) => page.evaluate(() =>
   document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-const DOORS = [/I am a customer/, /I am a company/,
+const DOORS = [/I am a client/, /I am a company/,
   /I work at the brokerage/];
 
 test("nobody signed in: the start screen with three doors", async ({
@@ -33,7 +33,7 @@ test("nobody signed in: the start screen with three doors", async ({
 
 test("the customer door opens the customer dashboard", async ({ page }) => {
   await fresh(page);
-  await page.getByRole("button", { name: /I am a customer/ }).click();
+  await page.getByRole("button", { name: /I am a client/ }).click();
   for (const n of ["Faisal Barakat", "Nadia Aziz", "Mazen Farouk"]) {
     await expect(page.getByRole("button", { name: new RegExp(n) }))
       .toBeVisible();
@@ -79,7 +79,7 @@ test("the brokerage door opens the staff home", async ({ page }) => {
   await page.getByRole("button", { name: /I work at the brokerage/ })
     .click();
   for (const n of ["Principal broker", "Sales team manager",
-    "Account handler", "Salesperson", "Finance officer", "Accountant",
+    "Account handler", "Finance officer", "Accountant",
     "HR"]) {
     await expect(page.getByText(n, { exact: true }).first()).toBeVisible();
   }
@@ -105,11 +105,11 @@ test("the full sign-in page stays reachable from the brokerage door",
 test("Switch view returns to the start screen from each dashboard",
   async ({ page }) => {
     await fresh(page);
-    await page.getByRole("button", { name: /I am a customer/ }).click();
+    await page.getByRole("button", { name: /I am a client/ }).click();
     await page.getByRole("button", { name: /Sign in as\s*Nadia Aziz/ })
       .click();
     await page.getByRole("button", { name: "Switch view" }).click();
-    await expect(page.getByRole("button", { name: /I am a customer/ }))
+    await expect(page.getByRole("button", { name: /I am a client/ }))
       .toBeVisible();
     await page.getByRole("button", { name: /I work at the brokerage/ })
       .click();
@@ -124,7 +124,7 @@ test("a deep link and a stored sign-in skip the start screen",
   async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("signedIn", "gm"));
     await page.goto(`${BROKER}#/broker/renewals`);
-    await expect(page.getByRole("button", { name: /I am a customer/ }))
+    await expect(page.getByRole("button", { name: /I am a client/ }))
       .toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 }).first())
       .toBeVisible();
@@ -132,7 +132,7 @@ test("a deep link and a stored sign-in skip the start screen",
 
 test("the bank never shows the start screen", async ({ page }) => {
   await fresh(page, "/?tenant=zarqan");
-  await expect(page.getByRole("button", { name: /I am a customer/ }))
+  await expect(page.getByRole("button", { name: /I am a client/ }))
     .toHaveCount(0);
   await expect(page.getByRole("button", { name: /Sign in as/ }).first())
     .toBeVisible();
@@ -140,7 +140,7 @@ test("the bank never shows the start screen", async ({ page }) => {
 
 test("a new visitor goes to the online quote journey", async ({ page }) => {
   await fresh(page);
-  await page.getByRole("button", { name: /I am a customer/ }).click();
+  await page.getByRole("button", { name: /I am a client/ }).click();
   const motor = page.getByRole("link", { name: "Get a motor quote" });
   await expect(motor).toHaveAttribute("href", "#/get-quote/motor");
   await motor.click();

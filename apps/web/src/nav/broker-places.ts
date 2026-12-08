@@ -92,15 +92,23 @@ export const BROKER_PLACES: Readonly<Record<string, Place>> = {
   "broker-compliance.audit": { group: "compliance" },
 };
 
-/**
- * Areas that stay where they are but are named as the broker names
- * them: the Home row says "Inbox" for the list the rail's Inbox opens,
- * and "Notices" for the page titled Notices (one word each).
- */
-export const BROKER_LABELS: Readonly<Record<string, string>> = {
+/** The generic commissions module is, for a broker, the outside agents
+ * (Demo): sample agents paid on their own, apart from the insurer
+ * statements. They keep their place; only the words change. */
+const BROKER_RELABEL: Readonly<Record<string, string>> = {
+  "commissions.statements": "Outside agents (Demo)",
+  "commissions.clawbacks": "Outside agents: cancelled policies (Demo)",
+  "commissions.settings": "Outside agents: settings (Demo)",
+  "commissions.report": "Outside agents: commission report (Demo)",
+  // The Home row names the Inbox list and the Notices page as the
+  // broker does (one word each); their Arabic words stay.
   "ops.tasks": "Inbox",
   "ops.announcements": "Notices",
 };
+
+/** Relabelled areas whose Arabic words are left as shipped. */
+const KEEP_AR: ReadonlySet<string> = new Set(["ops.tasks",
+  "ops.announcements"]);
 
 /** Office-running areas a broker's office does not have (IT stock,
  * equipment records, company cars, traffic fines, fleet reminders).
@@ -125,9 +133,10 @@ export function placeArea(a: Area): Area {
     CACHE.set(a, off);
     return off;
   }
-  const named = BROKER_LABELS[a.id];
-  const placed: Area = at === undefined ? named === undefined ? a
-    : { ...a, label: { en: named, ar: a.label.ar } }
+  const relabel = BROKER_RELABEL[a.id];
+  const placed: Area = at === undefined ? relabel === undefined ? a
+    : { ...a, label: { en: relabel, ar: KEEP_AR.has(a.id)
+      ? a.label.ar : relabel } }
     : { ...a, section: "broker", group: at.group,
       ...(at.roles === undefined ? {} : { roles: at.roles }),
       ...(at.label === undefined ? {} : { label: { en: at.label,

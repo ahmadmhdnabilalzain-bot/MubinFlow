@@ -28,16 +28,22 @@ export interface Prefill {
 
 interface Crmish {
   crm?: { leads?: readonly { id: string; name: string; phone: string;
-    email: string; state: string }[] };
+    email: string; state: string }[];
+  contacts?: readonly { id: string; name: string; phone: string;
+    email: string }[] };
 }
 
 /** Leads still being worked (not converted, not disqualified). */
 export function knownPeople(s: Crmish): KnownPerson[] {
-  return (s.crm?.leads ?? [])
+  const leads = (s.crm?.leads ?? [])
     .filter((l) => l.state === "new" || l.state === "working" ||
       l.state === "qualified")
     .map((l) => ({ leadId: l.id, name: l.name, phone: l.phone,
       email: l.email, campaignId: null }));
+  // A contact a campaign wrote to opens with their own details too.
+  const contacts = (s.crm?.contacts ?? []).map((c) => ({ leadId: c.id,
+    name: c.name, phone: c.phone, email: c.email, campaignId: null }));
+  return [...leads, ...contacts];
 }
 
 export const linksOf = (people: readonly KnownPerson[]): QuoteLink[] =>
@@ -46,7 +52,8 @@ export const linksOf = (people: readonly KnownPerson[]): QuoteLink[] =>
 
 /** A campaign recipient's link with their name (passed in by the page
  * from the campaigns module, so this file names no campaign type). */
-export type CampaignLink = QuoteLink & { name: string };
+export type CampaignLink = QuoteLink & { name: string; email?: string;
+  phone?: string };
 
 /** What a personal token prefills, or null for a token nobody holds: a
  * lead's own link, or a link a campaign sent (with that campaign and
@@ -61,9 +68,14 @@ export function prefillOf(token: string, people: readonly KnownPerson[],
   const name = who?.name ?? sent?.name;
   return name === undefined ? null : { leadId: hit.leadId,
     campaignId: hit.campaignId, line: hit.line, about: { name,
-      mobile: who?.phone ?? "", email: who?.email ?? "" } };
+      mobile: who?.phone ?? sent?.phone ?? "",
+      email: who?.email ?? sent?.email ?? "" } };
 }
 
 export const personalLink = (p: KnownPerson): string =>
   quoteToken({ leadId: p.leadId, campaignId: p.campaignId,
     line: "motor" });
+
+/** The first word of a person's name, for "Welcome, <first name>". */
+export const firstName = (name: string): string =>
+  name.trim().split(/\s+/)[0] ?? "";

@@ -25,6 +25,9 @@ export function ReadingCard(p: { reading: BrokerReading; file: File | null;
       notes: [...r.notes.filter((n) => n.rule === "wrong-paper"),
         ...checkFields(r.kind, fields, p.ctx)] });
   };
+  // What was read, said in one plain line (the boxes below hold it too).
+  const values = defs.filter((d) => (r.fields[d.key] ?? "") !== "")
+    .map((d) => `${d.label}: ${r.fields[d.key]}`).join(". ");
   const summary = !r.ok ? W.readNone : r.missing.length > 0 ? W.readSome
     : W.readOk;
   return (
@@ -37,6 +40,9 @@ export function ReadingCard(p: { reading: BrokerReading; file: File | null;
       </div>
       <p className={s.muted} role="status">{summary} {r.basis !== "" &&
         !r.ok ? r.basis : ""}</p>
+      {values !== "" && (
+        <p className={s.summary} data-testid="read-values">
+          {W.readValues} {values}.</p>)}
       <div className={s.body} data-preview={p.file === null ? "no" : "yes"}>
         {p.file !== null && <Preview file={p.file} name={r.fileName} />}
         {defs.length > 0 ? (

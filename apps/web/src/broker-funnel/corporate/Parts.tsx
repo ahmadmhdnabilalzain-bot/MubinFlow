@@ -1,9 +1,11 @@
-import { useState, type ChangeEvent, type ReactNode } from "react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { DayInput } from "../../broker-docread/DayInput";
 import { DocumentUpload } from "../../broker-docread/DocumentUpload";
 import { Notes } from "../../broker-docread/Notes";
+import { SamplePanel } from "../../broker-docread/SamplePanel";
 import { readBrokerDocument } from "../../broker-docread/read";
 import type { DocKind } from "../../broker-docread/kinds";
-import type { Note } from "../../broker-docread/types";
+import type { BrokerReading, Note } from "../../broker-docread/types";
 import b from "../../ui/button.module.css";
 import { Money } from "../../ui/Money";
 import { brokerBook } from "../../broker-client/viewer";
@@ -18,12 +20,15 @@ export function Field(p: { label: string; children: ReactNode }) {
 
 /** A text input as a controlled field. */
 export function Text(p: { label: string; value: string;
-  onChange: (v: string) => void; type?: string; min?: string }) {
+  onChange: (v: string) => void; type?: string }) {
   return (
     <Field label={p.label}>
-      <input type={p.type ?? "text"} value={p.value} min={p.min}
-        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-          p.onChange(e.target.value)} />
+      {p.type === "date" ? (
+        <DayInput value={p.value} onChange={p.onChange}
+          hintClass={s["hint"]} />) : (
+        <input type={p.type ?? "text"} value={p.value}
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            p.onChange(e.target.value)} />)}
     </Field>);
 }
 
@@ -35,32 +40,24 @@ export function Template(p: { text: string; fileName: string }) {
       download={p.fileName}>{say("template")}</a>);
 }
 
-/** The trade licence: a sample file name, drawn as a SAMPLE, or the
- * visitor's own file read by the demo reader (its notes sit beside it). */
-export function Licence(p: { value: string; onChange: (v: string) => void }) {
-  return (<>
-    <div className={s["row"]}>
-      <Field label={say("co.licenceFile")}>
-        <input type="file" onChange={(e) =>
-          p.onChange(e.target.files?.[0]?.name ?? "")} />
-      </Field>
-      <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
-        onClick={() => p.onChange("trade-licence-sample.pdf")}>
-        {say("co.licenceSample")}</button>
-      {p.value !== "" && (
-        <span className={s["sample"]}>{p.value}{say("sample")}</span>)}
-    </div>
+/** The trade licence: the visitor's own file, or a sample, read by the
+ * demo reader. What it read is shown, and the company is filled in. */
+export function Licence(p: { onRead: (r: BrokerReading) => void;
+  onRemove: () => void }) {
+  return (
     <DocumentUpload kind="trade_licence" label={say("co.licenceRead")}
-      onRead={(r) => p.onChange(r.fileName)} />
-  </>);
+      onRead={p.onRead} onRemove={p.onRemove} />);
 }
 
-/** A file chosen or the sample used: gives its name and text. */
+/** A file chosen or the sample used: gives its name and text. One
+ * styled control (a hidden file box behind a button), and the samples
+ * of the paper right under it. */
 export function FilePick(p: { sample: string; sampleName: string;
   kind: Extract<DocKind, "census" | "vehicle_list">;
   onText: (text: string, name: string) => void }) {
   const [name, setName] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
+  const pick = useRef<HTMLInputElement>(null);
   const take = (text: string, n: string): void => {
     setName(n);
     p.onText(text, n);
@@ -69,20 +66,24 @@ export function FilePick(p: { sample: string; sampleName: string;
       bytes: new TextEncoder().encode(text) }).then((r) =>
       setNotes(r.notes));
   };
+  const ofFile = (f: File): void => void f.text().then((t) =>
+    take(t, f.name));
   return (<>
     <div className={s["row"]}>
-      <Field label={say("upload")}>
-        <input type="file" accept=".csv,text/csv,text/plain"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f !== undefined) void f.text().then((t) => take(t, f.name));
-          }} />
-      </Field>
+      <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
+        onClick={() => pick.current?.click()}>{say("upload")}</button>
       <button type="button" className={`${b["btn"]} ${b["secondary"]}`}
         onClick={() => take(p.sample, p.sampleName)}>
         {say("useSample")}</button>
+      <input ref={pick} type="file" hidden accept=".csv,text/csv,text/plain"
+        aria-label={say("upload")} onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f !== undefined) ofFile(f);
+          e.target.value = "";
+        }} />
       {name !== "" && <span className={s["sample"]}>{name}</span>}
     </div>
+    <SamplePanel kind={p.kind} onUse={ofFile} />
     <Notes notes={notes} quiet />
   </>);
 }

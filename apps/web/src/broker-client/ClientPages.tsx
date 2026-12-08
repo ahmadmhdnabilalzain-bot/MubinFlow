@@ -138,6 +138,15 @@ function Messages(p: { v: ClientView }) {
   </>);
 }
 
+/** The words for a household role ("head" is the main member). */
+const RELATION_KEY = { head: "rel.head", spouse: "rel.spouse",
+  child: "rel.child", parent: "rel.parent" } as const;
+function relationWord(say: ReturnType<typeof useSay>,
+  r: string | undefined): string | undefined {
+  return r !== undefined && r in RELATION_KEY
+    ? say(RELATION_KEY[r as keyof typeof RELATION_KEY]) : r;
+}
+
 function Profile(p: { v: ClientView }) {
   const say = useSay();
   return (<>
@@ -145,7 +154,7 @@ function Profile(p: { v: ClientView }) {
     <ul className={s["list"]}>
       {p.v.people.map((x) => (
         <li key={x.id} className={s["item"]}>{x.name}
-          <small>{[x.relation, x.emirate, x.phone]
+          <small>{[relationWord(say, x.relation), x.emirate, x.phone]
             .filter((w) => w !== undefined && w !== "").join(" · ")}</small>
         </li>))}
     </ul>

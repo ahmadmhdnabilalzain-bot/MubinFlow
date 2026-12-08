@@ -1,7 +1,7 @@
 import { Money } from "../ui/Money";
 import { KeyValues, ReportPage, type Cell } from "../ui/templates";
 import s from "./broker-commission.module.css";
-import { accountName, BROKER_ACCOUNTS } from "./chart";
+import { accountName, brokerAccounts } from "./chart";
 import { vatWhy } from "./explain";
 import { brokerageInvoices, incomeSummary, monthJournal, payeeStatements }
   from "./model";
@@ -88,7 +88,7 @@ export function Vat() {
           </ul>
           <h3>{W.chartHead}</h3>
           <ul className={s.list}>
-            {BROKER_ACCOUNTS.map((a) => (
+            {brokerAccounts().map((a) => (
               <li key={a.code} className={s.item}>
                 <span>{`${a.code} ${a.name}`}</span><p>{a.note}</p>
               </li>))}

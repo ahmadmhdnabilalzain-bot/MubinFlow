@@ -25,14 +25,20 @@ export const personalLink = (p: Person, campaignId: string,
   line: QuoteLine): string =>
   quoteHref(quoteToken({ leadId: p.id, campaignId, line }));
 
+/** A letter that starts a sentence is a capital, so a merge field that
+ * says "your account handler" reads right after a full stop. */
+const sentenceCase = (text: string): string =>
+  text.replace(/(^|[.!?]\s+)([a-z])/g, (_all, lead: string, c: string) =>
+    lead + c.toUpperCase());
+
 export function renderMessage(body: string, p: Person, link: string)
   : string {
-  return body.replace(FIELD, (all, name: string) => {
+  return sentenceCase(body.replace(FIELD, (all, name: string) => {
     switch (name.trim().toLowerCase()) {
       case "first name": return p.firstName === "" ? "there" : p.firstName;
       case "link": return link;
       case "handler": return handlerWord(p.owner);
       default: return all;
     }
-  });
+  }));
 }

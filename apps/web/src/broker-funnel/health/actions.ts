@@ -1,4 +1,6 @@
 import type { Action } from "../../demo/state";
+import { empOfSlot } from "../../broker-book/staff";
+import type { Prefill } from "../known";
 import type { BuyInput } from "./sale";
 import { buildSale } from "./sale";
 import { insurerName } from "./plans";
@@ -12,6 +14,24 @@ import { deskEmirate, draftKey, offerOf, type HealthAction } from "./state";
  * what was bought. No CRM code is imported here.
  */
 const DESK = "emp-017";
+/** The tasks of a new online lead wait with the sales team manager
+ * (the slot table's SM-01), who gives the lead out. */
+const MANAGER = empOfSlot("SM-01");
+
+const src = (campaignId: string | null): { source?: string } =>
+  campaignId === null ? {} : { source: "campaign" };
+
+/** One step of a campaign recipient's journey, counted on that
+ * campaign's results (module broker-campaigns), as the motor journey
+ * does. Nothing for an open link or a person no campaign sent to. */
+export function trackAction(pre: Prefill | null,
+  step: "opened" | "started" | "quotes" | "bought", on: string,
+  premiumFils = 0): Action | null {
+  if (pre === null || pre.campaignId === null) return null;
+  return { type: "broker-campaign-event", event: {
+    campaignId: pre.campaignId, leadId: pre.leadId, line: "health", step,
+    at: `${on}T10:00`, premiumFils, commissionFils: 0 } };
+}
 
 export function saveActions(c: Contact, family: boolean,
   emirate: "dubai" | "abu-dhabi" | "northern", campaignId: string | null,
@@ -43,7 +63,8 @@ export function buyActions(buy: BuyInput, seq: number): Action[] | null {
       note: `Bought ${plan.name} online.`, insurerId: plan.insurerId,
       insurerName: insurerName(plan.insurerId), planName: plan.name,
       netFils: sale.netFils, totalFils: sale.totalFils,
-      review: sale.review, by: DESK, on: buy.on },
+      review: sale.review, ...src(buy.campaignId), tasksTo: MANAGER,
+      by: DESK, on: buy.on },
     { type: "bfh-buy", buy } as HealthAction,
   ];
 }

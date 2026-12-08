@@ -79,7 +79,7 @@ describe("the Ask dock", () => {
     fireEvent.click(await screen.findByTestId("ask-open"));
     ask("Which hospitals in Sharjah are covered?");
     fireEvent.click(await screen.findByRole("button",
-      { name: "Paediatrics" }));
+      { name: "Children" }));
     expect(await screen.findByText(/Yasmin Demo Hospital/)).toBeTruthy();
   });
 });

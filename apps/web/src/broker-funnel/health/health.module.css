@@ -145,9 +145,44 @@
   min-block-size: 44px;
   font-size: var(--text-md);
 }
+/* The box is drawn 24 px; the control around it is 44 px to press. */
 .check input {
-  inline-size: 20px;
-  block-size: 20px;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: 0;
+  flex: none;
+  background: transparent;
+  cursor: pointer;
+}
+.check input::before {
+  content: "";
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 2px solid var(--color-text-muted);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+.check input:checked::before {
+  border-color: var(--color-text);
+  background: var(--color-text);
+}
+.check input:checked::after {
+  content: "";
+  grid-area: 1 / 1;
+  inline-size: 6px;
+  block-size: 12px;
+  border: solid var(--color-bg);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.check input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }
 .cards {
   display: grid;
@@ -214,6 +249,31 @@
 .scroll {
   overflow-x: auto;
 }
+.scroll:focus-visible {
+  outline: var(--focus-w, 2px) solid var(--color-focus);
+  outline-offset: 2px;
+}
+.swipe {
+  display: none;
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.table th[scope="col"] {
+  min-inline-size: 140px;
+}
+.table th[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 96px;
+  background: var(--color-bg);
+}
+@media (max-width: 640px) {
+  .swipe {
+    display: block;
+  }
+}
 .table {
   inline-size: 100%;
   border-collapse: collapse;
@@ -259,8 +319,9 @@
   font-size: var(--text-md);
 }
 .radio input {
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
 }
 .banner {
   margin: 0 0 var(--space-4);
@@ -320,6 +381,20 @@
   gap: var(--space-2);
   font-size: var(--text-md);
 }
+.lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.lines li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+}
 .sum dt {
   color: var(--color-text-muted);
 }
@@ -330,4 +405,7 @@
   .card:hover {
     border-color: var(--color-text);
   }
+}
+.check input:disabled::before {
+  opacity: 0.5;
 }
