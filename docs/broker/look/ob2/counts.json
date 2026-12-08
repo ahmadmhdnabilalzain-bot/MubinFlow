@@ -171,8 +171,8 @@
   },
   "online-quotes": {
     "Vikram": {
-      "figure": "",
-      "clients": 0,
+      "figure": "4",
+      "clients": 2,
       "rows": 0
     },
     "Jerome": {
