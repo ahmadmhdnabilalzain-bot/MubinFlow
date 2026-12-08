@@ -1,5 +1,8 @@
-import type { PdfDoc } from "../pdf/types";
-import type { ClientScope, PortalDocument, PortalPayment } from "./scope";
+import { formatDate } from "../i18n/format";
+import type { PdfCell, PdfDoc } from "../pdf/types";
+import type {
+  ClientScope, PortalDocument, PortalPayment, PortalPolicy,
+} from "./scope";
 import { METHOD_WORD } from "./words";
 
 /**
@@ -8,21 +11,54 @@ import { METHOD_WORD } from "./words";
  * policy it belongs to; it never carries a premium split, commission or
  * anything about staff.
  */
+const LABEL: Partial<Record<PortalDocument["kind"], string>> = {
+  certificate: "Certificate", policy_schedule: "Policy schedule",
+  emirates_id: "Emirates ID", licence: "Driving licence",
+  registration_card: "Vehicle registration card" };
+
+const plain = (iso: string): string => formatDate(iso, "en");
+
+/** The reference a file carries: the policy's own number for a policy
+ * paper (never the record id), else the paper's number. */
+const referenceOf = (d: PortalDocument, pol: PortalPolicy | undefined)
+  : string => pol ? `${d.kind === "certificate" ? "CERT" : "SCH"}-${pol
+    .policyNo}` : `PAPER-${d.id.replace(/^doc-/, "")}`;
+
+/** The file name: the kind of paper and the policy number, no record id. */
+export const docFileName = (d: PortalDocument, sc: ClientScope): string => {
+  const pol = sc.policies.find((x) => x.id === d.policyId);
+  const kind = (LABEL[d.kind] ?? "paper").toLowerCase().replace(/ /g, "-");
+  return `${[kind, pol?.policyNo.toLowerCase()].filter((w) =>
+    w !== undefined).join("-")}.sample.pdf`;
+};
+
+/** The motor certificate's vehicle lines: make and model, plate, and the
+ * insured value when the cover is comprehensive. */
+const vehicleKvs = (pol: PortalPolicy): [string, PdfCell][] =>
+  pol.line !== "motor" ? [] : pol.vehicles.flatMap((v) => [
+    ["Vehicle", `${v.label}, ${v.year}`] as [string, PdfCell],
+    ["Plate", v.plate] as [string, PdfCell],
+    ...(pol.kind === "motor_comprehensive"
+      ? [["Insured value", { fils: pol.sumInsuredFils }] as [string, PdfCell]]
+      : [])]);
+
 export function sampleDoc(d: PortalDocument, sc: ClientScope): PdfDoc {
   const pol = sc.policies.find((x) => x.id === d.policyId);
+  const kvs: [string, PdfCell][] = [["Holder", d.holder],
+    ...(pol ? [["Policy number", pol.policyNo] as [string, PdfCell],
+      ["Insurer", pol.insurerName] as [string, PdfCell]] : []),
+    ...(pol && d.kind === "certificate" ? vehicleKvs(pol) : []),
+    ...(d.issuedOn ? [["Issued", plain(d.issuedOn)] as [string, PdfCell]]
+      : []),
+    ...(d.expiresOn ? [["Valid until", plain(d.expiresOn)] as
+      [string, PdfCell]] : [])];
   return {
     kind: "report", title: d.title, subtitle: "SAMPLE - fictional",
-    label: d.kind === "certificate" ? "Certificate" : "Document",
-    reference: d.fileName.replace(/\.sample\.pdf$/, "").toUpperCase(),
+    label: LABEL[d.kind] ?? "Paper", reference: referenceOf(d, pol),
     generatedOn: sc.today,
     sections: [{ paragraphs: [
       "SAMPLE - fictional. This page stands in for the real document in "
-      + "the demo.",
-      ...(pol ? [`Policy ${pol.policyNo}, ${pol.insurerName}.`] : [])],
-    kvs: [["Holder", sc.headName], ...(d.issuedOn
-      ? [["Issued", d.issuedOn] as [string, string]] : []),
-    ...(d.expiresOn ? [["Valid until", d.expiresOn] as [string, string]]
-      : [])] }],
+      + "the demo."], kvs }],
   };
 }
 
@@ -45,7 +81,7 @@ export function receiptDoc(p: PortalPayment, sc: ClientScope): PdfDoc {
     sections: [{ paragraphs: [
       "SAMPLE - fictional. Demo: nothing was charged."],
     kvs: [["Received from", sc.headName], ["Invoice", p.invoiceNo],
-      ["Paid on", p.at.slice(0, 10)], ["Method", METHOD_WORD[p.method]],
+      ["Paid on", plain(p.at.slice(0, 10))], ["Method", METHOD_WORD[p.method]],
       ["Amount", { fils: p.amountFils }]] }],
   };
 }

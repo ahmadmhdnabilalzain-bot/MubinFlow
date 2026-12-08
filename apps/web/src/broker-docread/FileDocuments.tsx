@@ -68,6 +68,7 @@ export function FileDocuments(p: { clientId: string | null;
         </label>
       )}
       <DocumentUpload key={round} kind={kind}
+        {...(p.kinds.length > 1 ? { heading: W.dropHeading } : {})}
         context={{ ...(p.purpose === undefined ? {} : { purpose: p.purpose }),
           ...p.context }}
         onRead={(r) => setPending((was) => ({ ...was, [keyOf(r)]: r }))}

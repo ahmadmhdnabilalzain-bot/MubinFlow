@@ -2,6 +2,7 @@ import { addOnsOf } from "../broker-portal/cover";
 import { garagesFor, tierOf } from "../broker-portal/network";
 import { openClaims, isLive } from "../broker-portal/scope";
 import type { PortalPolicy } from "../broker-portal/scope";
+import { NETWORK_HREF } from "../broker-portal/pages/quickWords";
 import { portalHref } from "../broker-portal/routes";
 import { day } from "./dates";
 import { none } from "./me-cover";

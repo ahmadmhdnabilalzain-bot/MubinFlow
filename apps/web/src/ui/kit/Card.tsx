@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import s from "./kit.module.css";
 import type { KitTone } from "./tone";
 
@@ -34,6 +34,8 @@ export function Card(p: {
   pad?: Pad | undefined;
   as?: "div" | "section" | "article" | "li" | undefined;
   href?: string | undefined;
+  /** With `href`: runs on press (the page may also act on the link). */
+  onClick?: MouseEventHandler<HTMLAnchorElement> | undefined;
   ariaLabel?: string | undefined;
   labelledBy?: string | undefined;
   /** Information only: no control is expected inside (data-static). */
@@ -55,6 +57,7 @@ export function Card(p: {
   if (p.href !== undefined) {
     return (
       <a className={cls} href={p.href} data-link="" {...data}
+        onClick={p.onClick}
         style={style} aria-label={p.ariaLabel}
         aria-labelledby={p.labelledBy}>
         {p.children}

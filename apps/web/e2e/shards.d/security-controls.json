@@ -6,6 +6,7 @@
     "security-uae-pass",
     "security-feature-switches",
     "broker-client",
-    "broker-portal"
+    "broker-portal",
+    "broker-fx4"
   ]
 }

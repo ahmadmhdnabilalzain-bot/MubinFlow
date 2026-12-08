@@ -24,7 +24,7 @@ export function PortalMessages(p: { scope: ClientScope;
     if (body === "") return;
     p.onAction?.({ type: "portal-message-send", body });
     setMine((x) => [...x, { id: `mine-${x.length}`, channel: "whatsapp",
-      direction: "in", at: `${sc.today}T12:00`, body }]);
+      app: true, direction: "in", at: `${sc.today}T12:00`, body }]);
     setDraft("");
   };
   return (
@@ -41,11 +41,15 @@ export function PortalMessages(p: { scope: ClientScope;
               className={`${s.bubble} ${m.direction === "in"
                 ? s.bubbleOut : ""}`}>
               {m.subject && <strong>{plainText(m.subject)}<br /></strong>}
-              {m.channel === "call" ? say("msg.call") : plainText(m.body)}
+              {m.channel === "call" ? `${say("msg.call")}. ${plainText(m.body)}`
+                : plainText(m.body)}
               <small>{m.direction === "in" ? say("msg.you")
                 : say("msg.handler")},{" "}
-                {CHANNEL_WORD[m.channel]}, <Day iso={m.at.slice(0, 10)} />
+                {m.app === true ? say("msg.app")
+                  : CHANNEL_WORD[m.channel]},{" "}
+                <Day iso={m.at.slice(0, 10)} />
               </small>
+              {m.app === true && <small>{say("msg.appNote")}</small>}
             </div>
           ))}
         </div>

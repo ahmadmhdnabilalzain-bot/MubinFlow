@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Fils } from "@payroll/engine";
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
@@ -19,16 +19,30 @@ import s from "../portal.module.css";
 /**
  * My cover: one policy at a time with its benefits and limits, excess,
  * add-ons, the plain terms (a SAMPLE summary) and a digital insurance
- * card for each insured person or vehicle (SAMPLE).
+ * card for each insured person or vehicle (SAMPLE). `network` draws
+ * that policy's network at the foot (hospitals for a medical policy,
+ * garages for a motor one); `toNetwork` scrolls it into view.
  */
 export function MyCover(p: { scope: ClientScope; book: BrokerBook;
-  policyId?: string | undefined }) {
+  policyId?: string | undefined;
+  network?: ((policyId: string) => ReactNode) | undefined;
+  toNetwork?: boolean | undefined }) {
   const { scope: sc, book } = p;
   const say = useWords();
   const list = sc.policies.filter((x) => x.status !== "renewed");
   const first = list.find((x) => x.id === p.policyId) ?? list[0];
   const [id, setId] = useState(first?.id ?? "");
   const pol = list.find((x) => x.id === id) ?? first;
+  const shown = pol?.id;
+  useEffect(() => {
+    if (p.toNetwork !== true || shown === undefined) return undefined;
+    // After the page change has put the page at its top (routeMotion).
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("pt-net")?.scrollIntoView?.({
+        block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [p.toNetwork, shown]);
   if (!pol) {
     return <PortalPage title={say("cover.title")}><Empty>
       {say("cover.none")}</Empty></PortalPage>;
@@ -120,6 +134,7 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
           ))}
         </Card>
       </section>
+      {p.network?.(pol.id)}
     </PortalPage>
   );
 }

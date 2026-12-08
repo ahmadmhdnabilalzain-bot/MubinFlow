@@ -204,6 +204,7 @@ export const EN = {
   "docs.add": "Add a paper to your file",
   "docs.certWait": "Your certificate is ready once the premium is paid.",
   "docs.none": "Nothing here yet.",
+  "docs.holder": "Holder:",
   "docs.issued": "Issued",
   "docs.valid": "Valid until",
   "home.welcome": "Welcome, {name}",
@@ -236,6 +237,9 @@ export const EN = {
   "msg.none": "No messages yet.",
   "msg.call": "Phone call",
   "msg.you": "You",
+  "msg.app": "App",
+  "msg.appNote": "Demo: nothing was sent. Your handler replies within "
+    + "one working day.",
   "msg.handler": "Your handler",
   "msg.write": "Write to your account handler",
   "msg.send": "Send",

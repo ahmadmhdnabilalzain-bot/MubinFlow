@@ -71,11 +71,15 @@ const Home: Page = ({ v }) => {
 const Cover: Page = ({ v }) => {
   const sc = useScope(v);
   const live = useLiveBook();
-  const id = useRoute().rest[1];
-  return sc ? (<>
-    <MyCover scope={sc} book={live} policyId={id} />
-    <MyNetwork scope={sc} book={live} embedded />
-  </>) : <></>;
+  const word = useRoute().rest[1];
+  // "#/client/cover/network" is My cover scrolled to its network.
+  const toNetwork = word === "network";
+  return sc ? (
+    <MyCover scope={sc} book={live} toNetwork={toNetwork}
+      policyId={toNetwork ? undefined : word}
+      network={(policyId) => <MyNetwork scope={sc} book={live} embedded
+        only={toNetwork ? undefined : policyId} />} />
+  ) : <></>;
 };
 
 const Claims: Page = ({ v }) => {
