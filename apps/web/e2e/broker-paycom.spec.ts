@@ -15,6 +15,7 @@ const signInAs = async (page: Page, who: string): Promise<void> => {
   await page.goto(BROKER);
   await page.evaluate(() => localStorage.removeItem("signedIn"));
   await page.reload();
+  await pastStart(page, new RegExp(`Sign in as\\s*${who}`));
   await page.getByRole("button", { name: new RegExp(`Sign in as\\s*${who}`) })
     .first().click();
   await page.waitForLoadState("domcontentloaded");
