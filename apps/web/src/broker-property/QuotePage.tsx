@@ -41,7 +41,13 @@ export function QuotePage(p: { id: string }) {
     setFee(stored === undefined || stored.brokerFee === 0n ? ""
       : String(Number(stored.brokerFee / 100n)));
   }, [stored]);
-  if (q === null || stored === undefined) return <Outside />;
+  const leadId = stored === undefined ? null : x.p.requests.find((r) =>
+    r.id === stored.requestId)?.leadId ?? null;
+  const clientId = stored === undefined ||
+    stored.clientRef.startsWith("prospect:") ? null : stored.clientRef;
+  if (q === null || stored === undefined || !x.inBook(clientId, leadId)) {
+    return <Outside />;
+  }
   const day = (iso: string): string => formatDate(iso, lang);
   const draft = q.status === "draft" && !x.readOnly;
   const attempt = (fn: () => void): void => {
