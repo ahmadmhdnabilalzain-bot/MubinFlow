@@ -1,5 +1,6 @@
 import { buildBrokerBook } from "@payroll/demo-data/broker/book";
 import { expect, test, type Page } from "@playwright/test";
+import { pastStart } from "./broker-start-helpers";
 
 /**
  * QX1 fixes on the broker edition: the quote kept over a reload and a
@@ -138,6 +139,11 @@ test("signing in as staff after a client leaves opens Home",
     await page.goto(BROKER);
     await page.evaluate(() => localStorage.removeItem("signedIn"));
     await page.goto(`${BROKER}#/client`);
+    // FX11: a signed-out client address shows the start screen, never
+    // the staff list; staff reach their sign-in through the brokerage.
+    await expect(page.getByRole("button",
+      { name: /I work at the brokerage/ })).toBeVisible();
+    await pastStart(page, /Sign in as George/);
     await expect(page.getByRole("button", { name: /Sign in as George/ }))
       .toBeVisible();
     await page.getByRole("button", { name: /Sign in as George/ }).click();
