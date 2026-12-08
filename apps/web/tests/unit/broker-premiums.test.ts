@@ -154,18 +154,22 @@ describe("the premium books", () => {
     expect(pastDueOfClient(b, "nobody").total).toBe(0n);
   });
 
-  it("cash flow by line: motor and medical add to the invoices", () => {
-    const rows = cashByLine(b);
-    expect(rows.map((r) => r.line)).toEqual(["motor", "medical"]);
-    const billed = rows.reduce((n, r) => n + r.billed, 0n);
-    const real = b.invoices.filter((v) => !v.credit)
-      .reduce((n, v) => n + v.inv.totalFils, 0n);
-    expect(billed).toBe(real);
-    for (const r of rows) {
-      expect(r.net).toBe(r.collected - r.credited);
-      expect(r.collected).toBeGreaterThan(0n);
-    }
-  });
+  it("cash flow by line: motor, medical and home add to the invoices",
+    () => {
+      const rows = cashByLine(b);
+      expect(rows.map((r) => r.line)).toEqual(["motor", "medical",
+        "home"]);
+      const billed = rows.reduce((n, r) => n + r.billed, 0n);
+      const real = b.invoices.filter((v) => !v.credit)
+        .reduce((n, v) => n + v.inv.totalFils, 0n);
+      expect(billed).toBe(real);
+      for (const r of rows) {
+        expect(r.net).toBe(r.collected - r.credited);
+        // The home line has no invoice in the data set itself.
+        expect(r.collected).toBeGreaterThanOrEqual(r.line === "home" ? 0n
+          : 1n);
+      }
+    });
 
   it("a credit note is the unused days, with 5% VAT, in fils", () => {
     const cancelled = book.policies.filter((p) => creditOf(p) !== null);

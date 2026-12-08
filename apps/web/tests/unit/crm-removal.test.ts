@@ -164,6 +164,16 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "the crm slice through staff.crm.ts",
   "apps/web/src/broker-funnel/health/useBook.ts": "reads the crm " +
     "placements for the staff book",
+  "apps/web/src/broker-funnel/home/HomeJourney.tsx": "reads the issued " +
+    "placement's policy number from the crm slice",
+  "apps/web/src/broker-funnel/home/state.ts": "the home slice reads the " +
+    "crm record of the story it just told",
+  "apps/web/src/broker-funnel/home/useBook.ts": "reads the crm " +
+    "placements for the staff book",
+  "apps/web/tests/unit/broker-funnel-home.test.ts": "walks the crm " +
+    "story of an online home purchase",
+  "apps/web/e2e/broker-home-journey.spec.ts": "opens the crm leads an " +
+    "online home purchase made",
   "apps/web/tests/unit/broker-funnel-health.test.ts": "walks the crm " +
     "story of an online purchase",
   "apps/web/tests/unit/broker-fx7.test.ts": "walks the crm story of an " +

@@ -179,8 +179,8 @@ describe("broker assistant: staff by seat rights", () => {
   });
 
   it("renewal windows match the Home figures", () => {
-    expect(gm.staff?.renewals).toEqual({ d15: 7, d30: 15, d45: 23 });
-    expect(text(reply("renewals due in 15 days", gm))).toContain("7 renewals");
+    expect(gm.staff?.renewals).toEqual({ d15: 8, d30: 17, d45: 26 });
+    expect(text(reply("renewals due in 15 days", gm))).toContain("8 renewals");
   });
 
   it("a draft opens the messages page and sends nothing", () => {

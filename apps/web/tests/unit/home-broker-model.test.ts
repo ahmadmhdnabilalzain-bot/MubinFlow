@@ -20,12 +20,15 @@ const book = brokerBook();
 describe("broker Home figures", () => {
   it("the book at a glance matches the data set", () => {
     const g = bookGlance(book);
-    expect(g.policies).toBe(82);
-    expect(g.premium).toBe(216_636_900n);
+    // 82 in the data set, plus the five seeded home policies (PL1).
+    expect(g.policies).toBe(87);
+    expect(g.premium).toBe(218_058_206n); // 216,636,900 + home seeds
   });
 
-  it("renewals due in 15, 30 and 45 days are 7, 15 and 23", () => {
-    expect(renewalWindows(book)).toEqual({ d15: 7, d30: 15, d45: 23 });
+  it("renewals due in 15, 30 and 45 days are 8, 17 and 26", () => {
+    // 7, 15 and 23 in the data set, plus three seeded home policies
+    // ending in 12, 26 and 42 days (PL1).
+    expect(renewalWindows(book)).toEqual({ d15: 8, d30: 17, d45: 26 });
   });
 
   it("a producer's renewals are a part of the whole", () => {
