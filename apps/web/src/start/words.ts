@@ -23,6 +23,7 @@ export const EN = {
   "company.title": "Which company?",
   "company.lede": "Pick a company contact to open the company dashboard.",
   "company.sees": "Sees the whole company: staff cover and fleet.",
+  "company.new": "New to us? A company can ask for a quotation:",
   "company.note": "Demo: roles are not narrowed yet. Both contacts of " +
     "a company see all of its pages.",
   "brokerage.title": "Who works at the brokerage?",

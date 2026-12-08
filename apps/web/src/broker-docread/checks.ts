@@ -28,6 +28,7 @@ const ENDS: Partial<Record<DocKind, ReadonlyArray<readonly [string,
   licence: [["expires", ""]],
   registration_card: [["expires", "registration"]],
   trade_licence: [["expires", ""]],
+  civil_defence: [["expires", ""]],
   passport_visa: [["expires", "passport"], ["visaExpires", "visa"]],
   tenancy_contract: [["expires", ""]],
 };
@@ -208,6 +209,7 @@ export function checkFields(kind: DocKind, f: Fields,
 }
 
 export interface CensusRow { name: string; dob: string }
+export interface ScheduleRow { location: string; sums: readonly string[] }
 export interface ListRow { plate: string; chassis: string }
 
 const key = (r: CensusRow): string =>
@@ -268,5 +270,28 @@ export function checkVehicleList(rows: readonly ListRow[],
     ? "One vehicle has no chassis number. The insurer will ask for it."
     : `${none} vehicles have no chassis number. The insurer will ask ` +
       "for them."));
+  return out;
+}
+
+const SUM_OK = /[1-9]/;
+
+/** Location and asset schedule checks: a location with no sum insured
+ * on any line, and a location listed twice. */
+export function checkAssetSchedule(rows: readonly ScheduleRow[]): Note[] {
+  const out: Note[] = [];
+  const seen = new Set<string>();
+  rows.forEach((r, i) => {
+    const name = r.location.trim() === "" ? `Row ${i + 2}`
+      : r.location.trim();
+    if (!r.sums.some((x) => SUM_OK.test(x))) {
+      out.push(note("schedule-sum", "check", "client",
+        `${name} has no sum insured. The insurer needs one for every ` +
+        "location."));
+    }
+    const k = tokens(r.location).join(" ");
+    if (k !== "" && seen.has(k)) out.push(note("list-duplicate", "check",
+      "client", `${name} appears more than once on the schedule.`));
+    seen.add(k);
+  });
   return out;
 }

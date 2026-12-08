@@ -219,6 +219,10 @@ const REGISTRATIONS_TO_REMOVE: Record<string, string> = {
     "the task a company's vehicle request made for the handler",
   "apps/web/tests/unit/broker-fx5.test.ts": "wires the crm pipeline " +
     "port to check the handler task a vehicle request makes",
+  "apps/web/src/broker-property/useProperty.ts": "reads the owner of " +
+    "the lead a property request made, for the own-book rule",
+  "apps/web/tests/unit/broker-property.test.ts": "wires the crm " +
+    "pipeline port to check the lead and task a property request makes",
   "apps/web/src/home/broker/facts.ts": "broker Home facts read the " +
     "crm slice for issued placements",
   "apps/web/src/home/broker/BrokerHome.tsx": "the manager's Home lists " +

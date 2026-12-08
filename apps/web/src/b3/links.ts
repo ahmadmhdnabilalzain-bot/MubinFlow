@@ -10,7 +10,7 @@ export const LINK_TOKEN = /^[a-z]{2,8}_[0-9a-f]{32}$/;
 
 /** The open quote links, one per line of cover (broker-funnel). */
 const QUOTE_LINES: readonly string[] = ["motor", "health", "home",
-  "fleet", "group-medical"];
+  "fleet", "group-medical", "property"];
 
 export function isPrivateLink(section: string,
   rest: readonly string[]): boolean {

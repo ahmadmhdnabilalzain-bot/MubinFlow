@@ -7,11 +7,12 @@ import type { QuoteLine } from "../broker-funnel/link";
  * as events. Money is whole fils in integers.
  */
 export type Goal = "new-motor" | "new-health" | "renewals"
-  | "cross-sell-medical" | "company-fleet" | "company-group-medical";
+  | "cross-sell-medical" | "company-fleet" | "company-group-medical"
+  | "company-property";
 
 export const GOALS: readonly Goal[] = ["new-motor", "new-health",
   "renewals", "cross-sell-medical", "company-fleet",
-  "company-group-medical"];
+  "company-group-medical", "company-property"];
 
 export type CampaignChannel = "whatsapp" | "email" | "sms";
 export const CHANNELS: readonly CampaignChannel[] = ["whatsapp", "email",

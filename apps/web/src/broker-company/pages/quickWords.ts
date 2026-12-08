@@ -23,4 +23,7 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
   { id: "group", title: "Quote group medical",
     line: "Request a quotation for staff health cover.",
     href: "#/client/request/group-medical" },
+  { id: "property", title: "Quote property",
+    line: "Request a quotation for offices, shops, warehouses or " +
+      "factories.", href: "#/client/request/property" },
 ];

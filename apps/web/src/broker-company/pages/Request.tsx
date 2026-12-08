@@ -1,5 +1,6 @@
 import { brokerBook } from "../../broker-client/viewer";
 import type { ClientView } from "../../broker-client/scope";
+import { PropertyRequest } from "../../broker-property/Request";
 import { FleetRequest } from "../../broker-funnel/corporate/FleetRequest";
 import { GroupMedicalRequest }
   from "../../broker-funnel/corporate/GroupMedicalRequest";
@@ -24,6 +25,13 @@ export function CompanyRequest(p: { v: ClientView }) {
   const contact = useContact();
   const client = brokerBook().clients.find((c) =>
     c.id === p.v.scope.clientId);
+  if (line === "property" && client !== undefined) {
+    return (
+      <PropertyRequest embedded prefill={{ company: client.name,
+        contact: contact?.name ?? "", email: contact?.email ?? "",
+        phone: contact?.phone ?? "", emirate: client.emirate,
+        clientId: client.id, licenceFile: "trade-licence-sample.pdf" }} />);
+  }
   if (sc === null || client === undefined ||
     (line !== "fleet" && line !== "group-medical")) {
     return (<CompanyPage title={say("request")}><Empty>

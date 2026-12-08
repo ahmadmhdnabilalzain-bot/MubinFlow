@@ -82,6 +82,17 @@ export const SAMPLE_PAPERS: readonly SampleDoc[] = [
       "Licence number: DEMO-TL-204815",
       "Activities: General trading; fleet transport",
       "Expiry date: 14 September 2027"]),
+  paper("civil-ok", "civil_defence", "Civil defence certificate, in date",
+    "", ["Company: Najma Demo Trading LLC",
+      "Location: Warehouse 12, Industrial Area 12",
+      "Certificate number: DEMO-CD-70412",
+      "Expiry date: 14 June 2027"]),
+  paper("civil-expired", "civil_defence",
+    "Civil defence certificate, EXPIRED", "Expired on 12 September 2026", [
+      "Company: Najma Demo Trading LLC",
+      "Location: Warehouse 12, Industrial Area 12",
+      "Certificate number: DEMO-CD-70099",
+      "Expiry date: 12 September 2026"]),
   paper("passport-ok", "passport_visa", "Passport and visa", "", [
     "Name: Sana Demo Qureshi", "Passport number: DEMO0123456",
     "Passport expiry: 21 January 2031", "Visa emirate: Dubai",
@@ -154,6 +165,16 @@ export const SAMPLE_SHEETS: readonly SampleSheet[] = [
     "MDEM4821900000501"],
   ["Toyota", "Hiace", "2022", "84500", "DX A 4822", "MDEM4821900000502"],
   ["Nissan", "Urvan", "2020", "72000", "DX B 5100", ""]] },
+  { id: "assets", kind: "asset_schedule", title: "Location and asset " +
+    "schedule, one sum insured missing", shows: "One location has no " +
+    "sum insured",
+  header: ["location", "emirate", "building_type", "construction",
+    "building_aed", "contents_aed", "stock_aed", "machinery_aed"],
+  rows: [["Warehouse 12", "Sharjah", "warehouse", "steel-panel", "0",
+    "250000", "5200000", "0"],
+  ["Showroom, Al Quoz", "Dubai", "shop-unit", "concrete", "0", "400000",
+    "900000", "0"],
+  ["Warehouse 14", "Sharjah", "warehouse", "mixed", "", "", "", ""]] },
 ];
 
 const PAGE_TOP = 62;

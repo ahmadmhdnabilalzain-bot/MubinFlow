@@ -68,6 +68,16 @@ export const JOURNEYS = [
   { id: "home", name: "Get a home quote", hash: "#/get-quote/home" },
 ] as const;
 
+/** The quotations a new company may ask for with no account. */
+export const COMPANY_JOURNEYS = [
+  { id: "fleet", name: "Quote company vehicles",
+    hash: "#/get-quote/fleet" },
+  { id: "group-medical", name: "Quote staff medical cover",
+    hash: "#/get-quote/group-medical" },
+  { id: "property", name: "Quote property",
+    hash: "#/get-quote/property" },
+] as const;
+
 /** True once the address names a page this build has. */
 export const journeyReady = (hash: string): boolean =>
   !parseHash(hash).unknown;

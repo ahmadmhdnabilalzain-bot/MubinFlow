@@ -76,6 +76,28 @@ export interface TaskIn {
   on: string;
 }
 
+/** A new lead nobody owns yet, from a public request: it waits in "New
+ * leads to assign" for the sales team manager. Made with its company,
+ * contact, opportunity and one task, all unowned. */
+export interface LeadIn {
+  /** A stable key: the same key never makes a second lead. */
+  key: string;
+  name: string;
+  /** The company's id in the pipeline when it is a client of the book
+   * ("b-comp-cli-001"), else a key made for the prospect. */
+  companyId: string;
+  company: { name: string; city: string };
+  contact: { name: string; title: string; email: string; phone: string };
+  offerType: string;
+  emirate: string;
+  valueFils: number;
+  closeBy: string;
+  note: string;
+  task: { subject: string; note: string; due: string };
+  by: string;
+  on: string;
+}
+
 /** The fields an update may change; the rest stay as they are. */
 export interface OppPatch {
   name?: string;
@@ -100,6 +122,9 @@ export interface OppPort {
   /** True when the record moved. */
   moveOpportunity(id: string, stage: string, by: string,
     on: string): boolean;
+  /** Makes an unowned lead with its opportunity and a task. Returns the
+   * ids, or null when it could not be made. */
+  addLead?(input: LeadIn): { leadId: string; oppId: string } | null;
   /** Makes a task on a company's record. True when it was made. */
   addTask?(input: TaskIn): boolean;
   /** The part of a state the pipeline keeps, to hand back after writes

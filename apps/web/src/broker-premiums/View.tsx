@@ -103,7 +103,9 @@ function Premiums() {
           <span className={s.cell}>{policy.get(v.inv.policyId ?? "") ??
             "-"}<small>{kind(v)}, {v.line === "motor"
             ? t("bkPrem.lineMotor") : v.line === "home"
-              ? t("bkPrem.lineHome") : t("bkPrem.lineMedical")}</small>
+              ? t("bkPrem.lineHome") : v.line === "property"
+                ? t("bkPrem.lineProperty")
+                : t("bkPrem.lineMedical")}</small>
           </span>) },
         { key: "tot", label: t("bkPrem.colTotal"), end: true,
           render: (v) => <Money value={v.inv.totalFils} size="sm" /> },

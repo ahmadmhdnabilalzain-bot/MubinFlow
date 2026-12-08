@@ -40,10 +40,10 @@ describe("the broker template", () => {
       "binding", "issued", "lost"]);
     expect(t.stages.find((s) => s.id === "issued")?.kind).toBe("won");
   });
-  it("has the six broker offer types (home added by PL1)", () => {
+  it("has the broker offer types (home and two property lines added)", () => {
     expect(t.offerTypes.map((o) => o.id)).toEqual(["motor-comprehensive",
       "motor-third-party", "medical-individual", "medical-family",
-      "medical-group", "home"]);
+      "medical-group", "home", "property-office", "property-factory"]);
   });
 });
 

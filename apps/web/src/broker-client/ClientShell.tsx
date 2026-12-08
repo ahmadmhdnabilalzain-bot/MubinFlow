@@ -17,7 +17,7 @@ const LABEL: Record<ClientButtonId | CompanyButtonId, WordKey> = {
   home: "nav.home", cover: "nav.cover", claims: "nav.claims",
   payments: "nav.payments", documents: "nav.documents",
   messages: "nav.messages", profile: "nav.profile",
-  members: "nav.members", fleet: "nav.fleet",
+  members: "nav.members", fleet: "nav.fleet", property: "nav.property",
 };
 
 /** A company contact reads the same buttons under company names. */

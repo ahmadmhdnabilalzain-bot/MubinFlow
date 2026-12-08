@@ -6,7 +6,8 @@
 export type DocKind =
   | "emirates_id" | "licence" | "registration_card" | "test_certificate"
   | "trade_licence" | "passport_visa" | "salary_certificate" | "census"
-  | "vehicle_list" | "title_deed" | "tenancy_contract";
+  | "vehicle_list" | "title_deed" | "tenancy_contract"
+  | "asset_schedule" | "civil_defence";
 
 export interface FieldDef {
   key: string;
@@ -32,6 +33,8 @@ export const KIND_TITLE: Record<DocKind, string> = {
   vehicle_list: "Vehicle list",
   title_deed: "Title deed",
   tenancy_contract: "Tenancy contract",
+  asset_schedule: "Location and asset schedule",
+  civil_defence: "Civil defence certificate",
 };
 
 export const KINDS = Object.keys(KIND_TITLE) as DocKind[];
@@ -52,18 +55,20 @@ export const HOME_KINDS: readonly DocKind[] = ["title_deed",
 
 /** The papers a company uploads to its file. */
 export const COMPANY_KINDS: readonly DocKind[] = ["trade_licence", "census",
-  "vehicle_list", "registration_card", "test_certificate"];
+  "vehicle_list", "registration_card", "test_certificate", "asset_schedule",
+  "civil_defence"];
 
 /** The papers a motor claim needs on the file. */
 export const CLAIM_KINDS: readonly DocKind[] = ["registration_card",
   "licence", "emirates_id"];
 
 /** Spreadsheets are read by rows, not by printed labels. */
-export const SHEET_KINDS: readonly DocKind[] = ["census", "vehicle_list"];
+export const SHEET_KINDS: readonly DocKind[] = ["census", "vehicle_list",
+  "asset_schedule"];
 export const isSheetKind = (k: DocKind): boolean => SHEET_KINDS.includes(k);
 
-export const FIELDS: Record<Exclude<DocKind, "census" | "vehicle_list">,
-  readonly FieldDef[]> = {
+export const FIELDS: Record<Exclude<DocKind, "census" | "vehicle_list" |
+  "asset_schedule">, readonly FieldDef[]> = {
   emirates_id: [
     f("holder", "Name", ["name", "full name"]),
     f("idNumber", "ID number", ["id number", "emirates id number"]),
@@ -106,6 +111,13 @@ export const FIELDS: Record<Exclude<DocKind, "census" | "vehicle_list">,
     f("licenceNumber", "Licence number", ["licence number",
       "license number", "licence no"]),
     f("activities", "Activities", ["activities", "activity"]),
+    f("expires", "Expiry date", ["expiry date", "expiry", "expires on"]),
+  ],
+  civil_defence: [
+    f("company", "Company", ["company", "company name", "business name"]),
+    f("location", "Location", ["location", "premises", "site"]),
+    f("number", "Certificate number", ["certificate number",
+      "certificate no"]),
     f("expires", "Expiry date", ["expiry date", "expiry", "expires on"]),
   ],
   passport_visa: [
@@ -158,4 +170,5 @@ export const HEADINGS: ReadonlyArray<readonly [DocKind, RegExp]> = [
   ["salary_certificate", /\bsalary certificate\b/i],
   ["title_deed", /\btitle deed\b/i],
   ["tenancy_contract", /\btenancy contract\b/i],
+  ["civil_defence", /\bcivil defen[cs]e certificate\b/i],
 ];

@@ -35,6 +35,7 @@ export const bkPrem = {
   lineMotor: "Motor",
   lineMedical: "Medical",
   lineHome: "Home",
+  lineProperty: "Company property",
   kindPremium: "Premium",
   kindEndorsement: "Endorsement",
   kindFee: "Broker fee",

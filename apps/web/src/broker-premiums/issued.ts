@@ -25,7 +25,7 @@ export interface IssuedPlacement {
 
 export interface IssuedInvoice {
   inv: PremiumInvoice;
-  line: "motor" | "medical" | "home";
+  line: "motor" | "medical" | "home" | "property";
   payment: Payment | null;
 }
 
@@ -82,8 +82,10 @@ policyIds: ReadonlyMap<string, string> = new Map()): IssuedInvoice[] {
     const comp = (x.companyId ?? "").replace(/^b-comp-/, "");
     const clientId = clientIds.has(comp) ? comp : (x.companyId ?? "");
     const id = `inv-iss-${x.id}`;
-    out.push({ line: (x.offerType ?? "").startsWith("motor")
-      ? "motor" : x.offerType === "home" ? "home" : "medical",
+    const offer = x.offerType ?? "";
+    out.push({ line: offer.startsWith("motor") ? "motor"
+      : offer === "home" ? "home"
+        : offer.startsWith("property") ? "property" : "medical",
     inv: { id, invoiceNo: medical.get(x.id) ??
       `INV-${x.policyNo.replace(/^[A-Z]+-/, "")}`,
       clientId, ...(policyIds.has(x.id) ? { policyId: policyIds.get(x.id)! }
@@ -100,6 +102,9 @@ policyIds: ReadonlyMap<string, string> = new Map()): IssuedInvoice[] {
 /** The state slices the premium books read. */
 export interface BooksState {
   bkPrem: BkPrem;
+  /** Company property policies issued here (broker-property): the same
+   * placement shape, so their premiums are invoiced like any other. */
+  bkProperty?: { placements: readonly IssuedPlacement[] } | undefined;
   crm?: { placements?: readonly IssuedPlacement[] | undefined;
     healthSales?: Readonly<Record<string, { placementId: string | null }>>
       | undefined };
@@ -117,6 +122,8 @@ const policyIdsOf = (s: BooksState): ReadonlyMap<string, string> =>
  * steps taken here and the policies issued in Bind and issue. */
 export function booksOfState(book: BrokerBook, s: BooksState): Books {
   const ids = new Set(book.clients.map((c) => c.id));
-  return booksOf(book, s.bkPrem, issuedInvoices(s.crm?.placements, ids,
+  const placements = [...(s.crm?.placements ?? []),
+    ...(s.bkProperty?.placements ?? [])];
+  return booksOf(book, s.bkPrem, issuedInvoices(placements, ids,
     invoiceBaseOf(book), policyIdsOf(s)));
 }

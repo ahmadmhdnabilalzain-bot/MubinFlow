@@ -357,6 +357,9 @@ const broker: CrmTemplate = {
     offerb("medical-family", "Family medical", "policy"),
     offerb("medical-group", "Group medical", "policy"),
     offerb("home", "Home insurance", "policy"),
+    offerb("property-office", "Offices and shops property", "policy"),
+    offerb("property-factory", "Factories and warehouses property",
+      "policy"),
   ],
   attachmentKinds: listb([
     ["proposal-form", "Proposal form"],

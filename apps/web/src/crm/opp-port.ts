@@ -3,9 +3,13 @@ import {
   type OppIn,
   type OppPatch,
   type OppPort,
+  type LeadIn,
   type OppScope,
   type TaskIn,
 } from "../kernel/opp-port";
+import type { CrmActivity, CrmCompany, CrmContact, CrmLead,
+  CrmOpportunity } from "../api/contract";
+import { put } from "./state-util";
 import type { CrmAction, OppInput } from "./actions";
 import { reduceCrm, type CrmHost } from "./state";
 import { peek } from "./state-util";
@@ -144,6 +148,52 @@ export const oppPortOfPipeline: OppPort = {
         subject: i.subject, note: i.note, recordKind: "company",
         recordId: id, owner: i.owner, due: i.due } });
     return commit(b, s, next);
+  },
+  addLead(i: LeadIn) {
+    const b = oppScope();
+    if (b === null) return null;
+    const s = hostOf(b);
+    const leadId = `b-lead-${i.key}`;
+    const oppId = `b-opp-${i.key}`;
+    if (s.crm.leads.some((l) => l.id === leadId)) return null;
+    const first = resolveTemplate(s.crm).stages.find((x) =>
+      x.kind === "open");
+    if (first === undefined) return null;
+    const known = s.crm.companies.some((c) => c.id === i.companyId) ||
+      world(s.crm).companies.some((c) => c.id === i.companyId);
+    const company: CrmCompany = { id: i.companyId, name: i.company.name,
+      nameAr: "", trn: "", city: i.company.city, owner: "", on: i.on,
+      customerId: null };
+    const contact: CrmContact = { id: `b-cont-${i.key}`,
+      name: i.contact.name, title: i.contact.title,
+      companyId: i.companyId, email: i.contact.email,
+      phone: i.contact.phone, owner: "", on: i.on };
+    const lead: CrmLead = { id: leadId, name: i.name,
+      contactName: i.contact.name, email: i.contact.email,
+      phone: i.contact.phone, source: "online-quote",
+      offerType: i.offerType, state: "working", owner: "", on: i.on,
+      values: { emirate: i.emirate }, note: i.note, reason: "",
+      companyId: i.companyId, contactId: contact.id, oppId };
+    const opp: CrmOpportunity = { id: oppId, name: i.name,
+      companyId: i.companyId, contactId: contact.id, leadId,
+      offerType: i.offerType, stage: first.id, value: i.valueFils,
+      closeBy: i.closeBy, owner: "", on: i.on,
+      values: { emirate: i.emirate }, note: i.note, lostReason: "",
+      closedOn: null, termMonths: 12, renewsOppId: null };
+    const task: CrmActivity = { id: `b-act-${i.key}`, type: "follow-up",
+      kind: "task", subject: i.task.subject, note: i.task.note,
+      recordKind: "lead", recordId: leadId, owner: "",
+      due: i.task.due, doneOn: null, doneBy: null, by: i.by, on: i.on,
+      origin: "hand" };
+    const c = s.crm;
+    b.state = { ...s, crm: { ...c,
+      companies: known ? c.companies : put(c.companies, company),
+      contacts: put(c.contacts, contact), leads: put(c.leads, lead),
+      opps: put(c.opps, opp), activities: put(c.activities, task),
+      events: put(c.events, { id: `b-ev-${i.key}`, recordKind: "lead",
+        recordId: leadId, on: i.on, by: i.by, kind: "created",
+        text: "Property request received on the public page" }) } };
+    return { leadId, oppId };
   },
   takeState(state) {
     const st = state as { crm: unknown };

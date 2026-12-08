@@ -13,7 +13,8 @@ export function Cash() {
     ({ fils: fils(rows.reduce((n, r) => n + f(r), 0n)) });
   const body: Cell[][] = rows.map((r) => [
     r.line === "motor" ? t("bkPrem.lineMotor") : r.line === "home"
-      ? t("bkPrem.lineHome") : t("bkPrem.lineMedical"),
+      ? t("bkPrem.lineHome") : r.line === "property"
+        ? t("bkPrem.lineProperty") : t("bkPrem.lineMedical"),
     { fils: r.billed }, { fils: r.collected }, { fils: r.credited },
     { fils: r.outstanding }, { fils: r.net }]);
   return (

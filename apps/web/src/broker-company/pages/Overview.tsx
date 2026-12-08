@@ -1,3 +1,4 @@
+import { policiesOf } from "../../broker-property/view";
 import { Card } from "../../ui/kit/Card";
 import { SectionHeader } from "../../ui/kit/SectionHeader";
 import { Money } from "../../ui/Money";
@@ -34,6 +35,8 @@ export function Overview(p: { v: ClientView }) {
   const renew = new Set(renewalsDue(sc).map((x) => x.id));
   const asks = openRequests(state, state.bkCoFleet, p.v.scope.clientId,
     state.brokerFleetEndorsements);
+  const propertyN = policiesOf(state.bkProperty,
+    p.v.scope.clientId).length;
   const waiting = quotes.filter((q) => q.state === "open");
   return (
     <CompanyPage title={`Welcome, ${contact?.name ?? sc.headName}`}
@@ -77,6 +80,13 @@ export function Overview(p: { v: ClientView }) {
           </p>
           <a className={s["link"]} href="#/client/quotes">
             {say("ov.quote.open")}</a>
+        </Card>)}
+      {propertyN > 0 && (
+        <Card container pad="md">
+          <p className={s["name"]} data-testid="company-property-line">
+            {say("ov.property", { n: propertyN })}</p>
+          <a className={s["link"]} href="#/client/property">
+            {say("ov.property.open")}</a>
         </Card>)}
       <Requests asks={asks} />
       <Due sc={sc} />

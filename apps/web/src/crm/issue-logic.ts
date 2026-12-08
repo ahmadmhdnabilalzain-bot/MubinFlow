@@ -102,6 +102,7 @@ const LINE_CODE: Readonly<Record<string, string>> = {
   "motor-comprehensive": "MOT", "motor-third-party": "MTP",
   "medical-individual": "MED", "medical-family": "MFA",
   "medical-group": "MGR", home: "HOM",
+  "property-office": "PRO", "property-factory": "PRF",
 };
 
 const pad = (n: number, w: number): string => String(n).padStart(w, "0");

@@ -101,6 +101,8 @@ const EN = {
   "ov.quote.one": "A quotation is waiting for you",
   "ov.quote.many": "{n} quotations are waiting for you",
   "ov.quote.open": "Open the quotation",
+  "ov.property": "{n} property policies (offices, shops, warehouses)",
+  "ov.property.open": "Open Property",
   "ov.demo": "Demo: this is a sample client app with fictional data.",
   "ov.asks": "Your open requests",
   "ov.asks.none": "No open requests. Ask for a joiner, a leaver or a " +

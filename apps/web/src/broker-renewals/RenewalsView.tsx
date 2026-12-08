@@ -1,3 +1,4 @@
+import { PropertyRenewals } from "../broker-property/Panels";
 import { useBook } from "../broker-book/hook";
 import { useMemo } from "react";
 import { useDemo } from "../demo/state";
@@ -29,7 +30,7 @@ import s from "./renewals.module.css";
  * one renewal store, so every count moves). Demo data only.
  */
 export function RenewalsView() {
-  const { scoped, mine } = useBook();
+  const { scoped, mine, book: bookOf } = useBook();
   const book = useMemo(() => scoped(buildBrokerBook()), [scoped]);
   const { state } = useDemo();
   const store = state.brokerRenewal;
@@ -52,6 +53,7 @@ export function RenewalsView() {
       {done.renewed + done.lost === 0 ? null : (
         <p className={s.none}>{W.closedLine(done.renewed, done.lost)}</p>
       )}
+      <PropertyRenewals inBook={(id) => bookOf.client(id)} />
       {GROUP_ORDER.map((g) => (
         <Group key={g} group={g} canAct={state.readOnly !== true}
           rows={rows.filter((r) => r.group === g)} />

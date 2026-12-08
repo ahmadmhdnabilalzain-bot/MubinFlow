@@ -206,6 +206,7 @@ owns a state slice.
 | `broker-renewals` | broker-renewals | - | broker | broker | - | yes |
 | `broker-commission` | same | - | broker | broker-commissions | - | yes |
 | `broker-fleets` | broker-fleets | - | broker | broker-fleets | 0 | yes |
+| `broker-property` | broker-property | - | broker | broker-property | 1 | yes |
 | `broker-claimdesk` | same | - | broker | same | - | yes |
 | `sales-commission` | pay/commission | - | bank | - | - | - |
 | `regulated-roles` | same | - | insurer | same | 1 | yes |

@@ -169,6 +169,7 @@ export const CLIENT_PAGES: Record<ClientPageId,
   (p: { v: ClientView }) => ReactElement> = {
   home: Home, quotes: Home, members: Home, fleet: Home, request: Home,
   getquote: Home,
+  property: Home,
   cover: Cover,
   claims: Claims,
   payments: Payments, documents: Documents, messages: Messages,
