@@ -135,7 +135,7 @@ export function MyCover(p: { scope: ClientScope; book: BrokerBook;
           ))}
         </Card>
       </section>
-      {p.network?.(pol.id)}
+      {pol.line !== "home" && p.network?.(pol.id)}
     </PortalPage>
   );
 }

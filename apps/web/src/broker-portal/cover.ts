@@ -339,6 +339,8 @@ export const termsText = (b: BrokerBook, p: PortalPolicy)
   : TermsSection[] => p.line === "motor" ? motorSections(b, p)
   : p.line === "home" ? homeSections(p) : medicalSections(b, p);
 
+const NOT_COVERED = /not covered/i;
+
 /** A home policy's terms, in plain words, from the policy itself. */
 function homeSections(p: PortalPolicy): TermsSection[] {
   const h = p.home;
@@ -349,7 +351,8 @@ function homeSections(p: PortalPolicy): TermsSection[] {
     { heading: "What is covered", lines: [
       ...h.covers.map((c) => line(`${c.label}: {money}`,
         BigInt(c.sumFils) as Fils)),
-      ...h.terms.slice(0, 4).map((t) => line(t))] },
+      ...h.terms.filter((t) => !NOT_COVERED.test(t))
+        .map((t) => line(t))] },
     { heading: "What you pay", lines: [
       ...h.excess.map((x) => line(`Excess: ${x}`)),
       line("The excess comes off each claim before the insurer pays.")] },
@@ -359,7 +362,7 @@ function homeSections(p: PortalPolicy): TermsSection[] {
         "or accidental damage. Add the photos there."),
       line("Report a theft to the police and keep the report number.")] },
     { heading: "Not covered", lines: [
-      ...h.terms.slice(4).map((t) => line(t)),
+      ...h.terms.filter((t) => NOT_COVERED.test(t)).map((t) => line(t)),
       line("Anything the schedule does not list. " + ASK_HANDLER)] },
   ];
 }
